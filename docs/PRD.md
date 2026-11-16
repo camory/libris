@@ -21,7 +21,7 @@ phones. It is not a social network, not a store, not a public site.
 | Role | Who | Can |
 |------|-----|-----|
 | Admin | Tophe | Everything, plus reader profiles and settings |
-| Reader | Family members | Browse and search their bookshelves, add and edit ouvrages, manage own reading state and wishlist |
+| Reader | Family members | Browse and search their bookshelves, add and edit ouvrages, manage their own readings and wishlist |
 
 Accounts live in the household's existing Authelia instance; Libris creates a
 reader profile on a user's first visit. No public sign-up, no passwords in Libris.
@@ -112,9 +112,14 @@ are not modelled in v1.
 *On screen*: exemplaire.
 _Avoid_: item, instance, book, copie, format.
 
-Shaped with their own feature, later: **Reading state** (a link between a
-reader and a copy: to read, reading, finished, abandoned, with rating and
-notes),
+**Reading**:
+One reader's part in one edition: a state (to read, reading, finished,
+abandoned), a rating from 1 to 5 and notes, each optional. A reading with
+none of the three is no reading.
+*On screen*: lecture; the states à lire, en cours, lu, abandonné.
+_Avoid_: review, progress, status, reading state (for the whole).
+
+Shaped with their own feature, later:
 **Loan** (a copy temporarily out of the house, or borrowed from outside),
 **Wish** (a reader wants an edition; a fact of its own, not "zero copies").
 
@@ -157,6 +162,10 @@ notes),
 - Adding an ouvrage from a scan creates the edition when its ISBN is unknown,
   and a copy on the reader's default bookshelf, or on another bookshelf they
   own when they choose one.
+- A Reader has at most one Reading of an Edition, whichever copy they read,
+  and sets their own alone. Every reader sees the readings of the ouvrages
+  of their catalogue. A reading stays when its edition leaves the reader's
+  catalogue, unseen until a copy comes back.
 - Nobody deletes an edition. An owner removes a copy from a bookshelf; when
   the last copy goes, the edition stays the house's record, and a later scan
   of its ISBN reaches it.
@@ -184,8 +193,7 @@ Still to spec:
   chosen at the add (P2).
 - Filter the catalogue by kind (P2), and by tag and reading state once they
   exist.
-- The edition page shows the reading states and the loans, with §4.4 and
-  §4.11.
+- The edition page shows the loans, with §4.11.
 
 ### 4.2 Search (P1)
 Finding an ouvrage of the catalogue as the reader types.
@@ -207,9 +215,7 @@ Still to spec:
 ### 4.4 Reading (P1)
 Who reads what, and what they thought of it.
 
-Still to spec:
-- Each reader sets their reading state per copy, a 1–5 rating, and notes.
-- A reader's "currently reading" and "to read" lists.
+Specs: `specs/reading.md`.
 
 ### 4.5 Series tracking (P2)
 What the family has of a series, and what is missing.
