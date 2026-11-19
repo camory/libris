@@ -182,8 +182,9 @@ Proof: frontend scenario test with the API failing, one per case.
 
 ## Screen
 
-Mockups: to draw with Tophe, one artboard per state below, exported as
-`specs/reading/<n>-<state>.jpg` in the same order.
+Mockups: <https://claude.ai/artifact/XuMEeZqKuR4sBhDchAb6fY>, one artboard
+per state below, exported as `specs/reading/<n>-<state>.jpg` in the same
+order.
 
 **Ouvrage's page**, route `/catalogue/ouvrages/{id}`, as today; under the
 card, top to bottom:
@@ -193,12 +194,15 @@ card, top to bottom:
   under it five stars, *Note : 1 étoile* to *Note : 5 étoiles* their names,
   filled up to the rating; under them the note field, boxed, *Mes notes*
   its placeholder, growing with its text, with at its right the check
-  *Enregistrer*, absent while the text is the one saved.
+  *Enregistrer*, absent while the text is the one saved. While a state, a
+  star or the note is sent, a spinner takes the place of the tapped
+  state's word, of the star or of the check, and the block accepts nothing
+  until Libris answers.
 - **Lectures de la maison**, a block with its label, one row per other
   reader with a reading: the name in the row title step, under it the
   state and the stars, then the note whole in `body`.
 
-**Home page**, route `/`, as today; between *Ajouter un ouvrage* and
+**Home page**, route `/`, as today; between the header and
 *Mes bibliothèques*: the block *En cours*, then the block *À lire*, each
 with its label and one catalogue row per ouvrage.
 
@@ -207,6 +211,8 @@ States:
 - **No reading** (S1): *Ma lecture* with no state pressed, five empty
   stars, the empty field; no *Lectures de la maison*.
 - **Set** (S1): a state pressed, three stars filled, a note of two lines.
+- **Saving** (S1): *Lu* tapped on the reading *Set*, a spinner in its
+  part, *En cours* still pressed.
 - **Note typed** (S1): the field changed, the check *Enregistrer* at its
   right.
 - **The household's** (S5): *Lectures de la maison* with two rows, one
@@ -215,9 +221,6 @@ States:
   plus tard.* under *Ma lecture*, the reading as it was.
 - **Home with readings** (S7): *En cours* with two rows, *À lire* with one.
 - **Home without** (S7): neither block, the home page as today.
-
-`docs/DESIGN.md` has no choice among a few options in one line nor a
-rating; both are proposed as amendments with the mockups.
 
 ## Contract
 

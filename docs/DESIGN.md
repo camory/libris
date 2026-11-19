@@ -138,6 +138,12 @@ check in `accent`, or *Nouvelle* in `muted`, for a series; *Existant* or
 *Nouveau* for an author.
 A field of several lines, a summary, is three lines tall when empty and
 grows with its text; it keeps the line breaks typed.
+A field saved on its own, the notes of a reading, has no label above it
+and no primary button: a placeholder in `muted` names it, *Mes notes*, in
+place of an example value; inside the box at its right, centred on the
+first line, the check *Enregistrer*, as the check of a form in a list,
+absent while the text is the one saved, its place kept. While it is sent,
+a spinner takes the check's place and the field accepts nothing.
 
 **Search field.** A field that narrows the list under it as the reader
 types: the box of a field with no label above it, its `aria-label`
@@ -225,6 +231,23 @@ view; the address, not the app, remembers the view shown.
 In a form, the segmented choice chooses a value, with no address: as many
 equal parts as values, each a radio, the chosen one on `accent` as the
 current view, with no label.
+A choice that may stay unmade, the state of a reading, is saved by the tap:
+the segmented choice of a form whose parts are toggles, `aria-pressed`, in
+a group named after what they choose (*État de lecture*); a tap on the
+chosen one releases it. Its words are in `body` semibold, each part as
+wide as its word and the space left shared equally among the parts, so
+that a long word, *Abandonné*, keeps to its own. While a tap is sent, a
+spinner in `accent` takes the place of the tapped part's word, the part
+keeping its size, and the choice accepts nothing until the answer.
+
+**Rating.** Whole stars from 1 to 5: five icon buttons side by side, the
+first star's left edge on the content's edge, named *Note : 1 étoile* to
+*Note : 5 étoiles*; filled with `accent` up to the rating, the others
+outlined in `muted`. The star of the shown rating is `aria-pressed`, and a
+tap on it clears the rating. A tap is saved and sent as a part of a
+segmented choice is, a spinner in the star's place. A rating only read,
+another reader's, is the five stars at 16, 2 apart, after the words of its
+line, one image named as the star of its rating.
 
 **Primary button.** One per thing it serves, the field or the card, and
 never two side by side. It is the next step of the screen's flow: *Chercher*
@@ -377,7 +400,8 @@ round caps and joins, `currentColor`, stroke 1.8 set once for the whole
 app, and stroke 3 for the check of a form in a list and of a row's
 question (U04). It has no fill,
 except an icon's filled variant: the star and the crown, filled with
-`currentColor`. Sizes are 22 for the alert of a message, the bookshelf
+`currentColor`. Sizes are 16 for the stars of a rating only read (U04),
+22 for the alert of a message, the bookshelf
 rows of a card (U06), the stand-in of a row's missing cover, the glyph
 of a button and of a search field, and the chevron and the check of a
 list of several choices (U04), 32 on the tab bar, 48 for an empty state
