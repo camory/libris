@@ -80,9 +80,9 @@ traduction.
 _Avoid_: function, credit, job.
 
 **Tag**:
-A free label a reader puts on an edition (*policier*, *shōnen*, *jeunesse*).
-There is no closed list and no separate notion of genre.
-Not in Libris yet: tags arrive with their own feature.
+A free label a reader puts on an edition (*policier*, *shōnen*, *jeunesse*),
+seen by the household. There is no closed list and no separate notion of
+genre.
 *On screen*: tag.
 _Avoid_: genre, category, subject, keyword, label.
 
@@ -125,11 +125,10 @@ Shaped with their own feature, later:
 
 ### Relationships and rules
 
-- An Edition has a kind, at most one series with a volume number, zero or
-  more authors each with a role, zero or more tags once Libris holds them, and
-  optionally a collection, a cover and every descriptive field the lookup
-  sources give (subtitle, publisher, publication year, language, page count,
-  summary).
+- An Edition has a kind, at most one series with a volume number, zero or more
+  authors each with a role, and optionally a collection, a cover and every
+  descriptive field the lookup sources give (subtitle, publisher, publication
+  year, language, page count, summary).
 - An edition's cover is a picture Libris keeps: the reader picks one among
   the sources' pictures when adding the ouvrage, and Libris fetches it and
   serves it from then on.
@@ -166,6 +165,11 @@ Shaped with their own feature, later:
   and sets their own alone. Every reader sees the readings of the ouvrages
   of their catalogue. A reading stays when its edition leaves the reader's
   catalogue, unseen until a copy comes back.
+- A Reader puts zero or more tags on an Edition, at most ten, and removes
+  their own alone. Every reader sees the tags of the ouvrages of their
+  catalogue, a name once, whoever put it. A tag stays when its edition
+  leaves the reader's catalogue, unseen until a copy comes back; a name
+  nobody uses any more is forgotten.
 - Nobody deletes an edition. An owner removes a copy from a bookshelf; when
   the last copy goes, the edition stays the house's record, and a later scan
   of its ISBN reaches it.
@@ -186,22 +190,19 @@ and removing.
 Specs: `specs/catalogue.md`, `specs/edition-page.md`, `specs/bookshelf.md`,
 `specs/edition-form.md`, `specs/held-edition-edit.md`,
 `specs/authors-edit.md`, `specs/remove-copy.md`, `specs/covers.md`,
-`specs/summary.md`.
+`specs/summary.md`, `specs/tags.md`.
 
 Still to spec:
 - Add an ouvrage to a bookshelf the reader owns other than their default,
   chosen at the add (P2).
-- Filter the catalogue by kind (P2), and by tag and reading state once they
-  exist.
+- Filter the catalogue by kind (P2) and by reading state, and combine a
+  tag with them and with the search's words.
 - The edition page shows the loans, with §4.11.
 
 ### 4.2 Search (P1)
 Finding an ouvrage of the catalogue as the reader types.
 
-Specs: `specs/search.md`.
-
-Still to spec:
-- Search by tag once Libris holds tags.
+Specs: `specs/search.md`, `specs/tags.md`.
 
 ### 4.3 Bookshelves and copies (P1)
 Where the copies sit and who shares them.
