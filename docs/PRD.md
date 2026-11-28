@@ -114,8 +114,8 @@ _Avoid_: item, instance, book, copie, format.
 
 **Reading**:
 One reader's part in one edition: a state (to read, reading, finished,
-abandoned), a rating from 1 to 5 and notes, each optional. A reading with
-none of the three is no reading.
+abandoned) and a rating from 1 to 5, each optional. A reading with neither
+is no reading.
 *On screen*: lecture; the states à lire, en cours, lu, abandonné.
 _Avoid_: review, progress, status, reading state (for the whole).
 
@@ -216,6 +216,9 @@ Still to spec:
 Who reads what, and what they thought of it.
 
 Specs: `specs/reading.md`.
+
+Still to spec:
+- Notes: what a reader writes about an ouvrage, read by the household.
 
 ### 4.5 Series tracking (P2)
 What the family has of a series, and what is missing.
