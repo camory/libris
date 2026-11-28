@@ -225,6 +225,9 @@ the card, right under the bookshelves' rows, with no label:
 **Card of an ISBN**, route `/isbn`, as today, with the same two at the
 same place in the card, when it shows a copy of the reader's catalogue.
 
+On both, the summary moves above the publisher's fields, which become the
+card's last part.
+
 **Home page**, route `/`, as today; between the header and
 *Mes bibliothèques*: the block *En cours*, then the block *À lire*, each
 with its label and one catalogue row per ouvrage. *À lire* shows three

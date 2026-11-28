@@ -347,16 +347,16 @@ bookshelf the reader owns carries at its right the trash, a row action
 (U04), centred on the first line too. When no bookshelf of the reader
 holds a copy, one row of the same shape, *Dans aucune de vos
 bibliothèques*.
-Middle part: one row per field, `body`, the label at the left in
-`muted` and the value at the right in `text`, right-aligned, 7 of vertical
-padding, a `border` hairline above each row: *Collection*, *Éditeur*,
-*Année*, *Langue*, *Pages*, *ISBN*, in that order. A field with no value has
-no row; a card never says *inconnu*. Then the summary, when there is one,
-one paragraph per line, in `body`, `text`, line-height 1.4, 8 between two
-paragraphs. Past six lines it is folded: the sixth ends on an ellipsis,
-and a text button, *Lire la suite*, sits right under it, its word on the
-summary's left edge; a tap shows the whole summary and the button goes,
-for good. The summary is the card's last part.
+Middle part: the summary, when there is one, one paragraph per line, in
+`body`, `text`, line-height 1.4, 8 between two paragraphs. Past six lines
+it is folded: the sixth ends on an ellipsis, and a text button, *Lire la
+suite*, sits right under it, its word on the summary's left edge; a tap
+shows the whole summary and the button goes, for good. Then one row per
+field, `body`, the label at the left in `muted` and the value at the right
+in `text`, right-aligned, 7 of vertical padding, a `border` hairline above
+each row: *Collection*, *Éditeur*, *Année*, *Langue*, *Pages*, *ISBN*, in
+that order. A field with no value has no row; a card never says *inconnu*.
+The fields are the card's last part.
 A card may carry one icon button (U04) in the top right corner of its top
 part, the text at its left ending 8 before it: the screen that shows the
 card gives it, and the card does not know what it does.
