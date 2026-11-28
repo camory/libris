@@ -296,8 +296,8 @@ per state below, exported as `specs/tags/<n>-<state>.jpg` in the same
 order.
 
 **Ouvrage's page**, route `/catalogue/ouvrages/{id}`, as `specs/reading.md`
-leaves it, with in the card, between the bookshelves' rows and the
-publisher's fields, under the label *Tags*:
+leaves it, with in the card, right under the household's readings, under
+the label *Tags*:
 
 - **The tags**: one per name, the reader's with the cross *Retirer le tag
   <nom>*; a tap on a name opens the catalogue narrowed to it. The row ends
