@@ -226,6 +226,26 @@ In a form, the segmented choice chooses a value, with no address: as many
 equal parts as values, each a radio, the chosen one on `accent` as the
 current view, with no label.
 
+**Chips.** A choice that may stay unmade, the state of a reading, saved by
+the tap: one chip per value on one line, 6 apart, with no label, in a group
+named after what they choose (*État de lecture*). A chip is a toggle,
+`aria-pressed`: 36 tall in a box 44 tall, radius 18, a 1.5 `border` outline
+on `surface`, its word in `body` semibold in `muted`; the chosen one on
+`accent` in white, and a tap on it releases it. Each chip is as wide as its
+word, the space left on the line shared equally among them; the line wraps
+when a word does not fit. While a tap is sent, a spinner takes the place of
+the tapped chip's word, in `accent`, in white on the chosen one, the chip
+keeping its size, and the chips accept nothing until the answer.
+
+**Rating.** Whole stars from 1 to 5: five icon buttons side by side, the
+first star's left edge on the content's edge, named *Note : 1 étoile* to
+*Note : 5 étoiles*; filled with `accent` up to the rating, the others
+outlined in `muted`. The star of the shown rating is `aria-pressed`, and a
+tap on it clears the rating. A tap is saved and sent as a chip is, a
+spinner in the star's place. A rating only read, another reader's, is the
+five stars at 16, 2 apart, after the words of its line, one image named as
+the star of its rating.
+
 **Primary button.** One per thing it serves, the field or the card, and
 never two side by side. It is the next step of the screen's flow: *Chercher*
 for the field, *Ajouter à ma bibliothèque* for the card, *Enregistrer* for
@@ -252,9 +272,10 @@ with it.
 
 **Text button.** A verb in the infinitive, `button` step, `accent`, no
 border, no background, 44 tall, 12 of side padding. It lives in a banner
-(U09), under a card's folded summary (U06) and under the rows of a form,
-its word on their left edge, *Ajouter un auteur*, nowhere else: on a screen
-the action is the primary button.
+(U09), under a card's folded summary (U06), under a list that shows only
+its first rows, *Voir tout*, and under the rows of a form, its word on
+their left edge, *Ajouter un auteur*, nowhere else: on a screen the action
+is the primary button.
 
 **Dot.** A choice among a few pictures, under the picture (U06): a button 44
 tall and 32 wide, no border, no background, the dot drawn 8 across in its
@@ -326,16 +347,16 @@ bookshelf the reader owns carries at its right the trash, a row action
 (U04), centred on the first line too. When no bookshelf of the reader
 holds a copy, one row of the same shape, *Dans aucune de vos
 bibliothèques*.
-Middle part: one row per field, `body`, the label at the left in
-`muted` and the value at the right in `text`, right-aligned, 7 of vertical
-padding, a `border` hairline above each row: *Collection*, *Éditeur*,
-*Année*, *Langue*, *Pages*, *ISBN*, in that order. A field with no value has
-no row; a card never says *inconnu*. Then the summary, when there is one,
-one paragraph per line, in `body`, `text`, line-height 1.4, 8 between two
-paragraphs. Past six lines it is folded: the sixth ends on an ellipsis,
-and a text button, *Lire la suite*, sits right under it, its word on the
-summary's left edge; a tap shows the whole summary and the button goes,
-for good. The summary is the card's last part.
+Middle part: the summary, when there is one, one paragraph per line, in
+`body`, `text`, line-height 1.4, 8 between two paragraphs. Past six lines
+it is folded: the sixth ends on an ellipsis, and a text button, *Lire la
+suite*, sits right under it, its word on the summary's left edge; a tap
+shows the whole summary and the button goes, for good. Then one row per
+field, `body`, the label at the left in `muted` and the value at the right
+in `text`, right-aligned, 7 of vertical padding, a `border` hairline above
+each row: *Collection*, *Éditeur*, *Année*, *Langue*, *Pages*, *ISBN*, in
+that order. A field with no value has no row; a card never says *inconnu*.
+The fields are the card's last part.
 A card may carry one icon button (U04) in the top right corner of its top
 part, the text at its left ending 8 before it: the screen that shows the
 card gives it, and the card does not know what it does.
@@ -377,7 +398,8 @@ round caps and joins, `currentColor`, stroke 1.8 set once for the whole
 app, and stroke 3 for the check of a form in a list and of a row's
 question (U04). It has no fill,
 except an icon's filled variant: the star and the crown, filled with
-`currentColor`. Sizes are 22 for the alert of a message, the bookshelf
+`currentColor`. Sizes are 16 for the stars of a rating only read (U04),
+22 for the alert of a message, the bookshelf
 rows of a card (U06), the stand-in of a row's missing cover, the glyph
 of a button and of a search field, and the chevron and the check of a
 list of several choices (U04), 32 on the tab bar, 48 for an empty state
