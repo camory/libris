@@ -237,6 +237,21 @@ when a word does not fit. While a tap is sent, a spinner takes the place of
 the tapped chip's word, in `accent`, in white on the chosen one, the chip
 keeping its size, and the chips accept nothing until the answer.
 
+**Tag.** A name a reader files an ouvrage under, among others in a row
+under the label *Tags*: 32 tall, radius 16, with no outline, on `border` as
+a fill, its name in `body` in `text`, 12 at each side, a link to the
+catalogue narrowed to it. The tags sit at their own width from the
+content's edge, 8 apart, and wrap, 12 between two lines. One the reader may
+remove carries a cross at its right, 16 in `muted` in a box 32, an icon
+button named after it, *Retirer le tag manga*. The row ends with the plus
+that adds one, 18 in `accent` in a circle 32 with a 1.5 `border` outline,
+*Ajouter un tag*; a tap opens a field 8 under the row, with no label, its
+placeholder the plus's name in place of an example value, the check that
+puts the name inside the box at its right once it holds text, and its
+suggestions under it; the plus is gone while the field is open. A put or a
+removal is saved and sent as a chip is, a spinner in the place of the
+check or of the cross.
+
 **Rating.** Whole stars from 1 to 5: five icon buttons side by side, the
 first star's left edge on the content's edge, named *Note : 1 étoile* to
 *Note : 5 étoiles*; filled with `accent` up to the rating, the others
