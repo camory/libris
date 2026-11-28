@@ -287,9 +287,10 @@ with it.
 
 **Text button.** A verb in the infinitive, `button` step, `accent`, no
 border, no background, 44 tall, 12 of side padding. It lives in a banner
-(U09), under a card's folded summary (U06) and under the rows of a form,
-its word on their left edge, *Ajouter un auteur*, nowhere else: on a screen
-the action is the primary button.
+(U09), under a card's folded summary (U06), under a list that shows only
+its first rows, *Voir tout*, and under the rows of a form, its word on
+their left edge, *Ajouter un auteur*, nowhere else: on a screen the action
+is the primary button.
 
 **Dot.** A choice among a few pictures, under the picture (U06): a button 44
 tall and 32 wide, no border, no background, the dot drawn 8 across in its

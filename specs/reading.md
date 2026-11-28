@@ -154,11 +154,15 @@ Then Libris answers the ouvrages *En cours*, the last state set first,
 A row reads as a row of the catalogue. A block with no ouvrage is not
 shown, and nor is one ouvrage outside the reader's catalogue (S6). Only a
 change of state moves an ouvrage to the top of its list: a rating does
-not. Each list is whole, with no limit. Proof: the list operation verified
-by Contracteer on both sides; backend scenario test over HTTP on a fixed
-clock, the order and the rating that does not move a row; frontend
-scenario test over the fakes, three cases: both blocks, the block *À lire*
-alone, a row opening the ouvrage's page.
+not. Libris answers each list whole, with no limit. The home page shows
+*En cours* whole, and of *À lire* the three last set: past three, *Voir
+tout* under them shows the whole list in place, for as long as the reader
+stays on the home page. Proof: the list operation verified by Contracteer
+on both sides; backend scenario test over HTTP on a fixed clock, the order
+and the rating that does not move a row; frontend scenario test over the
+fakes, four cases: both blocks, the block *À lire* alone, five ouvrages
+*À lire* showing three until *Voir tout*, a row opening the ouvrage's
+page.
 
 **S8 A reading set from the card of an ISBN** · frontend
 
@@ -207,7 +211,7 @@ per state below, exported as `specs/reading/<n>-<state>.jpg` in the same
 order.
 
 **Ouvrage's page**, route `/catalogue/ouvrages/{id}`, as today, with in
-the card, between the authors and the bookshelves' rows, with no label:
+the card, right under the bookshelves' rows, with no label:
 
 - **The reader's reading**: the four states *À lire*, *En cours*, *Lu*,
   *Abandonné* as four chips, the chosen one pressed; under it five stars,
@@ -223,7 +227,9 @@ same place in the card, when it shows a copy of the reader's catalogue.
 
 **Home page**, route `/`, as today; between the header and
 *Mes bibliothèques*: the block *En cours*, then the block *À lire*, each
-with its label and one catalogue row per ouvrage.
+with its label and one catalogue row per ouvrage. *À lire* shows three
+rows at most, then the text button *Voir tout* right under them, its word
+on the label's left edge; a tap shows every row and the button goes.
 
 States:
 
@@ -240,6 +246,8 @@ States:
 - **Card added** (S8): the card of an ISBN after an add, its copy's row,
   no state pressed and five empty stars.
 - **Home with readings** (S7): *En cours* with two rows, *À lire* with one.
+- **Home with more** (S7): *En cours* with two rows, *À lire* with three
+  of its five and *Voir tout*.
 - **Home without** (S7): neither block, the home page as today.
 - **Home unavailable** (S9): *Erreur lors du chargement, veuillez
   réessayer plus tard.* above *Mes bibliothèques*.
