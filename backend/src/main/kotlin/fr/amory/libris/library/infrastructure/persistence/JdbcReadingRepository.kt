@@ -20,6 +20,13 @@ private const val INSERT_READING =
     VALUES (:id, :readerId, :editionId, :state, :rating, :createdAt)
     """
 
+private const val UPDATE_READING =
+  """
+    UPDATE reading
+    SET state = :state, rating = :rating
+    WHERE reading.id = :id
+    """
+
 private const val FIND_READING_BY_READER_AND_EDITION =
   """
     SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at
@@ -39,6 +46,15 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       .param("state", reading.state?.name)
       .param("rating", reading.rating?.value)
       .param("createdAt", reading.createdAt.atOffset(UTC))
+      .update()
+  }
+
+  override fun update(reading: Reading) {
+    jdbcClient
+      .sql(UPDATE_READING)
+      .param("id", reading.id.value)
+      .param("state", reading.state?.name)
+      .param("rating", reading.rating?.value)
       .update()
   }
 

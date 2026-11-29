@@ -11,6 +11,7 @@ import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.shouldBe
@@ -64,6 +65,22 @@ class JdbcReadingRepositoryTest @Autowired constructor(
 
     // Then
     found shouldBe null
+  }
+
+  @Test
+  fun `a reading updated is found changed`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+    readings.insert(reading)
+    val finished = reading.copy(state = FINISHED, rating = Rating(5))
+
+    // When
+    readings.update(finished)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe finished
   }
 
   private fun readerOf(username: String, displayName: String): Reader =
