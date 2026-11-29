@@ -29,9 +29,14 @@ class SetReading(
     rating: Rating?): SetReadingResult =
     when {
       readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty() -> NoSuchEdition
-      !Reading.holdsAny(state, rating)                                    -> Forgotten
+      !Reading.holdsAny(state, rating)                                    -> forget(readerId, editionId)
       else                                                                -> keep(readerId, editionId, state, rating)
     }
+
+  private fun forget(readerId: ReaderId, editionId: EditionId): Forgotten {
+    readings.findByReaderAndEdition(readerId, editionId)?.let { readings.delete(it.id) }
+    return Forgotten
+  }
 
   private fun keep(readerId: ReaderId, editionId: EditionId, state: ReadingState?, rating: Rating?): Kept {
     val reading = readings

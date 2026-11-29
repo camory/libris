@@ -84,6 +84,21 @@ class SetReadingTest {
   }
 
   @Test
+  fun `a set of neither a state nor a rating forgets the reader's reading`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    setReading(LEA, ROMANCE_DAWN, READING, Rating(3))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe Forgotten
+    readings.stored shouldBe emptyList()
+  }
+
+  @Test
   fun `an edition only on a bookshelf the reader does not belong to stores nothing`() {
     // Given
     val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
