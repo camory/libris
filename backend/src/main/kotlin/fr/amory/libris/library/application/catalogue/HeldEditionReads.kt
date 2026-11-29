@@ -46,16 +46,18 @@ internal fun heldEditionsOf(
     .findByEditionIds(editionIds)
     .filter { it.bookshelfId in readersBookshelves }
     .groupBy { it.editionId }
-  return editionIds.map { editionId ->
-    val edition = editionsById.getValue(editionId)
-    HeldEdition(
-      edition,
-      edition.seriesVolume?.let { volume -> seriesById[volume.seriesId]?.let(volume::entryIn) },
-      copiesByEdition
-        .getOrDefault(editionId, emptyList())
-        .map { CopyOnBookshelf(it.id, readersBookshelves.getValue(it.bookshelfId)) },
-    )
-  }
+  return editionIds
+    .map { editionId ->
+      val edition = editionsById.getValue(editionId)
+      HeldEdition(
+        edition,
+        edition.seriesVolume?.let { volume -> seriesById[volume.seriesId]?.let(volume::entryIn) },
+        copiesByEdition
+          .getOrDefault(editionId, emptyList())
+          .map { CopyOnBookshelf(it.id, readersBookshelves.getValue(it.bookshelfId)) },
+      )
+    }
+    .filter { it.copies.isNotEmpty() }
 }
 
 internal fun seriesEntryOf(seriesRepository: SeriesRepository, edition: Edition): SeriesEntry? =
