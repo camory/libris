@@ -10,4 +10,8 @@ data class Reading(
   val editionId: EditionId,
   val state: ReadingState?,
   val rating: Rating?,
-  val createdAt: Instant)
+  val createdAt: Instant) {
+  init {
+    require(state != null || rating != null) { "a reading holds a state or a rating" }
+  }
+}
