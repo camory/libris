@@ -115,7 +115,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readingOf(book).shouldBeNull()
   }
 
-  @Disabled("reading")
   @Test
   fun `S5 The household's readings`() {
     // Given
