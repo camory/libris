@@ -1,7 +1,11 @@
 package fr.amory.libris.library.application.reading
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.catalogue.readersCopiesOf
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
+import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
+import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
+import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
@@ -13,6 +17,8 @@ import java.time.Clock
 
 @Service
 class SetReading(
+  private val bookshelves: BookshelfRepository,
+  private val copies: CopyRepository,
   private val readings: ReadingRepository,
   private val clock: Clock) {
   operator fun invoke(
@@ -20,6 +26,7 @@ class SetReading(
     editionId: EditionId,
     state: ReadingState?,
     rating: Rating?): SetReadingResult {
+    if (readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty()) return NoSuchEdition
     val reading = readings
       .findByReaderAndEdition(readerId, editionId)
       ?.copy(state = state, rating = rating)

@@ -3,6 +3,7 @@ package fr.amory.libris.library.application.reading
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
+import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -28,7 +29,7 @@ class SetReadingTest {
   private val copies = CopiesInMemory()
   private val readings = ReadingsInMemory()
   private val clock = MutableClock()
-  private val setReading = SetReading(readings, clock)
+  private val setReading = SetReading(bookshelves, copies, readings, clock)
 
   @Test
   fun `a first set stores the reader's reading, created at the clock's instant`() {
@@ -67,6 +68,20 @@ class SetReadingTest {
     readings.stored shouldBe listOf(changed)
   }
 
+  @Test
+  fun `an edition only on a bookshelf the reader does not belong to stores nothing`() {
+    // Given
+    val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, READING, Rating(4))
+
+    // Then
+    result shouldBe NoSuchEdition
+    readings.stored shouldBe emptyList()
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -74,3 +89,5 @@ class SetReadingTest {
 private val LEA = ReaderId.new()
 
 private val ROMANCE_DAWN = EditionId.new()
+
+private val SAM = ReaderId.new()
