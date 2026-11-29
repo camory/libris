@@ -89,7 +89,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readingOf(book) shouldBe Reading(state = "READING", rating = 3)
   }
 
-  @Disabled("reading")
   @Test
   fun `S4 An ouvrage outside the reader's catalogue, an edition Libris does not know`() {
     // Given
@@ -103,7 +102,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readings("TO_READ").shouldBeEmpty()
   }
 
-  @Disabled("reading")
   @Test
   fun `S4 An ouvrage outside the reader's catalogue, copies on bookshelves the reader does not belong to`() {
     // Given
