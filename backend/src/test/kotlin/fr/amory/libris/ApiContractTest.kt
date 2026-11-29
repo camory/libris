@@ -85,6 +85,8 @@ import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.CopyId
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
@@ -102,6 +104,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.core.Ordered
+import java.time.Instant
 import java.util.UUID
 
 @WebSliceTest
@@ -264,7 +267,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun settingAReadingAnswers() {
-    given(setReading(CONTRACTEER.id, ONE_PIECE_2, READING, FOUR_STARS)).willReturn(Kept(READING, FOUR_STARS))
+    given(setReading(CONTRACTEER.id, ONE_PIECE_2, READING, FOUR_STARS)).willReturn(Kept(CONTRACTEERS_READING))
     given(setReading(CONTRACTEER.id, ONE_PIECE_2, null, null)).willReturn(Forgotten)
     given(setReading(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE, READING, FOUR_STARS))
       .willReturn(SetReadingResult.NoSuchEdition)
@@ -445,6 +448,15 @@ private val EDIT_ONE_PIECE_2 = EditionDetails(
 private val UNKNOWN_BOOK = EditionId(UUID.fromString("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"))
 
 private val FOUR_STARS = Rating(4)
+
+private val CONTRACTEERS_READING = Reading(
+  ReadingId(UUID.fromString("5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b")),
+  CONTRACTEER.id,
+  ONE_PIECE_2,
+  READING,
+  FOUR_STARS,
+  Instant.parse("2026-11-29T09:30:00Z"),
+)
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))

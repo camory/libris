@@ -52,7 +52,7 @@ class ReadingController(
 
   private fun responseOf(result: SetReadingResult): ResponseEntity<Any> =
     when (result) {
-      is Kept       -> ResponseEntity.status(OK).body(ReadingResponse.from(result))
+      is Kept       -> ResponseEntity.status(OK).body(ReadingResponse.from(result.reading))
       Forgotten     -> ResponseEntity.status(NO_CONTENT).build()
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }

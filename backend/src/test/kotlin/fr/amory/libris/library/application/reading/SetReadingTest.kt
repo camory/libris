@@ -1,0 +1,55 @@
+package fr.amory.libris.library.application.reading
+
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.library.application.reading.SetReadingResult.Kept
+import fr.amory.libris.library.domain.bookshelf.Bookshelf
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
+import fr.amory.libris.library.domain.bookshelf.BookshelfName
+import fr.amory.libris.library.domain.bookshelf.Membership
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.fixture.BookshelvesInMemory
+import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.bookshelfOf
+import fr.amory.libris.library.fixture.copyOn
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class SetReadingTest {
+  private val bookshelves = BookshelvesInMemory()
+  private val copies = CopiesInMemory()
+  private val readings = ReadingsInMemory()
+  private val clock = MutableClock()
+  private val setReading = SetReading(readings, clock)
+
+  @Test
+  fun `a first set stores the reader's reading, created at the clock's instant`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, READING, Rating(4))
+
+    // Then
+    val reading = readings.stored.single()
+    result shouldBe Kept(reading)
+    reading.readerId shouldBe LEA
+    reading.editionId shouldBe ROMANCE_DAWN
+    reading.state shouldBe READING
+    reading.rating shouldBe Rating(4)
+    reading.createdAt shouldBe Instant.parse("2026-09-30T08:00:00Z")
+  }
+
+  private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
+    bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
+}
+
+private val LEA = ReaderId.new()
+
+private val ROMANCE_DAWN = EditionId.new()
