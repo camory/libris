@@ -172,3 +172,13 @@ Format:
 - Left over: keeping, forgetting, sharing and listing readings (T193 to
   T197); `HouseholdReadingResponse` gains `from` in T195; the frontend's
   pin moves in T198.
+
+## 2026-11-29 — T193 a reader sets their reading — handoff
+- Done: steps 1 to 9 of the brief's test plan, one commit each. Start at step 10 (`SetReadingTest`).
+- `tests=` of `ApiContractTest` on `main`: 57. Step 1's reds: S1 at `chosen.value` (line 51), both S3 cases at `lea.hasSet` (line 80), each `IllegalStateException: Libris refused: Refusal(status=404, type=/problems/not-found, fields=[])`.
+- Guard step 4: finder's `WHERE` reduced to the edition (`AND CAST(:readerId AS uuid) IS NOT NULL` kept the parameter): red `Expected null but actual was Reading(...)`.
+- Guard step 7: `REFERENCES edition …` dropped from `V019`: red `Expected exception DataIntegrityViolationException but no exception was thrown`.
+- Guard step 8: `REFERENCES reader …` dropped from `V019`: the same red on the unknown-reader case.
+- Decided: `UPDATE_READING` sets `state` and `rating` alone, by id; the reader, edition and `created_at` never change.
+- Deviations: none. `ReadingsInMemory` already carries `update` since the port has it (step 5).
+- Red at handoff: only S1 and S3's two cases, the cited scenarios not yet reached (step 13).
