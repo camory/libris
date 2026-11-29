@@ -22,6 +22,7 @@ class ListReadings(
   operator fun invoke(readerId: ReaderId, state: ReadingState): List<HeldEdition> {
     val editionIds = readings
       .findByReaderAndState(readerId, state)
+      .sortedByDescending { it.stateSetAt }
       .map { it.editionId }
     val readersBookshelves = readersBookshelvesOf(bookshelves, readerId)
     val editionsById = editions.findByIds(editionIds).associateBy { it.id }

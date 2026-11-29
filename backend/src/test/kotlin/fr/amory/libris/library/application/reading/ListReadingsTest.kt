@@ -33,7 +33,9 @@ import java.time.Instant
 
 class ListReadingsTest {
   private val readings = ReadingsInMemory()
-  private val editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) }
+  private val editions = EditionsInMemory().also { repository ->
+    listOf(ROMANCE_DAWN, BAGGY, PIEGE).forEach { repository.insert(it) }
+  }
   private val seriesRepository = SeriesInMemory().also { it.findOrInsert(ONE_PIECE) }
   private val bookshelves = BookshelvesInMemory()
   private val copies = CopiesInMemory()
@@ -61,6 +63,22 @@ class ListReadingsTest {
     )
   }
 
+  @Test
+  fun `the readings of the state are listed the last state set first`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
+    listOf(ROMANCE_DAWN, BAGGY, PIEGE).forEach { copies.insert(copyOn(leasBookshelf, it.id)) }
+    readings.insert(Reading(ReadingId.new(), LEA, BAGGY.id, READING, null, SET_AT, SET_AT))
+    readings.insert(Reading(ReadingId.new(), LEA, PIEGE.id, READING, null, SET_AT, SET_AT.plusSeconds(60)))
+    readings.insert(Reading(ReadingId.new(), LEA, ROMANCE_DAWN.id, READING, null, SET_AT, SET_AT.plusSeconds(120)))
+
+    // When
+    val listed = listReadings(LEA, READING)
+
+    // Then
+    listed.map { it.edition } shouldBe listOf(ROMANCE_DAWN, PIEGE, BAGGY)
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -82,6 +100,18 @@ private val ROMANCE_DAWN = Edition(
   pageCount = null,
   summary = null,
   coverName = null,
+)
+
+private val BAGGY = ROMANCE_DAWN.copy(
+  id = EditionId.new(),
+  title = "Aux prises avec Baggy et ses hommes",
+  seriesVolume = SeriesVolume(ONE_PIECE.id, 2),
+)
+
+private val PIEGE = ROMANCE_DAWN.copy(
+  id = EditionId.new(),
+  title = "Piège",
+  seriesVolume = SeriesVolume(ONE_PIECE.id, 3),
 )
 
 private val LEA = ReaderId.new()
