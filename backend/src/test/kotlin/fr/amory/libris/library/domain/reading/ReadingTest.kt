@@ -9,8 +9,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-private val CREATED_AT = Instant.parse("2026-11-29T09:30:00Z")
-
 class ReadingTest {
   @Test
   fun `a reading of neither a state nor a rating cannot be built`() {
@@ -35,14 +33,18 @@ class ReadingTest {
   }
 
   @Test
-  fun `a reading set to another state and rating stays the same reading`() {
+  fun `a reading set to another state and rating stays the same reading, its state set at the instant given`() {
     // Given
     val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
 
     // When
-    val finished = reading.setTo(FINISHED, Rating(5))
+    val finished = reading.setTo(FINISHED, Rating(5), FINISHED_AT)
 
     // Then
-    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5))
+    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5), stateSetAt = FINISHED_AT)
   }
 }
+
+private val CREATED_AT = Instant.parse("2026-11-29T09:30:00Z")
+
+private val FINISHED_AT = Instant.parse("2026-12-02T21:15:00Z")
