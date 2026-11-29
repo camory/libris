@@ -72,6 +72,11 @@ import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
+import fr.amory.libris.library.application.reading.ListReadings
+import fr.amory.libris.library.application.reading.SetReading
+import fr.amory.libris.library.application.reading.SetReadingResult
+import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
+import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -79,6 +84,8 @@ import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.CopyId
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
@@ -120,8 +127,10 @@ class ApiContractTest @Autowired constructor(
   private val listSeriesNames: ListSeriesNames,
   private val listAuthorNames: ListAuthorNames,
   private val removeCopy: RemoveCopy,
-  private val saveEdition: SaveEdition) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.19.0/openapi.yaml")
+  private val saveEdition: SaveEdition,
+  private val setReading: SetReading,
+  private val listReadings: ListReadings) {
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.20.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -141,6 +150,8 @@ class ApiContractTest @Autowired constructor(
     authorNamesAnswer()
     removingACopyAnswers()
     savingABookAnswers()
+    settingAReadingAnswers()
+    listingReadingsAnswers()
   }
 
   private fun contracteerIsWelcomed() {
@@ -250,6 +261,18 @@ class ApiContractTest @Autowired constructor(
     given(saveEdition(CONTRACTEER.id, ONE_PIECE_2, EDIT_ONE_PIECE_2))
       .willReturn(SaveEditionResult.Saved(ASTERIX_1_HELD))
     given(saveEdition(CONTRACTEER.id, UNKNOWN_BOOK, EDIT_ONE_PIECE_2)).willReturn(SaveEditionResult.NoSuchEdition)
+  }
+
+  private fun settingAReadingAnswers() {
+    given(setReading(CONTRACTEER.id, ONE_PIECE_2, READING, FOUR_STARS)).willReturn(Kept(READING, FOUR_STARS))
+    given(setReading(CONTRACTEER.id, ONE_PIECE_2, null, null)).willReturn(Forgotten)
+    given(setReading(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE, READING, FOUR_STARS))
+      .willReturn(SetReadingResult.NoSuchEdition)
+  }
+
+  private fun listingReadingsAnswers() {
+    given(listReadings(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value), any() ?: READING))
+      .willReturn(listOf(ASTERIX_1_HELD))
   }
 
   private fun noCopy(answer: EditionLookupResult) =
@@ -420,6 +443,8 @@ private val EDIT_ONE_PIECE_2 = EditionDetails(
 )
 
 private val UNKNOWN_BOOK = EditionId(UUID.fromString("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"))
+
+private val FOUR_STARS = Rating(4)
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))

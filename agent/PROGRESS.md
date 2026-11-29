@@ -153,3 +153,22 @@ Format:
 - Left over: the backlog is empty; *Promoted* in `agent/PROPOSED.md` is
   empty, its other entries wait for the next Done walk; the next feature
   needs its spec, written with Tophe.
+
+## 2026-11-29 — T192 readings on v0.20.0, the thinnest answer — done
+- Did: the backend pins `v0.20.0`; the ouvrage answers `myReading: null`
+  and `readings: []`; `ReadingController` serves the set through
+  `SetReading` (no such ouvrage) and the list through `ListReadings` (none).
+- Decided: `ReadingResponse` sits in its own `web/reading/ReadingResponse.kt`,
+  since step 13 needed the type before the controller existed.
+- Decided: `Rating`'s bound is a private companion `STARS = 1..5`, read by
+  `init` and `of`, as `CoverName` keeps its `PATTERN`.
+- Decided: the list's stub matches the state with `any() ?: READING`, the
+  value-class form of `backend.md` needing a non-null fallback.
+- Decided: the work ran over two runs, handed off after step 14; the
+  second did step 15 alone.
+- Deviations from the brief: none in approach. Step 1's red came at the
+  call `lea.sets`, not at `answer.refusal`, as `backend.md` says of a path
+  no controller maps; the scenario file is untouched beyond the two lines.
+- Left over: keeping, forgetting, sharing and listing readings (T193 to
+  T197); `HouseholdReadingResponse` gains `from` in T195; the frontend's
+  pin moves in T198.
