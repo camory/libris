@@ -1,0 +1,11 @@
+package fr.amory.libris.library.domain.reading
+
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+class RatingTest {
+  @Test
+  fun `five stars are a rating`() {
+    Rating.of(5) shouldBe Rating(5)
+  }
+}
