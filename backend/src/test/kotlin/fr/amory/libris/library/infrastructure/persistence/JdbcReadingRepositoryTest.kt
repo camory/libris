@@ -51,6 +51,21 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
   }
 
+  @Test
+  fun `another reader finds no reading of an edition Léa has a reading of`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+
+    // When
+    val found = readings.findByReaderAndEdition(sam.id, edition.id)
+
+    // Then
+    found shouldBe null
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
