@@ -183,7 +183,7 @@ of the reader's catalogue: one already there, or the one just added. The
 card of an ISBN with no such copy carries none of them. Proof: frontend
 scenario test over the fakes, three cases: the card of an ouvrage already
 there showing its reading and the household's, a state set after an add,
-the card with no copy carrying none.
+the card with no copy carrying none, which runs before the reading does.
 
 **S9 Libris unavailable** · frontend
 
@@ -286,7 +286,9 @@ Reading:
 
 The catalogue's `Book` stays as it is: its pages carry no reading. The
 lookup and the add are unchanged: the card of an ISBN asks
-`GET /api/v1/books/{id}` for the reading of the ouvrage it shows.
+`GET /api/v1/books/{id}` for the reading of the ouvrage it shows. The add
+answers a copy with no id of its ouvrage: after an add, the card looks its
+ISBN up again and reads the id there.
 The edit, `PUT /api/v1/books/{id}`, still answers a `Book`: the ouvrage's
 page keeps the readings it shows across an edit.
 

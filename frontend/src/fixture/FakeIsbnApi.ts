@@ -1,16 +1,22 @@
 import type { IsbnAnswer, IsbnApi } from "../application/IsbnApi";
 
+type LookupAnswer = IsbnAnswer | Promise<IsbnAnswer> | Error;
+
 export class FakeIsbnApi implements IsbnApi {
   readonly asked: string[] = [];
+  private readonly answers: LookupAnswer[];
 
-  constructor(
-    private readonly answer: IsbnAnswer | Promise<IsbnAnswer> | Error,
-  ) {}
+  constructor(answer: LookupAnswer | LookupAnswer[]) {
+    this.answers = Array.isArray(answer) ? [...answer] : [answer];
+  }
 
   lookUp(isbn13: string): Promise<IsbnAnswer> {
     this.asked.push(isbn13);
-    return this.answer instanceof Error
-      ? Promise.reject(this.answer)
-      : Promise.resolve(this.answer);
+    const answer =
+      this.answers.length > 1 ? this.answers.shift() : this.answers.at(0);
+    if (answer === undefined) return Promise.reject(Error("No answer left"));
+    return answer instanceof Error
+      ? Promise.reject(answer)
+      : Promise.resolve(answer);
   }
 }

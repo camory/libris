@@ -507,6 +507,22 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `CatalogueApi` by hand, so `find` reached it when the port gained it
   (T113). `npx vue-tsc --build` from `frontend/` lists them in seconds,
   before the gate.
+- The readings are `ReadingsApi` (`application/ReadingsApi.ts`,
+  `readingsApiKey`): `of(bookId)` answers `{ mine, household }`,
+  `set(bookId, reading)` answers `{ outcome: "set", reading }`, `reading`
+  `null` once forgotten, or a problem, `list(state)` the books *En cours*
+  or *À lire*; `Reading` and `HouseholdReading` are in `domain/Reading.ts`.
+  It has no client and no place in `LibrisPorts`: `ReadingScenarios`'
+  `open()` provides it with `app.provide`. `FakeReadingsApi(catalogue)`
+  keeps what is set: `readerHasSet(reading, book)` and
+  `householdHasSet(readings, book)` are its Givens, a `set` changes what
+  `of` and `list` answer, `list` answers the catalogue's books with that
+  state, the last state set first, a rating alone moving none, `asked`
+  holds each `{ bookId, reading }`, and from `doesNotAnswer()` on its three
+  methods reject.
+- `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
+  in order, whose last answer then repeats: the lookup before an add, then
+  after it.
 - A fake built with `Promise.reject(...)` in a Given is an unhandled
   rejection by the time the When awaits it: the test passes, and Vitest
   reports an *Unhandled Rejection* that fails the run (measured 2026-09-25).

@@ -66,6 +66,10 @@
   the client switches on", while since T060 both clients read the HTTP
   status and fall back on `type`; reword it at the next contract release
   (found on T060, 2026-10-06).
+- Contract and backend: the add's `201` answers a `Copy` with no id of its
+  edition, so the card of an ISBN looks the ISBN up again after an add to
+  set a reading; an edition id in the answer means reviewing the backend's
+  model of an add too (found writing reading's S8 with Tophe, 2026-11-29).
 - Loop: `sandbox_down` runs `compose down`, which leaves the one-off `run`
   container, so an interrupted loop leaves the agent running and spending.
   Remove the run containers too (`docker compose rm -sf agent`, to verify),

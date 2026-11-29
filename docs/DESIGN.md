@@ -259,7 +259,8 @@ outlined in `muted`. The star of the shown rating is `aria-pressed`, and a
 tap on it clears the rating. A tap is saved and sent as a chip is, a
 spinner in the star's place. A rating only read, another reader's, is the
 five stars at 16, 2 apart, after the words of its line, one image named as
-the star of its rating.
+the star of its rating. The other readers' lines are the items of one list,
+with no label, named *Lectures de la maison*.
 
 **Primary button.** One per thing it serves, the field or the card, and
 never two side by side. It is the next step of the screen's flow: *Chercher*
