@@ -29,9 +29,11 @@ import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
+import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -50,7 +52,9 @@ class FindCatalogueEditionTest {
     listOf(ASTERIX, ONE_PIECE).forEach { repository.findOrInsert(it) }
   }
   private val readings = ReadingsInMemory()
-  private val findCatalogueEdition = FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings)
+  private val readers = ReadersInMemory()
+  private val findCatalogueEdition =
+    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers)
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -70,6 +74,7 @@ class FindCatalogueEditionTest {
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
       readersReading = null,
+      householdReadings = emptyList(),
     )
   }
 
@@ -86,6 +91,25 @@ class FindCatalogueEditionTest {
 
     // Then
     result.shouldBeInstanceOf<Found>().readersReading shouldBe reading
+  }
+
+  @Test
+  fun `another reader's reading of an edition of the reader's catalogue is answered as the household's`() {
+    // Given
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+    readings.insert(
+      Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, Rating(4), MutableClock().instant()),
+    )
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+      HouseholdReading(tom.id, "Tom", READING, Rating(4)),
+    )
   }
 
   @Test
