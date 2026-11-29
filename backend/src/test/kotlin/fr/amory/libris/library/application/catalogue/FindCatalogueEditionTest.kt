@@ -133,6 +133,23 @@ class FindCatalogueEditionTest {
   }
 
   @Test
+  fun `another reader's reading shows when no copy sits on a bookshelf they belong to`() {
+    // Given
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, MutableClock().instant()))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+      HouseholdReading(tom.id, "Tom", READING, null),
+    )
+  }
+
+  @Test
   fun `a copy on a bookshelf the reader does not belong to is left out`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
