@@ -10,12 +10,13 @@ data class ReadingRequest(
   val state: String?,
   val rating: Int?) {
   fun validate(): ReadingValidation {
+    val readingState = state?.let { text -> ReadingState.entries.find { it.name == text } }
     val readingRating = rating?.let { Rating.of(it) }
-    return if (rating != null && readingRating == null) {
-      Refused(listOf(ValidationErrorResponse("rating", "not-a-rating")))
-    } else {
-      Accepted(state?.let { ReadingState.valueOf(it) }, readingRating)
+    val errors = buildList {
+      if (state != null && readingState == null) add(ValidationErrorResponse("state", "not-a-state"))
+      if (rating != null && readingRating == null) add(ValidationErrorResponse("rating", "not-a-rating"))
     }
+    return if (errors.isEmpty()) Accepted(readingState, readingRating) else Refused(errors)
   }
 }
 

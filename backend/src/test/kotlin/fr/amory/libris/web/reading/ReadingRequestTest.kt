@@ -19,4 +19,10 @@ class ReadingRequestTest {
     ReadingRequest(state = "READING", rating = 6).validate() shouldBe
       Refused(listOf(ValidationErrorResponse("rating", "not-a-rating")))
   }
+
+  @Test
+  fun `a state Libris does not know is refused`() {
+    ReadingRequest(state = "DEVOURED", rating = 4).validate() shouldBe
+      Refused(listOf(ValidationErrorResponse("state", "not-a-state")))
+  }
 }
