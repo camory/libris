@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.reading
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
@@ -69,6 +70,35 @@ class SetReadingTest {
   }
 
   @Test
+  fun `a set of neither a state nor a rating, with no reading stored, answers forgotten and stores nothing`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe Forgotten
+    readings.stored shouldBe emptyList()
+  }
+
+  @Test
+  fun `a set of neither a state nor a rating forgets the reader's reading`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    setReading(LEA, ROMANCE_DAWN, READING, Rating(3))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe Forgotten
+    readings.stored shouldBe emptyList()
+  }
+
+  @Test
   fun `an edition only on a bookshelf the reader does not belong to stores nothing`() {
     // Given
     val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
@@ -80,6 +110,19 @@ class SetReadingTest {
     // Then
     result shouldBe NoSuchEdition
     readings.stored shouldBe emptyList()
+  }
+
+  @Test
+  fun `a set of neither on an edition only on a bookshelf the reader does not belong to answers no such edition`() {
+    // Given
+    val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe NoSuchEdition
   }
 
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =

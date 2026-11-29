@@ -35,6 +35,12 @@ private const val FIND_READING_BY_READER_AND_EDITION =
       AND reading.edition_id = :editionId
     """
 
+private const val DELETE_READING =
+  """
+    DELETE FROM reading
+    WHERE reading.id = :id
+    """
+
 @Repository
 class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingRepository {
   override fun insert(reading: Reading) {
@@ -66,6 +72,13 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       .query { rs, _ -> readingOf(rs) }
       .optional()
       .orElse(null)
+
+  override fun delete(id: ReadingId) {
+    jdbcClient
+      .sql(DELETE_READING)
+      .param("id", id.value)
+      .update()
+  }
 
   private fun readingOf(rs: ResultSet): Reading =
     Reading(

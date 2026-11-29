@@ -9,4 +9,6 @@ interface ReadingRepository {
   fun update(reading: Reading)
 
   fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Reading?
+
+  fun delete(id: ReadingId)
 }

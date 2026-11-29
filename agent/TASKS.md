@@ -59,7 +59,7 @@ D02, D12).
       not found (S4). A refused reading leaves the one stored as it was.
       Realises S1, S3; un-skips their backend tests, S3's two cases.
 
-- [ ] T194 Backend: a reader clears their reading.
+- [x] T194 Backend: a reader clears their reading.
       A set holding no state and no rating forgets the reader's reading
       and answers `204`: the ouvrage is then answered with no reading of
       theirs, and a reading with neither is never stored (PRD §3, D12).

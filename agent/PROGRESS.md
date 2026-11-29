@@ -192,3 +192,20 @@ Format:
   answer, the case reading the store before the result; same cause.
 - Left over: forgetting a reading and a set of neither (T194), the
   household's readings (T195), the list (T196, T197).
+
+## 2026-11-29 — T194 a reader clears their reading — done
+- Did: a set of neither a state nor a rating forgets the reader's reading
+  and answers `Forgotten` (`204`); `Reading` refuses to exist without one
+  of the two, asked first through `Reading.holdsAny(state, rating)`.
+- Decided: `SetReading` reads as one `when` over the catalogue check, the
+  question, and two private steps `forget` and `keep`, which keeps detekt's
+  `ReturnCount` quiet; `Reading`'s `init` reads `holdsAny`.
+- Decided: `forget` deletes through the finder's reading by its id, so a
+  set of neither with nothing stored issues no delete.
+- Deviations from the brief: step 3's green is the whole rule, since
+  detekt refuses `= true` (`UnusedParameter`, `FunctionOnlyReturningConstant`);
+  steps 4 and 5 became guards, each with its mutation run and reverted.
+- Deviations from the brief: the subject of the step 9 commit runs to 77
+  characters; left as committed, since history is not rewritten.
+- Left over: the household's readings (T195), the lists (T196, T197), the
+  frontend's clearing (T200).
