@@ -44,6 +44,15 @@ private const val FIND_READINGS_BY_EDITION =
     WHERE reading.edition_id = :editionId
     """
 
+private const val FIND_READINGS_BY_READER_AND_STATE =
+  """
+    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at,
+      reading.state_set_at
+    FROM reading
+    WHERE reading.reader_id = :readerId
+      AND reading.state = :state
+    """
+
 private const val DELETE_READING =
   """
     DELETE FROM reading
@@ -88,6 +97,14 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
     jdbcClient
       .sql(FIND_READINGS_BY_EDITION)
       .param("editionId", editionId.value)
+      .query { rs, _ -> readingOf(rs) }
+      .list()
+
+  override fun findByReaderAndState(readerId: ReaderId, state: ReadingState): List<Reading> =
+    jdbcClient
+      .sql(FIND_READINGS_BY_READER_AND_STATE)
+      .param("readerId", readerId.value)
+      .param("state", state.name)
       .query { rs, _ -> readingOf(rs) }
       .list()
 

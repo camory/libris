@@ -14,6 +14,7 @@ import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.reading.ReadingState.TO_READ
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -154,6 +155,25 @@ class JdbcReadingRepositoryTest @Autowired constructor(
 
     // Then
     found shouldContainExactlyInAnyOrder listOf(leas, sams)
+  }
+
+  @Test
+  fun `the reader's readings of a state are found, not another reader's nor another state's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val romanceDawn = romanceDawn()
+    val asterix = asterixLeGaulois()
+    val leas = Reading(ReadingId.new(), lea.id, romanceDawn.id, READING, null, CREATED_AT, CREATED_AT)
+    readings.insert(leas)
+    readings.insert(Reading(ReadingId.new(), lea.id, asterix.id, TO_READ, null, CREATED_AT, CREATED_AT))
+    readings.insert(Reading(ReadingId.new(), sam.id, romanceDawn.id, READING, null, CREATED_AT, CREATED_AT))
+
+    // When
+    val found = readings.findByReaderAndState(lea.id, READING)
+
+    // Then
+    found shouldBe listOf(leas)
   }
 
   @Test
