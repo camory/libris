@@ -12,6 +12,11 @@ data class Reading(
   val rating: Rating?,
   val createdAt: Instant) {
   init {
-    require(state != null || rating != null) { "a reading holds a state or a rating" }
+    require(holdsAny(state, rating)) { "a reading holds a state or a rating" }
+  }
+
+  companion object {
+    fun holdsAny(state: ReadingState?, rating: Rating?): Boolean =
+      state != null || rating != null
   }
 }
