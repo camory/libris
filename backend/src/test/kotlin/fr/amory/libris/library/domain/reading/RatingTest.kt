@@ -11,6 +11,11 @@ class RatingTest {
   }
 
   @Test
+  fun `one star is a rating`() {
+    Rating.of(1) shouldBe Rating(1)
+  }
+
+  @Test
   fun `six stars are no rating`() {
     Rating.of(6) shouldBe null
   }
