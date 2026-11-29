@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.reading
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
@@ -66,6 +67,20 @@ class SetReadingTest {
     val changed = Reading(first.id, LEA, ROMANCE_DAWN, FINISHED, Rating(5), Instant.parse("2026-09-30T08:00:00Z"))
     result shouldBe Kept(changed)
     readings.stored shouldBe listOf(changed)
+  }
+
+  @Test
+  fun `a set of neither a state nor a rating, with no reading stored, answers forgotten and stores nothing`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe Forgotten
+    readings.stored shouldBe emptyList()
   }
 
   @Test

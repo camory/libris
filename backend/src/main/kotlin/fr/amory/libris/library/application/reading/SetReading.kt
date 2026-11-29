@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.reading
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.application.catalogue.readersCopiesOf
+import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
@@ -25,8 +26,14 @@ class SetReading(
     readerId: ReaderId,
     editionId: EditionId,
     state: ReadingState?,
-    rating: Rating?): SetReadingResult {
-    if (readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty()) return NoSuchEdition
+    rating: Rating?): SetReadingResult =
+    when {
+      readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty() -> NoSuchEdition
+      !Reading.holdsAny(state, rating)                                    -> Forgotten
+      else                                                                -> keep(readerId, editionId, state, rating)
+    }
+
+  private fun keep(readerId: ReaderId, editionId: EditionId, state: ReadingState?, rating: Rating?): Kept {
     val reading = readings
       .findByReaderAndEdition(readerId, editionId)
       ?.copy(state = state, rating = rating)
