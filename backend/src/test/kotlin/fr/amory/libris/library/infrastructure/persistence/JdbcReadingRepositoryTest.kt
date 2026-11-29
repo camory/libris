@@ -87,6 +87,25 @@ class JdbcReadingRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `a reading deleted is found no more, another reader's reading of its edition stays`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leas = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+    val sams = Reading(ReadingId.new(), sam.id, edition.id, FINISHED, Rating(5), CREATED_AT)
+    readings.insert(leas)
+    readings.insert(sams)
+
+    // When
+    readings.delete(leas.id)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe null
+    readings.findByReaderAndEdition(sam.id, edition.id) shouldBe sams
+  }
+
+  @Test
   fun `a second reading of one reader and edition is refused`() {
     // Given
     val lea = readerOf("lea", "Léa")

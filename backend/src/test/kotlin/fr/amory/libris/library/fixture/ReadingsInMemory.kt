@@ -3,6 +3,7 @@ package fr.amory.libris.library.fixture
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingRepository
 
 class ReadingsInMemory : ReadingRepository {
@@ -20,4 +21,8 @@ class ReadingsInMemory : ReadingRepository {
 
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Reading? =
     readings.find { it.readerId == readerId && it.editionId == editionId }
+
+  override fun delete(id: ReadingId) {
+    readings.removeIf { it.id == id }
+  }
 }
