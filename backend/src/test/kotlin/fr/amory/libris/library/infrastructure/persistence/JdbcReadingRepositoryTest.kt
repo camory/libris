@@ -99,6 +99,18 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     shouldThrow<DataIntegrityViolationException> { readings.insert(second) }
   }
 
+  @Test
+  fun `a reading of an edition Libris does not hold is refused`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+
+    // When
+    val reading = Reading(ReadingId.new(), lea.id, EditionId.new(), READING, null, CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
