@@ -25,5 +25,6 @@ class ListReadings(
       .sortedByDescending { it.stateSetAt }
       .map { it.editionId }
     return heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), editionIds)
+      .filter { it.copies.isNotEmpty() }
   }
 }
