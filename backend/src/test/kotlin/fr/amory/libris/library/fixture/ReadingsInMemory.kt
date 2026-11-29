@@ -5,6 +5,7 @@ import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingRepository
+import fr.amory.libris.library.domain.reading.ReadingState
 
 class ReadingsInMemory : ReadingRepository {
   private val readings = mutableListOf<Reading>()
@@ -24,6 +25,9 @@ class ReadingsInMemory : ReadingRepository {
 
   override fun findByEditionId(editionId: EditionId): List<Reading> =
     readings.filter { it.editionId == editionId }
+
+  override fun findByReaderAndState(readerId: ReaderId, state: ReadingState): List<Reading> =
+    readings.filter { it.readerId == readerId && it.state == state }
 
   override fun delete(id: ReadingId) {
     readings.removeIf { it.id == id }

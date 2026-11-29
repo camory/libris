@@ -463,6 +463,7 @@ private val CONTRACTEERS_READING = Reading(
   READING,
   FOUR_STARS,
   Instant.parse("2026-11-29T09:30:00Z"),
+  Instant.parse("2026-11-29T09:30:00Z"),
 )
 
 private fun bookshelfId(id: String) =

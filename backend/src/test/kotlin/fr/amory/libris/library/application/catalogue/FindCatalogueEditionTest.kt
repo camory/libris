@@ -54,6 +54,7 @@ class FindCatalogueEditionTest {
   }
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
+  private val now = MutableClock().instant()
   private val findCatalogueEdition =
     FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers)
 
@@ -84,7 +85,7 @@ class FindCatalogueEditionTest {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    val reading = Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, READING, Rating(4), MutableClock().instant())
+    val reading = Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, READING, Rating(4), now, now)
     readings.insert(reading)
 
     // When
@@ -100,9 +101,7 @@ class FindCatalogueEditionTest {
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(
-      Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, Rating(4), MutableClock().instant()),
-    )
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, Rating(4), now, now))
 
     // When
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
@@ -120,8 +119,8 @@ class FindCatalogueEditionTest {
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, FINISHED, null, MutableClock().instant()))
-    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, MutableClock().instant()))
+    readings.insert(Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, FINISHED, null, now, now))
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, now, now))
 
     // When
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
@@ -138,7 +137,7 @@ class FindCatalogueEditionTest {
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, MutableClock().instant()))
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, now, now))
 
     // When
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)

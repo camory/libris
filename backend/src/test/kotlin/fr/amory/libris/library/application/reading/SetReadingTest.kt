@@ -52,7 +52,20 @@ class SetReadingTest {
   }
 
   @Test
-  fun `a later set changes the reading, keeping its id and creation instant`() {
+  fun `a first set stores the reading with its state set at the clock's instant`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    setReading(LEA, ROMANCE_DAWN, READING, null)
+
+    // Then
+    readings.stored.single().stateSetAt shouldBe Instant.parse("2026-09-30T08:00:00Z")
+  }
+
+  @Test
+  fun `a later set changes the reading, keeping its id and creation instant, its state set at the clock's instant`() {
     // Given
     val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
     copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
@@ -64,7 +77,9 @@ class SetReadingTest {
     val result = setReading(LEA, ROMANCE_DAWN, FINISHED, Rating(5))
 
     // Then
-    val changed = Reading(first.id, LEA, ROMANCE_DAWN, FINISHED, Rating(5), Instant.parse("2026-09-30T08:00:00Z"))
+    val createdAt = Instant.parse("2026-09-30T08:00:00Z")
+    val stateSetAt = Instant.parse("2026-10-02T08:00:00Z")
+    val changed = Reading(first.id, LEA, ROMANCE_DAWN, FINISHED, Rating(5), createdAt, stateSetAt)
     result shouldBe Kept(changed)
     readings.stored shouldBe listOf(changed)
   }

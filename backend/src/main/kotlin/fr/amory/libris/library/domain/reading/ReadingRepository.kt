@@ -12,5 +12,7 @@ interface ReadingRepository {
 
   fun findByEditionId(editionId: EditionId): List<Reading>
 
+  fun findByReaderAndState(readerId: ReaderId, state: ReadingState): List<Reading>
+
   fun delete(id: ReadingId)
 }

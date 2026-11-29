@@ -75,7 +75,7 @@ D02, D12).
       across the readings and the readers, each through its own
       repository (D12). Realises S5; un-skips its backend test.
 
-- [ ] T196 Backend: the reader's current readings.
+- [x] T196 Backend: the reader's current readings.
       The reader's list of a state answers the ouvrages whose reading has
       that state, each as the catalogue's `Book`, the last state set
       first, whole, with no limit (D11); only a change of state moves an

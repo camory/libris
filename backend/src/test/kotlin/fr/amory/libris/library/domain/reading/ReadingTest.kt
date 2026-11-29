@@ -9,13 +9,11 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-private val CREATED_AT = Instant.parse("2026-11-29T09:30:00Z")
-
 class ReadingTest {
   @Test
   fun `a reading of neither a state nor a rating cannot be built`() {
     shouldThrow<IllegalArgumentException> {
-      Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), null, null, CREATED_AT)
+      Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), null, null, CREATED_AT, CREATED_AT)
     }
   }
 
@@ -35,14 +33,30 @@ class ReadingTest {
   }
 
   @Test
-  fun `a reading set to another state and rating stays the same reading`() {
+  fun `a reading set to another state and rating stays the same reading, its state set at the instant given`() {
     // Given
-    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
 
     // When
-    val finished = reading.setTo(FINISHED, Rating(5))
+    val finished = reading.setTo(FINISHED, Rating(5), LATER)
 
     // Then
-    finished shouldBe Reading(reading.id, reading.readerId, reading.editionId, FINISHED, Rating(5), reading.createdAt)
+    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5), stateSetAt = LATER)
+  }
+
+  @Test
+  fun `a reading set to the same state with another rating keeps the instant its state was set`() {
+    // Given
+    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
+
+    // When
+    val rated = reading.setTo(READING, Rating(4), LATER)
+
+    // Then
+    rated shouldBe reading.copy(rating = Rating(4))
   }
 }
+
+private val CREATED_AT = Instant.parse("2026-11-29T09:30:00Z")
+
+private val LATER = Instant.parse("2026-12-02T21:15:00Z")

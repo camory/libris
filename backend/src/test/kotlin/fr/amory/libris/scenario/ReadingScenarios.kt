@@ -163,7 +163,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readings("READING") shouldBe listOf(lea.bookOf(ONE_PIECE_1.isbn13))
   }
 
-  @Disabled("reading")
   @Test
   fun `S7 The reader's current readings`() {
     // Given

@@ -230,3 +230,26 @@ Format:
 - Deviations from the brief: none.
 - Left over: the lists (T196, T197); sorting the household's lines by
   name is the screen's (T201).
+
+## 2026-11-29 — T196 the reader's current readings — done
+- Did: a reading keeps `stateSetAt`, moved by `Reading.setTo` on a change
+  of state; `GET /api/v1/me/readings?state=` answers the reader's readings
+  of that state as `Book`s, the last state set first (S7 green).
+- Decided: `heldEditionsOf` in `HeldEditionReads.kt` builds the
+  `HeldEdition`s of both `BrowseCatalogue` and `ListReadings`, from the
+  reader's bookshelves map, so five parameters, under `LongParameterList`;
+  `BrowseCatalogue` keeps its filter as `.filter { it.copies.isNotEmpty() }`,
+  `ListReadings` has none, which is T197's red.
+- Decided: `SetReading`'s first set reads the clock once, in a private
+  `firstReading`, so creation and state set share one instant.
+- Decided: `FindCatalogueEditionTest` mends its readings with a property
+  `now` passed twice; `ReadingTest`'s fixtures moved below the class, with
+  `LATER` added.
+- Decided: step 2 is a new JDBC case beside the existing insert case,
+  which keeps its creation instant for both.
+- Deviations from the brief: two commit subjects run past 72 characters
+  (steps 3 and 6, 74 and 75); not amended, history is not rewritten.
+- Deviations from the brief: the run handed off after step 10 and the
+  next one did step 11; step 10 needed no commit.
+- Left over: leaving out the ouvrages with no copy of the reader's (T197);
+  the home page's lists (T204).
