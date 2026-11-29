@@ -8,6 +8,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEdition
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.catalogue.HeldEdition
+import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
@@ -54,7 +55,7 @@ class CatalogueController(
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
-      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result.held, result.readersReading))
+      is Found      -> foundResponseOf(result)
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -67,6 +68,11 @@ class CatalogueController(
       is Refused  -> validationProblem(validation.errors).asResponse()
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
+
+  private fun foundResponseOf(found: Found): ResponseEntity<Any> =
+    ResponseEntity
+      .status(OK)
+      .body(BookWithReadingsResponse.from(found.held, found.readersReading, found.householdReadings))
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
@@ -146,7 +152,10 @@ data class BookWithReadingsResponse(
   val myReading: ReadingResponse?,
   val readings: List<HouseholdReadingResponse>) {
   companion object {
-    fun from(held: HeldEdition, readersReading: Reading?): BookWithReadingsResponse =
+    fun from(
+      held: HeldEdition,
+      readersReading: Reading?,
+      householdReadings: List<HouseholdReading>): BookWithReadingsResponse =
       BookWithReadingsResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
@@ -164,7 +173,7 @@ data class BookWithReadingsResponse(
         coverUrl = held.edition.coverName?.let { coverPathOf(it) },
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
-        readings = emptyList(),
+        readings = householdReadings.map { HouseholdReadingResponse.from(it) },
       )
   }
 }
@@ -172,4 +181,13 @@ data class BookWithReadingsResponse(
 data class HouseholdReadingResponse(
   val reader: ReaderResponse,
   val state: ReadingState?,
-  val rating: Int?)
+  val rating: Int?) {
+  companion object {
+    fun from(householdReading: HouseholdReading): HouseholdReadingResponse =
+      HouseholdReadingResponse(
+        reader = ReaderResponse(householdReading.readerId.value.toString(), householdReading.displayName),
+        state = householdReading.state,
+        rating = householdReading.rating?.value,
+      )
+  }
+}
