@@ -230,3 +230,11 @@ Format:
 - Deviations from the brief: none.
 - Left over: the lists (T196, T197); sorting the household's lines by
   name is the screen's (T201).
+
+## 2026-11-29 — T196 the reader's current readings — handoff
+- Done: steps 1 to 10 of the test plan, one commit each (step 10 needed no change: S7 green in the fast loop), plus `refactor(backend): T196 one building of held editions for two reads`, which moves the `HeldEdition` building of `BrowseCatalogue` and `ListReadings` to `heldEditionsOf` in `HeldEditionReads.kt` (it takes the reader's bookshelves map, so five parameters, under `LongParameterList`); `BrowseCatalogue` keeps its filter as `.filter { it.copies.isNotEmpty() }`, `ListReadings` has none (T197).
+- Start with: step 11, the gate plainly, `tests=` of `ApiContractTest` (57 on `main`, before step 1), tick, diary entry, PR.
+- Decided: `FindCatalogueEditionTest` mends its readings with a class property `now = MutableClock().instant()` passed twice, which keeps the lines under 120; `ReadingTest`'s fixtures moved below the class with `LATER` added; `SetReading`'s first set reads the clock once, in a private `firstReading`.
+- Guard, step 6: the first set passing `java.time.Instant.EPOCH` as `stateSetAt` red `a first set stores the reading with its state set at the clock's instant` with `expected:<2026-09-30T08:00:00Z> but was:<1970-01-01T00:00:00Z>`; reverted.
+- Step 1's red: `expected:<[Book(… L'attaque au clair de lune …), Book(… Romance dawn …), Book(… Aux prises avec Baggy et ses hommes …)]> but was:<[]>` at `ReadingScenarios.kt:192`. Step 8's red: `but was:<[]>`, after the constructor took the five ports. Step 9's red: `Element differ at index: [0, 2]`.
+- Two commit subjects run past 72 (74, 75: steps 3 and 6); not amended, history is not rewritten. Say so in the PR body.
