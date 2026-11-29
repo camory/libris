@@ -3,8 +3,8 @@ package fr.amory.libris.library.application.reading
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import fr.amory.libris.library.application.catalogue.HeldEdition
+import fr.amory.libris.library.application.catalogue.heldEditionsOf
 import fr.amory.libris.library.application.catalogue.readersBookshelvesOf
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -24,24 +24,6 @@ class ListReadings(
       .findByReaderAndState(readerId, state)
       .sortedByDescending { it.stateSetAt }
       .map { it.editionId }
-    val readersBookshelves = readersBookshelvesOf(bookshelves, readerId)
-    val editionsById = editions.findByIds(editionIds).associateBy { it.id }
-    val seriesById = seriesRepository
-      .findByIds(editionsById.values.mapNotNull { it.seriesVolume?.seriesId }.distinct())
-      .associateBy { it.id }
-    val copiesByEdition = copies
-      .findByEditionIds(editionIds)
-      .filter { it.bookshelfId in readersBookshelves }
-      .groupBy { it.editionId }
-    return editionIds.map { editionId ->
-      val edition = editionsById.getValue(editionId)
-      HeldEdition(
-        edition,
-        edition.seriesVolume?.let { volume -> seriesById[volume.seriesId]?.let(volume::entryIn) },
-        copiesByEdition
-          .getOrDefault(editionId, emptyList())
-          .map { CopyOnBookshelf(it.id, readersBookshelves.getValue(it.bookshelfId)) },
-      )
-    }
+    return heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), editionIds)
   }
 }
