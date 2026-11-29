@@ -303,4 +303,18 @@ Then tap *Lu* again and the fourth star: the card shows no reading.
 
 ## Tasks
 
-Filled by the planner.
+- T192 — S4, the backend on `v0.20.0` — backend
+- T193 — S1, S3 — backend
+- T194 — S2 — backend
+- T195 — S5 — backend
+- T196 — S7 — backend
+- T197 — S6 — backend
+- T198 — S1 the state, the frontend on `v0.20.0` — frontend
+- T199 — S1 the stars — frontend
+- T200 — S2 — frontend
+- T201 — S5 — frontend
+- T202 — S9 a state and the stars — frontend
+- T203 — S8 — frontend
+- T204 — S7 but *Voir tout* — frontend
+- T205 — S7 *Voir tout* — frontend
+- T206 — S9 the home page — frontend
