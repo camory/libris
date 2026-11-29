@@ -83,7 +83,7 @@ D02, D12).
       from the `Clock`, set by the use case (D11). Proven on a fixed
       clock. Realises S7; un-skips its backend test.
 
-- [ ] T197 Backend: a reading kept out of the catalogue.
+- [x] T197 Backend: a reading kept out of the catalogue.
       An ouvrage none of whose copies sits on a bookshelf the reader
       belongs to leaves their lists, while their reading of it stays:
       removing its last copy deletes no reading, and once a copy of it is

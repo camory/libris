@@ -253,3 +253,19 @@ Format:
   next one did step 11; step 10 needed no commit.
 - Left over: leaving out the ouvrages with no copy of the reader's (T197);
   the home page's lists (T204).
+
+## 2026-11-29 — T197 a reading kept out of the catalogue — done
+- Did: the reader's lists of readings leave out an ouvrage none of whose
+  copies sits on a bookshelf they belong to; the reading stays stored and
+  answers again once a copy is back (S6 green, every reading scenario runs).
+- Decided: the filter moved into `heldEditionsOf` in a refactor commit,
+  since both its callers, `BrowseCatalogue` and `ListReadings`, filtered
+  alike; it stays `internal`.
+- Decided: step 4 needed no commit: S6 passed once step 2's filter was in,
+  `RemoveCopy` and the add of a held edition unchanged.
+- Deviations from the brief: the guard's mutation ran in `ListReadings`
+  as the brief says, with `heldEditionsOf`'s filter removed in the same
+  mutation, since the refactor had moved step 2's filter there.
+- Deviations from the brief: the guard's commit subject runs to 76
+  characters; not amended, history is not rewritten.
+- Left over: the frontend's pin and the lists' screens (T198 on).
