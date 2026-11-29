@@ -23,7 +23,7 @@ private const val INSERT_READING =
 private const val UPDATE_READING =
   """
     UPDATE reading
-    SET state = :state, rating = :rating
+    SET state = :state, rating = :rating, state_set_at = :stateSetAt
     WHERE reading.id = :id
     """
 
@@ -71,6 +71,7 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       .param("id", reading.id.value)
       .param("state", reading.state?.name)
       .param("rating", reading.rating?.value)
+      .param("stateSetAt", reading.stateSetAt.atOffset(UTC))
       .update()
   }
 

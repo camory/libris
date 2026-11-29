@@ -102,6 +102,22 @@ class JdbcReadingRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `a reading updated with another state is found with the instant that state was set`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT)
+    readings.insert(reading)
+    val finished = reading.copy(state = FINISHED, stateSetAt = STATE_SET_AT)
+
+    // When
+    readings.update(finished)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe finished
+  }
+
+  @Test
   fun `a reading deleted is found no more, another reader's reading of its edition stays`() {
     // Given
     val lea = readerOf("lea", "Léa")
