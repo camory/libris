@@ -15,6 +15,9 @@ data class Reading(
     require(holdsAny(state, rating)) { "a reading holds a state or a rating" }
   }
 
+  fun setTo(state: ReadingState?, rating: Rating?): Reading =
+    copy(state = state, rating = rating)
+
   companion object {
     fun holdsAny(state: ReadingState?, rating: Rating?): Boolean =
       state != null || rating != null

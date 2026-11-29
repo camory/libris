@@ -41,7 +41,7 @@ class SetReading(
   private fun keep(readerId: ReaderId, editionId: EditionId, state: ReadingState?, rating: Rating?): Kept {
     val reading = readings
       .findByReaderAndEdition(readerId, editionId)
-      ?.copy(state = state, rating = rating)
+      ?.setTo(state, rating)
       ?.also { readings.update(it) }
       ?: Reading(ReadingId.new(), readerId, editionId, state, rating, clock.instant()).also { readings.insert(it) }
     return Kept(reading)
