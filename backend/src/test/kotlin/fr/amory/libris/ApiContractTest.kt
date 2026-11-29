@@ -238,7 +238,7 @@ class ApiContractTest @Autowired constructor(
   private fun findingABookAnswers() {
     val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
     given(findCatalogueEdition(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value)))
-      .willReturn(FindCatalogueEditionResult.Found(ASTERIX_1_HELD))
+      .willReturn(FindCatalogueEditionResult.Found(ASTERIX_1_HELD, null))
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
       .willReturn(FindCatalogueEditionResult.NoSuchEdition)
   }
