@@ -9,4 +9,9 @@ class ListedStateTest {
   fun `the readings in progress are listed`() {
     listedStateOf("READING") shouldBe READING
   }
+
+  @Test
+  fun `the readings finished are not listed`() {
+    listedStateOf("FINISHED") shouldBe null
+  }
 }
