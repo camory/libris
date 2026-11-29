@@ -17,6 +17,163 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
+## Reading — specs/reading.md
+
+Contract: release `v0.20.0` of `camory/libris-api`, after `v0.19.0`: the
+set of the reader's reading of an edition and the list of their readings
+of one state are added, and the ouvrage answers `BookWithReadings` in
+place of `Book`, the reader's reading and the household's. Operations and
+response fields are added, so the backend goes first: its pin moves in
+T192 with the thinnest answer, then T193 keeps a reading, T194 forgets
+one, T195 answers the household's, T196 lists the current readings and
+T197 keeps them out of the lists while the ouvrage is out of the
+catalogue. The frontend pin moves in T198, once T197 is deployed: the
+state on the ouvrage's page, then the stars, the clearing, the
+household's lines, the failure, the card of an ISBN and the home page.
+No other task touches the contract (D04). A reading is the library's,
+one per reader and edition, referring to the edition by its id (PRD §3,
+D02, D12).
+
+- [ ] T192 Backend: readings on `v0.20.0`, the thinnest answer.
+      Precondition (human): the backend tests of the reading scenarios,
+      skipped, one per scenario or case, bearing its exact title (D07).
+      `ApiContractTest` pins `v0.20.0`, the backend's one bump (D04). The
+      ouvrage answers no reading of the reader's and none of the
+      household's; the set is served by a use case answering, for now,
+      no such ouvrage whatever the edition, the list by one answering
+      none (D02, D11). A rating outside 1 to 5 or a state Libris does not
+      know is refused `400` `/problems/validation` naming the field
+      (D11); Contracteer verifies every case of the three operations
+      (D07). A scenario of another spec comparing the ouvrage whole gains
+      the two fields, declared in the PR (D07).
+      Walking skeleton; realises S4; un-skips its backend tests, both cases.
+
+- [ ] T193 Backend: a reader sets their reading.
+      A reader sets their reading of an ouvrage of their catalogue: a
+      state among `TO_READ`, `READING`, `FINISHED`, `ABANDONED` and a
+      rating from 1 to 5 whole stars, each optional, the body holding the
+      whole reading; Libris answers it, and answers it as the reader's
+      with the ouvrage from then on (PRD §3). One reading per reader and
+      edition, whichever copy, stored as text values (D11, D12); an
+      edition no copy of which sits on a bookshelf of the reader's stays
+      not found (S4). A refused reading leaves the one stored as it was.
+      Realises S1, S3; un-skips their backend tests, S3's two cases.
+
+- [ ] T194 Backend: a reader clears their reading.
+      A set holding no state and no rating forgets the reader's reading
+      and answers `204`: the ouvrage is then answered with no reading of
+      theirs, and a reading with neither is never stored (PRD §3, D12).
+      A set clearing one of the two keeps the other, as in T193.
+      Realises S2; un-skips its backend test.
+
+- [ ] T195 Backend: the household's readings on an ouvrage.
+      The ouvrage answers, beside the reader's own, the readings of every
+      other reader of it, each with its reader's id and display name, in
+      no promised order (D11); the reader's own is never among them. The
+      viewer's catalogue decides: another reader's reading shows even
+      when the ouvrage has left that reader's catalogue (PRD §3). A read
+      across the readings and the readers, each through its own
+      repository (D12). Realises S5; un-skips its backend test.
+
+- [ ] T196 Backend: the reader's current readings.
+      The reader's list of a state answers the ouvrages whose reading has
+      that state, each as the catalogue's `Book`, the last state set
+      first, whole, with no limit (D11); only a change of state moves an
+      ouvrage up, a rating does not. When a state is set is the reading's,
+      from the `Clock`, set by the use case (D11). Proven on a fixed
+      clock. Realises S7; un-skips its backend test.
+
+- [ ] T197 Backend: a reading kept out of the catalogue.
+      An ouvrage none of whose copies sits on a bookshelf the reader
+      belongs to leaves their lists, while their reading of it stays:
+      removing its last copy deletes no reading, and once a copy of it is
+      added again the ouvrage answers the reading as it was (PRD §3, D11:
+      an edition is never deleted). Realises S6; un-skips its backend
+      test.
+
+- [ ] T198 Frontend: the state of a reading on `v0.20.0`.
+      Precondition (human): T197 deployed (D04), and the frontend tests of
+      the reading scenarios, skipped, one per scenario or case, bearing
+      its exact title (D07). `vitest.global-setup.ts` pins `v0.20.0`, the
+      frontend's one bump; the ouvrage's client reads the readings and the
+      set's and the list's clients answer every response the mock
+      declares (D05, D07). The ouvrage's card shows, under the
+      bookshelves' rows, the four chips *À lire*, *En cours*, *Lu*,
+      *Abandonné* (U04): a tap sends the whole reading, a spinner in the
+      chip and no chip answering until Libris does, then the chosen one
+      pressed; the summary moves above the publisher's fields on the card
+      of an ouvrage and of an ISBN (U06). Walking skeleton; realises S1,
+      the state; un-skips that frontend test.
+
+- [ ] T199 Frontend: the stars of a reading.
+      Under the chips, five stars named *Note : 1 étoile* to *Note : 5
+      étoiles*, filled up to the rating (U04, U07): a tap sends the whole
+      reading, the state as it stands, a spinner in the star's place and
+      neither stars nor chips answering until Libris does. Realises S1,
+      the stars; un-skips that frontend test.
+
+- [ ] T200 Frontend: a reader clears their reading.
+      A tap on the pressed chip clears the state, a tap on the star of the
+      shown rating clears the rating, each saved on its own as in T198;
+      the save that leaves neither is answered with no reading, and the
+      card then shows no chip pressed and five empty stars. Realises S2;
+      un-skips its two frontend tests, the state and the stars.
+
+- [ ] T201 Frontend: the household's readings on the card.
+      Under the stars, one line per other reader with a reading: their
+      name, then their state and their stars, each when it has one, the
+      stars read only at 16 (U04), the lines in the order of the names
+      ignoring case and accents (D11); no line for a reader without a
+      reading. An edit's answer, which carries no reading, leaves the
+      reading and the lines as shown. Realises S5; un-skips its two
+      frontend tests.
+
+- [ ] T202 Frontend: a reading Libris does not answer.
+      A state or stars Libris does not answer, or refuses, say *Erreur
+      lors de l'enregistrement, veuillez réessayer plus tard.* under the
+      stars, above the household's lines, the reading shown as it was
+      (U05). Realises S9, choosing a state and choosing the stars;
+      un-skips those two frontend tests.
+
+- [ ] T203 Frontend: a reading set from the card of an ISBN.
+      The card of an ISBN carries the chips, the stars and the household's
+      lines as the ouvrage's page does, set, cleared and failing as there,
+      once it shows a copy of the reader's catalogue, one already there or
+      the one just added, asking Libris for the ouvrage's readings; the
+      card of an ISBN with no such copy carries none of them (U06).
+      Realises S8; un-skips its three frontend tests.
+
+- [ ] T204 Frontend: the current readings on the home page.
+      Between the header and *Mes bibliothèques*, the block *En cours*
+      then the block *À lire*, each with its label and one catalogue row
+      per ouvrage in Libris's order, a row opening the ouvrage's page
+      (U03); a block with no ouvrage is not shown, and with neither the
+      home page is as today. Realises S7, both blocks, the block *À lire*
+      alone and a row opening the ouvrage's page; un-skips those three
+      frontend tests.
+
+- [ ] T205 Frontend: *Voir tout* on the home page.
+      *À lire* shows its first three rows, then the text button *Voir
+      tout* under them, its word on the label's left edge (U04): a tap
+      shows every row and the button goes, for as long as the reader
+      stays on the home page. Realises S7, five ouvrages *À lire*;
+      un-skips that frontend test.
+
+- [ ] T206 Frontend: the home page's readings unavailable.
+      Readings Libris does not answer say *Erreur lors du chargement,
+      veuillez réessayer plus tard.* in the place of the two blocks, above
+      *Mes bibliothèques*, which shows as it does without them (U05).
+      Realises S9, the home page's readings; un-skips that frontend test.
+
+*Done (Tophe, on the Pixel, from the installed app on staging): scan a
+book the house lacks, add it, and on its card choose À lire; go home and
+read it under À lire. Open One Piece tome 1, choose En cours and give four
+stars; go home and read it under En cours. On the second account of the
+family, open the same ouvrage and read the first account's reading under
+the stars; choose À lire and read it on the home page. Back on the first
+account, choose Lu: the ouvrage leaves En cours. Then tap Lu again and the
+fourth star: the card shows no reading.*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -148,6 +305,15 @@
 
 ## Questions for the human
 
+- **The scenario tests of reading are not on `main`.** The spec came with
+  its contract `v0.20.0` but without its skipped scenario tests (D07), so
+  T192 and T198 open on them as a *Precondition (human)*. The plan splits
+  the frontend cases of S1 (T198, T199), S7 (T204, T205) and S9 (T202,
+  T206) over two tasks each: those cases need a test each, not one
+  parameterized run. Every other scenario is un-skipped whole by one task.
+- **Tags, `specs/tags.md`, is not planned**: its status says not before
+  its contract `v0.21.0` is released, and `camory/libris-api` has no such
+  release yet.
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, adding an ouvrage with no ISBN, a link from the
