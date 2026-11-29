@@ -56,7 +56,7 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       id = ReadingId(rs.getObject("id", UUID::class.java)),
       readerId = ReaderId(rs.getObject("reader_id", UUID::class.java)),
       editionId = EditionId(rs.getObject("edition_id", UUID::class.java)),
-      state = ReadingState.valueOf(rs.getString("state")),
+      state = rs.getString("state")?.let { ReadingState.valueOf(it) },
       rating = rs.getObject("rating", Int::class.javaObjectType)?.let { Rating(it) },
       createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
     )

@@ -8,6 +8,7 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
 import fr.amory.libris.fixture.JdbcSliceTest
 import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.READING
@@ -28,6 +29,20 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
     val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+
+    // When
+    readings.insert(reading)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
+  }
+
+  @Test
+  fun `a reading of stars alone is read back with no state`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, null, Rating(2), CREATED_AT)
 
     // When
     readings.insert(reading)
