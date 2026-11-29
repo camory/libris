@@ -173,27 +173,30 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   @Test
   fun `S7 The reader's current readings`() {
     // Given
-    lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, ONE_PIECE_3, ONE_PIECE_4, to = lea.defaultBookshelf)
+    lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, ONE_PIECE_3, ONE_PIECE_4, ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
     val romanceDawn = lea.bookOf(ONE_PIECE_1.isbn13)
     val baggy = lea.bookOf(ONE_PIECE_2.isbn13)
     val piege = lea.bookOf(ONE_PIECE_3.isbn13)
     val clairDeLune = lea.bookOf(ONE_PIECE_4.isbn13)
-    lea.hasSet(Reading(state = "READING"), of = romanceDawn)
-    clock.advance(1.minutes)
+    val asterix = lea.bookOf(ASTERIX_LE_GAULOIS.isbn13)
     lea.hasSet(Reading(state = "READING"), of = baggy)
+    clock.advance(1.minutes)
+    lea.hasSet(Reading(state = "READING"), of = romanceDawn)
     clock.advance(1.minutes)
     lea.hasSet(Reading(state = "TO_READ"), of = piege)
     clock.advance(1.minutes)
-    lea.hasSet(Reading(state = "FINISHED"), of = clairDeLune)
+    lea.hasSet(Reading(state = "READING"), of = clairDeLune)
     clock.advance(1.minutes)
-    lea.hasSet(Reading(state = "READING", rating = 4), of = romanceDawn)
+    lea.hasSet(Reading(state = "FINISHED"), of = asterix)
+    clock.advance(1.minutes)
+    lea.hasSet(Reading(state = "READING", rating = 4), of = baggy)
 
     // When
     val reading = lea.readings("READING")
     val toRead = lea.readings("TO_READ")
 
     // Then
-    reading shouldBe listOf(baggy, romanceDawn)
+    reading shouldBe listOf(clairDeLune, romanceDawn, baggy)
     toRead shouldBe listOf(piege)
   }
 
@@ -208,6 +211,14 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     val ONE_PIECE_2 = onePiece("9782723489898", "Aux prises avec Baggy et ses hommes", 2)
     val ONE_PIECE_3 = onePiece("9782723489904", "Piège", 3)
     val ONE_PIECE_4 = onePiece("9782723490221", "L'attaque au clair de lune", 4)
+    val ASTERIX_LE_GAULOIS = NewBook(
+      isbn13 = "9782012101333",
+      kind = "BD",
+      title = "Astérix le Gaulois",
+      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      series = SeriesEntry("Astérix", 1),
+      publisher = "Hachette",
+    )
 
     fun onePiece(isbn: String, title: String, volume: Int) =
       NewBook(
