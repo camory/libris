@@ -66,7 +66,7 @@ D02, D12).
       A set clearing one of the two keeps the other, as in T193.
       Realises S2; un-skips its backend test.
 
-- [ ] T195 Backend: the household's readings on an ouvrage.
+- [x] T195 Backend: the household's readings on an ouvrage.
       The ouvrage answers, beside the reader's own, the readings of every
       other reader of it, each with its reader's id and display name, in
       no promised order (D11); the reader's own is never among them. The
