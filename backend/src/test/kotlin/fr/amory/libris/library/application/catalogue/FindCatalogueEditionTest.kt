@@ -26,6 +26,7 @@ import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
@@ -109,6 +110,25 @@ class FindCatalogueEditionTest {
     // Then
     result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
       HouseholdReading(tom.id, "Tom", READING, Rating(4)),
+    )
+  }
+
+  @Test
+  fun `the reader's own reading is not among the household's`() {
+    // Given
+    readers.insert(readerNamed("lea", "Léa", id = lea))
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+    readings.insert(Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, FINISHED, null, MutableClock().instant()))
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, MutableClock().instant()))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+      HouseholdReading(tom.id, "Tom", READING, null),
     )
   }
 
