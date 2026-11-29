@@ -48,7 +48,7 @@ D02, D12).
       the two fields, declared in the PR (D07).
       Walking skeleton; realises S4; un-skips its backend tests, both cases.
 
-- [ ] T193 Backend: a reader sets their reading.
+- [x] T193 Backend: a reader sets their reading.
       A reader sets their reading of an ouvrage of their catalogue: a
       state among `TO_READ`, `READING`, `FINISHED`, `ABANDONED` and a
       rating from 1 to 5 whole stars, each optional, the body holding the

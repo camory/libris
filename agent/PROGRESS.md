@@ -173,12 +173,22 @@ Format:
   T197); `HouseholdReadingResponse` gains `from` in T195; the frontend's
   pin moves in T198.
 
-## 2026-11-29 — T193 a reader sets their reading — handoff
-- Done: steps 1 to 9 of the brief's test plan, one commit each. Start at step 10 (`SetReadingTest`).
-- `tests=` of `ApiContractTest` on `main`: 57. Step 1's reds: S1 at `chosen.value` (line 51), both S3 cases at `lea.hasSet` (line 80), each `IllegalStateException: Libris refused: Refusal(status=404, type=/problems/not-found, fields=[])`.
-- Guard step 4: finder's `WHERE` reduced to the edition (`AND CAST(:readerId AS uuid) IS NOT NULL` kept the parameter): red `Expected null but actual was Reading(...)`.
-- Guard step 7: `REFERENCES edition …` dropped from `V019`: red `Expected exception DataIntegrityViolationException but no exception was thrown`.
-- Guard step 8: `REFERENCES reader …` dropped from `V019`: the same red on the unknown-reader case.
-- Decided: `UPDATE_READING` sets `state` and `rating` alone, by id; the reader, edition and `created_at` never change.
-- Deviations: none. `ReadingsInMemory` already carries `update` since the port has it (step 5).
-- Red at handoff: only S1 and S3's two cases, the cited scenarios not yet reached (step 13).
+## 2026-11-29 — T193 a reader sets their reading — done
+- Did: a reader's reading of an ouvrage of their catalogue is kept in the
+  `reading` table (`V019`), inserted the first time and updated after,
+  answered by the set and by the ouvrage as `myReading`.
+- Decided: `UPDATE_READING` sets `state` and `rating` alone, by id; the
+  reader, the edition and `created_at` never change.
+- Decided: `BookWithReadingsResponse.from(found)` reads `found.held` field
+  by field, its one caller; no private helper beside it.
+- Decided: the work ran over two runs, handed off after step 9; the second
+  did steps 10 to 14.
+- Deviations from the brief: `SetReading` took `ReadingRepository` and the
+  `Clock` at step 10 and `BookshelfRepository` and `CopyRepository` at step
+  12, the case that reads them, since detekt's `UnusedPrivateProperty`
+  fails a constructor argument no case reads yet.
+- Deviations from the brief: step 10's red after compilation was
+  `List is empty` at `readings.stored.single()`, not the `NoSuchEdition`
+  answer, the case reading the store before the result; same cause.
+- Left over: forgetting a reading and a set of neither (T194), the
+  household's readings (T195), the list (T196, T197).
