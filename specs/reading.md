@@ -266,8 +266,8 @@ Tophe. Two operations are added, one changes its answer.
   its code not enumerated, for a rating outside 1 to 5 or an unknown
   state, and for an id that is not one; `404` `Problem`
   `/problems/not-found` when no copy of the edition sits on a bookshelf
-  the reader belongs to. Keys `400_RATING_OUT_OF_RANGE`,
-  `404_NOT_IN_MY_CATALOGUE`.
+  the reader belongs to. Keys `200_SET_READING`, `204_FORGET_READING`,
+  `400_RATING_OUT_OF_RANGE`, `404_NOT_IN_MY_CATALOGUE`.
 - `GET /api/v1/books/{id}` → `200` `BookWithReadings` in place of `Book`:
   a `Book` with `myReading`, the reader's `Reading` or null, and
   `readings`, an array of `HouseholdReading`, a `Reading` with its
@@ -287,6 +287,8 @@ Reading:
 The catalogue's `Book` stays as it is: its pages carry no reading. The
 lookup and the add are unchanged: the card of an ISBN asks
 `GET /api/v1/books/{id}` for the reading of the ouvrage it shows.
+The edit, `PUT /api/v1/books/{id}`, still answers a `Book`: the ouvrage's
+page keeps the readings it shows across an edit.
 
 ## Done
 

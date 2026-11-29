@@ -6,7 +6,7 @@ household, taps one to read the ouvrages of their catalogue that carry
 it, and finds an ouvrage by a tag's name from the search.
 Now, because the house's ouvrages are found only by what their cover
 says, and nothing lets the family sort them its own way.
-**Status:** draft
+**Status:** draft, not to plan before its contract `v0.21.0` is released
 
 ## Scenarios
 
