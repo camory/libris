@@ -14,4 +14,9 @@ class ListedStateTest {
   fun `the readings finished are not listed`() {
     listedStateOf("FINISHED") shouldBe null
   }
+
+  @Test
+  fun `no state lists nothing`() {
+    listedStateOf(null) shouldBe null
+  }
 }
