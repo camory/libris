@@ -154,10 +154,21 @@ Format:
   empty, its other entries wait for the next Done walk; the next feature
   needs its spec, written with Tophe.
 
-## 2026-11-29 — T192 readings on v0.20.0, the thinnest answer — handoff
-- Done: test-plan steps 1 to 14, one commit each; `ApiContractTest` 57 cases green (50 on `main` before step 1), both S4 scenarios green, S1–S3, S5–S7 still `@Disabled`.
-- Next: step 15 — tidy, self-review, the gate plainly, `tests=` after it, the `every-run.md` pin item (backend `v0.20.0` since T192), tick T192, the diary entry, the PR.
-- Reds: step 1 failed at `lea.sets` (the call, as the DSL's `refusal` throws when the answer is built), not at `answer.refusal`: `not a problem: 404 NOT_FOUND {…"path":"/api/v1/me/readings/…"}`. Step 2: the seven set/list cases `403`, the ouvrage's one generated `200` missing `myReading` and `readings`; nothing else red.
-- Guard step 7: `Rating`'s `STARS` as `2..5` made `one star is a rating` red alone (`IllegalArgumentException: a rating is 1 to 5 stars`). Guard step 12: `listedStateOf` reading null as `"TO_READ"` made `no state lists nothing` red alone (`Expected null but actual was TO_READ`). Both reverted.
-- Decided: `ReadingResponse` sits in its own `web/reading/ReadingResponse.kt`, since step 13 needed the type before the controller existed; `Rating`'s bound is a companion `STARS = 1..5`, like `CoverName`'s `PATTERN`; the list stub matches the state with `any() ?: READING`.
-- Deviations: none so far. No scenario of another spec changed (the DSL's `Book` ignores unknown fields).
+## 2026-11-29 — T192 readings on v0.20.0, the thinnest answer — done
+- Did: the backend pins `v0.20.0`; the ouvrage answers `myReading: null`
+  and `readings: []`; `ReadingController` serves the set through
+  `SetReading` (no such ouvrage) and the list through `ListReadings` (none).
+- Decided: `ReadingResponse` sits in its own `web/reading/ReadingResponse.kt`,
+  since step 13 needed the type before the controller existed.
+- Decided: `Rating`'s bound is a private companion `STARS = 1..5`, read by
+  `init` and `of`, as `CoverName` keeps its `PATTERN`.
+- Decided: the list's stub matches the state with `any() ?: READING`, the
+  value-class form of `backend.md` needing a non-null fallback.
+- Decided: the work ran over two runs, handed off after step 14; the
+  second did step 15 alone.
+- Deviations from the brief: none in approach. Step 1's red came at the
+  call `lea.sets`, not at `answer.refusal`, as `backend.md` says of a path
+  no controller maps; the scenario file is untouched beyond the two lines.
+- Left over: keeping, forgetting, sharing and listing readings (T193 to
+  T197); `HouseholdReadingResponse` gains `from` in T195; the frontend's
+  pin moves in T198.

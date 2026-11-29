@@ -34,7 +34,7 @@ No other task touches the contract (D04). A reading is the library's,
 one per reader and edition, referring to the edition by its id (PRD §3,
 D02, D12).
 
-- [ ] T192 Backend: readings on `v0.20.0`, the thinnest answer.
+- [x] T192 Backend: readings on `v0.20.0`, the thinnest answer.
       Precondition (human): the backend tests of the reading scenarios,
       skipped, one per scenario or case, bearing its exact title (D07).
       `ApiContractTest` pins `v0.20.0`, the backend's one bump (D04). The
