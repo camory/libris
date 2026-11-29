@@ -37,6 +37,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the document declares: the client's `response.json()` then throws
   `SyntaxError: Unexpected token 'A', "Accept hea"...`. That header is what
   makes the three problem cases of `FetchIsbnApi.spec.ts` possible.
+- On `v0.20.0` the mock answers `PUT /api/v1/me/readings/{bookId}` only to
+  the keyed pairs of id and body: `3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f`
+  with `{"state":"READING","rating":4}` gets a generated `200`, the same id
+  with `{"state":null,"rating":null}` gets `204`, and
+  `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7` with the first body gets `404`.
+  Any other valid request gets `418` and the plain text `matches no
+  scenario and has no primary response: 200 and 204 both qualify`. A
+  rating of 6 or an unknown state gets `400` on any id.
 - The mock picks its response from the request's path parameter: a value the
   document gives as a named example of that parameter gets that example's
   response, so `9782723488525` answers 200 and `9782000000013` answers 404
