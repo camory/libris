@@ -43,7 +43,12 @@ class SetReading(
       .findByReaderAndEdition(readerId, editionId)
       ?.setTo(state, rating)
       ?.also { readings.update(it) }
-      ?: Reading(ReadingId.new(), readerId, editionId, state, rating, clock.instant()).also { readings.insert(it) }
+      ?: firstReading(readerId, editionId, state, rating).also { readings.insert(it) }
     return Kept(reading)
+  }
+
+  private fun firstReading(readerId: ReaderId, editionId: EditionId, state: ReadingState?, rating: Rating?): Reading {
+    val now = clock.instant()
+    return Reading(ReadingId.new(), readerId, editionId, state, rating, now, now)
   }
 }

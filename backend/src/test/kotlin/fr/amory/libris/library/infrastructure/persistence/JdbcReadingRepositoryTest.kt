@@ -33,7 +33,21 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     // Given
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
-    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT)
+
+    // When
+    readings.insert(reading)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
+  }
+
+  @Test
+  fun `a reading inserted is found with the instant its state was set`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, STATE_SET_AT)
 
     // When
     readings.insert(reading)
@@ -47,7 +61,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     // Given
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
-    val reading = Reading(ReadingId.new(), lea.id, edition.id, null, Rating(2), CREATED_AT)
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, null, Rating(2), CREATED_AT, CREATED_AT)
 
     // When
     readings.insert(reading)
@@ -62,7 +76,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val lea = readerOf("lea", "Léa")
     val sam = readerOf("sam", "Sam")
     val edition = romanceDawn()
-    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT))
 
     // When
     val found = readings.findByReaderAndEdition(sam.id, edition.id)
@@ -76,7 +90,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     // Given
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
-    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT)
     readings.insert(reading)
     val finished = reading.copy(state = FINISHED, rating = Rating(5))
 
@@ -93,8 +107,8 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val lea = readerOf("lea", "Léa")
     val sam = readerOf("sam", "Sam")
     val edition = romanceDawn()
-    val leas = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
-    val sams = Reading(ReadingId.new(), sam.id, edition.id, FINISHED, Rating(5), CREATED_AT)
+    val leas = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT)
+    val sams = Reading(ReadingId.new(), sam.id, edition.id, FINISHED, Rating(5), CREATED_AT, CREATED_AT)
     readings.insert(leas)
     readings.insert(sams)
 
@@ -113,11 +127,11 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val sam = readerOf("sam", "Sam")
     val romanceDawn = romanceDawn()
     val asterix = asterixLeGaulois()
-    val leas = Reading(ReadingId.new(), lea.id, romanceDawn.id, READING, null, CREATED_AT)
-    val sams = Reading(ReadingId.new(), sam.id, romanceDawn.id, FINISHED, Rating(5), CREATED_AT)
+    val leas = Reading(ReadingId.new(), lea.id, romanceDawn.id, READING, null, CREATED_AT, CREATED_AT)
+    val sams = Reading(ReadingId.new(), sam.id, romanceDawn.id, FINISHED, Rating(5), CREATED_AT, CREATED_AT)
     readings.insert(leas)
     readings.insert(sams)
-    readings.insert(Reading(ReadingId.new(), lea.id, asterix.id, FINISHED, null, CREATED_AT))
+    readings.insert(Reading(ReadingId.new(), lea.id, asterix.id, FINISHED, null, CREATED_AT, CREATED_AT))
 
     // When
     val found = readings.findByEditionId(romanceDawn.id)
@@ -131,10 +145,10 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     // Given
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
-    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT, CREATED_AT))
 
     // When
-    val second = Reading(ReadingId.new(), lea.id, edition.id, FINISHED, Rating(5), CREATED_AT)
+    val second = Reading(ReadingId.new(), lea.id, edition.id, FINISHED, Rating(5), CREATED_AT, CREATED_AT)
 
     // Then
     shouldThrow<DataIntegrityViolationException> { readings.insert(second) }
@@ -146,7 +160,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val lea = readerOf("lea", "Léa")
 
     // When
-    val reading = Reading(ReadingId.new(), lea.id, EditionId.new(), READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), lea.id, EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
 
     // Then
     shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
@@ -158,7 +172,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     val edition = romanceDawn()
 
     // When
-    val reading = Reading(ReadingId.new(), ReaderId.new(), edition.id, READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), ReaderId.new(), edition.id, READING, null, CREATED_AT, CREATED_AT)
 
     // Then
     shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
@@ -193,5 +207,7 @@ class JdbcReadingRepositoryTest @Autowired constructor(
 }
 
 private val CREATED_AT = Instant.parse("2026-11-29T09:30:00.123456Z")
+
+private val STATE_SET_AT = Instant.parse("2026-11-30T18:45:12.654321Z")
 
 private const val ONE_PIECE = "9782723488525"

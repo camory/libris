@@ -16,8 +16,8 @@ import java.util.UUID
 
 private const val INSERT_READING =
   """
-    INSERT INTO reading (id, reader_id, edition_id, state, rating, created_at)
-    VALUES (:id, :readerId, :editionId, :state, :rating, :createdAt)
+    INSERT INTO reading (id, reader_id, edition_id, state, rating, created_at, state_set_at)
+    VALUES (:id, :readerId, :editionId, :state, :rating, :createdAt, :stateSetAt)
     """
 
 private const val UPDATE_READING =
@@ -29,7 +29,8 @@ private const val UPDATE_READING =
 
 private const val FIND_READING_BY_READER_AND_EDITION =
   """
-    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at
+    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at,
+      reading.state_set_at
     FROM reading
     WHERE reading.reader_id = :readerId
       AND reading.edition_id = :editionId
@@ -37,7 +38,8 @@ private const val FIND_READING_BY_READER_AND_EDITION =
 
 private const val FIND_READINGS_BY_EDITION =
   """
-    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at
+    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at,
+      reading.state_set_at
     FROM reading
     WHERE reading.edition_id = :editionId
     """
@@ -59,6 +61,7 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       .param("state", reading.state?.name)
       .param("rating", reading.rating?.value)
       .param("createdAt", reading.createdAt.atOffset(UTC))
+      .param("stateSetAt", reading.stateSetAt.atOffset(UTC))
       .update()
   }
 
@@ -102,5 +105,6 @@ class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingReposit
       state = rs.getString("state")?.let { ReadingState.valueOf(it) },
       rating = rs.getObject("rating", Int::class.javaObjectType)?.let { Rating(it) },
       createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
+      stateSetAt = rs.getObject("state_set_at", OffsetDateTime::class.java).toInstant(),
     )
 }

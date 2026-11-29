@@ -15,7 +15,7 @@ class ReadingTest {
   @Test
   fun `a reading of neither a state nor a rating cannot be built`() {
     shouldThrow<IllegalArgumentException> {
-      Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), null, null, CREATED_AT)
+      Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), null, null, CREATED_AT, CREATED_AT)
     }
   }
 
@@ -37,12 +37,12 @@ class ReadingTest {
   @Test
   fun `a reading set to another state and rating stays the same reading`() {
     // Given
-    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT)
+    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
 
     // When
     val finished = reading.setTo(FINISHED, Rating(5))
 
     // Then
-    finished shouldBe Reading(reading.id, reading.readerId, reading.editionId, FINISHED, Rating(5), reading.createdAt)
+    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5))
   }
 }
