@@ -8,6 +8,7 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
 import fr.amory.libris.fixture.JdbcSliceTest
 import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
@@ -106,6 +107,18 @@ class JdbcReadingRepositoryTest @Autowired constructor(
 
     // When
     val reading = Reading(ReadingId.new(), lea.id, EditionId.new(), READING, null, CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
+  }
+
+  @Test
+  fun `a reading of a reader Libris does not know is refused`() {
+    // Given
+    val edition = romanceDawn()
+
+    // When
+    val reading = Reading(ReadingId.new(), ReaderId.new(), edition.id, READING, null, CREATED_AT)
 
     // Then
     shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
