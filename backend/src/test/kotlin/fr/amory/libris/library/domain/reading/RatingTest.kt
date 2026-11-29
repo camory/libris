@@ -8,4 +8,9 @@ class RatingTest {
   fun `five stars are a rating`() {
     Rating.of(5) shouldBe Rating(5)
   }
+
+  @Test
+  fun `six stars are no rating`() {
+    Rating.of(6) shouldBe null
+  }
 }
