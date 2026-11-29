@@ -66,7 +66,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `runApplication(*args)`, `UnusedPrivateProperty` fails a constructor
   argument no test uses yet and `UnusedParameter` a function parameter no
   case reads yet (write the case that motivates it first: a use case reaches
-  the signature its brief names one cycle at a time),
+  the signature its brief names one cycle at a time; a stub answering a
+  constant, `= true`, fails it and `FunctionOnlyReturningConstant` too, so a
+  question's first green reads every parameter, T194),
   `SwallowedException`, `TooGenericExceptionCaught` and `UnusedParameter`
   stay quiet when the parameter is named `ignored`. An elvis over a
   platform type Kotlin reads as non-null is unreachable code, and so, in a
