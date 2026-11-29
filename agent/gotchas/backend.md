@@ -549,6 +549,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   own reading: a viewer left out of the store is dropped from the
   household's by that join alone, and a case about leaving them out passes
   without the rule (T195).
+- `heldEditionsOf`, in `HeldEditionReads.kt`, answers only the editions
+  with at least one copy on a bookshelf the reader belongs to, each with
+  those copies alone: `BrowseCatalogue` and `ListReadings` rely on it to
+  keep the reader's catalogue, so a caller that must answer an edition the
+  reader holds no copy of does not build on it (T197).
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside

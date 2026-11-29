@@ -25,7 +25,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.argumentSet
@@ -140,7 +139,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     )
   }
 
-  @Disabled("reading")
   @Test
   fun `S6 A reading kept out of the catalogue`() {
     // Given

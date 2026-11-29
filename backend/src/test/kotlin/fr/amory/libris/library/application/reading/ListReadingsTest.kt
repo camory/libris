@@ -79,6 +79,35 @@ class ListReadingsTest {
     listed.map { it.edition } shouldBe listOf(ROMANCE_DAWN, PIEGE, BAGGY)
   }
 
+  @Test
+  fun `a reading of the state whose edition has no copy is not listed`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    readings.insert(Reading(ReadingId.new(), LEA, BAGGY.id, READING, null, SET_AT, SET_AT))
+    readings.insert(Reading(ReadingId.new(), LEA, ROMANCE_DAWN.id, READING, null, SET_AT, SET_AT))
+
+    // When
+    val listed = listReadings(LEA, READING)
+
+    // Then
+    listed.map { it.edition } shouldBe listOf(ROMANCE_DAWN)
+  }
+
+  @Test
+  fun `a reading of the state whose edition's only copy is on another reader's bookshelf is not listed`() {
+    // Given
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(SAM, OWNER))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id))
+    readings.insert(Reading(ReadingId.new(), LEA, ROMANCE_DAWN.id, READING, null, SET_AT, SET_AT))
+
+    // When
+    val listed = listReadings(LEA, READING)
+
+    // Then
+    listed shouldBe emptyList()
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }

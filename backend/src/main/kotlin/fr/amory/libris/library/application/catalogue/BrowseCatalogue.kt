@@ -24,8 +24,7 @@ class BrowseCatalogue(
       ?.let { catalogueEditions.findPage(readerId, it, after, PAGE_SIZE) }
       ?: catalogueEditions.findPage(readerId, after, PAGE_SIZE)
     return CataloguePage(
-      heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), page.editionIds)
-        .filter { it.copies.isNotEmpty() },
+      heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), page.editionIds),
       page.next,
       page.near,
     )
