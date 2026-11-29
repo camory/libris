@@ -1,0 +1,63 @@
+package fr.amory.libris.library.infrastructure.persistence
+
+import fr.amory.libris.bibliography.domain.Contributions
+import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.edition.Edition
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.bibliography.fixture.isbnOf
+import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
+import fr.amory.libris.fixture.JdbcSliceTest
+import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import java.time.Instant
+
+@JdbcSliceTest
+class JdbcReadingRepositoryTest @Autowired constructor(
+  private val readings: JdbcReadingRepository,
+  private val readers: JdbcReaderRepository,
+  private val editions: JdbcEditionRepository) {
+  @Test
+  fun `a reading inserted is found by its reader and its edition`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+
+    // When
+    readings.insert(reading)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
+  }
+
+  private fun readerOf(username: String, displayName: String): Reader =
+    readerNamed(username, displayName).also { readers.insert(it) }
+
+  private fun romanceDawn(): Edition =
+    Edition(
+      id = EditionId.new(),
+      isbn = isbnOf(ONE_PIECE),
+      kind = MANGA,
+      title = "Romance dawn",
+      subtitle = null,
+      contributions = Contributions.of(emptyList()),
+      seriesVolume = null,
+      collection = null,
+      publisher = null,
+      publicationYear = null,
+      language = null,
+      pageCount = null,
+      summary = null,
+      coverName = null,
+    ).also { editions.insert(it) }
+}
+
+private val CREATED_AT = Instant.parse("2026-11-29T09:30:00.123456Z")
+
+private const val ONE_PIECE = "9782723488525"

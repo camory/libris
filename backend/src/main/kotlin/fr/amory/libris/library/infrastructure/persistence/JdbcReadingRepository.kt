@@ -1,0 +1,63 @@
+package fr.amory.libris.library.infrastructure.persistence
+
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingRepository
+import fr.amory.libris.library.domain.reading.ReadingState
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
+import java.sql.ResultSet
+import java.time.OffsetDateTime
+import java.time.ZoneOffset.UTC
+import java.util.UUID
+
+private const val INSERT_READING =
+  """
+    INSERT INTO reading (id, reader_id, edition_id, state, rating, created_at)
+    VALUES (:id, :readerId, :editionId, :state, :rating, :createdAt)
+    """
+
+private const val FIND_READING_BY_READER_AND_EDITION =
+  """
+    SELECT reading.id, reading.reader_id, reading.edition_id, reading.state, reading.rating, reading.created_at
+    FROM reading
+    WHERE reading.reader_id = :readerId
+      AND reading.edition_id = :editionId
+    """
+
+@Repository
+class JdbcReadingRepository(private val jdbcClient: JdbcClient) : ReadingRepository {
+  override fun insert(reading: Reading) {
+    jdbcClient
+      .sql(INSERT_READING)
+      .param("id", reading.id.value)
+      .param("readerId", reading.readerId.value)
+      .param("editionId", reading.editionId.value)
+      .param("state", reading.state?.name)
+      .param("rating", reading.rating?.value)
+      .param("createdAt", reading.createdAt.atOffset(UTC))
+      .update()
+  }
+
+  override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Reading? =
+    jdbcClient
+      .sql(FIND_READING_BY_READER_AND_EDITION)
+      .param("readerId", readerId.value)
+      .param("editionId", editionId.value)
+      .query { rs, _ -> readingOf(rs) }
+      .optional()
+      .orElse(null)
+
+  private fun readingOf(rs: ResultSet): Reading =
+    Reading(
+      id = ReadingId(rs.getObject("id", UUID::class.java)),
+      readerId = ReaderId(rs.getObject("reader_id", UUID::class.java)),
+      editionId = EditionId(rs.getObject("edition_id", UUID::class.java)),
+      state = ReadingState.valueOf(rs.getString("state")),
+      rating = rs.getObject("rating", Int::class.javaObjectType)?.let { Rating(it) },
+      createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
+    )
+}
