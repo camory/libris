@@ -66,6 +66,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeries
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult
 import fr.amory.libris.library.application.catalogue.HeldEdition
+import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
@@ -241,7 +242,13 @@ class ApiContractTest @Autowired constructor(
   private fun findingABookAnswers() {
     val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
     given(findCatalogueEdition(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value)))
-      .willReturn(FindCatalogueEditionResult.Found(ASTERIX_1_HELD, null))
+      .willReturn(
+        FindCatalogueEditionResult.Found(
+          ASTERIX_1_HELD,
+          null,
+          listOf(HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)),
+        ),
+      )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
       .willReturn(FindCatalogueEditionResult.NoSuchEdition)
   }

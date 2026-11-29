@@ -22,6 +22,9 @@ class ReadingsInMemory : ReadingRepository {
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Reading? =
     readings.find { it.readerId == readerId && it.editionId == editionId }
 
+  override fun findByEditionId(editionId: EditionId): List<Reading> =
+    readings.filter { it.editionId == editionId }
+
   override fun delete(id: ReadingId) {
     readings.removeIf { it.id == id }
   }

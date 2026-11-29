@@ -543,6 +543,12 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `ReaderRepository` has a second test double besides `ReadersInMemory`:
   `ReadersLosingTheRace`, private to `WelcomeReaderTest`. A method the port
   gains fails `compileTestKotlin` there until that double implements it.
+- `FindCatalogueEdition` answers a household reading only for a reader
+  `ReaderRepository.findByIds` answers, so its tests store each reader of a
+  reading in `ReadersInMemory`, the viewer too when a case is about their
+  own reading: a viewer left out of the store is dropped from the
+  household's by that join alone, and a case about leaving them out passes
+  without the rule (T195).
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside

@@ -209,3 +209,24 @@ Format:
   characters; left as committed, since history is not rewritten.
 - Left over: the household's readings (T195), the lists (T196, T197), the
   frontend's clearing (T200).
+
+## 2026-11-29 — T195 the household's readings on an ouvrage — done
+- Did: the ouvrage answers in `readings` every other reader's reading of
+  it, with their id and display name, read through
+  `ReadingRepository.findByEditionId` and `ReaderRepository.findByIds`.
+- Decided: the reader's own reading still comes from
+  `findByReaderAndEdition`; the household's filter the edition's readings
+  by reader, so a single list would save one statement and change nothing
+  the tests see.
+- Decided: a reading whose reader `findByIds` does not answer is left out
+  (`mapNotNull`), as `FindBookshelf` leaves out a member; the foreign key
+  on `reading.reader_id` keeps that from happening.
+- Decided: the controller's `Found` branch calls a private
+  `foundResponseOf`, since the three arguments of
+  `BookWithReadingsResponse.from` no longer fit one line of the `when`.
+- Decided: the JDBC test's edition helper became `editionOf(title, isbn)`,
+  with `romanceDawn()` and `asterixLeGaulois()` (no ISBN) over it, since
+  `edition.isbn13` is unique.
+- Deviations from the brief: none.
+- Left over: the lists (T196, T197); sorting the household's lines by
+  name is the screen's (T201).

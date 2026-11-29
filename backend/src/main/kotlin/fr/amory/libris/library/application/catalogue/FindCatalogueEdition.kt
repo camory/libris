@@ -8,6 +8,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
 import org.springframework.stereotype.Service
 
@@ -17,7 +18,8 @@ class FindCatalogueEdition(
   private val copies: CopyRepository,
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository,
-  private val readings: ReadingRepository) {
+  private val readings: ReadingRepository,
+  private val readers: ReaderRepository) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): FindCatalogueEditionResult {
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     if (readersCopies.isEmpty()) return NoSuchEdition
@@ -27,6 +29,19 @@ class FindCatalogueEdition(
     return Found(
       HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
       readings.findByReaderAndEdition(readerId, editionId),
+      householdReadingsOf(readerId, editionId),
     )
+  }
+
+  private fun householdReadingsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdReading> {
+    val editionsReadings = readings
+      .findByEditionId(editionId)
+      .filter { it.readerId != readerId }
+    val readersById = readers
+      .findByIds(editionsReadings.map { it.readerId })
+      .associateBy { it.id }
+    return editionsReadings.mapNotNull { reading ->
+      readersById[reading.readerId]?.let { HouseholdReading(it.id, it.displayName, reading.state, reading.rating) }
+    }
   }
 }

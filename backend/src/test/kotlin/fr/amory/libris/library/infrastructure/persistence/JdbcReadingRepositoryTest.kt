@@ -16,6 +16,7 @@ import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -106,6 +107,26 @@ class JdbcReadingRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `every reading of an edition is found by its id, a reading of another edition is not`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val romanceDawn = romanceDawn()
+    val asterix = asterixLeGaulois()
+    val leas = Reading(ReadingId.new(), lea.id, romanceDawn.id, READING, null, CREATED_AT)
+    val sams = Reading(ReadingId.new(), sam.id, romanceDawn.id, FINISHED, Rating(5), CREATED_AT)
+    readings.insert(leas)
+    readings.insert(sams)
+    readings.insert(Reading(ReadingId.new(), lea.id, asterix.id, FINISHED, null, CREATED_AT))
+
+    // When
+    val found = readings.findByEditionId(romanceDawn.id)
+
+    // Then
+    found shouldContainExactlyInAnyOrder listOf(leas, sams)
+  }
+
+  @Test
   fun `a second reading of one reader and edition is refused`() {
     // Given
     val lea = readerOf("lea", "Léa")
@@ -147,11 +168,17 @@ class JdbcReadingRepositoryTest @Autowired constructor(
     readerNamed(username, displayName).also { readers.insert(it) }
 
   private fun romanceDawn(): Edition =
+    editionOf("Romance dawn", ONE_PIECE)
+
+  private fun asterixLeGaulois(): Edition =
+    editionOf("Astérix le Gaulois", null)
+
+  private fun editionOf(title: String, isbn: String?): Edition =
     Edition(
       id = EditionId.new(),
-      isbn = isbnOf(ONE_PIECE),
+      isbn = isbn?.let { isbnOf(it) },
       kind = MANGA,
-      title = "Romance dawn",
+      title = title,
       subtitle = null,
       contributions = Contributions.of(emptyList()),
       seriesVolume = null,
