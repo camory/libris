@@ -25,4 +25,9 @@ class ReadingTest {
   fun `neither a state nor a rating holds no reading`() {
     Reading.holdsAny(null, null) shouldBe false
   }
+
+  @Test
+  fun `a rating alone holds a reading`() {
+    Reading.holdsAny(null, Rating(2)) shouldBe true
+  }
 }
