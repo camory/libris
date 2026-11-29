@@ -13,6 +13,7 @@ import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reading.ReadingState
 import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
@@ -23,6 +24,8 @@ import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
+import fr.amory.libris.web.reader.ReaderResponse
+import fr.amory.libris.web.reading.ReadingResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.OK
 import org.springframework.http.ResponseEntity
@@ -50,7 +53,7 @@ class CatalogueController(
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
-      is Found      -> ResponseEntity.status(OK).body(BookResponse.from(result.held))
+      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result.held))
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -122,3 +125,50 @@ data class BookResponse(
       )
   }
 }
+
+data class BookWithReadingsResponse(
+  val id: String,
+  val isbn13: String?,
+  val kind: Kind,
+  val title: String,
+  val subtitle: String?,
+  val authors: List<IsbnAuthorResponse>,
+  val series: IsbnSeriesResponse?,
+  val collection: String?,
+  val publisher: String?,
+  val publicationYear: Int?,
+  val language: String?,
+  val pageCount: Int?,
+  val summary: String?,
+  val coverUrl: String?,
+  val copies: List<CopyResponse>,
+  val myReading: ReadingResponse?,
+  val readings: List<HouseholdReadingResponse>) {
+  companion object {
+    fun from(held: HeldEdition): BookWithReadingsResponse =
+      BookWithReadingsResponse(
+        id = held.edition.id.value.toString(),
+        isbn13 = held.edition.isbn?.digits,
+        kind = held.edition.kind,
+        title = held.edition.title,
+        subtitle = held.edition.subtitle,
+        authors = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
+        series = held.series?.let { IsbnSeriesResponse.from(it) },
+        collection = held.edition.collection,
+        publisher = held.edition.publisher,
+        publicationYear = held.edition.publicationYear,
+        language = held.edition.language,
+        pageCount = held.edition.pageCount,
+        summary = held.edition.summary,
+        coverUrl = held.edition.coverName?.let { coverPathOf(it) },
+        copies = held.copies.map { CopyResponse.from(it) },
+        myReading = null,
+        readings = emptyList(),
+      )
+  }
+}
+
+data class HouseholdReadingResponse(
+  val reader: ReaderResponse,
+  val state: ReadingState?,
+  val rating: Int?)
