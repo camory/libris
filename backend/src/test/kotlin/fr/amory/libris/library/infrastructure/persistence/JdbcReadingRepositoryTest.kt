@@ -14,9 +14,11 @@ import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.dao.DataIntegrityViolationException
 import java.time.Instant
 
 @JdbcSliceTest
@@ -81,6 +83,20 @@ class JdbcReadingRepositoryTest @Autowired constructor(
 
     // Then
     readings.findByReaderAndEdition(lea.id, edition.id) shouldBe finished
+  }
+
+  @Test
+  fun `a second reading of one reader and edition is refused`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+
+    // When
+    val second = Reading(ReadingId.new(), lea.id, edition.id, FINISHED, Rating(5), CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(second) }
   }
 
   private fun readerOf(username: String, displayName: String): Reader =
