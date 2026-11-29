@@ -112,6 +112,19 @@ class SetReadingTest {
     readings.stored shouldBe emptyList()
   }
 
+  @Test
+  fun `a set of neither on an edition only on a bookshelf the reader does not belong to answers no such edition`() {
+    // Given
+    val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setReading(LEA, ROMANCE_DAWN, null, null)
+
+    // Then
+    result shouldBe NoSuchEdition
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 }
