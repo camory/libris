@@ -38,13 +38,25 @@ class ReadingTest {
     val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
 
     // When
-    val finished = reading.setTo(FINISHED, Rating(5), FINISHED_AT)
+    val finished = reading.setTo(FINISHED, Rating(5), LATER)
 
     // Then
-    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5), stateSetAt = FINISHED_AT)
+    finished shouldBe reading.copy(state = FINISHED, rating = Rating(5), stateSetAt = LATER)
+  }
+
+  @Test
+  fun `a reading set to the same state with another rating keeps the instant its state was set`() {
+    // Given
+    val reading = Reading(ReadingId.new(), ReaderId.new(), EditionId.new(), READING, null, CREATED_AT, CREATED_AT)
+
+    // When
+    val rated = reading.setTo(READING, Rating(4), LATER)
+
+    // Then
+    rated shouldBe reading.copy(rating = Rating(4))
   }
 }
 
 private val CREATED_AT = Instant.parse("2026-11-29T09:30:00Z")
 
-private val FINISHED_AT = Instant.parse("2026-12-02T21:15:00Z")
+private val LATER = Instant.parse("2026-12-02T21:15:00Z")

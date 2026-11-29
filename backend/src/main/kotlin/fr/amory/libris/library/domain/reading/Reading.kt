@@ -17,7 +17,7 @@ data class Reading(
   }
 
   fun setTo(state: ReadingState?, rating: Rating?, at: Instant): Reading =
-    copy(state = state, rating = rating, stateSetAt = at)
+    copy(state = state, rating = rating, stateSetAt = if (state == this.state) stateSetAt else at)
 
   companion object {
     fun holdsAny(state: ReadingState?, rating: Rating?): Boolean =
