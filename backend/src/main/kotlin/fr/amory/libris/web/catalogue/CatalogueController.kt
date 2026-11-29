@@ -53,7 +53,7 @@ class CatalogueController(
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
-      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result.held))
+      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result))
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -145,24 +145,24 @@ data class BookWithReadingsResponse(
   val myReading: ReadingResponse?,
   val readings: List<HouseholdReadingResponse>) {
   companion object {
-    fun from(held: HeldEdition): BookWithReadingsResponse =
+    fun from(found: Found): BookWithReadingsResponse =
       BookWithReadingsResponse(
-        id = held.edition.id.value.toString(),
-        isbn13 = held.edition.isbn?.digits,
-        kind = held.edition.kind,
-        title = held.edition.title,
-        subtitle = held.edition.subtitle,
-        authors = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
-        series = held.series?.let { IsbnSeriesResponse.from(it) },
-        collection = held.edition.collection,
-        publisher = held.edition.publisher,
-        publicationYear = held.edition.publicationYear,
-        language = held.edition.language,
-        pageCount = held.edition.pageCount,
-        summary = held.edition.summary,
-        coverUrl = held.edition.coverName?.let { coverPathOf(it) },
-        copies = held.copies.map { CopyResponse.from(it) },
-        myReading = null,
+        id = found.held.edition.id.value.toString(),
+        isbn13 = found.held.edition.isbn?.digits,
+        kind = found.held.edition.kind,
+        title = found.held.edition.title,
+        subtitle = found.held.edition.subtitle,
+        authors = found.held.edition.contributions.map { IsbnAuthorResponse.from(it) },
+        series = found.held.series?.let { IsbnSeriesResponse.from(it) },
+        collection = found.held.edition.collection,
+        publisher = found.held.edition.publisher,
+        publicationYear = found.held.edition.publicationYear,
+        language = found.held.edition.language,
+        pageCount = found.held.edition.pageCount,
+        summary = found.held.edition.summary,
+        coverUrl = found.held.edition.coverName?.let { coverPathOf(it) },
+        copies = found.held.copies.map { CopyResponse.from(it) },
+        myReading = found.readersReading?.let { ReadingResponse.from(it) },
         readings = emptyList(),
       )
   }
