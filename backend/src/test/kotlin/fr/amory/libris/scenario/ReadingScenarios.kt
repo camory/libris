@@ -53,7 +53,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readingOf(book) shouldBe Reading(state = "READING", rating = 4)
   }
 
-  @Disabled("reading")
   @Test
   fun `S2 A reader clears their reading`() {
     // Given
