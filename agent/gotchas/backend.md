@@ -249,7 +249,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   and `copy.bookshelf_id`: a slice case proves them with
   `shouldThrow<DataIntegrityViolationException>`, and inserting a copy needs
   the reader, the bookshelf and the edition rows first, hence four
-  repositories in its constructor.
+  repositories in its constructor. `reading.reader_id` and
+  `reading.edition_id` are checked at the statement too: inserting a
+  reading needs the reader and the edition rows first, hence
+  `JdbcReaderRepository` and `JdbcEditionRepository` in the constructor of
+  `JdbcReadingRepositoryTest`.
 - `ArchitectureTest`'s application rule lists what `application` may see of
   Spring: `org.springframework.stereotype..`,
   `org.springframework.transaction.support..` and the one type

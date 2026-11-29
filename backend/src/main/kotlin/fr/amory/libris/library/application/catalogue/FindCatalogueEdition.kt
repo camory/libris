@@ -8,6 +8,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.ReadingRepository
 import org.springframework.stereotype.Service
 
 @Service
@@ -15,13 +16,17 @@ class FindCatalogueEdition(
   private val bookshelves: BookshelfRepository,
   private val copies: CopyRepository,
   private val editions: EditionRepository,
-  private val seriesRepository: SeriesRepository) {
+  private val seriesRepository: SeriesRepository,
+  private val readings: ReadingRepository) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): FindCatalogueEditionResult {
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     if (readersCopies.isEmpty()) return NoSuchEdition
     val edition = editions
       .findByIds(listOf(editionId))
       .single()
-    return Found(HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies))
+    return Found(
+      HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
+      readings.findByReaderAndEdition(readerId, editionId),
+    )
   }
 }

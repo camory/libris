@@ -1,10 +1,9 @@
 package fr.amory.libris.library.application.reading
 
-import fr.amory.libris.library.domain.reading.Rating
-import fr.amory.libris.library.domain.reading.ReadingState
+import fr.amory.libris.library.domain.reading.Reading
 
 sealed class SetReadingResult {
-  data class Kept(val state: ReadingState?, val rating: Rating?) : SetReadingResult()
+  data class Kept(val reading: Reading) : SetReadingResult()
 
   data object Forgotten : SetReadingResult()
 

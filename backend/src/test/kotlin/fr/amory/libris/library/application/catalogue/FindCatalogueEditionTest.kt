@@ -11,6 +11,7 @@ import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
+import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
@@ -22,8 +23,13 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -43,7 +49,8 @@ class FindCatalogueEditionTest {
   private val seriesRepository = SeriesInMemory().also { repository ->
     listOf(ASTERIX, ONE_PIECE).forEach { repository.findOrInsert(it) }
   }
-  private val findCatalogueEdition = FindCatalogueEdition(bookshelves, copies, editions, seriesRepository)
+  private val readings = ReadingsInMemory()
+  private val findCatalogueEdition = FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings)
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -62,7 +69,23 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
+      readersReading = null,
     )
+  }
+
+  @Test
+  fun `an edition of the reader's catalogue they have a reading of is found with that reading`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+    val reading = Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, READING, Rating(4), MutableClock().instant())
+    readings.insert(reading)
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().readersReading shouldBe reading
   }
 
   @Test

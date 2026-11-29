@@ -13,6 +13,7 @@ import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingState
 import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
@@ -53,7 +54,7 @@ class CatalogueController(
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
-      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result.held))
+      is Found      -> ResponseEntity.status(OK).body(BookWithReadingsResponse.from(result.held, result.readersReading))
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -145,7 +146,7 @@ data class BookWithReadingsResponse(
   val myReading: ReadingResponse?,
   val readings: List<HouseholdReadingResponse>) {
   companion object {
-    fun from(held: HeldEdition): BookWithReadingsResponse =
+    fun from(held: HeldEdition, readersReading: Reading?): BookWithReadingsResponse =
       BookWithReadingsResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
@@ -162,7 +163,7 @@ data class BookWithReadingsResponse(
         summary = held.edition.summary,
         coverUrl = held.edition.coverName?.let { coverPathOf(it) },
         copies = held.copies.map { CopyResponse.from(it) },
-        myReading = null,
+        myReading = readersReading?.let { ReadingResponse.from(it) },
         readings = emptyList(),
       )
   }

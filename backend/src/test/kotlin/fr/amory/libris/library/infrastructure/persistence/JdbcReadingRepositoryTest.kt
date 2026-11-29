@@ -1,0 +1,151 @@
+package fr.amory.libris.library.infrastructure.persistence
+
+import fr.amory.libris.bibliography.domain.Contributions
+import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.edition.Edition
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.bibliography.fixture.isbnOf
+import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
+import fr.amory.libris.fixture.JdbcSliceTest
+import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
+import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.dao.DataIntegrityViolationException
+import java.time.Instant
+
+@JdbcSliceTest
+class JdbcReadingRepositoryTest @Autowired constructor(
+  private val readings: JdbcReadingRepository,
+  private val readers: JdbcReaderRepository,
+  private val editions: JdbcEditionRepository) {
+  @Test
+  fun `a reading inserted is found by its reader and its edition`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+
+    // When
+    readings.insert(reading)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
+  }
+
+  @Test
+  fun `a reading of stars alone is read back with no state`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, null, Rating(2), CREATED_AT)
+
+    // When
+    readings.insert(reading)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe reading
+  }
+
+  @Test
+  fun `another reader finds no reading of an edition Léa has a reading of`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+
+    // When
+    val found = readings.findByReaderAndEdition(sam.id, edition.id)
+
+    // Then
+    found shouldBe null
+  }
+
+  @Test
+  fun `a reading updated is found changed`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val reading = Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT)
+    readings.insert(reading)
+    val finished = reading.copy(state = FINISHED, rating = Rating(5))
+
+    // When
+    readings.update(finished)
+
+    // Then
+    readings.findByReaderAndEdition(lea.id, edition.id) shouldBe finished
+  }
+
+  @Test
+  fun `a second reading of one reader and edition is refused`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    readings.insert(Reading(ReadingId.new(), lea.id, edition.id, READING, null, CREATED_AT))
+
+    // When
+    val second = Reading(ReadingId.new(), lea.id, edition.id, FINISHED, Rating(5), CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(second) }
+  }
+
+  @Test
+  fun `a reading of an edition Libris does not hold is refused`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+
+    // When
+    val reading = Reading(ReadingId.new(), lea.id, EditionId.new(), READING, null, CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
+  }
+
+  @Test
+  fun `a reading of a reader Libris does not know is refused`() {
+    // Given
+    val edition = romanceDawn()
+
+    // When
+    val reading = Reading(ReadingId.new(), ReaderId.new(), edition.id, READING, null, CREATED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { readings.insert(reading) }
+  }
+
+  private fun readerOf(username: String, displayName: String): Reader =
+    readerNamed(username, displayName).also { readers.insert(it) }
+
+  private fun romanceDawn(): Edition =
+    Edition(
+      id = EditionId.new(),
+      isbn = isbnOf(ONE_PIECE),
+      kind = MANGA,
+      title = "Romance dawn",
+      subtitle = null,
+      contributions = Contributions.of(emptyList()),
+      seriesVolume = null,
+      collection = null,
+      publisher = null,
+      publicationYear = null,
+      language = null,
+      pageCount = null,
+      summary = null,
+      coverName = null,
+    ).also { editions.insert(it) }
+}
+
+private val CREATED_AT = Instant.parse("2026-11-29T09:30:00.123456Z")
+
+private const val ONE_PIECE = "9782723488525"

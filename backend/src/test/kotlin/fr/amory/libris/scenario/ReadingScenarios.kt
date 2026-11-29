@@ -37,7 +37,6 @@ import kotlin.time.Duration.Companion.minutes
 class ReadingScenarios @Autowired constructor(private val libris: Libris, private val clock: MutableClock) {
   private val lea = libris.reader("lea", "Léa")
 
-  @Disabled("reading")
   @Test
   fun `S1 A reader sets their reading`() {
     // Given
@@ -72,7 +71,6 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.readingOf(book).shouldBeNull()
   }
 
-  @Disabled("reading")
   @ParameterizedTest(name = "S3 A reading Libris refuses, {argumentSetName}")
   @FieldSource("REFUSED")
   fun `S3 A reading Libris refuses`(reading: Reading, field: String) {

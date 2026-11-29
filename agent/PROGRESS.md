@@ -172,3 +172,23 @@ Format:
 - Left over: keeping, forgetting, sharing and listing readings (T193 to
   T197); `HouseholdReadingResponse` gains `from` in T195; the frontend's
   pin moves in T198.
+
+## 2026-11-29 — T193 a reader sets their reading — done
+- Did: a reader's reading of an ouvrage of their catalogue is kept in the
+  `reading` table (`V019`), inserted the first time and updated after,
+  answered by the set and by the ouvrage as `myReading`.
+- Decided: `UPDATE_READING` sets `state` and `rating` alone, by id; the
+  reader, the edition and `created_at` never change.
+- Decided: `BookWithReadingsResponse.from(found)` reads `found.held` field
+  by field, its one caller; no private helper beside it.
+- Decided: the work ran over two runs, handed off after step 9; the second
+  did steps 10 to 14.
+- Deviations from the brief: `SetReading` took `ReadingRepository` and the
+  `Clock` at step 10 and `BookshelfRepository` and `CopyRepository` at step
+  12, the case that reads them, since detekt's `UnusedPrivateProperty`
+  fails a constructor argument no case reads yet.
+- Deviations from the brief: step 10's red after compilation was
+  `List is empty` at `readings.stored.single()`, not the `NoSuchEdition`
+  answer, the case reading the store before the result; same cause.
+- Left over: forgetting a reading and a set of neither (T194), the
+  household's readings (T195), the list (T196, T197).
