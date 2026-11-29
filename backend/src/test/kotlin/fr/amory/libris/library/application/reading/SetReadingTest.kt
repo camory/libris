@@ -52,6 +52,19 @@ class SetReadingTest {
   }
 
   @Test
+  fun `a first set stores the reading with its state set at the clock's instant`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    setReading(LEA, ROMANCE_DAWN, READING, null)
+
+    // Then
+    readings.stored.single().stateSetAt shouldBe Instant.parse("2026-09-30T08:00:00Z")
+  }
+
+  @Test
   fun `a later set changes the reading, keeping its id and creation instant, its state set at the clock's instant`() {
     // Given
     val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
