@@ -521,9 +521,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   T198, `ReadingScenarios`' `open()` giving `world.readings`, the other
   scenario files a `FakeReadingsApi()`. `useSetReading(readingsApi)` holds
   `loading`, `unavailable`, or `shown` with the `reading` (`mine` `null`
-  held as `{ state: null, rating: null }`) and `choosing`, the state sent
-  until Libris answers; `choose(bookId, state)` sends the reading shown
-  with that state and does nothing unless `shown`. `ReadingStateChips`
+  held as `{ state: null, rating: null }`) and `choosing`, the state sent;
+  `set(bookId, state)`, its verb, beside `find(bookId)`, sends the reading
+  shown with that state and does nothing unless `shown`. `choosing` goes
+  back to `null` on a `200` with a reading alone: on a problem or a
+  `reading` `null` it stays set, and the chips stay disabled until the next
+  `find` (T202 and T200 settle those answers). `ReadingStateChips`
   (props `chosen`, `sending`, emitting `choose`) draws the group *État de
   lecture*, its word kept `text-transparent` under the spinner so the chip
   keeps its name; `EditionPageView` fills the card's `reading` slot with
@@ -705,8 +708,6 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   heading is named after the title alone, the overline outside it. The
   named slot `corner`, card and form alike, is drawn at the right of the
   top part's text column, inside a `flex min-w-0 flex-1 gap-2` wrapper;
-  the named slot `reading`, card alone, is drawn under the bookshelves'
-  rows, then the summary, then the fields (since T198);
   `IsbnView` fills it with the pencil *Modifier* on the card of an ISBN
   the house lacks or holds with none of the reader's copies shown
   (`!held || shownCopies.length === 0`) and the cross *Annuler les
@@ -721,7 +722,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   unmounts with its edits and the next pencil builds it afresh from the
   answer the page holds, no request sent; each an `IconButton` (prop `label`, the icon in its
   default slot, `class`, `disabled` and `@click` falling through to its
-  `button`), as the camera's toggle. Its
+  `button`), as the camera's toggle. The named slot `reading`, card alone,
+  is drawn under the bookshelves' rows, then the summary, then the fields
+  (since T198). The card's
   callers are `IsbnView`, for every found answer, and
   `EditionPageView`, which passes the stored cover as the one candidate
   `{ source: "Libris", url }`, `held`, `page-title`. Its spec's `card()`,
