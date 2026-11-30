@@ -27,7 +27,7 @@ const emit = defineEmits<{
   remove: [copyId: string];
 }>();
 
-defineSlots<{ corner?: () => unknown }>();
+defineSlots<{ corner?: () => unknown; reading?: () => unknown }>();
 
 const { t, locale } = useI18n();
 
@@ -110,6 +110,8 @@ onMounted(() => {
       :removal-failed="removalFailed"
       @remove="emit('remove', $event)"
     />
+
+    <slot name="reading" />
 
     <div v-if="edition.summary">
       <div

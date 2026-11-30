@@ -784,6 +784,26 @@ describe("SourceEditionCard", () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it("draws the reading under the bookshelves, over the summary", () => {
+    // Given
+    const summary = "Luffy prend la mer pour devenir le roi des pirates.";
+
+    // When
+    const wrapper = card({ ...onePiece1, summary }, [onLea], [], false, false, {
+      reading: "<p>Lecture du lecteur</p>",
+    });
+
+    // Then
+    const text = wrapper.text().replace(/\s+/g, " ");
+    const positions = [
+      "Dans Bibliothèque de Léa",
+      "Lecture du lecteur",
+      summary,
+    ].map((part) => text.indexOf(part));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   it("counts the copies of a bookshelf that holds more than one, on a second line under its name", () => {
     // When
     const wrapper = card(onePiece1, [onLea, secondOnLea]);
@@ -1253,13 +1273,22 @@ describe("SourceEditionCard", () => {
     pageTitle = false,
     {
       corner,
+      reading,
       shownSource,
       disabled,
-    }: { corner?: string; shownSource?: string; disabled?: boolean } = {},
+    }: {
+      corner?: string;
+      reading?: string;
+      shownSource?: string;
+      disabled?: boolean;
+    } = {},
   ) {
     return mount(SourceEditionCard, {
       props: { edition, copies, covers, held, pageTitle, shownSource, disabled },
-      slots: corner === undefined ? {} : { corner },
+      slots: {
+        ...(corner === undefined ? {} : { corner }),
+        ...(reading === undefined ? {} : { reading }),
+      },
       global: { plugins: [createLibrisI18n()] },
     });
   }
