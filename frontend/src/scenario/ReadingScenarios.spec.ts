@@ -9,7 +9,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
-import { readingsApiKey } from "../application/ReadingsApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
 import type { KnownReader } from "../domain/KnownReader";
@@ -537,10 +536,10 @@ describe("Reading", () => {
         authorsApi: new FakeAuthorsApi([]),
         editionsApi: new FakeEditionsApi(new Error("no save in this scenario")),
         searchApi: new FakeSearchApi(),
+        readingsApi: world.readings,
       },
       "sha-abc1234",
     );
-    app.provide(readingsApiKey, world.readings);
     app.mount(host);
     return within(host);
   }

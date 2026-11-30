@@ -9,6 +9,7 @@ import { FetchEditionsApi } from "./infra/api/FetchEditionsApi";
 import { FetchIsbnApi } from "./infra/api/FetchIsbnApi";
 import { FetchMeApi } from "./infra/api/FetchMeApi";
 import { FetchReadersApi } from "./infra/api/FetchReadersApi";
+import { FetchReadingsApi } from "./infra/api/FetchReadingsApi";
 import { FetchSeriesApi } from "./infra/api/FetchSeriesApi";
 import { WebAudioBeeper } from "./infra/audio/WebAudioBeeper";
 import { CameraBarcodeScanner } from "./infra/camera/CameraBarcodeScanner";
@@ -35,6 +36,7 @@ export function bootstrap(origin: string, revision: string): App {
       authorsApi: new FetchAuthorsApi(origin),
       editionsApi: new FetchEditionsApi(origin),
       searchApi: catalogueApi,
+      readingsApi: new FetchReadingsApi(origin),
     },
     revision,
   );

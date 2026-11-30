@@ -25,6 +25,7 @@ import { FakeEditionsApi } from "../fixture/FakeEditionsApi";
 import { FakeIsbnApi } from "../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../fixture/FakeMeApi";
 import { FakeReadersApi } from "../fixture/FakeReadersApi";
+import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { lea } from "../fixture/Readers";
@@ -145,6 +146,7 @@ describe("Summary", () => {
         authorsApi: new FakeAuthorsApi([]),
         editionsApi: new FakeEditionsApi(new Error("no save in this scenario")),
         searchApi: new FakeSearchApi(),
+        readingsApi: new FakeReadingsApi(),
       },
       "sha-abc1234",
     );
