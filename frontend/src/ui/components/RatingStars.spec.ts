@@ -79,6 +79,14 @@ describe("RatingStars", () => {
     ).toBe(true);
     expect(wrapper.findAllComponents(Star)).toHaveLength(4);
   });
+
+  it("accepts no tap while a star is sent", () => {
+    // When
+    const stars = within(rootOf(mountStars(null, 4)));
+
+    // Then
+    expect(disabledOf(stars)).toEqual([true, true, true, true, true]);
+  });
 });
 
 function mountStars(
@@ -94,4 +102,10 @@ function mountStars(
 
 function rootOf(wrapper: ReturnType<typeof mountStars>) {
   return wrapper.element.parentElement!;
+}
+
+function disabledOf(stars: ReturnType<typeof within>) {
+  return stars
+    .getAllByRole("button")
+    .map((star) => (star as HTMLButtonElement).disabled);
 }
