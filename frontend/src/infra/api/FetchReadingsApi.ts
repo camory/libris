@@ -49,6 +49,7 @@ export class FetchReadingsApi implements ReadingsApi {
         headers: {
           Accept: "application/json, application/problem+json",
           "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
         },
         body: JSON.stringify(reading),
       },
