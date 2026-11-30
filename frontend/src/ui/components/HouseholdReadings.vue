@@ -21,7 +21,9 @@ const lines = computed(() => householdInOrder(props.readings, locale.value));
       class="flex items-center gap-2 text-body text-text"
     >
       <span class="font-semibold">{{ reading.reader.displayName }}</span>
-      <span>{{ t(`reading.state.${reading.state}`) }}</span>
+      <span v-if="reading.state !== null">{{
+        t(`reading.state.${reading.state}`)
+      }}</span>
       <span
         v-if="reading.rating !== null"
         role="img"

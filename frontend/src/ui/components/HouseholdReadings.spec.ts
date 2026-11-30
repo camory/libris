@@ -80,6 +80,16 @@ describe("HouseholdReadings", () => {
     expect(wrapper.findAllComponents(Star)).toEqual([]);
     within(line!).getByText("Lu");
   });
+
+  it("says no state on a line with no state", () => {
+    // When
+    const [line] = linesOf(
+      mountLines([{ reader: tom, state: null, rating: 2 }]),
+    );
+
+    // Then
+    expect(line!.textContent!.trim()).toBe("Tom");
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
