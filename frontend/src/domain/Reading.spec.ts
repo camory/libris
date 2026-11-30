@@ -23,4 +23,15 @@ describe("readingToggled", () => {
     // Then
     expect(reading).toEqual({ state: "READING", rating: null });
   });
+
+  it("sets a state other than the one held, the rating kept", () => {
+    // When
+    const reading = readingToggled(
+      { state: "TO_READ", rating: 3 },
+      { state: "READING" },
+    );
+
+    // Then
+    expect(reading).toEqual({ state: "READING", rating: 3 });
+  });
 });
