@@ -221,6 +221,7 @@ const fr = {
   },
   reading: {
     label: "État de lecture",
+    rating: "Note\u00A0: {count} étoile | Note\u00A0: {count} étoiles",
     state: {
       TO_READ: "À lire",
       READING: "En cours",

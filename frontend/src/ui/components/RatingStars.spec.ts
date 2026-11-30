@@ -1,0 +1,41 @@
+import { within } from "@testing-library/dom";
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { createLibrisI18n } from "../i18n";
+import RatingStars from "./RatingStars.vue";
+
+describe("RatingStars", () => {
+  it("offers five stars named Note : 1 étoile to Note : 5 étoiles", () => {
+    // When
+    const stars = within(rootOf(mountStars(null, null)));
+
+    // Then
+    expect(
+      stars
+        .getAllByRole("button")
+        .map((star) => star.getAttribute("aria-label")),
+    ).toEqual([
+      "Note\u00a0: 1 étoile",
+      "Note\u00a0: 2 étoiles",
+      "Note\u00a0: 3 étoiles",
+      "Note\u00a0: 4 étoiles",
+      "Note\u00a0: 5 étoiles",
+    ]);
+    expect(stars.queryAllByRole("button", { pressed: true })).toEqual([]);
+  });
+});
+
+function mountStars(
+  rating: number | null,
+  sending: number | null,
+  disabled = false,
+) {
+  return mount(RatingStars, {
+    props: { rating, sending, disabled },
+    global: { plugins: [createLibrisI18n()] },
+  });
+}
+
+function rootOf(wrapper: ReturnType<typeof mountStars>) {
+  return wrapper.element.parentElement!;
+}
