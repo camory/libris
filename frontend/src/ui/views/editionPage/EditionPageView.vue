@@ -39,7 +39,7 @@ const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
 );
 const {
   state: reading,
-  find: findReading,
+  show: showReading,
   set: setReading,
 } = useSetReading(inject(readingsApiKey)!);
 const editing = ref(false);
@@ -96,11 +96,15 @@ async function saveEdits(edition: SourceEdition) {
 
 watch(
   () => props.id,
-  (id) => {
-    void find(id);
-    void findReading(id);
-  },
+  (id) => void find(id),
   { immediate: true },
+);
+
+watch(
+  () => (state.value.status === "found" ? state.value.readings : null),
+  (readings) => {
+    if (readings) showReading(readings.mine);
+  },
 );
 
 const covers = computed<CoverCandidate[]>(() => {
@@ -156,7 +160,7 @@ const covers = computed<CoverCandidate[]>(() => {
           <Pencil :size="22" class="shrink-0" />
         </IconButton>
       </template>
-      <template v-if="reading.status === 'shown'" #reading>
+      <template v-if="reading" #reading>
         <ReadingStateChips
           :chosen="reading.reading.state"
           :sending="reading.choosing"

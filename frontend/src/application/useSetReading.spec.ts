@@ -7,61 +7,59 @@ import type { ReadingsApi, SetReadingAnswer } from "./ReadingsApi";
 import { useSetReading } from "./useSetReading";
 
 describe("useSetReading", () => {
-  it("holds the reader's reading once found", async () => {
+  it("holds nothing before a reading is shown", () => {
     // Given
-    const readingsApi = new FakeReadingsApi().readerHasSet(
-      { state: "FINISHED", rating: 2 },
-      asterixLeGaulois,
-    );
-    const { state, find } = useSetReading(readingsApi);
+    const { state } = useSetReading(new FakeReadingsApi());
+
+    // Then
+    expect(state.value).toBeNull();
+  });
+
+  it("holds the reader's reading it is shown", () => {
+    // Given
+    const { state, show } = useSetReading(new FakeReadingsApi());
 
     // When
-    await find(asterixLeGaulois.id);
+    show({ state: "FINISHED", rating: 2 });
 
     // Then
     expect(state.value).toEqual({
-      status: "shown",
       reading: { state: "FINISHED", rating: 2 },
       choosing: null,
     });
   });
 
-  it("holds no reading as one with no state and no rating", async () => {
+  it("holds no reading as one with no state and no rating", () => {
     // Given
-    const { state, find } = useSetReading(new FakeReadingsApi());
+    const { state, show } = useSetReading(new FakeReadingsApi());
 
     // When
-    await find(asterixLeGaulois.id);
+    show(null);
 
     // Then
     expect(state.value).toEqual({
-      status: "shown",
       reading: { state: null, rating: null },
       choosing: null,
     });
   });
 
-  it("has nothing to show when Libris does not answer", async () => {
+  it("sends nothing before a reading is shown", async () => {
     // Given
-    const { state, find } = useSetReading(
-      new FakeReadingsApi().doesNotAnswer(),
-    );
+    const readingsApi = new FakeReadingsApi();
+    const { set } = useSetReading(readingsApi);
 
     // When
-    await find(asterixLeGaulois.id);
+    await set(asterixLeGaulois.id, "READING");
 
     // Then
-    expect(state.value).toEqual({ status: "unavailable" });
+    expect(readingsApi.asked).toEqual([]);
   });
 
   it("sends the state chosen with the rating as it stands", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().readerHasSet(
-      { state: "TO_READ", rating: 3 },
-      asterixLeGaulois,
-    );
-    const { state, find, set } = useSetReading(readingsApi);
-    await find(asterixLeGaulois.id);
+    const readingsApi = new FakeReadingsApi();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "TO_READ", rating: 3 });
 
     // When
     await set(asterixLeGaulois.id, "READING");
@@ -72,7 +70,6 @@ describe("useSetReading", () => {
       reading: { state: "READING", rating: 3 },
     });
     expect(state.value).toEqual({
-      status: "shown",
       reading: { state: "READING", rating: 3 },
       choosing: null,
     });
@@ -80,15 +77,14 @@ describe("useSetReading", () => {
 
   it("shows the state chosen once Libris answers, not before", async () => {
     // Given
-    const { state, find, set } = useSetReading(new LibrisNotSaving());
-    await find(asterixLeGaulois.id);
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: "TO_READ", rating: null });
 
     // When
     void set(asterixLeGaulois.id, "READING");
 
     // Then
     expect(state.value).toEqual({
-      status: "shown",
       reading: { state: "TO_READ", rating: null },
       choosing: "READING",
     });
