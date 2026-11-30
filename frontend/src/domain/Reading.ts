@@ -24,5 +24,7 @@ export function readingToggled(
 ): Reading {
   if ("state" in change && change.state === reading.state)
     return { ...reading, state: null };
+  if ("rating" in change && change.rating === reading.rating)
+    return { ...reading, rating: null };
   return { ...reading, ...change };
 }
