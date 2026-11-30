@@ -192,7 +192,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   once none of the reader's copies is left on it.
   `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
   step, the card staying mounted, while `find(id)` shows the skeleton
-  first and `show(book)` makes it `found` with that book, asking nothing;
+  first; `found` holds the `book` and its `readings`, `{ mine, household }`,
+  and `show(book)` changes the book of a `found` state, keeping its
+  readings and asking nothing, and does nothing in another state;
   its spec's `mountEditionPageView(found, id, { copiesApi, router,
   seriesApi, authorsApi, editionsApi })` takes the ports and the router in
   an options object third, each optional: a `FakeCopiesApi` rejecting, a
@@ -212,7 +214,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `FakeCatalogueApi`'s browse answers its pages in order, the last one
   repeating, and its find takes a single answer, given at every find, or
   a list answered in order, whose last answer then repeats: the page
-  before a removal, then after it.
+  before a removal, then after it. A find is given as a `FindGiven`
+  (`fixture/FakeCatalogueApi.ts`), `{ outcome: "found", book }` or a
+  problem, and the fake answers the found one with the `readings` its
+  third argument keeps, a `FakeReadingsApi`, empty by default; a double
+  written by hand over `CatalogueApi` answers a `FindBookAnswer`, its
+  `readings` included.
 - The search is `SearchApi.search(query, after)` (`application/SearchApi.ts`,
   `searchApiKey`), answering a `SearchPage`, a `BookPage` with `near`.
   `FakeSearchApi` answers by query, `{ goscinny: [page, …] }`, each query
@@ -510,35 +517,46 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (T113). `npx vue-tsc --build` from `frontend/` lists them in seconds,
   before the gate.
 - The readings are `ReadingsApi` (`application/ReadingsApi.ts`,
-  `readingsApiKey`): `of(bookId)` answers `{ mine, household }`,
-  `set(bookId, reading)` answers `{ outcome: "set", reading }`, `reading`
-  `null` once forgotten, or a problem, `list(state)` the books *En cours*
-  or *À lire*; `Reading` and `HouseholdReading` are in `domain/Reading.ts`.
-  `FetchReadingsApi` reads `of` on `GET /books/{id}` (`myReading`,
-  `readings`), sends `set` as a `PUT` (`204` is `reading` `null`, any
-  answer but `200` to `problemOf`'s `validationOrNotFound`) and rejects a
-  `list` answer but `200`; `readingsApi` is a port of `LibrisPorts` since
-  T198, `ReadingScenarios`' `open()` giving `world.readings`, the other
-  scenario files a `FakeReadingsApi()`. `useSetReading(readingsApi)` holds
-  `loading`, `unavailable`, or `shown` with the `reading` (`mine` `null`
-  held as `{ state: null, rating: null }`) and `choosing`, the state sent;
-  `set(bookId, state)`, its verb, beside `find(bookId)`, sends the reading
-  shown with that state and does nothing unless `shown`. `choosing` goes
-  back to `null` on a `200` with a reading alone: on a problem or a
-  `reading` `null` it stays set, and the chips stay disabled until the next
-  `find` (T202 and T200 settle those answers). `ReadingStateChips`
-  (props `chosen`, `sending`, emitting `choose`) draws the group *État de
-  lecture*, its word kept `text-transparent` under the spinner so the chip
-  keeps its name; `EditionPageView` fills the card's `reading` slot with
-  it only while `shown`. `EditionPageView.spec.ts`' options take a
-  `readingsApi`, a `FakeReadingsApi()` by default, so a case counting every
-  button of the page passes one that `doesNotAnswer()`. `FakeReadingsApi(catalogue)`
-  keeps what is set: `readerHasSet(reading, book)` and
-  `householdHasSet(readings, book)` are its Givens, a `set` changes what
-  `of` and `list` answer, `list` answers the catalogue's books with that
-  state, the last state set first, a rating alone moving none, `asked`
-  holds each `{ bookId, reading }`, and from `doesNotAnswer()` on its three
-  methods reject.
+  `readingsApiKey`): `set(bookId, reading)` answers
+  `{ outcome: "set", reading }`, `reading` `null` once forgotten, or a
+  problem, `list(state)` the books *En cours* or *À lire*; `Reading`,
+  `HouseholdReading` and `BookReadings`, `{ mine, household }`, are in
+  `domain/Reading.ts`. The readings of an ouvrage come with it:
+  `CatalogueApi.find` answers `{ outcome: "found", book, readings }`,
+  `FetchCatalogueApi` reading `myReading` and `readings` on
+  `GET /books/{id}` through `readingsOf` (`infra/api/readingsOf.ts`), whose
+  `readingOf` maps the answer of a `set` too; a spec checks them with
+  `aReading`, `aReadingOrNull` and `householdReadings` from
+  `fixture/ReadingShapes.ts`. `FetchReadingsApi` sends `set` as a `PUT`
+  (`204` is `reading` `null`, any answer but `200` to `problemOf`'s
+  `validationOrNotFound`) and rejects a `list` answer but `200`;
+  `readingsApi` is a port of `LibrisPorts` since T198, `ReadingScenarios`'
+  `open()` giving `world.readings` to the port and to its
+  `FakeCatalogueApi`, the other scenario files a `FakeReadingsApi()`.
+  `useSetReading(readingsApi)` holds `null`, or the `reading` and
+  `choosing`, the state sent; `show(mine)` holds the reading given, `null`
+  held as `{ state: null, rating: null }`, and `set(bookId, state)`, its
+  verb, sends the reading held with that state and does nothing while
+  `null`. `choosing` goes back to `null` on a `200` with a reading alone:
+  on a problem or a `reading` `null` it stays set, and the chips stay
+  disabled until the next `show` (T202 and T200 settle those answers).
+  `ReadingStateChips` (props `chosen`, `sending`, emitting `choose`) draws
+  the group *État de lecture*, its word kept `text-transparent` under the
+  spinner so the chip keeps its name; `EditionPageView` asks the ouvrage
+  alone, shows `readings.mine` each time a find answers, and fills the
+  card's `reading` slot with the chips once a reading is held: the reading
+  a `set` answered is held by `useSetReading` alone, the found state
+  keeping the one found. `EditionPageView.spec.ts`' options take a
+  `readingsApi`, a `FakeReadingsApi()` by default, given to the page and
+  to its `FakeCatalogueApi`; the chips are on every found page, so a case
+  counting the page's buttons reads `buttonsBesideTheStates(screen)`.
+  `FakeReadingsApi(catalogue)` keeps what is set: `readerHasSet(reading,
+  book)` and `householdHasSet(readings, book)` are its Givens, a `set`
+  changes what `keptOf(bookId)`, read by `FakeCatalogueApi`, and `list`
+  answer, `list` answers the catalogue's books with that state, the last
+  state set first, a rating alone moving none, `asked` holds each
+  `{ bookId, reading }`, and from `doesNotAnswer()` on `set` and `list`
+  reject, `keptOf` answering still.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
   in order, whose last answer then repeats: the lookup before an add, then
   after it.

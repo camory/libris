@@ -306,3 +306,19 @@ Format:
 - Deviations from the brief: the verb is `set`, not `choose` (the review).
 - Left over: T199's planned `rate` meets the same question of one verb;
   named in the PR body for Tophe.
+
+## 2026-11-30 — the readings of an ouvrage come with it — done, with Tophe
+- Did: `CatalogueApi.find` answers the ouvrage with its readings, and the
+  edition page asks `GET /books/{id}` once, where it asked twice;
+  `ReadingsApi` keeps `set` and `list`, its `of` is gone.
+- Decided: `Book` stays without readings, the found answer and the found
+  state carrying `readings` beside it, so a saved edition shown keeps them.
+- Decided: `useSetReading` holds `null` before `show(mine)`; its `loading`
+  and `unavailable` went with its `find`.
+- Decided: `useFindCatalogueEdition`'s `show(book)` does nothing before an
+  ouvrage is found, where it made the state `found`.
+- Decided: a test gives `FakeCatalogueApi` a `FindGiven`, without readings,
+  and the fake reads them from the `FakeReadingsApi` it is built over.
+- Left over: after a `set` the found state keeps the reading found, the
+  one answered held by `useSetReading` alone; the household's readings
+  (S5) or the stars (T199) may want one holder.
