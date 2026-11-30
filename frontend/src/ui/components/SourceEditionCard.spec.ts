@@ -769,6 +769,21 @@ describe("SourceEditionCard", () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it("shows the summary between the bookshelves and the fields", () => {
+    // Given
+    const summary = "Luffy prend la mer pour devenir le roi des pirates.";
+
+    // When
+    const card = show({ ...onePiece1, summary }, [onLea]);
+
+    // Then
+    const positions = ["Dans Bibliothèque de Léa", summary, "Collection"].map(
+      (part) => card.indexOf(part),
+    );
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   it("counts the copies of a bookshelf that holds more than one, on a second line under its name", () => {
     // When
     const wrapper = card(onePiece1, [onLea, secondOnLea]);

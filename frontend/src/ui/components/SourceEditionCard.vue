@@ -111,17 +111,6 @@ onMounted(() => {
       @remove="emit('remove', $event)"
     />
 
-    <div>
-      <div
-        v-for="row in rows"
-        :key="row.label"
-        class="flex justify-between gap-3.5 border-t border-border py-[7px] text-body"
-      >
-        <span class="text-muted">{{ t(`isbn.card.${row.label}`) }}</span>
-        <span class="text-right tabular-nums">{{ row.value }}</span>
-      </div>
-    </div>
-
     <div v-if="edition.summary">
       <div
         ref="summaryBlock"
@@ -140,6 +129,17 @@ onMounted(() => {
       >
         {{ t("isbn.card.readMore") }}
       </button>
+    </div>
+
+    <div>
+      <div
+        v-for="row in rows"
+        :key="row.label"
+        class="flex justify-between gap-3.5 border-t border-border py-[7px] text-body"
+      >
+        <span class="text-muted">{{ t(`isbn.card.${row.label}`) }}</span>
+        <span class="text-right tabular-nums">{{ row.value }}</span>
+      </div>
     </div>
   </article>
 </template>
