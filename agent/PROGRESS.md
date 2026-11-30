@@ -271,15 +271,14 @@ Format:
 - Left over: the frontend's pin and the lists' screens (T198 on).
 
 ## 2026-11-30 — T198 the state of a reading on v0.20.0 — handoff
-- Done: steps 1 to 10 (S1 *the state* un-skipped, red: `Unable to find
-  role="group" and name "État de lecture"`; `FetchReadingsApi` and its
-  nine cases; the pin `v0.20.0` in its own `build(frontend)` commit).
-- Next: step 11, `readingsApi` into `LibrisPorts`.
-- Decided: `FetchReadingsApi`'s `of` and `list` share a private `bodyAt`
-  throwing `The readings answered <status>`, as `FetchCatalogueApi`'s.
+- Done: steps 1 to 21 (S1 *the state* un-skipped, red: `Unable to find
+  role="group" and name "État de lecture"`; the client, the pin `v0.20.0`
+  alone in `build(frontend)`, the port, `useSetReading`, the chips).
+- Next: step 22, the summary between the bookshelves and the fields.
+- Decided: `useSetReading`'s state type is `ReadingShown`; `choose` does
+  nothing unless `shown`, and keeps the state on a problem or a `null`
+  answer (T200, T202). The chip's word stays under the spinner as
+  `text-transparent`, not `invisible`, which leaves the accessibility tree.
 - Guard 7: mutation `problemOf(response, new Map([[400, …validation]]))`,
   red `+ "type": "WNf0OrEjO1"` (the mock's random type); reverted.
-- Learned: the scenario's `chosenStates` reads the pressed chips' text,
-  so the word stays in the chip under the spinner.
-- Gate: red on S1 *the state* alone, the cited scenario not yet reached;
-  the branch is not pushed.
+- Gate: red on S1 *the state* alone, the cited scenario not yet reached.
