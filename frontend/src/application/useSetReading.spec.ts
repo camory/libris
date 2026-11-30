@@ -37,4 +37,17 @@ describe("useSetReading", () => {
       choosing: null,
     });
   });
+
+  it("has nothing to show when Libris does not answer", async () => {
+    // Given
+    const { state, find } = useSetReading(
+      new FakeReadingsApi().doesNotAnswer(),
+    );
+
+    // When
+    await find(asterixLeGaulois.id);
+
+    // Then
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });

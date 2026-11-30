@@ -14,12 +14,16 @@ export function useSetReading(readingsApi: ReadingsApi): {
   const state = ref<ReadingShown>({ status: "loading" });
 
   async function find(bookId: string) {
-    const { mine } = await readingsApi.of(bookId);
-    state.value = {
-      status: "shown",
-      reading: mine ?? { state: null, rating: null },
-      choosing: null,
-    };
+    try {
+      const { mine } = await readingsApi.of(bookId);
+      state.value = {
+        status: "shown",
+        reading: mine ?? { state: null, rating: null },
+        choosing: null,
+      };
+    } catch {
+      state.value = { status: "unavailable" };
+    }
   }
 
   return { state, find };
