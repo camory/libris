@@ -164,7 +164,7 @@ const covers = computed<CoverCandidate[]>(() => {
         <ReadingStateChips
           :chosen="reading.reading.state"
           :sending="reading.choosing"
-          @choose="setReading(id, $event)"
+          @choose="setReading(id, { state: $event })"
         />
       </template>
     </SourceEditionCard>

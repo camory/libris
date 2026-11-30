@@ -7,10 +7,12 @@ export interface ReadingShown {
   choosing: ReadingState | null;
 }
 
+export type ReadingChange = { state: ReadingState } | { rating: number };
+
 export function useSetReading(readingsApi: ReadingsApi): {
   state: Ref<ReadingShown | null>;
   show: (mine: Reading | null) => void;
-  set: (bookId: string, chosen: ReadingState) => Promise<void>;
+  set: (bookId: string, change: ReadingChange) => Promise<void>;
 } {
   const state = ref<ReadingShown | null>(null);
 
@@ -21,10 +23,11 @@ export function useSetReading(readingsApi: ReadingsApi): {
     };
   }
 
-  async function set(bookId: string, chosen: ReadingState) {
+  async function set(bookId: string, change: ReadingChange) {
     if (state.value === null) return;
-    const reading = { ...state.value.reading, state: chosen };
-    state.value = { ...state.value, choosing: chosen };
+    const reading = { ...state.value.reading, ...change };
+    if ("state" in change)
+      state.value = { ...state.value, choosing: change.state };
     const answer = await readingsApi.set(bookId, reading);
     if (answer.outcome === "set" && answer.reading !== null)
       show(answer.reading);
