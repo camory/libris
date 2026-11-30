@@ -27,7 +27,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v0.19.0` since T169); it starts in about four seconds
+  `camory/libris-api` (`v0.20.0` since T198); it starts in about four seconds
   and logs `Contracteer mock server started on port 9099` last, and the
   setup resolves on that line and kills the process in its teardown. The
   mock generates values, so an `infra/api` spec asserts shape and types,
@@ -44,7 +44,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7` with the first body gets `404`.
   Any other valid request gets `418` and the plain text `matches no
   scenario and has no primary response: 200 and 204 both qualify`. A
-  rating of 6 or an unknown state gets `400` on any id.
+  rating of 6 or an unknown state gets `400` on any id. `GET
+  /me/readings` answers `400` without `state` or with `FINISHED`, and a
+  generated `200` of one or two books in 30 tries, never none (T198).
 - The mock picks its response from the request's path parameter: a value the
   document gives as a named example of that parameter gets that example's
   response, so `9782723488525` answers 200 and `9782000000013` answers 404
@@ -512,8 +514,25 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `set(bookId, reading)` answers `{ outcome: "set", reading }`, `reading`
   `null` once forgotten, or a problem, `list(state)` the books *En cours*
   or *À lire*; `Reading` and `HouseholdReading` are in `domain/Reading.ts`.
-  It has no client and no place in `LibrisPorts`: `ReadingScenarios`'
-  `open()` provides it with `app.provide`. `FakeReadingsApi(catalogue)`
+  `FetchReadingsApi` reads `of` on `GET /books/{id}` (`myReading`,
+  `readings`), sends `set` as a `PUT` (`204` is `reading` `null`, any
+  answer but `200` to `problemOf`'s `validationOrNotFound`) and rejects a
+  `list` answer but `200`; `readingsApi` is a port of `LibrisPorts` since
+  T198, `ReadingScenarios`' `open()` giving `world.readings`, the other
+  scenario files a `FakeReadingsApi()`. `useSetReading(readingsApi)` holds
+  `loading`, `unavailable`, or `shown` with the `reading` (`mine` `null`
+  held as `{ state: null, rating: null }`) and `choosing`, the state sent;
+  `set(bookId, state)`, its verb, beside `find(bookId)`, sends the reading
+  shown with that state and does nothing unless `shown`. `choosing` goes
+  back to `null` on a `200` with a reading alone: on a problem or a
+  `reading` `null` it stays set, and the chips stay disabled until the next
+  `find` (T202 and T200 settle those answers). `ReadingStateChips`
+  (props `chosen`, `sending`, emitting `choose`) draws the group *État de
+  lecture*, its word kept `text-transparent` under the spinner so the chip
+  keeps its name; `EditionPageView` fills the card's `reading` slot with
+  it only while `shown`. `EditionPageView.spec.ts`' options take a
+  `readingsApi`, a `FakeReadingsApi()` by default, so a case counting every
+  button of the page passes one that `doesNotAnswer()`. `FakeReadingsApi(catalogue)`
   keeps what is set: `readerHasSet(reading, book)` and
   `householdHasSet(readings, book)` are its Givens, a `set` changes what
   `of` and `list` answer, `list` answers the catalogue's books with that
@@ -703,14 +722,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   unmounts with its edits and the next pencil builds it afresh from the
   answer the page holds, no request sent; each an `IconButton` (prop `label`, the icon in its
   default slot, `class`, `disabled` and `@click` falling through to its
-  `button`), as the camera's toggle. Its
+  `button`), as the camera's toggle. The named slot `reading`, card alone,
+  is drawn under the bookshelves' rows, then the summary, then the fields
+  (since T198). The card's
   callers are `IsbnView`, for every found answer, and
   `EditionPageView`, which passes the stored cover as the one candidate
   `{ source: "Libris", url }`, `held`, `page-title`. Its spec's `card()`,
   `show()` and `screen()` default to no candidate and `held` false, so a
   case counting the rows' `BookOpen`s passes a candidate, or the stand-in
   adds one; `card()` and `screen()` take `pageTitle` fifth and
-  `{ corner, shownSource, disabled }` sixth.
+  `{ corner, shownSource, disabled }` sixth, `card()`'s also `reading`.
   `getAllByRole("img", { hidden: true })` reaches every candidate's image,
   in the answer's order.
 - jsdom clears its computed-style cache only when the tree is attached to

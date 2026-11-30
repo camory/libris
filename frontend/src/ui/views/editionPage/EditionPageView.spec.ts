@@ -23,6 +23,12 @@ import {
   type EditionsApi,
   type SaveAnswer,
 } from "../../../application/EditionsApi";
+import {
+  readingsApiKey,
+  type BookReadings,
+  type ReadingsApi,
+  type SetReadingAnswer,
+} from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Book } from "../../../domain/Book";
 import {
@@ -36,8 +42,10 @@ import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
+import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
+import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import PageTitleSkeleton from "../../components/PageTitleSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -53,12 +61,14 @@ const mountEditionPageView = (
     seriesApi = new FakeSeriesApi([]),
     authorsApi = new FakeAuthorsApi([]),
     editionsApi = new FakeEditionsApi(new Error("no save here")),
+    readingsApi = new FakeReadingsApi(),
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
+    readingsApi?: ReadingsApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -72,6 +82,7 @@ const mountEditionPageView = (
         [seriesApiKey]: seriesApi,
         [authorsApiKey]: authorsApi,
         [editionsApiKey]: editionsApi,
+        [readingsApiKey]: readingsApi,
       },
     },
   });
@@ -189,6 +200,7 @@ describe("EditionPageView", () => {
     const wrapper = mountEditionPageView(
       { outcome: "found", book: romanceDawnOnlyViewed },
       romanceDawn.id,
+      { readingsApi: new FakeReadingsApi().doesNotAnswer() },
     );
 
     // When
@@ -517,10 +529,11 @@ describe("EditionPageView", () => {
 
   it("offers the pencil on the card whatever the reader's role", async () => {
     // Given
-    const wrapper = mountEditionPageView({
-      outcome: "found",
-      book: asterixWithIsbnOnlyViewed,
-    });
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixWithIsbnOnlyViewed },
+      asterixLeGaulois.id,
+      { readingsApi: new FakeReadingsApi().doesNotAnswer() },
+    );
 
     // When
     await flushPromises();
@@ -811,7 +824,116 @@ describe("EditionPageView", () => {
       ),
     ).toBeNull();
   });
+
+  it("shows the reader's state on the card", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: "FINISHED", rating: null },
+      asterixLeGaulois,
+    );
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["Lu"]);
+  });
+
+  it("shows no states while the reader's reading does not come", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Astérix le Gaulois" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("saves the state tapped, the reading whole", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi();
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    expect(readingsApi.asked).toEqual([
+      {
+        bookId: asterixLeGaulois.id,
+        reading: { state: "READING", rating: null },
+      },
+    ]);
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+  });
+
+  it("keeps the chosen state until Libris answers, the tapped chip turning", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      { readingsApi: new LibrisNotSavingTheReading() },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    const spinners = wrapper.findAllComponents(BusySpinner);
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+    expect(spinners).toHaveLength(1);
+    expect(
+      readingStates(screen)
+        .getByRole("button", { name: "En cours" })
+        .contains(spinners[0].element),
+    ).toBe(true);
+    expect(
+      readingStates(screen)
+        .getAllByRole("button")
+        .map((chip) => chip.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true]);
+  });
 });
+
+class LibrisNotSavingTheReading implements ReadingsApi {
+  of(): Promise<BookReadings> {
+    return Promise.resolve({
+      mine: { state: "TO_READ", rating: null },
+      household: [],
+    });
+  }
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
+async function tapState(screen: ReturnType<typeof within>, state: string) {
+  await fireEvent.click(
+    readingStates(screen).getByRole("button", { name: state }),
+  );
+  await flushPromises();
+}
+
+function readingStates(screen: ReturnType<typeof within>) {
+  return within(screen.getByRole("group", { name: "État de lecture" }));
+}
+
+function pressedStates(screen: ReturnType<typeof within>) {
+  return readingStates(screen)
+    .queryAllByRole("button", { pressed: true })
+    .map((chip) => chip.textContent?.trim());
+}
 
 function seen(wrapper: ReturnType<typeof mountEditionPageView>) {
   return {
@@ -833,6 +955,7 @@ async function pageOf(
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
+    readingsApi?: ReadingsApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(

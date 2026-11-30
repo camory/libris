@@ -27,7 +27,7 @@ const emit = defineEmits<{
   remove: [copyId: string];
 }>();
 
-defineSlots<{ corner?: () => unknown }>();
+defineSlots<{ corner?: () => unknown; reading?: () => unknown }>();
 
 const { t, locale } = useI18n();
 
@@ -111,16 +111,7 @@ onMounted(() => {
       @remove="emit('remove', $event)"
     />
 
-    <div>
-      <div
-        v-for="row in rows"
-        :key="row.label"
-        class="flex justify-between gap-3.5 border-t border-border py-[7px] text-body"
-      >
-        <span class="text-muted">{{ t(`isbn.card.${row.label}`) }}</span>
-        <span class="text-right tabular-nums">{{ row.value }}</span>
-      </div>
-    </div>
+    <slot name="reading" />
 
     <div v-if="edition.summary">
       <div
@@ -140,6 +131,17 @@ onMounted(() => {
       >
         {{ t("isbn.card.readMore") }}
       </button>
+    </div>
+
+    <div>
+      <div
+        v-for="row in rows"
+        :key="row.label"
+        class="flex justify-between gap-3.5 border-t border-border py-[7px] text-body"
+      >
+        <span class="text-muted">{{ t(`isbn.card.${row.label}`) }}</span>
+        <span class="text-right tabular-nums">{{ row.value }}</span>
+      </div>
     </div>
   </article>
 </template>
