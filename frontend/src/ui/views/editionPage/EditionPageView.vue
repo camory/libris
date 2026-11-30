@@ -41,9 +41,7 @@ const {
   state: reading,
   find: findReading,
   choose,
-} = useSetReading(
-  inject(readingsApiKey)!,
-);
+} = useSetReading(inject(readingsApiKey)!);
 const editing = ref(false);
 const {
   state: saveState,
