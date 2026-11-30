@@ -3,7 +3,7 @@ import { Star } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import IconButton from "./IconButton.vue";
 
-defineProps<{
+const props = defineProps<{
   rating: number | null;
   sending: number | null;
   disabled?: boolean;
@@ -12,6 +12,10 @@ defineProps<{
 const { t } = useI18n();
 
 const stars = [1, 2, 3, 4, 5];
+
+function filled(star: number) {
+  return props.rating !== null && star <= props.rating;
+}
 </script>
 
 <template>
@@ -22,7 +26,11 @@ const stars = [1, 2, 3, 4, 5];
       :label="t('reading.rating', { count: star }, star)"
       :aria-pressed="star === rating"
     >
-      <Star :size="22" />
+      <Star
+        :size="22"
+        :fill="filled(star) ? 'currentColor' : 'none'"
+        :class="{ 'text-muted': !filled(star) }"
+      />
     </IconButton>
   </div>
 </template>

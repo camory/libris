@@ -1,3 +1,4 @@
+import { Star } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
@@ -34,6 +35,16 @@ describe("RatingStars", () => {
         .getAllByRole("button", { pressed: true })
         .map((star) => star.getAttribute("aria-label")),
     ).toEqual(["Note\u00a0: 3 étoiles"]);
+  });
+
+  it("fills the stars up to the rating", () => {
+    // When
+    const wrapper = mountStars(3, null);
+
+    // Then
+    expect(
+      wrapper.findAllComponents(Star).map((star) => star.attributes("fill")),
+    ).toEqual(["currentColor", "currentColor", "currentColor", "none", "none"]);
   });
 });
 
