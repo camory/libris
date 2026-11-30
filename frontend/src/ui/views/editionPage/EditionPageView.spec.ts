@@ -835,6 +835,20 @@ describe("EditionPageView", () => {
     // Then
     expect(pressedStates(screen)).toEqual(["Lu"]);
   });
+
+  it("shows no states while the reader's reading does not come", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Astérix le Gaulois" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
 });
 
 function readingStates(screen: ReturnType<typeof within>) {
