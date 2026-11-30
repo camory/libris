@@ -3,6 +3,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { ReadingState } from "../../domain/Reading";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import ReadingStateChips from "./ReadingStateChips.vue";
 
 describe("ReadingStateChips", () => {
@@ -38,6 +39,22 @@ describe("ReadingStateChips", () => {
 
     // Then
     expect(wrapper.emitted("choose")).toEqual([["FINISHED"]]);
+  });
+
+  it("turns a spinner in the chip being sent, keeping its name", () => {
+    // Given
+    const wrapper = mountChips(null, "FINISHED");
+
+    // When
+    const spinners = wrapper.findAllComponents(BusySpinner);
+
+    // Then
+    expect(spinners).toHaveLength(1);
+    expect(
+      groupOf(wrapper)
+        .getByRole("button", { name: "Lu" })
+        .contains(spinners[0].element),
+    ).toBe(true);
   });
 });
 
