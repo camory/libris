@@ -523,7 +523,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `HouseholdReading`, `BookReadings`, `{ mine, household }`, and
   `ReadingChange` (`{ state }` or `{ rating }`) are in `domain/Reading.ts`,
   with `readingToggled(reading, change)`, which clears the value held when
-  the change asks it again and sets any other over it, the other kept. The readings of an ouvrage come with it:
+  the change asks it again and sets any other over it, the other kept. The
+  readings of an ouvrage come with it:
   `CatalogueApi.find` answers `{ outcome: "found", book, readings }`,
   `FetchCatalogueApi` reading `myReading` and `readings` on
   `GET /books/{id}` through `readingsOf` (`infra/api/readingsOf.ts`), whose
