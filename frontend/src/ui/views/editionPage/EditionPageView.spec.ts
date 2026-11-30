@@ -968,6 +968,30 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
+  it("keeps the household's lines once the edition is saved", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().householdHasSet(
+      [{ reader: tom, state: "READING", rating: 4 }],
+      asterixWithIsbn,
+    );
+    const screen = await pageOf(asterixWithIsbn, {
+      readingsApi,
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        book: asterixWithIsbn,
+      }),
+    });
+    await tapPencil(screen);
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    const lines = householdLines(screen);
+    expect(lines).toHaveLength(1);
+    within(lines[0]!).getByText("Tom");
+  });
+
   it("saves the stars tapped, the reading whole", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().readerHasSet(
