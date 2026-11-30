@@ -91,7 +91,7 @@ D02, D12).
       an edition is never deleted). Realises S6; un-skips its backend
       test.
 
-- [x] T198 Frontend: the state of a reading on `v0.20.0`.
+- [ ] T198 Frontend: the state of a reading on `v0.20.0`.
       Precondition (human): T197 deployed (D04), and the frontend tests of
       the reading scenarios, skipped, one per scenario or case, bearing
       its exact title (D07). `vitest.global-setup.ts` pins `v0.20.0`, the
