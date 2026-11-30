@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { Book } from "../domain/Book";
 import { asterixLeGaulois } from "../fixture/Books";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
+import type {
+  BookReadings,
+  ReadingsApi,
+  SetReadingAnswer,
+} from "./ReadingsApi";
 import { useSetReading } from "./useSetReading";
 
 describe("useSetReading", () => {
@@ -74,4 +80,37 @@ describe("useSetReading", () => {
       choosing: null,
     });
   });
+
+  it("shows the state chosen once Libris answers, not before", async () => {
+    // Given
+    const { state, find, choose } = useSetReading(new LibrisNotSaving());
+    await find(asterixLeGaulois.id);
+
+    // When
+    void choose(asterixLeGaulois.id, "READING");
+
+    // Then
+    expect(state.value).toEqual({
+      status: "shown",
+      reading: { state: "TO_READ", rating: null },
+      choosing: "READING",
+    });
+  });
 });
+
+class LibrisNotSaving implements ReadingsApi {
+  of(): Promise<BookReadings> {
+    return Promise.resolve({
+      mine: { state: "TO_READ", rating: null },
+      household: [],
+    });
+  }
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}

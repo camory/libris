@@ -30,6 +30,7 @@ export function useSetReading(readingsApi: ReadingsApi): {
   async function choose(bookId: string, chosen: ReadingState) {
     if (state.value.status !== "shown") return;
     const reading = { ...state.value.reading, state: chosen };
+    state.value = { ...state.value, choosing: chosen };
     const answer = await readingsApi.set(bookId, reading);
     if (answer.outcome === "set" && answer.reading !== null)
       state.value = {
