@@ -849,7 +849,32 @@ describe("EditionPageView", () => {
     ).toBeDefined();
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
+
+  it("saves the state tapped, the reading whole", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi();
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    expect(readingsApi.asked).toEqual([
+      {
+        bookId: asterixLeGaulois.id,
+        reading: { state: "READING", rating: null },
+      },
+    ]);
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+  });
 });
+
+async function tapState(screen: ReturnType<typeof within>, state: string) {
+  await fireEvent.click(
+    readingStates(screen).getByRole("button", { name: state }),
+  );
+  await flushPromises();
+}
 
 function readingStates(screen: ReturnType<typeof within>) {
   return within(screen.getByRole("group", { name: "État de lecture" }));

@@ -37,7 +37,11 @@ const { names: seriesNames, list: listSeriesNames } = useListSeriesNames(
 const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
   inject(authorsApiKey)!,
 );
-const { state: reading, find: findReading } = useSetReading(
+const {
+  state: reading,
+  find: findReading,
+  choose,
+} = useSetReading(
   inject(readingsApiKey)!,
 );
 const editing = ref(false);
@@ -155,7 +159,11 @@ const covers = computed<CoverCandidate[]>(() => {
         </IconButton>
       </template>
       <template v-if="reading.status === 'shown'" #reading>
-        <ReadingStateChips :chosen="reading.reading.state" :sending="null" />
+        <ReadingStateChips
+          :chosen="reading.reading.state"
+          :sending="null"
+          @choose="choose(id, $event)"
+        />
       </template>
     </SourceEditionCard>
     <FindFailureMessage
