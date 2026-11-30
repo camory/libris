@@ -291,3 +291,18 @@ Format:
   new one answers (`find` sets no `loading`); a refused `set` leaves the
   chips disabled until T202; the stars (T199) and the rest of the reading
   scenarios (T200 to T206).
+
+## 2026-11-30 — T198 the state of a reading on v0.20.0 — reworked
+- Did: `useSetReading`'s verb is `set(bookId, state)`, the verb of its
+  name, `find(bookId)` beside it; the page's stand-in for the reading moved
+  below its cases; two gotchas sentences made exact (`choosing`, the slot).
+- Decided: the reviewer's verdict of 2026-11-30 settled that D10 wins over
+  the brief's `find` and `choose`: the verb is `set`. `find` stays beside
+  it, as `refresh` and `show` sit beside `useFindCatalogueEdition.find`,
+  since the brief rejected one composable to find and one to set; the
+  PR body asks Tophe to confirm or amend D10.
+- Decided: `choosing` keeps its name, and the chips keep emitting `choose`:
+  the review named the use case's verb alone.
+- Deviations from the brief: the verb is `set`, not `choose` (the review).
+- Left over: T199's planned `rate` meets the same question of one verb;
+  named in the PR body for Tophe.
