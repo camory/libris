@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Star } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
+import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 
 const props = defineProps<{
@@ -29,7 +30,9 @@ function filled(star: number) {
       :aria-pressed="star === rating"
       @click="emit('rate', star)"
     >
+      <BusySpinner v-if="star === sending" class="size-5.5" />
       <Star
+        v-else
         :size="22"
         :fill="filled(star) ? 'currentColor' : 'none'"
         :class="{ 'text-muted': !filled(star) }"

@@ -3,6 +3,7 @@ import { fireEvent, within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import RatingStars from "./RatingStars.vue";
 
 describe("RatingStars", () => {
@@ -60,6 +61,23 @@ describe("RatingStars", () => {
 
     // Then
     expect(wrapper.emitted("rate")).toEqual([[4]]);
+  });
+
+  it("turns a spinner in the star being sent, keeping its name", () => {
+    // Given
+    const wrapper = mountStars(null, 4);
+
+    // When
+    const spinners = wrapper.findAllComponents(BusySpinner);
+
+    // Then
+    expect(spinners).toHaveLength(1);
+    expect(
+      within(rootOf(wrapper))
+        .getByRole("button", { name: "Note\u00a0: 4 étoiles" })
+        .contains(spinners[0].element),
+    ).toBe(true);
+    expect(wrapper.findAllComponents(Star)).toHaveLength(4);
   });
 });
 
