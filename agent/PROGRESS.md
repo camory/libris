@@ -278,4 +278,5 @@ Format:
 - Deviation: *shows the stored cover as the house's, with no button* and *offers the pencil on the card whatever the reader's role* count every button, so they give `new FakeReadingsApi().doesNotAnswer()`; assertions as on `main`.
 - Guard 7: `problemOf(response, new Map([[400, …validation]]))`, red `+ "type": "WNf0OrEjO1"`; reverted.
 - Guard 25: chips drawn whatever the status, `chosen` `null` unless shown; red `expected <div role="group" …(2)>…(4)</div> to be null`; reverted.
+- Step 27's commit subject runs to 77 characters; not amended.
 - Left over for the PR: a new `id` on a mounted page keeps the last reading until the new one answers (`find` sets no `loading`); handed off after steps 1, 10, 21 and 27.
