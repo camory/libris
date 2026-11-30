@@ -72,6 +72,17 @@ describe("householdInOrder", () => {
     // Then
     expect(readers(readings)).toEqual(["Émile", "Tom", "zoé"]);
   });
+
+  it("leaves the readings it is given as they were", () => {
+    // Given
+    const given = [readingOf(zoe), readingOf(tom)];
+
+    // When
+    householdInOrder(given, "fr");
+
+    // Then
+    expect(readers(given)).toEqual(["Zoé", "Tom"]);
+  });
 });
 
 function readingOf(reader: KnownReader): HouseholdReading {
