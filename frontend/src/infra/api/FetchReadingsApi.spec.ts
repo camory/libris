@@ -54,6 +54,23 @@ describe("FetchReadingsApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "set", reading: null });
   });
+
+  it("answers a problem when the reading is refused", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.set("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", {
+      state: "READING",
+      rating: 6,
+    });
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  });
 });
 
 const states = ["TO_READ", "READING", "FINISHED", "ABANDONED"];

@@ -5,6 +5,7 @@ import type {
 } from "../../application/ReadingsApi";
 import type { Book } from "../../domain/Book";
 import type { HouseholdReading, Reading } from "../../domain/Reading";
+import { problemOf, validationOrNotFound } from "./problemOf";
 
 interface ReadingResponse {
   state: Reading["state"];
@@ -53,6 +54,8 @@ export class FetchReadingsApi implements ReadingsApi {
       },
     );
     if (response.status === 204) return { outcome: "set", reading: null };
+    if (response.status !== 200)
+      return problemOf(response, validationOrNotFound);
     const body = (await response.json()) as ReadingResponse;
     return { outcome: "set", reading: readingOf(body) };
   }
