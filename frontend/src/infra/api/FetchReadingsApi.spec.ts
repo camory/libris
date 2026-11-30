@@ -128,6 +128,17 @@ describe("FetchReadingsApi", () => {
       expect(book).toEqual(aBook);
     }
   });
+
+  it("fails when Libris refuses the state asked", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const books = api.list("FINISHED" as "TO_READ");
+
+    // Then
+    await expect(books).rejects.toThrow("400");
+  });
 });
 
 const states = ["TO_READ", "READING", "FINISHED", "ABANDONED"];

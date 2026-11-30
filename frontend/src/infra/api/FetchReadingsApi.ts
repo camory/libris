@@ -26,16 +26,9 @@ export class FetchReadingsApi implements ReadingsApi {
   constructor(private readonly baseUrl: string) {}
 
   async of(bookId: string): Promise<BookReadings> {
-    const response = await fetch(
+    const body = await this.bodyAt<BookWithReadingsResponse>(
       `${this.baseUrl}/api/v1/books/${encodeURIComponent(bookId)}`,
-      {
-        headers: { Accept: "application/json, application/problem+json" },
-      },
     );
-    if (response.status !== 200) {
-      throw Error(`The readings answered ${response.status}`);
-    }
-    const body = (await response.json()) as BookWithReadingsResponse;
     return {
       mine: body.myReading === null ? null : readingOf(body.myReading),
       household: body.readings.map(householdReadingOf),
@@ -64,14 +57,20 @@ export class FetchReadingsApi implements ReadingsApi {
 
   async list(state: "READING" | "TO_READ"): Promise<Book[]> {
     const query = new URLSearchParams({ state }).toString();
-    const response = await fetch(
+    const body = await this.bodyAt<BookResponse[]>(
       `${this.baseUrl}/api/v1/me/readings?${query}`,
-      {
-        headers: { Accept: "application/json, application/problem+json" },
-      },
     );
-    const body = (await response.json()) as BookResponse[];
     return body.map(bookOf);
+  }
+
+  private async bodyAt<Body>(address: string): Promise<Body> {
+    const response = await fetch(address, {
+      headers: { Accept: "application/json, application/problem+json" },
+    });
+    if (response.status !== 200) {
+      throw Error(`The readings answered ${response.status}`);
+    }
+    return (await response.json()) as Body;
   }
 }
 
