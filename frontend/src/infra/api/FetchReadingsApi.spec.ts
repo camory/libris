@@ -1,40 +1,11 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { aBook } from "../../fixture/EditionShapes";
-import {
-  aReading,
-  aReadingOrNull,
-  householdReadings,
-} from "../../fixture/ReadingShapes";
+import { aReading } from "../../fixture/ReadingShapes";
 import { FetchReadingsApi } from "./FetchReadingsApi";
 
 describe("FetchReadingsApi", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-  });
-
-  it("reads the reader's reading and the household's of the ouvrage", async () => {
-    // Given
-    const api = new FetchReadingsApi(inject("mockBaseUrl"));
-
-    // When
-    const readings = await api.of("5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50");
-
-    // Then
-    expect(readings).toEqual({
-      mine: aReadingOrNull,
-      household: householdReadings,
-    });
-  });
-
-  it("fails when Libris has no such ouvrage", async () => {
-    // Given
-    const api = new FetchReadingsApi(inject("mockBaseUrl"));
-
-    // When
-    const readings = api.of("3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7");
-
-    // Then
-    await expect(readings).rejects.toThrow("404");
   });
 
   it("answers the reading saved", async () => {

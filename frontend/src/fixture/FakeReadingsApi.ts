@@ -29,12 +29,6 @@ export class FakeReadingsApi implements ReadingsApi {
     return this;
   }
 
-  of(bookId: string): Promise<BookReadings> {
-    if (!this.answering)
-      return Promise.reject(new TypeError("Failed to fetch"));
-    return Promise.resolve(this.keptOf(bookId));
-  }
-
   keptOf(bookId: string): BookReadings {
     const mine = this.mine.get(bookId);
     return {

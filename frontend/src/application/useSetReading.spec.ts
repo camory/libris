@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { Book } from "../domain/Book";
-import type { BookReadings } from "../domain/Reading";
 import { asterixLeGaulois } from "../fixture/Books";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import type { ReadingsApi, SetReadingAnswer } from "./ReadingsApi";
@@ -92,13 +91,6 @@ describe("useSetReading", () => {
 });
 
 class LibrisNotSaving implements ReadingsApi {
-  of(): Promise<BookReadings> {
-    return Promise.resolve({
-      mine: { state: "TO_READ", rating: null },
-      household: [],
-    });
-  }
-
   set(): Promise<SetReadingAnswer> {
     return new Promise(() => {});
   }

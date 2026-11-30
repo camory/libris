@@ -3,25 +3,13 @@ import type {
   SetReadingAnswer,
 } from "../../application/ReadingsApi";
 import type { Book } from "../../domain/Book";
-import type { BookReadings, Reading } from "../../domain/Reading";
+import type { Reading } from "../../domain/Reading";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-import {
-  readingOf,
-  readingsOf,
-  type ReadingResponse,
-  type ReadingsResponse,
-} from "./readingsOf";
+import { readingOf, type ReadingResponse } from "./readingsOf";
 
 export class FetchReadingsApi implements ReadingsApi {
   constructor(private readonly baseUrl: string) {}
-
-  async of(bookId: string): Promise<BookReadings> {
-    const body = await this.bodyAt<ReadingsResponse>(
-      `${this.baseUrl}/api/v1/books/${encodeURIComponent(bookId)}`,
-    );
-    return readingsOf(body);
-  }
 
   async set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
     const response = await fetch(
