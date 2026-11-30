@@ -194,6 +194,22 @@ describe("useSetReading", () => {
       giving: null,
     });
   });
+
+  it("turns the spinner in the star tapped while it is cleared", () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: null, rating: 2 });
+
+    // When
+    void set(asterixLeGaulois.id, { rating: 2 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: null, rating: 2 },
+      choosing: null,
+      giving: 2,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {
