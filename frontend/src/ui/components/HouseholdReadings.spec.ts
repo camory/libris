@@ -22,6 +22,20 @@ describe("HouseholdReadings", () => {
     const list = lines.getByRole("list", { name: "Lectures de la maison" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
   });
+
+  it("puts the lines in the order of the readers' names", () => {
+    // When
+    const [first, second] = linesOf(
+      mountLines([
+        { reader: zoe, state: "FINISHED", rating: null },
+        { reader: tom, state: "READING", rating: 4 },
+      ]),
+    );
+
+    // Then
+    within(first!).getByText("Tom");
+    within(second!).getByText("Zoé");
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
@@ -33,6 +47,10 @@ function mountLines(readings: HouseholdReading[]) {
 
 function rootOf(wrapper: ReturnType<typeof mountLines>) {
   return wrapper.element.parentElement!;
+}
+
+function linesOf(wrapper: ReturnType<typeof mountLines>) {
+  return within(rootOf(wrapper)).getAllByRole("listitem");
 }
 
 const tom: KnownReader = {

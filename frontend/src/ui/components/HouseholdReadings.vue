@@ -1,14 +1,23 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { HouseholdReading } from "../../domain/Reading";
+import { householdInOrder, type HouseholdReading } from "../../domain/Reading";
 
-defineProps<{ readings: HouseholdReading[] }>();
+const props = defineProps<{ readings: HouseholdReading[] }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+const lines = computed(() => householdInOrder(props.readings, locale.value));
 </script>
 
 <template>
   <ul :aria-label="t('reading.household')">
-    <li v-for="reading in readings" :key="reading.reader.id"></li>
+    <li
+      v-for="reading in lines"
+      :key="reading.reader.id"
+      class="flex items-center gap-2 text-body text-text"
+    >
+      <span class="font-semibold">{{ reading.reader.displayName }}</span>
+    </li>
   </ul>
 </template>
