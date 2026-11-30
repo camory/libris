@@ -1,0 +1,23 @@
+import { ref, type Ref } from "vue";
+import type { Reading, ReadingState } from "../domain/Reading";
+import type { ReadingsApi } from "./ReadingsApi";
+
+export type ReadingShown =
+  | { status: "loading" }
+  | { status: "unavailable" }
+  | { status: "shown"; reading: Reading; choosing: ReadingState | null };
+
+export function useSetReading(readingsApi: ReadingsApi): {
+  state: Ref<ReadingShown>;
+  find: (bookId: string) => Promise<void>;
+} {
+  const state = ref<ReadingShown>({ status: "loading" });
+
+  async function find(bookId: string) {
+    const { mine } = await readingsApi.of(bookId);
+    if (mine !== null)
+      state.value = { status: "shown", reading: mine, choosing: null };
+  }
+
+  return { state, find };
+}
