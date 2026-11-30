@@ -25,6 +25,7 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: "FINISHED", rating: 2 },
       choosing: null,
+      giving: null,
     });
   });
 
@@ -39,6 +40,7 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: null, rating: null },
       choosing: null,
+      giving: null,
     });
   });
 
@@ -48,7 +50,7 @@ describe("useSetReading", () => {
     const { set } = useSetReading(readingsApi);
 
     // When
-    await set(asterixLeGaulois.id, "READING");
+    await set(asterixLeGaulois.id, { state: "READING" });
 
     // Then
     expect(readingsApi.asked).toEqual([]);
@@ -61,7 +63,7 @@ describe("useSetReading", () => {
     show({ state: "TO_READ", rating: 3 });
 
     // When
-    await set(asterixLeGaulois.id, "READING");
+    await set(asterixLeGaulois.id, { state: "READING" });
 
     // Then
     expect(readingsApi.asked.at(-1)).toEqual({
@@ -71,7 +73,25 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: "READING", rating: 3 },
       choosing: null,
+      giving: null,
     });
+  });
+
+  it("sends the stars given with the state as it stands", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "READING", rating: null });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(readingsApi.asked.at(-1)).toEqual({
+      bookId: asterixLeGaulois.id,
+      reading: { state: "READING", rating: 4 },
+    });
+    expect(state.value?.reading).toEqual({ state: "READING", rating: 4 });
   });
 
   it("shows the state chosen once Libris answers, not before", async () => {
@@ -80,12 +100,45 @@ describe("useSetReading", () => {
     show({ state: "TO_READ", rating: null });
 
     // When
-    void set(asterixLeGaulois.id, "READING");
+    void set(asterixLeGaulois.id, { state: "READING" });
 
     // Then
     expect(state.value).toEqual({
       reading: { state: "TO_READ", rating: null },
       choosing: "READING",
+      giving: null,
+    });
+  });
+
+  it("shows the stars given once Libris answers, not before", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    void set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: 4,
+    });
+  });
+
+  it("holds the stars Libris answered, nothing sent any more", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new FakeReadingsApi());
+    show({ state: "READING", rating: null });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
     });
   });
 });

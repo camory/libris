@@ -105,7 +105,7 @@ D02, D12).
       of an ouvrage and of an ISBN (U06). Walking skeleton; realises S1,
       the state; un-skips that frontend test.
 
-- [ ] T199 Frontend: the stars of a reading.
+- [x] T199 Frontend: the stars of a reading.
       Under the chips, five stars named *Note : 1 étoile* to *Note : 5
       étoiles*, filled up to the rating (U04, U07): a tap sends the whole
       reading, the state as it stands, a spinner in the star's place and

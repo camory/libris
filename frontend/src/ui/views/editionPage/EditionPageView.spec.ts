@@ -214,7 +214,7 @@ describe("EditionPageView", () => {
       name: "Couverture de Romance dawn",
     });
     expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
-    expect(buttonsBesideTheStates(screen)).toEqual([]);
+    expect(buttonsBesideTheReading(screen)).toEqual([]);
   });
 
   it("shows the stand-in when no cover is stored", async () => {
@@ -543,7 +543,7 @@ describe("EditionPageView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(buttonsBesideTheStates(screen)).toEqual([
+    expect(buttonsBesideTheReading(screen)).toEqual([
       screen.getByRole("button", { name: "Modifier" }),
     ]);
   });
@@ -929,6 +929,111 @@ describe("EditionPageView", () => {
         .map((chip) => chip.hasAttribute("disabled")),
     ).toEqual([true, true, true, true]);
   });
+
+  it("shows the reader's stars on the card", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: null, rating: 3 },
+      asterixLeGaulois,
+    );
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
+  });
+
+  it("saves the stars tapped, the reading whole", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: "TO_READ", rating: null },
+      asterixLeGaulois,
+    );
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(readingsApi.asked).toEqual([
+      {
+        bookId: asterixLeGaulois.id,
+        reading: { state: "TO_READ", rating: 4 },
+      },
+    ]);
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
+  });
+
+  it("keeps the shown stars until Libris answers, the tapped star turning", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+          { state: "TO_READ", rating: 2 },
+          asterixLeGaulois,
+        ),
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    const spinners = wrapper.findAllComponents(BusySpinner);
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 2 étoiles"]);
+    expect(spinners).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("button", { name: "Note\u00a0: 4 étoiles" })
+        .contains(spinners[0].element),
+    ).toBe(true);
+    expect(
+      stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true, true]);
+  });
+
+  it("accepts no state while the stars are sent", async () => {
+    // Given
+    const screen = await pageOf(asterixLeGaulois, {
+      readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+        { state: "TO_READ", rating: 2 },
+        asterixLeGaulois,
+      ),
+    });
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(
+      readingStates(screen)
+        .getAllByRole("button")
+        .map((chip) => chip.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true]);
+  });
+
+  it("accepts no stars while a state is sent", async () => {
+    // Given
+    const screen = await pageOf(asterixLeGaulois, {
+      readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+        { state: "TO_READ", rating: 2 },
+        asterixLeGaulois,
+      ),
+    });
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    expect(
+      stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true, true]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -937,11 +1042,17 @@ class LibrisNotSavingTheReading extends FakeReadingsApi {
   }
 }
 
-function buttonsBesideTheStates(screen: ReturnType<typeof within>) {
+const starName = /^Note\u00a0: /;
+
+function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
   const states = screen.getByRole("group", { name: "État de lecture" });
   return screen
     .queryAllByRole("button")
-    .filter((button: HTMLElement) => !states.contains(button));
+    .filter(
+      (button: HTMLElement) =>
+        !states.contains(button) &&
+        !starName.test(button.getAttribute("aria-label") ?? ""),
+    );
 }
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
@@ -959,6 +1070,21 @@ function pressedStates(screen: ReturnType<typeof within>) {
   return readingStates(screen)
     .queryAllByRole("button", { pressed: true })
     .map((chip) => chip.textContent?.trim());
+}
+
+async function tapStar(screen: ReturnType<typeof within>, star: string) {
+  await fireEvent.click(screen.getByRole("button", { name: star }));
+  await flushPromises();
+}
+
+function pressedStars(screen: ReturnType<typeof within>) {
+  return screen
+    .queryAllByRole("button", { name: starName, pressed: true })
+    .map((star: HTMLElement) => star.getAttribute("aria-label"));
+}
+
+function stars(screen: ReturnType<typeof within>) {
+  return screen.getAllByRole("button", { name: starName });
 }
 
 function seen(wrapper: ReturnType<typeof mountEditionPageView>) {

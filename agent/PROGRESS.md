@@ -322,3 +322,22 @@ Format:
 - Left over: after a `set` the found state keeps the reading found, the
   one answered held by `useSetReading` alone; the household's readings
   (S5) or the stars (T199) may want one holder.
+
+## 2026-11-30 — T199 the stars of a reading — done
+- Did: the ouvrage's card shows the reader's five stars under the chips,
+  saving a tap whole through `useSetReading.set(bookId, change)`; chips and
+  stars lock each other while either is sent.
+- Decided: the view wraps chips and stars in one plain `div` in the
+  `reading` slot, since the card's `gap-3.5` would otherwise fall between
+  them; the stars carry `-ml-2.75`.
+- Decided: an unfilled `Star` takes `text-muted` on the icon, with no case:
+  jsdom draws no colour, so it goes to Tophe with the layout.
+- Decided: a test commit typed step 10's helper, whose
+  `ReturnType<typeof within>` parameter left `vue-tsc` on TS7006.
+- Deviations from the brief: step 15 was green on its first run, step 13
+  having wired `:sending="reading.giving"`; proven by mutation, in the PR.
+- Deviations from the brief: the run handed off after step 17; the next
+  run did the finish alone.
+- Left over: a refused `set` or a `reading` `null` leaves chips and stars
+  disabled until T200 and T202; clearing a star or a chip (T200); the
+  household's stars (T201); the card of an ISBN (T203).
