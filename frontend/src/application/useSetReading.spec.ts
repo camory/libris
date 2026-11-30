@@ -162,6 +162,22 @@ describe("useSetReading", () => {
       giving: null,
     });
   });
+
+  it("holds no reading once Libris forgets it, nothing sent any more", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new FakeReadingsApi());
+    show({ state: null, rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: null, rating: null },
+      choosing: null,
+      giving: null,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {
