@@ -126,7 +126,7 @@ describe("Reading", () => {
     ]);
   });
 
-  it.skip("S2 A reader clears their reading, the state", async () => {
+  it("S2 A reader clears their reading, the state", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: "READING", rating: 4 },
@@ -146,7 +146,7 @@ describe("Reading", () => {
     ]);
   });
 
-  it.skip("S2 A reader clears their reading, the stars", async () => {
+  it("S2 A reader clears their reading, the stars", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: null, rating: 4 },
