@@ -99,23 +99,6 @@ class LibrisNotSaving implements EditionsApi {
   }
 }
 
-class LibrisNotSavingTheReading implements ReadingsApi {
-  of(): Promise<BookReadings> {
-    return Promise.resolve({
-      mine: { state: "TO_READ", rating: null },
-      household: [],
-    });
-  }
-
-  set(): Promise<SetReadingAnswer> {
-    return new Promise(() => {});
-  }
-
-  list(): Promise<Book[]> {
-    return Promise.resolve([]);
-  }
-}
-
 class LibrisAnsweringOnce implements CatalogueApi {
   private answered = false;
 
@@ -917,6 +900,23 @@ describe("EditionPageView", () => {
     ).toEqual([true, true, true, true]);
   });
 });
+
+class LibrisNotSavingTheReading implements ReadingsApi {
+  of(): Promise<BookReadings> {
+    return Promise.resolve({
+      mine: { state: "TO_READ", rating: null },
+      household: [],
+    });
+  }
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
   await fireEvent.click(
