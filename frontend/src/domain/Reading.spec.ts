@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readingToggled } from "./Reading";
+import type { KnownReader } from "./KnownReader";
+import { householdInOrder, readingToggled } from "./Reading";
+import type { HouseholdReading } from "./Reading";
 
 describe("readingToggled", () => {
   it("clears the state held when it is chosen again, the rating kept", () => {
@@ -46,3 +48,31 @@ describe("readingToggled", () => {
     expect(reading).toEqual({ state: "TO_READ", rating: 5 });
   });
 });
+
+describe("householdInOrder", () => {
+  it("answers the readings by their reader's display name", () => {
+    // When
+    const readings = householdInOrder([readingOf(zoe), readingOf(tom)], "fr");
+
+    // Then
+    expect(readers(readings)).toEqual(["Tom", "Zoé"]);
+  });
+});
+
+function readingOf(reader: KnownReader): HouseholdReading {
+  return { reader, state: "FINISHED", rating: null };
+}
+
+function readers(readings: HouseholdReading[]): string[] {
+  return readings.map((reading) => reading.reader.displayName);
+}
+
+const tom: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "Tom",
+};
+
+const zoe: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000008",
+  displayName: "Zoé",
+};
