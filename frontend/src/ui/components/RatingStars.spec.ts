@@ -63,6 +63,21 @@ describe("RatingStars", () => {
     expect(wrapper.emitted("rate")).toEqual([[4]]);
   });
 
+  it("hands up the star of the rating tapped", async () => {
+    // Given
+    const wrapper = mountStars(4, null);
+    const star = within(rootOf(wrapper)).getByRole("button", {
+      name: "Note\u00a0: 4 étoiles",
+    });
+
+    // When
+    await fireEvent.click(star);
+
+    // Then
+    expect((star as HTMLButtonElement).disabled).toBe(false);
+    expect(wrapper.emitted("rate")).toEqual([[4]]);
+  });
+
   it("turns a spinner in the star being sent, keeping its name", () => {
     // Given
     const wrapper = mountStars(null, 4);

@@ -520,8 +520,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `readingsApiKey`): `set(bookId, reading)` answers
   `{ outcome: "set", reading }`, `reading` `null` once forgotten, or a
   problem, `list(state)` the books *En cours* or *À lire*; `Reading`,
-  `HouseholdReading` and `BookReadings`, `{ mine, household }`, are in
-  `domain/Reading.ts`. The readings of an ouvrage come with it:
+  `HouseholdReading`, `BookReadings`, `{ mine, household }`, and
+  `ReadingChange` (`{ state }` or `{ rating }`) are in `domain/Reading.ts`,
+  with `readingToggled(reading, change)`, which clears the value held when
+  the change asks it again and sets any other over it, the other kept. The
+  readings of an ouvrage come with it:
   `CatalogueApi.find` answers `{ outcome: "found", book, readings }`,
   `FetchCatalogueApi` reading `myReading` and `readings` on
   `GET /books/{id}` through `readingsOf` (`infra/api/readingsOf.ts`), whose
@@ -536,12 +539,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `useSetReading(readingsApi)` holds `null`, or the `reading`, `choosing`,
   the state sent, and `giving`, the star sent; `show(mine)` holds the
   reading given, `null` held as `{ state: null, rating: null }`, both sent
-  values `null`, and `set(bookId, change)`, its one verb, `change` a
-  `ReadingChange` (`{ state }` or `{ rating }`), sends the reading held with
-  the change over it and does nothing while `null`. `choosing` and `giving`
-  go back to `null` on a `200` with a reading alone: on a problem or a
-  `reading` `null` they stay set, and chips and stars stay disabled until
-  the next `show` (T202 and T200 settle those answers).
+  values `null`, and `set(bookId, change)`, its one verb, sends
+  `readingToggled(held, change)` and does nothing while `null`; `choosing`
+  and `giving` take the change's value, not the reading sent's, so the
+  spinner turns in the chip or star tapped while it is cleared. On a `200`
+  `set` holds the answer as `show` does, a `reading` `null` as no reading,
+  `choosing` and `giving` back to `null`; on a problem they stay set, and
+  chips and stars stay disabled until the next `show` (T202 settles it).
   `ReadingStateChips` (props `chosen`, `sending`, `disabled`, optional,
   emitting `choose`) draws the group *État de lecture*, its word kept
   `text-transparent` under the spinner so the chip keeps its name;
@@ -1105,6 +1109,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   A case "the typed text survives a redraw" is green on the child's
   `v-model` alone; the parent holding the value shows only through what it
   emits.
+- `fireEvent.click` on a `disabled` button still runs its Vue `@click`
+  in jsdom, so a case "the tap is handed up" stays green when the button is
+  disabled: it asserts the button's `disabled` is `false` too
+  (`ReadingStateChips`' *hands up the chosen state tapped*, T200).
 - An `aria-label` of `"Rôles "`, trailing space, is named *Rôles* by
   Testing Library, which trims the name, even with a function matcher
   (`name: (name) => name === "Rôles"`): a case about the exact label reads

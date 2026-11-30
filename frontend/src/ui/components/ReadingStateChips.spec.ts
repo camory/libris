@@ -41,6 +41,19 @@ describe("ReadingStateChips", () => {
     expect(wrapper.emitted("choose")).toEqual([["FINISHED"]]);
   });
 
+  it("hands up the chosen state tapped", async () => {
+    // Given
+    const wrapper = mountChips("READING", null);
+    const chip = groupOf(wrapper).getByRole("button", { name: "En cours" });
+
+    // When
+    await fireEvent.click(chip);
+
+    // Then
+    expect((chip as HTMLButtonElement).disabled).toBe(false);
+    expect(wrapper.emitted("choose")).toEqual([["READING"]]);
+  });
+
   it("turns a spinner in the chip being sent, keeping its name", () => {
     // Given
     const wrapper = mountChips(null, "FINISHED");

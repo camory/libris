@@ -112,7 +112,7 @@ D02, D12).
       neither stars nor chips answering until Libris does. Realises S1,
       the stars; un-skips that frontend test.
 
-- [ ] T200 Frontend: a reader clears their reading.
+- [x] T200 Frontend: a reader clears their reading.
       A tap on the pressed chip clears the state, a tap on the star of the
       shown rating clears the rating, each saved on its own as in T198;
       the save that leaves neither is answered with no reading, and the

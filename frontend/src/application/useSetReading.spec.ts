@@ -141,6 +141,75 @@ describe("useSetReading", () => {
       giving: null,
     });
   });
+
+  it("sends the state cleared when the state held is chosen again", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { state: "READING" });
+
+    // Then
+    expect(readingsApi.asked.at(-1)).toEqual({
+      bookId: asterixLeGaulois.id,
+      reading: { state: null, rating: 4 },
+    });
+    expect(state.value).toEqual({
+      reading: { state: null, rating: 4 },
+      choosing: null,
+      giving: null,
+    });
+  });
+
+  it("holds no reading once Libris forgets it, nothing sent any more", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new FakeReadingsApi());
+    show({ state: null, rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: null, rating: null },
+      choosing: null,
+      giving: null,
+    });
+  });
+
+  it("turns the spinner in the state tapped while it is cleared", () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: "FINISHED", rating: null });
+
+    // When
+    void set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "FINISHED", rating: null },
+      choosing: "FINISHED",
+      giving: null,
+    });
+  });
+
+  it("turns the spinner in the star tapped while it is cleared", () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: null, rating: 2 });
+
+    // When
+    void set(asterixLeGaulois.id, { rating: 2 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: null, rating: 2 },
+      choosing: null,
+      giving: 2,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {

@@ -341,3 +341,22 @@ Format:
 - Left over: a refused `set` or a `reading` `null` leaves chips and stars
   disabled until T200 and T202; clearing a star or a chip (T200); the
   household's stars (T201); the card of an ISBN (T203).
+
+## 2026-11-30 — T200 a reader clears their reading — done
+- Did: a tap on the pressed chip or on the star of the shown rating clears
+  that value, saved whole through `set`; a `reading` `null` answered shows
+  no chip pressed and five empty stars, chips and stars accepting taps again.
+- Decided: `ReadingChange` and `readingToggled` came to the domain in one
+  `refactor` commit before step 2, `readingToggled` then answering the change
+  over the reading and `set` already sending it, so the move stood alone.
+- Decided: `set` holds any `200` through `show(answer.reading)`, a `null`
+  answer included, which `show` already reads as no reading.
+- Deviations from the brief: step 5 was green on its first run, since the
+  refactor commit had wired `readingToggled` into `set`; proven by mutation
+  (the overlay without the toggle), in the PR.
+- Deviations from the brief: steps 9 and 10 as worded stayed green under
+  their mutation, `fireEvent.click` running a disabled button's `@click`
+  in jsdom; each case also asserts the tapped button is not `disabled`
+  (step 9 reworded in a commit of its own, step 10 written so).
+- Left over: a refused or unanswered save leaves chips and stars disabled
+  (T202); the household's lines (T201); the card of an ISBN (T203).
