@@ -22,11 +22,16 @@ const states: ReadingState[] = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
       v-for="state in states"
       :key="state"
       type="button"
-      aria-pressed="false"
+      :aria-pressed="state === chosen"
       class="flex h-11 grow items-center"
     >
       <span
-        class="flex h-9 w-full items-center justify-center rounded-[18px] border-[1.5px] border-border bg-surface px-3 text-body font-semibold text-muted"
+        class="flex h-9 w-full items-center justify-center rounded-[18px] border-[1.5px] px-3 text-body font-semibold"
+        :class="
+          state === chosen
+            ? 'border-accent bg-accent text-white'
+            : 'border-border bg-surface text-muted'
+        "
       >
         {{ t(`reading.state.${state}`) }}
       </span>

@@ -16,6 +16,18 @@ describe("ReadingStateChips", () => {
     ).toEqual(["À lire", "En cours", "Lu", "Abandonné"]);
     expect(group.queryAllByRole("button", { pressed: true })).toEqual([]);
   });
+
+  it("presses the chosen state alone", () => {
+    // When
+    const group = chips("READING", null);
+
+    // Then
+    expect(
+      group
+        .getAllByRole("button", { pressed: true })
+        .map((chip) => chip.textContent.trim()),
+    ).toEqual(["En cours"]);
+  });
 });
 
 function chips(chosen: ReadingState | null, sending: ReadingState | null) {
