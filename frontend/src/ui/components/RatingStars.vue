@@ -28,7 +28,7 @@ function filled(star: number) {
       :key="star"
       :label="t('reading.rating', { count: star }, star)"
       :aria-pressed="star === rating"
-      :disabled="sending !== null"
+      :disabled="disabled || sending !== null"
       @click="emit('rate', star)"
     >
       <BusySpinner v-if="star === sending" class="size-5.5" />

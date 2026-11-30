@@ -87,6 +87,14 @@ describe("RatingStars", () => {
     // Then
     expect(disabledOf(stars)).toEqual([true, true, true, true, true]);
   });
+
+  it("accepts no tap while disabled", () => {
+    // When
+    const stars = within(rootOf(mountStars(null, null, true)));
+
+    // Then
+    expect(disabledOf(stars)).toEqual([true, true, true, true, true]);
+  });
 });
 
 function mountStars(
