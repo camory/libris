@@ -111,7 +111,7 @@ describe("Reading", () => {
 
     // Then
     await waitFor(() =>
-      expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]),
+      expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]),
     );
     expect(chosenStates(screen)).toEqual(["En cours"]);
     expect(readings.asked).toEqual([
@@ -140,7 +140,7 @@ describe("Reading", () => {
 
     // Then
     await waitFor(() => expect(chosenStates(screen)).toEqual([]));
-    expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
     expect(readings.asked).toEqual([
       { bookId: asterixLeGaulois.id, reading: { state: null, rating: 4 } },
     ]);
@@ -154,7 +154,7 @@ describe("Reading", () => {
     );
     const screen = await theOuvrageOpen(asterixLeGaulois, readings);
     await waitFor(() =>
-      expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]),
+      expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]),
     );
 
     // When
@@ -188,12 +188,12 @@ describe("Reading", () => {
     const [first, second] = householdLines(screen);
     within(first).getByText("Tom");
     within(first).getByText("En cours");
-    within(first).getByRole("img", { name: "Note : 4 étoiles" });
+    within(first).getByRole("img", { name: "Note\u00a0: 4 étoiles" });
     within(second).getByText("Zoé");
     within(second).getByText("Lu");
     expect(within(second).queryByRole("img")).toBeNull();
     expect(chosenStates(screen)).toEqual(["Lu"]);
-    expect(shownRating(screen)).toEqual(["Note : 5 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note\u00a0: 5 étoiles"]);
   });
 
   it.skip("S5 The household's readings, with none", async () => {
@@ -229,7 +229,7 @@ describe("Reading", () => {
       "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
     );
     expect(chosenStates(screen)).toEqual(["En cours"]);
-    expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
   it.skip("S9 Libris unavailable, choosing the stars", async () => {
@@ -250,7 +250,7 @@ describe("Reading", () => {
       "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
     );
     expect(chosenStates(screen)).toEqual(["En cours"]);
-    expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
   it.skip("S8 A reading set from the card of an ISBN, an ouvrage already there", async () => {
@@ -279,11 +279,11 @@ describe("Reading", () => {
     // Then
     await screen.findByText("Romance dawn");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
-    expect(shownRating(screen)).toEqual(["Note : 3 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
     const [line] = householdLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("Lu");
-    within(line).getByRole("img", { name: "Note : 5 étoiles" });
+    within(line).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
   });
 
   it.skip("S8 A reading set from the card of an ISBN, a state set after an add", async () => {
@@ -359,7 +359,7 @@ describe("Reading", () => {
     await screen.findByText("Romance dawn");
     await screen.findByText("Dans aucune de vos bibliothèques");
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-    expect(screen.queryAllByRole("button", { name: /^Note : / })).toEqual([]);
+    expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual([]);
     expect(householdLines(screen)).toEqual([]);
   });
 
@@ -586,13 +586,13 @@ describe("Reading", () => {
 
   function star(screen: Screen, rating: number) {
     return screen.getByRole("button", {
-      name: `Note : ${rating} étoile${rating > 1 ? "s" : ""}`,
+      name: `Note\u00a0: ${rating} étoile${rating > 1 ? "s" : ""}`,
     });
   }
 
   function shownRating(screen: Screen) {
     return screen
-      .queryAllByRole("button", { name: /^Note : /, pressed: true })
+      .queryAllByRole("button", { name: /^Note\u00a0: /, pressed: true })
       .map((each) => each.getAttribute("aria-label"));
   }
 
