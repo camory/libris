@@ -82,7 +82,7 @@ describe("Reading", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 A reader sets their reading, the state", async () => {
+  it("S1 A reader sets their reading, the state", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]);
     const screen = await theOuvrageOpen(asterixLeGaulois, readings);
