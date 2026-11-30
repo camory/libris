@@ -22,5 +22,7 @@ export function readingToggled(
   reading: Reading,
   change: ReadingChange,
 ): Reading {
+  if ("state" in change && change.state === reading.state)
+    return { ...reading, state: null };
   return { ...reading, ...change };
 }
