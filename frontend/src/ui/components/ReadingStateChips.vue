@@ -6,6 +6,7 @@ import BusySpinner from "./BusySpinner.vue";
 defineProps<{
   chosen: ReadingState | null;
   sending: ReadingState | null;
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{ choose: [state: ReadingState] }>();
@@ -26,7 +27,7 @@ const states: ReadingState[] = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
       :key="state"
       type="button"
       :aria-pressed="state === chosen"
-      :disabled="sending !== null"
+      :disabled="disabled || sending !== null"
       class="flex h-11 grow items-center"
       @click="emit('choose', state)"
     >

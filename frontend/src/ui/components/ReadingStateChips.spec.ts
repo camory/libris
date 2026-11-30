@@ -68,15 +68,31 @@ describe("ReadingStateChips", () => {
         .map((chip) => (chip as HTMLButtonElement).disabled),
     ).toEqual([true, true, true, true]);
   });
+
+  it("accepts no tap while disabled", () => {
+    // When
+    const group = groupOf(mountChips(null, null, true));
+
+    // Then
+    expect(
+      group
+        .getAllByRole("button")
+        .map((chip) => (chip as HTMLButtonElement).disabled),
+    ).toEqual([true, true, true, true]);
+  });
 });
 
 function chips(chosen: ReadingState | null, sending: ReadingState | null) {
   return groupOf(mountChips(chosen, sending));
 }
 
-function mountChips(chosen: ReadingState | null, sending: ReadingState | null) {
+function mountChips(
+  chosen: ReadingState | null,
+  sending: ReadingState | null,
+  disabled = false,
+) {
   return mount(ReadingStateChips, {
-    props: { chosen, sending },
+    props: { chosen, sending, disabled },
     global: { plugins: [createLibrisI18n()] },
   });
 }
