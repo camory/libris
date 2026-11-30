@@ -1042,6 +1042,8 @@ class LibrisNotSavingTheReading extends FakeReadingsApi {
   }
 }
 
+const starName = /^Note\u00a0: /;
+
 function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
   const states = screen.getByRole("group", { name: "État de lecture" });
   return screen
@@ -1049,7 +1051,7 @@ function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
     .filter(
       (button: HTMLElement) =>
         !states.contains(button) &&
-        !button.getAttribute("aria-label")?.startsWith("Note\u00a0:"),
+        !starName.test(button.getAttribute("aria-label") ?? ""),
     );
 }
 
@@ -1077,12 +1079,12 @@ async function tapStar(screen: ReturnType<typeof within>, star: string) {
 
 function pressedStars(screen: ReturnType<typeof within>) {
   return screen
-    .queryAllByRole("button", { name: /^Note\u00a0: /, pressed: true })
+    .queryAllByRole("button", { name: starName, pressed: true })
     .map((star: HTMLElement) => star.getAttribute("aria-label"));
 }
 
 function stars(screen: ReturnType<typeof within>) {
-  return screen.getAllByRole("button", { name: /^Note\u00a0: / });
+  return screen.getAllByRole("button", { name: starName });
 }
 
 function seen(wrapper: ReturnType<typeof mountEditionPageView>) {
