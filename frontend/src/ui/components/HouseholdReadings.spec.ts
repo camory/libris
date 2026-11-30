@@ -90,6 +90,14 @@ describe("HouseholdReadings", () => {
     // Then
     expect(line!.textContent!.trim()).toBe("Tom");
   });
+
+  it("draws no list when no reader has a reading", () => {
+    // When
+    const lines = within(rootOf(mountLines([])));
+
+    // Then
+    expect(lines.queryByRole("list")).toBeNull();
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
