@@ -99,7 +99,7 @@ describe("Reading", () => {
     ]);
   });
 
-  it.skip("S1 A reader sets their reading, the stars", async () => {
+  it("S1 A reader sets their reading, the stars", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]);
     const screen = await theOuvrageOpen(asterixLeGaulois, readings);
