@@ -159,7 +159,7 @@ const covers = computed<CoverCandidate[]>(() => {
       <template v-if="reading.status === 'shown'" #reading>
         <ReadingStateChips
           :chosen="reading.reading.state"
-          :sending="null"
+          :sending="reading.choosing"
           @choose="choose(id, $event)"
         />
       </template>

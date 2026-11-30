@@ -25,7 +25,9 @@ import {
 } from "../../../application/EditionsApi";
 import {
   readingsApiKey,
+  type BookReadings,
   type ReadingsApi,
+  type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Book } from "../../../domain/Book";
@@ -43,6 +45,7 @@ import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
+import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import PageTitleSkeleton from "../../components/PageTitleSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -93,6 +96,23 @@ class LibrisNotRemoving implements CopiesApi {
 class LibrisNotSaving implements EditionsApi {
   save(): Promise<SaveAnswer> {
     return new Promise(() => {});
+  }
+}
+
+class LibrisNotSavingTheReading implements ReadingsApi {
+  of(): Promise<BookReadings> {
+    return Promise.resolve({
+      mine: { state: "TO_READ", rating: null },
+      household: [],
+    });
+  }
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
   }
 }
 
@@ -866,6 +886,35 @@ describe("EditionPageView", () => {
       },
     ]);
     expect(pressedStates(screen)).toEqual(["En cours"]);
+  });
+
+  it("keeps the chosen state until Libris answers, the tapped chip turning", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      { readingsApi: new LibrisNotSavingTheReading() },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    const spinners = wrapper.findAllComponents(BusySpinner);
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+    expect(spinners).toHaveLength(1);
+    expect(
+      readingStates(screen)
+        .getByRole("button", { name: "En cours" })
+        .contains(spinners[0].element),
+    ).toBe(true);
+    expect(
+      readingStates(screen)
+        .getAllByRole("button")
+        .map((chip) => chip.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true]);
   });
 });
 
