@@ -1,5 +1,5 @@
 import { Star } from "@lucide/vue";
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
@@ -45,6 +45,21 @@ describe("RatingStars", () => {
     expect(
       wrapper.findAllComponents(Star).map((star) => star.attributes("fill")),
     ).toEqual(["currentColor", "currentColor", "currentColor", "none", "none"]);
+  });
+
+  it("hands up the star tapped", async () => {
+    // Given
+    const wrapper = mountStars(null, null);
+
+    // When
+    await fireEvent.click(
+      within(rootOf(wrapper)).getByRole("button", {
+        name: "Note\u00a0: 4 étoiles",
+      }),
+    );
+
+    // Then
+    expect(wrapper.emitted("rate")).toEqual([[4]]);
   });
 });
 

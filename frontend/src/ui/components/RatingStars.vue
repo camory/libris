@@ -9,6 +9,8 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 
+const emit = defineEmits<{ rate: [rating: number] }>();
+
 const { t } = useI18n();
 
 const stars = [1, 2, 3, 4, 5];
@@ -25,6 +27,7 @@ function filled(star: number) {
       :key="star"
       :label="t('reading.rating', { count: star }, star)"
       :aria-pressed="star === rating"
+      @click="emit('rate', star)"
     >
       <Star
         :size="22"
