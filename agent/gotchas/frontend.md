@@ -44,7 +44,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7` with the first body gets `404`.
   Any other valid request gets `418` and the plain text `matches no
   scenario and has no primary response: 200 and 204 both qualify`. A
-  rating of 6 or an unknown state gets `400` on any id.
+  rating of 6 or an unknown state gets `400` on any id. `GET
+  /me/readings` answers `400` without `state` or with `FINISHED`, and a
+  generated `200` of one or two books in 30 tries, never none (T198).
 - The mock picks its response from the request's path parameter: a value the
   document gives as a named example of that parameter gets that example's
   response, so `9782723488525` answers 200 and `9782000000013` answers 404
