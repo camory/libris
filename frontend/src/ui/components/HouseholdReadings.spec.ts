@@ -1,3 +1,4 @@
+import { Star } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
@@ -55,6 +56,16 @@ describe("HouseholdReadings", () => {
 
     // Then
     within(line!).getByRole("img", { name: "Note\u00a0: 4 étoiles" });
+  });
+
+  it("fills the stars up to the rating", () => {
+    // When
+    const wrapper = mountLines([{ reader: tom, state: "READING", rating: 3 }]);
+
+    // Then
+    expect(
+      wrapper.findAllComponents(Star).map((star) => star.attributes("fill")),
+    ).toEqual(["currentColor", "currentColor", "currentColor", "none", "none"]);
   });
 });
 
