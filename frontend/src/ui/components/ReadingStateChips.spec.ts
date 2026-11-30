@@ -56,6 +56,18 @@ describe("ReadingStateChips", () => {
         .contains(spinners[0].element),
     ).toBe(true);
   });
+
+  it("accepts no tap while a state is sent", () => {
+    // When
+    const group = chips(null, "FINISHED");
+
+    // Then
+    expect(
+      group
+        .getAllByRole("button")
+        .map((chip) => (chip as HTMLButtonElement).disabled),
+    ).toEqual([true, true, true, true]);
+  });
 });
 
 function chips(chosen: ReadingState | null, sending: ReadingState | null) {

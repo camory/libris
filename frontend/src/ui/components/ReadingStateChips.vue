@@ -26,6 +26,7 @@ const states: ReadingState[] = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
       :key="state"
       type="button"
       :aria-pressed="state === chosen"
+      :disabled="sending !== null"
       class="flex h-11 grow items-center"
       @click="emit('choose', state)"
     >
