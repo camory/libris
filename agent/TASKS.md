@@ -119,7 +119,7 @@ D02, D12).
       card then shows no chip pressed and five empty stars. Realises S2;
       un-skips its two frontend tests, the state and the stars.
 
-- [ ] T201 Frontend: the household's readings on the card.
+- [x] T201 Frontend: the household's readings on the card.
       Under the stars, one line per other reader with a reading: their
       name, then their state and their stars, each when it has one, the
       stars read only at 16 (U04), the lines in the order of the names

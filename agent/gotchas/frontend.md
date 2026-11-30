@@ -565,6 +565,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `FakeCatalogueApi`; chips and stars are on every found page, so a case
   counting the page's buttons reads `buttonsBesideTheReading(screen)`,
   which leaves out the chips and the buttons named from *Note*.
+  `householdInOrder(household, locale)` (`domain/Reading.ts`) answers a
+  sorted copy by the reader's display name under `nameOrder(locale)`;
+  `HouseholdReadings` (prop `readings`, no event) draws it as the list
+  *Lectures de la maison* (`reading.household`, `aria-label`), absent when
+  `readings` is empty, one line per reading: the name, the state word when
+  there is a state, and a rating as one `span` `role="img"` named
+  `reading.rating`, five `Star`s at 16 inside it. `EditionPageView` draws
+  it in the `reading` slot's `div` after the stars, from
+  `state.readings.household`, which an edit's `show(book)` keeps; its
+  spec's `householdLines(screen)` reads the list's items, `[]` without it.
   `FakeReadingsApi(catalogue)` keeps what is set: `readerHasSet(reading,
   book)` and `householdHasSet(readings, book)` are its Givens, a `set`
   changes what `keptOf(bookId)`, read by `FakeCatalogueApi`, and `list`
