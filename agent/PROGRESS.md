@@ -270,15 +270,27 @@ Format:
   characters; not amended, history is not rewritten.
 - Left over: the frontend's pin and the lists' screens (T198 on).
 
-## 2026-11-30 — T198 the state of a reading on v0.20.0 — handoff
-- Done: steps 1 to 21 (S1 *the state* un-skipped, red: `Unable to find
-  role="group" and name "État de lecture"`; the client, the pin `v0.20.0`
-  alone in `build(frontend)`, the port, `useSetReading`, the chips).
-- Next: step 22, the summary between the bookshelves and the fields.
+## 2026-11-30 — T198 the state of a reading on v0.20.0 — done
+- Did: the frontend pins `v0.20.0` and holds `FetchReadingsApi` as the port
+  `readingsApi`; the ouvrage's card shows the four chips under the
+  bookshelves, a tap saving the reading whole, and its summary over the
+  fields (S1 *the state* green).
 - Decided: `useSetReading`'s state type is `ReadingShown`; `choose` does
-  nothing unless `shown`, and keeps the state on a problem or a `null`
-  answer (T200, T202). The chip's word stays under the spinner as
-  `text-transparent`, not `invisible`, which leaves the accessibility tree.
-- Guard 7: mutation `problemOf(response, new Map([[400, …validation]]))`,
-  red `+ "type": "WNf0OrEjO1"` (the mock's random type); reverted.
-- Gate: red on S1 *the state* alone, the cited scenario not yet reached.
+  nothing unless `shown` and keeps the reading on a problem or a `null`
+  answer, which T200 and T202 test.
+- Decided: the chip's word stays under the spinner as `text-transparent`,
+  not `invisible`, which would take it out of the accessibility tree and
+  the chip's name with it.
+- Decided: a `style(frontend)` commit formats the view after step 26,
+  committed before Prettier ran; history is not rewritten.
+- Deviations from the brief: two cases of `EditionPageView.spec.ts` that
+  count every button of the page (*shows the stored cover as the house's,
+  with no button*, *offers the pencil on the card whatever the reader's
+  role*) now give a readings port that does not answer, so no chip is
+  drawn; their assertions are as on `main`.
+- Deviations from the brief: the run handed off three times, after steps 1, 10
+  and 21; the fourth run did steps 22 to 27.
+- Left over: the stars (T199), clearing (T200), the household (T201), a
+  save refused (T202), the ISBN card's chips (T203), the lists (T204 on).
+  A new `id` on a mounted page keeps the last reading shown until the new
+  one answers, since `find` sets no `loading`; no route reaches that today.
