@@ -1,38 +1,26 @@
 import type {
-  BookReadings,
   ReadingsApi,
   SetReadingAnswer,
 } from "../../application/ReadingsApi";
 import type { Book } from "../../domain/Book";
-import type { HouseholdReading, Reading } from "../../domain/Reading";
+import type { BookReadings, Reading } from "../../domain/Reading";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-
-interface ReadingResponse {
-  state: Reading["state"];
-  rating: number | null;
-}
-
-interface HouseholdReadingResponse extends ReadingResponse {
-  reader: { id: string; displayName: string };
-}
-
-interface BookWithReadingsResponse {
-  myReading: ReadingResponse | null;
-  readings: HouseholdReadingResponse[];
-}
+import {
+  readingOf,
+  readingsOf,
+  type ReadingResponse,
+  type ReadingsResponse,
+} from "./readingsOf";
 
 export class FetchReadingsApi implements ReadingsApi {
   constructor(private readonly baseUrl: string) {}
 
   async of(bookId: string): Promise<BookReadings> {
-    const body = await this.bodyAt<BookWithReadingsResponse>(
+    const body = await this.bodyAt<ReadingsResponse>(
       `${this.baseUrl}/api/v1/books/${encodeURIComponent(bookId)}`,
     );
-    return {
-      mine: body.myReading === null ? null : readingOf(body.myReading),
-      household: body.readings.map(householdReadingOf),
-    };
+    return readingsOf(body);
   }
 
   async set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
@@ -72,17 +60,4 @@ export class FetchReadingsApi implements ReadingsApi {
     }
     return (await response.json()) as Body;
   }
-}
-
-function readingOf(reading: ReadingResponse): Reading {
-  return { state: reading.state, rating: reading.rating };
-}
-
-function householdReadingOf(
-  reading: HouseholdReadingResponse,
-): HouseholdReading {
-  return {
-    ...readingOf(reading),
-    reader: { id: reading.reader.id, displayName: reading.reader.displayName },
-  };
 }

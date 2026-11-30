@@ -10,3 +10,8 @@ export interface Reading {
 export interface HouseholdReading extends Reading {
   reader: KnownReader;
 }
+
+export interface BookReadings {
+  mine: Reading | null;
+  household: HouseholdReading[];
+}

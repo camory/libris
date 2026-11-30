@@ -8,7 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
-import type { CatalogueApi, FindBookAnswer } from "../application/CatalogueApi";
+import type { CatalogueApi } from "../application/CatalogueApi";
 import type { CopiesApi } from "../application/CopiesApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
@@ -23,7 +23,7 @@ import { FakeBeepSetting } from "../fixture/FakeBeepSetting";
 import { FakeBeeper } from "../fixture/FakeBeeper";
 import { FakeBookshelfApi } from "../fixture/FakeBookshelfApi";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
-import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
+import { FakeCatalogueApi, type FindGiven } from "../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../fixture/FakeEditionsApi";
 import { FakeIsbnApi } from "../fixture/FakeIsbnApi";
@@ -327,15 +327,15 @@ describe("Remove a copy", () => {
     );
   }
 
-  function found(book: Book): FindBookAnswer {
+  function found(book: Book): FindGiven {
     return { outcome: "found", book };
   }
 
-  function notFound(): FindBookAnswer {
+  function notFound(): FindGiven {
     return { outcome: "problem", type: "/problems/not-found" };
   }
 
-  function librisAnswers(...finds: FindBookAnswer[]): CatalogueApi {
+  function librisAnswers(...finds: FindGiven[]): CatalogueApi {
     return new FakeCatalogueApi([], finds);
   }
 

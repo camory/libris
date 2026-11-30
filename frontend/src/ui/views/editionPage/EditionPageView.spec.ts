@@ -25,12 +25,12 @@ import {
 } from "../../../application/EditionsApi";
 import {
   readingsApiKey,
-  type BookReadings,
   type ReadingsApi,
   type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Book } from "../../../domain/Book";
+import type { BookReadings } from "../../../domain/Reading";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -39,7 +39,10 @@ import {
   salon,
 } from "../../../fixture/Books";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
-import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
+import {
+  FakeCatalogueApi,
+  type FindGiven,
+} from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
@@ -53,7 +56,7 @@ import { createLibrisRouter } from "../../router";
 import EditionPageView from "./EditionPageView.vue";
 
 const mountEditionPageView = (
-  found: FindBookAnswer | CatalogueApi,
+  found: FindGiven | CatalogueApi,
   id = asterixLeGaulois.id,
   {
     copiesApi = new FakeCopiesApi(new Error("no removal here")),
@@ -353,6 +356,7 @@ describe("EditionPageView", () => {
       new LibrisAnsweringOnce({
         outcome: "found",
         book: romanceDawnTwiceOnLea,
+        readings: { mine: null, household: [] },
       }),
       romanceDawn.id,
       { copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
@@ -475,6 +479,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       book: romanceDawnOnceOnLea,
+      readings: { mine: null, household: [] },
     });
     const router = await routerOn(romanceDawnPage);
     const screen = await askingToRemove(router, libris);
@@ -997,7 +1002,7 @@ function refused() {
 
 async function askingToRemove(
   router: Router,
-  catalogue: FindBookAnswer | CatalogueApi = {
+  catalogue: FindGiven | CatalogueApi = {
     outcome: "found",
     book: romanceDawnOnceOnLea,
   },

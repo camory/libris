@@ -1,11 +1,6 @@
 import type { InjectionKey } from "vue";
 import type { Book } from "../domain/Book";
-import type { HouseholdReading, Reading } from "../domain/Reading";
-
-export interface BookReadings {
-  mine: Reading | null;
-  household: HouseholdReading[];
-}
+import type { BookReadings, Reading } from "../domain/Reading";
 
 export type SetReadingAnswer =
   | { outcome: "set"; reading: Reading | null }

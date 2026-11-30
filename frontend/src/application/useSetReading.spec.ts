@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Book } from "../domain/Book";
+import type { BookReadings } from "../domain/Reading";
 import { asterixLeGaulois } from "../fixture/Books";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
-import type {
-  BookReadings,
-  ReadingsApi,
-  SetReadingAnswer,
-} from "./ReadingsApi";
+import type { ReadingsApi, SetReadingAnswer } from "./ReadingsApi";
 import { useSetReading } from "./useSetReading";
 
 describe("useSetReading", () => {

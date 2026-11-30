@@ -1,5 +1,6 @@
 import type { InjectionKey } from "vue";
 import type { Book } from "../domain/Book";
+import type { BookReadings } from "../domain/Reading";
 
 export interface BookPage {
   books: Book[];
@@ -7,7 +8,8 @@ export interface BookPage {
 }
 
 export type FindBookAnswer =
-  { outcome: "found"; book: Book } | { outcome: "problem"; type: string };
+  | { outcome: "found"; book: Book; readings: BookReadings }
+  | { outcome: "problem"; type: string };
 
 export interface CatalogueApi {
   browse(after: string | null): Promise<BookPage>;
