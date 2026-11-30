@@ -22,4 +22,19 @@ describe("useSetReading", () => {
       choosing: null,
     });
   });
+
+  it("holds no reading as one with no state and no rating", async () => {
+    // Given
+    const { state, find } = useSetReading(new FakeReadingsApi());
+
+    // When
+    await find(asterixLeGaulois.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "shown",
+      reading: { state: null, rating: null },
+      choosing: null,
+    });
+  });
 });

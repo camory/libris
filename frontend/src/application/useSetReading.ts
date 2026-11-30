@@ -15,8 +15,11 @@ export function useSetReading(readingsApi: ReadingsApi): {
 
   async function find(bookId: string) {
     const { mine } = await readingsApi.of(bookId);
-    if (mine !== null)
-      state.value = { status: "shown", reading: mine, choosing: null };
+    state.value = {
+      status: "shown",
+      reading: mine ?? { state: null, rating: null },
+      choosing: null,
+    };
   }
 
   return { state, find };
