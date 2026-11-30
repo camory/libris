@@ -30,6 +30,9 @@ export class FetchReadingsApi implements ReadingsApi {
         headers: { Accept: "application/json, application/problem+json" },
       },
     );
+    if (response.status !== 200) {
+      throw Error(`The readings answered ${response.status}`);
+    }
     const body = (await response.json()) as BookWithReadingsResponse;
     return {
       mine: body.myReading === null ? null : readingOf(body.myReading),

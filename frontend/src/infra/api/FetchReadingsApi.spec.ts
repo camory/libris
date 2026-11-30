@@ -15,6 +15,17 @@ describe("FetchReadingsApi", () => {
       household: householdReadings,
     });
   });
+
+  it("fails when Libris has no such ouvrage", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const readings = api.of("3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7");
+
+    // Then
+    await expect(readings).rejects.toThrow("404");
+  });
 });
 
 const states = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
