@@ -36,6 +36,16 @@ describe("HouseholdReadings", () => {
     within(first!).getByText("Tom");
     within(second!).getByText("Zoé");
   });
+
+  it("says the state of a line", () => {
+    // When
+    const [line] = linesOf(
+      mountLines([{ reader: tom, state: "READING", rating: null }]),
+    );
+
+    // Then
+    within(line!).getByText("En cours");
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
