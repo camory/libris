@@ -943,6 +943,27 @@ describe("EditionPageView", () => {
     // Then
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
   });
+
+  it("saves the stars tapped, the reading whole", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: "TO_READ", rating: null },
+      asterixLeGaulois,
+    );
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(readingsApi.asked).toEqual([
+      {
+        bookId: asterixLeGaulois.id,
+        reading: { state: "TO_READ", rating: 4 },
+      },
+    ]);
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -977,6 +998,11 @@ function pressedStates(screen: ReturnType<typeof within>) {
   return readingStates(screen)
     .queryAllByRole("button", { pressed: true })
     .map((chip) => chip.textContent?.trim());
+}
+
+async function tapStar(screen: ReturnType<typeof within>, star: string) {
+  await fireEvent.click(screen.getByRole("button", { name: star }));
+  await flushPromises();
 }
 
 function pressedStars(screen: ReturnType<typeof within>) {

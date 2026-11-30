@@ -172,6 +172,7 @@ const covers = computed<CoverCandidate[]>(() => {
             :rating="reading.reading.rating"
             :sending="reading.giving"
             class="-ml-2.75"
+            @rate="setReading(id, { rating: $event })"
           />
         </div>
       </template>
