@@ -15,3 +15,12 @@ export interface BookReadings {
   mine: Reading | null;
   household: HouseholdReading[];
 }
+
+export type ReadingChange = { state: ReadingState } | { rating: number };
+
+export function readingToggled(
+  reading: Reading,
+  change: ReadingChange,
+): Reading {
+  return { ...reading, ...change };
+}

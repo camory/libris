@@ -1,5 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { Reading, ReadingState } from "../domain/Reading";
+import {
+  readingToggled,
+  type Reading,
+  type ReadingChange,
+  type ReadingState,
+} from "../domain/Reading";
 import type { ReadingsApi } from "./ReadingsApi";
 
 export interface ReadingShown {
@@ -7,8 +12,6 @@ export interface ReadingShown {
   choosing: ReadingState | null;
   giving: number | null;
 }
-
-export type ReadingChange = { state: ReadingState } | { rating: number };
 
 export function useSetReading(readingsApi: ReadingsApi): {
   state: Ref<ReadingShown | null>;
@@ -27,7 +30,7 @@ export function useSetReading(readingsApi: ReadingsApi): {
 
   async function set(bookId: string, change: ReadingChange) {
     if (state.value === null) return;
-    const reading = { ...state.value.reading, ...change };
+    const reading = readingToggled(state.value.reading, change);
     state.value =
       "state" in change
         ? { ...state.value, choosing: change.state }
