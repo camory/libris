@@ -10,7 +10,7 @@ export type ReadingShown =
 export function useSetReading(readingsApi: ReadingsApi): {
   state: Ref<ReadingShown>;
   find: (bookId: string) => Promise<void>;
-  choose: (bookId: string, chosen: ReadingState) => Promise<void>;
+  set: (bookId: string, chosen: ReadingState) => Promise<void>;
 } {
   const state = ref<ReadingShown>({ status: "loading" });
 
@@ -27,7 +27,7 @@ export function useSetReading(readingsApi: ReadingsApi): {
     }
   }
 
-  async function choose(bookId: string, chosen: ReadingState) {
+  async function set(bookId: string, chosen: ReadingState) {
     if (state.value.status !== "shown") return;
     const reading = { ...state.value.reading, state: chosen };
     state.value = { ...state.value, choosing: chosen };
@@ -40,5 +40,5 @@ export function useSetReading(readingsApi: ReadingsApi): {
       };
   }
 
-  return { state, find, choose };
+  return { state, find, set };
 }

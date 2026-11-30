@@ -40,7 +40,7 @@ const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
 const {
   state: reading,
   find: findReading,
-  choose,
+  set: setReading,
 } = useSetReading(inject(readingsApiKey)!);
 const editing = ref(false);
 const {
@@ -160,7 +160,7 @@ const covers = computed<CoverCandidate[]>(() => {
         <ReadingStateChips
           :chosen="reading.reading.state"
           :sending="reading.choosing"
-          @choose="choose(id, $event)"
+          @choose="setReading(id, $event)"
         />
       </template>
     </SourceEditionCard>

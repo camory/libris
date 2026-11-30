@@ -63,11 +63,11 @@ describe("useSetReading", () => {
       { state: "TO_READ", rating: 3 },
       asterixLeGaulois,
     );
-    const { state, find, choose } = useSetReading(readingsApi);
+    const { state, find, set } = useSetReading(readingsApi);
     await find(asterixLeGaulois.id);
 
     // When
-    await choose(asterixLeGaulois.id, "READING");
+    await set(asterixLeGaulois.id, "READING");
 
     // Then
     expect(readingsApi.asked.at(-1)).toEqual({
@@ -83,11 +83,11 @@ describe("useSetReading", () => {
 
   it("shows the state chosen once Libris answers, not before", async () => {
     // Given
-    const { state, find, choose } = useSetReading(new LibrisNotSaving());
+    const { state, find, set } = useSetReading(new LibrisNotSaving());
     await find(asterixLeGaulois.id);
 
     // When
-    void choose(asterixLeGaulois.id, "READING");
+    void set(asterixLeGaulois.id, "READING");
 
     // Then
     expect(state.value).toEqual({
