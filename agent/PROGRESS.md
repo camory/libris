@@ -269,3 +269,15 @@ Format:
 - Deviations from the brief: the guard's commit subject runs to 76
   characters; not amended, history is not rewritten.
 - Left over: the frontend's pin and the lists' screens (T198 on).
+
+## 2026-11-30 — T198 the state of a reading on v0.20.0 — handoff
+- Done: step 1 (S1 *the state* un-skipped, committed alone, red: `Unable
+  to find role="group" and name "État de lecture"`).
+- Next: step 2, `FetchReadingsApi.spec.ts`, then the pin bump in its own
+  commit.
+- Decided: nothing beyond the brief; no deviation so far, no guard run yet.
+- Learned: the scenario's `chosenStates` reads `textContent.trim()` of the
+  pressed chips, so the word must stay in the chip's text under the
+  spinner, as the brief says.
+- Gate: red on S1 *the state* alone, the cited scenario not yet reached;
+  the branch is not pushed.
