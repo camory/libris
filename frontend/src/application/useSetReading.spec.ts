@@ -50,4 +50,28 @@ describe("useSetReading", () => {
     // Then
     expect(state.value).toEqual({ status: "unavailable" });
   });
+
+  it("sends the state chosen with the rating as it stands", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: "TO_READ", rating: 3 },
+      asterixLeGaulois,
+    );
+    const { state, find, choose } = useSetReading(readingsApi);
+    await find(asterixLeGaulois.id);
+
+    // When
+    await choose(asterixLeGaulois.id, "READING");
+
+    // Then
+    expect(readingsApi.asked.at(-1)).toEqual({
+      bookId: asterixLeGaulois.id,
+      reading: { state: "READING", rating: 3 },
+    });
+    expect(state.value).toEqual({
+      status: "shown",
+      reading: { state: "READING", rating: 3 },
+      choosing: null,
+    });
+  });
 });
