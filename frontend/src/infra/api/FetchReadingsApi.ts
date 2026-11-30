@@ -5,6 +5,7 @@ import type {
 } from "../../application/ReadingsApi";
 import type { Book } from "../../domain/Book";
 import type { HouseholdReading, Reading } from "../../domain/Reading";
+import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
 interface ReadingResponse {
@@ -61,8 +62,16 @@ export class FetchReadingsApi implements ReadingsApi {
     return { outcome: "set", reading: readingOf(body) };
   }
 
-  list(): Promise<Book[]> {
-    return Promise.reject(new Error("not yet"));
+  async list(state: "READING" | "TO_READ"): Promise<Book[]> {
+    const query = new URLSearchParams({ state }).toString();
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/me/readings?${query}`,
+      {
+        headers: { Accept: "application/json, application/problem+json" },
+      },
+    );
+    const body = (await response.json()) as BookResponse[];
+    return body.map(bookOf);
   }
 }
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
+import { aBook } from "../../fixture/EditionShapes";
 import { FetchReadingsApi } from "./FetchReadingsApi";
 
 describe("FetchReadingsApi", () => {
@@ -112,6 +113,20 @@ describe("FetchReadingsApi", () => {
       method: "PUT",
       headers: { "X-Requested-With": "XMLHttpRequest" },
     });
+  });
+
+  it("answers the books whose reading has the state", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const books = await api.list("TO_READ");
+
+    // Then
+    expect(books.length).toBeGreaterThan(0);
+    for (const book of books) {
+      expect(book).toEqual(aBook);
+    }
   });
 });
 
