@@ -67,6 +67,19 @@ describe("HouseholdReadings", () => {
       wrapper.findAllComponents(Star).map((star) => star.attributes("fill")),
     ).toEqual(["currentColor", "currentColor", "currentColor", "none", "none"]);
   });
+
+  it("draws no stars on a line with no rating", () => {
+    // When
+    const wrapper = mountLines([
+      { reader: zoe, state: "FINISHED", rating: null },
+    ]);
+
+    // Then
+    const [line] = linesOf(wrapper);
+    expect(within(line!).queryByRole("img")).toBeNull();
+    expect(wrapper.findAllComponents(Star)).toEqual([]);
+    within(line!).getByText("Lu");
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
