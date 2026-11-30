@@ -26,6 +26,20 @@ describe("FetchReadingsApi", () => {
     // Then
     await expect(readings).rejects.toThrow("404");
   });
+
+  it("answers the reading saved", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.set("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", {
+      state: "READING",
+      rating: 4,
+    });
+
+    // Then
+    expect(answer).toEqual({ outcome: "set", reading: aReading });
+  });
 });
 
 const states = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
@@ -37,13 +51,17 @@ function isReading(value: { state: unknown; rating: unknown }) {
   );
 }
 
-const aReadingOrNull = expect.toSatisfy(
+const aReading = expect.toSatisfy(
   (value: unknown) =>
-    value === null ||
-    (Object.keys(value as object)
-      .sort()
-      .join() === "rating,state" &&
-      isReading(value as { state: unknown; rating: unknown })),
+    value !== null &&
+    typeof value === "object" &&
+    Object.keys(value).sort().join() === "rating,state" &&
+    isReading(value as { state: unknown; rating: unknown }),
+  "a reading",
+);
+
+const aReadingOrNull = expect.toSatisfy(
+  (value: unknown) => value === null || aReading.asymmetricMatch(value),
   "a reading or null",
 );
 

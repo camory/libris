@@ -40,8 +40,20 @@ export class FetchReadingsApi implements ReadingsApi {
     };
   }
 
-  set(): Promise<SetReadingAnswer> {
-    return Promise.reject(new Error("not yet"));
+  async set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/me/readings/${encodeURIComponent(bookId)}`,
+      {
+        method: "PUT",
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(reading),
+      },
+    );
+    const body = (await response.json()) as ReadingResponse;
+    return { outcome: "set", reading: readingOf(body) };
   }
 
   list(): Promise<Book[]> {
