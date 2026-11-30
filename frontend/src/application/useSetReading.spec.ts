@@ -125,6 +125,22 @@ describe("useSetReading", () => {
       giving: 4,
     });
   });
+
+  it("holds the stars Libris answered, nothing sent any more", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new FakeReadingsApi());
+    show({ state: "READING", rating: null });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {
