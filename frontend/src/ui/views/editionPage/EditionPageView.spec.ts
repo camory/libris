@@ -25,8 +25,6 @@ import {
 } from "../../../application/EditionsApi";
 import {
   readingsApiKey,
-  type BookReadings,
-  type ReadingsApi,
   type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
@@ -39,7 +37,10 @@ import {
   salon,
 } from "../../../fixture/Books";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
-import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
+import {
+  FakeCatalogueApi,
+  type FindGiven,
+} from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
@@ -53,7 +54,7 @@ import { createLibrisRouter } from "../../router";
 import EditionPageView from "./EditionPageView.vue";
 
 const mountEditionPageView = (
-  found: FindBookAnswer | CatalogueApi,
+  found: FindGiven | CatalogueApi,
   id = asterixLeGaulois.id,
   {
     copiesApi = new FakeCopiesApi(new Error("no removal here")),
@@ -68,7 +69,7 @@ const mountEditionPageView = (
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
-    readingsApi?: ReadingsApi;
+    readingsApi?: FakeReadingsApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -77,7 +78,9 @@ const mountEditionPageView = (
       plugins: [createLibrisI18n(), router],
       provide: {
         [catalogueApiKey]:
-          "outcome" in found ? new FakeCatalogueApi([], found) : found,
+          "outcome" in found
+            ? new FakeCatalogueApi([], found, readingsApi)
+            : found,
         [copiesApiKey]: copiesApi,
         [seriesApiKey]: seriesApi,
         [authorsApiKey]: authorsApi,
@@ -200,7 +203,6 @@ describe("EditionPageView", () => {
     const wrapper = mountEditionPageView(
       { outcome: "found", book: romanceDawnOnlyViewed },
       romanceDawn.id,
-      { readingsApi: new FakeReadingsApi().doesNotAnswer() },
     );
 
     // When
@@ -212,7 +214,7 @@ describe("EditionPageView", () => {
       name: "Couverture de Romance dawn",
     });
     expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
-    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(buttonsBesideTheStates(screen)).toEqual([]);
   });
 
   it("shows the stand-in when no cover is stored", async () => {
@@ -353,6 +355,7 @@ describe("EditionPageView", () => {
       new LibrisAnsweringOnce({
         outcome: "found",
         book: romanceDawnTwiceOnLea,
+        readings: { mine: null, household: [] },
       }),
       romanceDawn.id,
       { copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
@@ -475,6 +478,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       book: romanceDawnOnceOnLea,
+      readings: { mine: null, household: [] },
     });
     const router = await routerOn(romanceDawnPage);
     const screen = await askingToRemove(router, libris);
@@ -532,7 +536,6 @@ describe("EditionPageView", () => {
     const wrapper = mountEditionPageView(
       { outcome: "found", book: asterixWithIsbnOnlyViewed },
       asterixLeGaulois.id,
-      { readingsApi: new FakeReadingsApi().doesNotAnswer() },
     );
 
     // When
@@ -540,7 +543,7 @@ describe("EditionPageView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(screen.getAllByRole("button")).toEqual([
+    expect(buttonsBesideTheStates(screen)).toEqual([
       screen.getByRole("button", { name: "Modifier" }),
     ]);
   });
@@ -839,18 +842,40 @@ describe("EditionPageView", () => {
     expect(pressedStates(screen)).toEqual(["Lu"]);
   });
 
-  it("shows no states while the reader's reading does not come", async () => {
+  it("shows the reader's state the ouvrage was found with, asking no more", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+    const libris = new LibrisRecordingAsks({
+      outcome: "found",
+      book: asterixLeGaulois,
+      readings: { mine: { state: "FINISHED", rating: null }, household: [] },
+    });
 
     // When
-    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+    const wrapper = mountEditionPageView(libris);
+    await flushPromises();
 
     // Then
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Astérix le Gaulois" }),
-    ).toBeDefined();
-    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+    const screen = within(wrapper.element as HTMLElement);
+    expect(pressedStates(screen)).toEqual(["Lu"]);
+    expect(libris.asked).toEqual([asterixLeGaulois.id]);
+  });
+
+  it("keeps the state tapped once the edition is saved", async () => {
+    // Given
+    const screen = await pageOf(asterixWithIsbn, {
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        book: asterixWithIsbn,
+      }),
+    });
+    await tapState(screen, "En cours");
+    await tapPencil(screen);
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
   });
 
   it("saves the state tapped, the reading whole", async () => {
@@ -876,7 +901,12 @@ describe("EditionPageView", () => {
     const wrapper = mountEditionPageView(
       { outcome: "found", book: asterixLeGaulois },
       asterixLeGaulois.id,
-      { readingsApi: new LibrisNotSavingTheReading() },
+      {
+        readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+          { state: "TO_READ", rating: null },
+          asterixLeGaulois,
+        ),
+      },
     );
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
@@ -901,21 +931,17 @@ describe("EditionPageView", () => {
   });
 });
 
-class LibrisNotSavingTheReading implements ReadingsApi {
-  of(): Promise<BookReadings> {
-    return Promise.resolve({
-      mine: { state: "TO_READ", rating: null },
-      household: [],
-    });
-  }
-
-  set(): Promise<SetReadingAnswer> {
+class LibrisNotSavingTheReading extends FakeReadingsApi {
+  override set(): Promise<SetReadingAnswer> {
     return new Promise(() => {});
   }
+}
 
-  list(): Promise<Book[]> {
-    return Promise.resolve([]);
-  }
+function buttonsBesideTheStates(screen: ReturnType<typeof within>) {
+  const states = screen.getByRole("group", { name: "État de lecture" });
+  return screen
+    .queryAllByRole("button")
+    .filter((button: HTMLElement) => !states.contains(button));
 }
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
@@ -955,7 +981,7 @@ async function pageOf(
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
-    readingsApi?: ReadingsApi;
+    readingsApi?: FakeReadingsApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
@@ -997,7 +1023,7 @@ function refused() {
 
 async function askingToRemove(
   router: Router,
-  catalogue: FindBookAnswer | CatalogueApi = {
+  catalogue: FindGiven | CatalogueApi = {
     outcome: "found",
     book: romanceDawnOnceOnLea,
   },

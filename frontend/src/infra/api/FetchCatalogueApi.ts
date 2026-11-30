@@ -6,6 +6,7 @@ import type {
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
+import { readingsOf, type ReadingsResponse } from "./readingsOf";
 
 interface BookPageResponse {
   books: BookResponse[];
@@ -46,8 +47,8 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     );
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
-    const body = (await response.json()) as BookResponse;
-    return { outcome: "found", book: bookOf(body) };
+    const body = (await response.json()) as BookResponse & ReadingsResponse;
+    return { outcome: "found", book: bookOf(body), readings: readingsOf(body) };
   }
 
   private async bodyAt<Body>(address: string): Promise<Body> {

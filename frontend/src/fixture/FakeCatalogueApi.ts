@@ -3,18 +3,24 @@ import type {
   CatalogueApi,
   FindBookAnswer,
 } from "../application/CatalogueApi";
+import type { Book } from "../domain/Book";
+import { FakeReadingsApi } from "./FakeReadingsApi";
+
+export type FindGiven =
+  { outcome: "found"; book: Book } | { outcome: "problem"; type: string };
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
 export class FakeCatalogueApi implements CatalogueApi {
   readonly asked: (string | null)[] = [];
-  private readonly finds: (FindBookAnswer | Error)[];
+  private readonly finds: (FindGiven | Error)[];
 
   constructor(
     private readonly pages: (BookPage | Error)[],
-    found: FindBookAnswer | Error | (FindBookAnswer | Error)[] = new Error(
+    found: FindGiven | Error | (FindGiven | Error)[] = new Error(
       "no find in this scenario",
     ),
+    private readonly readings = new FakeReadingsApi(),
   ) {
     this.finds = Array.isArray(found) ? [...found] : [found];
   }
@@ -35,6 +41,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     return Promise.resolve({
       outcome: "found",
       book: { ...found.book, copies: [...found.book.copies] },
+      readings: this.readings.keptOf(id),
     });
   }
 }

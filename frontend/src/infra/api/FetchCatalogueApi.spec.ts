@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { aBook, aStringOrNull } from "../../fixture/EditionShapes";
+import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
 import { FetchCatalogueApi } from "./FetchCatalogueApi";
 
 describe("FetchCatalogueApi", () => {
@@ -144,7 +145,7 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
-  it("finds the ouvrage with its copies", async () => {
+  it("finds the ouvrage with its copies and its readings", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 
@@ -152,7 +153,11 @@ describe("FetchCatalogueApi", () => {
     const answer = await api.find("1c2f3e4d-5a6b-4c7d-9e8f-0a1b2c3d4e5f");
 
     // Then
-    expect(answer).toEqual({ outcome: "found", book: aBook });
+    expect(answer).toEqual({
+      outcome: "found",
+      book: aBook,
+      readings: { mine: aReadingOrNull, household: householdReadings },
+    });
   });
 
   it("answers a problem when no copy is on the reader's bookshelves", async () => {

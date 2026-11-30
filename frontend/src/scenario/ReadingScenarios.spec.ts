@@ -524,6 +524,7 @@ describe("Reading", () => {
         catalogueApi: new FakeCatalogueApi(
           [{ books: world.catalogue, next: null }],
           world.catalogue.map((book) => ({ outcome: "found", book })),
+          world.readings,
         ),
         bookshelvesApi: new FakeBookshelvesApi({
           memberships: [{ bookshelf: bibliothequeDeLea, role: "OWNER" }],

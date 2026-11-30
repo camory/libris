@@ -1,10 +1,13 @@
 import { ref, type Ref } from "vue";
 import type { Book } from "../domain/Book";
+import type { BookReadings } from "../domain/Reading";
 import type { CatalogueApi, FindBookAnswer } from "./CatalogueApi";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 
 export type FoundEditionState =
-  { status: "loading" } | { status: "found"; book: Book } | FindFailure;
+  | { status: "loading" }
+  | { status: "found"; book: Book; readings: BookReadings }
+  | FindFailure;
 
 export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
   state: Ref<FoundEditionState>;
@@ -28,13 +31,15 @@ export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
   }
 
   function show(book: Book) {
-    state.value = { status: "found", book };
+    if (state.value.status !== "found") return;
+    state.value = { ...state.value, book };
   }
 
   return { state, find, refresh, show };
 }
 
 function stateOf(answer: FindBookAnswer): FoundEditionState {
-  if (answer.outcome === "found") return { status: "found", book: answer.book };
+  if (answer.outcome === "found")
+    return { status: "found", book: answer.book, readings: answer.readings };
   return findFailureOf(answer.type);
 }

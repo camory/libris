@@ -2,43 +2,33 @@ import { ref, type Ref } from "vue";
 import type { Reading, ReadingState } from "../domain/Reading";
 import type { ReadingsApi } from "./ReadingsApi";
 
-export type ReadingShown =
-  | { status: "loading" }
-  | { status: "unavailable" }
-  | { status: "shown"; reading: Reading; choosing: ReadingState | null };
+export interface ReadingShown {
+  reading: Reading;
+  choosing: ReadingState | null;
+}
 
 export function useSetReading(readingsApi: ReadingsApi): {
-  state: Ref<ReadingShown>;
-  find: (bookId: string) => Promise<void>;
+  state: Ref<ReadingShown | null>;
+  show: (mine: Reading | null) => void;
   set: (bookId: string, chosen: ReadingState) => Promise<void>;
 } {
-  const state = ref<ReadingShown>({ status: "loading" });
+  const state = ref<ReadingShown | null>(null);
 
-  async function find(bookId: string) {
-    try {
-      const { mine } = await readingsApi.of(bookId);
-      state.value = {
-        status: "shown",
-        reading: mine ?? { state: null, rating: null },
-        choosing: null,
-      };
-    } catch {
-      state.value = { status: "unavailable" };
-    }
+  function show(mine: Reading | null) {
+    state.value = {
+      reading: mine ?? { state: null, rating: null },
+      choosing: null,
+    };
   }
 
   async function set(bookId: string, chosen: ReadingState) {
-    if (state.value.status !== "shown") return;
+    if (state.value === null) return;
     const reading = { ...state.value.reading, state: chosen };
     state.value = { ...state.value, choosing: chosen };
     const answer = await readingsApi.set(bookId, reading);
     if (answer.outcome === "set" && answer.reading !== null)
-      state.value = {
-        status: "shown",
-        reading: answer.reading,
-        choosing: null,
-      };
+      show(answer.reading);
   }
 
-  return { state, find, set };
+  return { state, show, set };
 }

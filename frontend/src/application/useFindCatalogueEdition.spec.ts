@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { asterixLeGaulois } from "../fixture/Books";
+import type { HouseholdReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
+import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
+import { chloe } from "../fixture/Readers";
 import { useFindCatalogueEdition } from "./useFindCatalogueEdition";
 
 describe("useFindCatalogueEdition", () => {
@@ -14,7 +17,38 @@ describe("useFindCatalogueEdition", () => {
     await find(asterixLeGaulois.id);
 
     // Then
-    expect(state.value).toEqual({ status: "found", book: asterixLeGaulois });
+    expect(state.value).toEqual({
+      status: "found",
+      book: asterixLeGaulois,
+      readings: { mine: null, household: [] },
+    });
+  });
+
+  it("answers the readings of the ouvrage found", async () => {
+    // Given
+    const reading: Reading = { state: "READING", rating: null };
+    const chloes: HouseholdReading = {
+      reader: { id: chloe.id, displayName: chloe.displayName },
+      state: "FINISHED",
+      rating: 4,
+    };
+    const { state, find } = useFindCatalogueEdition(
+      new FakeCatalogueApi(
+        [],
+        { outcome: "found", book: asterixLeGaulois },
+        new FakeReadingsApi()
+          .readerHasSet(reading, asterixLeGaulois)
+          .householdHasSet([chloes], asterixLeGaulois),
+      ),
+    );
+
+    // When
+    await find(asterixLeGaulois.id);
+
+    // Then
+    expect(state.value).toMatchObject({
+      readings: { mine: reading, household: [chloes] },
+    });
   });
 
   it("says there is no such ouvrage when Libris answers none", async () => {
@@ -89,7 +123,7 @@ describe("useFindCatalogueEdition", () => {
     await asking;
 
     // Then
-    expect([during, state.value]).toEqual([
+    expect([during, state.value]).toMatchObject([
       { status: "found", book: asterixLeGaulois },
       { status: "found", book: fewerCopies },
     ]);
@@ -111,7 +145,30 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({ status: "unavailable" });
   });
 
-  it("shows the ouvrage it is given, asking nothing", () => {
+  it("shows the ouvrage it is given with the readings found, asking nothing", async () => {
+    // Given
+    const reading: Reading = { state: "READING", rating: null };
+    const catalogueApi = new FakeCatalogueApi(
+      [],
+      [{ outcome: "found", book: asterixLeGaulois }, new Error("asked again")],
+      new FakeReadingsApi().readerHasSet(reading, asterixLeGaulois),
+    );
+    const { state, find, show } = useFindCatalogueEdition(catalogueApi);
+    await find(asterixLeGaulois.id);
+    const renamed = { ...asterixLeGaulois, title: "Astérix chez les Bretons" };
+
+    // When
+    show(renamed);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "found",
+      book: renamed,
+      readings: { mine: reading, household: [] },
+    });
+  });
+
+  it("shows nothing it is given before an ouvrage is found", () => {
     // Given
     const { state, show } = useFindCatalogueEdition(new FakeCatalogueApi([]));
 
@@ -119,6 +176,6 @@ describe("useFindCatalogueEdition", () => {
     show(asterixLeGaulois);
 
     // Then
-    expect(state.value).toEqual({ status: "found", book: asterixLeGaulois });
+    expect(state.value).toEqual({ status: "loading" });
   });
 });

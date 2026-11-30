@@ -1,10 +1,10 @@
+import type { ReadingsApi, SetReadingAnswer } from "../application/ReadingsApi";
+import type { Book } from "../domain/Book";
 import type {
   BookReadings,
-  ReadingsApi,
-  SetReadingAnswer,
-} from "../application/ReadingsApi";
-import type { Book } from "../domain/Book";
-import type { HouseholdReading, Reading } from "../domain/Reading";
+  HouseholdReading,
+  Reading,
+} from "../domain/Reading";
 
 export class FakeReadingsApi implements ReadingsApi {
   readonly asked: { bookId: string; reading: Reading }[] = [];
@@ -29,16 +29,14 @@ export class FakeReadingsApi implements ReadingsApi {
     return this;
   }
 
-  of(bookId: string): Promise<BookReadings> {
-    if (!this.answering)
-      return Promise.reject(new TypeError("Failed to fetch"));
+  keptOf(bookId: string): BookReadings {
     const mine = this.mine.get(bookId);
-    return Promise.resolve({
+    return {
       mine: mine === undefined ? null : { ...mine },
       household: (this.household.get(bookId) ?? []).map((each) => ({
         ...each,
       })),
-    });
+    };
   }
 
   set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
