@@ -25,6 +25,7 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: "FINISHED", rating: 2 },
       choosing: null,
+      giving: null,
     });
   });
 
@@ -39,6 +40,7 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: null, rating: null },
       choosing: null,
+      giving: null,
     });
   });
 
@@ -71,6 +73,7 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: "READING", rating: 3 },
       choosing: null,
+      giving: null,
     });
   });
 
@@ -103,6 +106,23 @@ describe("useSetReading", () => {
     expect(state.value).toEqual({
       reading: { state: "TO_READ", rating: null },
       choosing: "READING",
+      giving: null,
+    });
+  });
+
+  it("shows the stars given once Libris answers, not before", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisNotSaving());
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    void set(asterixLeGaulois.id, { rating: 4 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: 4,
     });
   });
 });
