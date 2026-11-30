@@ -964,6 +964,38 @@ describe("EditionPageView", () => {
     ]);
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
+
+  it("keeps the shown stars until Libris answers, the tapped star turning", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+          { state: "TO_READ", rating: 2 },
+          asterixLeGaulois,
+        ),
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    const spinners = wrapper.findAllComponents(BusySpinner);
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 2 étoiles"]);
+    expect(spinners).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("button", { name: "Note\u00a0: 4 étoiles" })
+        .contains(spinners[0].element),
+    ).toBe(true);
+    expect(
+      stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true, true]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1009,6 +1041,10 @@ function pressedStars(screen: ReturnType<typeof within>) {
   return screen
     .queryAllByRole("button", { name: /^Note\u00a0: /, pressed: true })
     .map((star: HTMLElement) => star.getAttribute("aria-label"));
+}
+
+function stars(screen: ReturnType<typeof within>) {
+  return screen.getAllByRole("button", { name: /^Note\u00a0: / });
 }
 
 function seen(wrapper: ReturnType<typeof mountEditionPageView>) {
