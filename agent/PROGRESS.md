@@ -323,11 +323,21 @@ Format:
   one answered held by `useSetReading` alone; the household's readings
   (S5) or the stars (T199) may want one holder.
 
-## 2026-11-30 — T199 the stars of a reading — handoff
-- Done: steps 1 to 17, each its own commit; S1 the stars green. Next: self-review is done (nothing to change), so start at *Finish*: gotchas, tick, diary, PR.
-- Decided: the view wraps chips and stars in one plain `div` in the `reading` slot, since the card's `gap-3.5` would otherwise fall between them; the stars carry `-ml-2.75`.
-- Decided: an unfilled `Star` takes `text-muted` on the icon (U04), with no case: jsdom draws no colour, so it goes to Tophe with the layout.
-- Deviation: step 15 was green on its first run, because step 13 already wired `:sending="reading.giving"`. Mutation: drop that binding; red `expected [] to have a length of 1 but got +0`; reverted.
-- Guard step 4, mutation `show` keeping `giving: state.value?.giving ?? null`: red on *holds the stars Libris answered…* (`giving` 4); reverted.
-- A test commit `test(frontend): type the stars' disabled reading` fixed a `vue-tsc` TS7006 left by step 10's helper (`ReturnType<typeof within>` gives untyped elements).
-- Learned: `ReturnType<typeof within>` as a parameter type leaves `.map((x) => …)` untyped (TS7006): annotate `HTMLElement` or pass the wrapper. The scenario's red at step 1: `Unable to find an accessible element with the role "button" and name "Note : 4 étoiles"`.
+## 2026-11-30 — T199 the stars of a reading — done
+- Did: the ouvrage's card shows the reader's five stars under the chips,
+  saving a tap whole through `useSetReading.set(bookId, change)`; chips and
+  stars lock each other while either is sent.
+- Decided: the view wraps chips and stars in one plain `div` in the
+  `reading` slot, since the card's `gap-3.5` would otherwise fall between
+  them; the stars carry `-ml-2.75`.
+- Decided: an unfilled `Star` takes `text-muted` on the icon, with no case:
+  jsdom draws no colour, so it goes to Tophe with the layout.
+- Decided: a test commit typed step 10's helper, whose
+  `ReturnType<typeof within>` parameter left `vue-tsc` on TS7006.
+- Deviations from the brief: step 15 was green on its first run, step 13
+  having wired `:sending="reading.giving"`; proven by mutation, in the PR.
+- Deviations from the brief: the run handed off after step 17; the next
+  run did the finish alone.
+- Left over: a refused `set` or a `reading` `null` leaves chips and stars
+  disabled until T200 and T202; clearing a star or a chip (T200); the
+  household's stars (T201); the card of an ISBN (T203).

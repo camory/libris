@@ -533,23 +533,34 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `readingsApi` is a port of `LibrisPorts` since T198, `ReadingScenarios`'
   `open()` giving `world.readings` to the port and to its
   `FakeCatalogueApi`, the other scenario files a `FakeReadingsApi()`.
-  `useSetReading(readingsApi)` holds `null`, or the `reading` and
-  `choosing`, the state sent; `show(mine)` holds the reading given, `null`
-  held as `{ state: null, rating: null }`, and `set(bookId, state)`, its
-  verb, sends the reading held with that state and does nothing while
-  `null`. `choosing` goes back to `null` on a `200` with a reading alone:
-  on a problem or a `reading` `null` it stays set, and the chips stay
-  disabled until the next `show` (T202 and T200 settle those answers).
-  `ReadingStateChips` (props `chosen`, `sending`, emitting `choose`) draws
-  the group *État de lecture*, its word kept `text-transparent` under the
-  spinner so the chip keeps its name; `EditionPageView` asks the ouvrage
-  alone, shows `readings.mine` each time a find answers, and fills the
-  card's `reading` slot with the chips once a reading is held: the reading
-  a `set` answered is held by `useSetReading` alone, the found state
-  keeping the one found. `EditionPageView.spec.ts`' options take a
-  `readingsApi`, a `FakeReadingsApi()` by default, given to the page and
-  to its `FakeCatalogueApi`; the chips are on every found page, so a case
-  counting the page's buttons reads `buttonsBesideTheStates(screen)`.
+  `useSetReading(readingsApi)` holds `null`, or the `reading`, `choosing`,
+  the state sent, and `giving`, the star sent; `show(mine)` holds the
+  reading given, `null` held as `{ state: null, rating: null }`, both sent
+  values `null`, and `set(bookId, change)`, its one verb, `change` a
+  `ReadingChange` (`{ state }` or `{ rating }`), sends the reading held with
+  the change over it and does nothing while `null`. `choosing` and `giving`
+  go back to `null` on a `200` with a reading alone: on a problem or a
+  `reading` `null` they stay set, and chips and stars stay disabled until
+  the next `show` (T202 and T200 settle those answers).
+  `ReadingStateChips` (props `chosen`, `sending`, `disabled`, optional,
+  emitting `choose`) draws the group *État de lecture*, its word kept
+  `text-transparent` under the spinner so the chip keeps its name;
+  `RatingStars` (props `rating`, `sending`, `disabled`, optional, emitting
+  `rate`) draws five `IconButton`s named `reading.rating` (*Note : 1
+  étoile* to *Note : 5 étoiles*, U+00A0 before the colon), in no group,
+  `Star` filled up to the rating, the rating's alone `aria-pressed`,
+  `BusySpinner` in the star sent, all five disabled while `sending` or
+  `disabled`. `EditionPageView` asks the ouvrage alone, shows
+  `readings.mine` each time a find answers, and fills the card's `reading`
+  slot, once a reading is held, with one plain `div` (the card's gap would
+  fall between them otherwise) of the chips, `disabled` while `giving`, then
+  the stars, `disabled` while `choosing`, at `-ml-2.75`: the reading a `set`
+  answered is held by `useSetReading` alone, the found state keeping the
+  one found. `EditionPageView.spec.ts`' options take a `readingsApi`, a
+  `FakeReadingsApi()` by default, given to the page and to its
+  `FakeCatalogueApi`; chips and stars are on every found page, so a case
+  counting the page's buttons reads `buttonsBesideTheReading(screen)`,
+  which leaves out the chips and the buttons named from *Note*.
   `FakeReadingsApi(catalogue)` keeps what is set: `readerHasSet(reading,
   book)` and `householdHasSet(readings, book)` are its Givens, a `set`
   changes what `keptOf(bookId)`, read by `FakeCatalogueApi`, and `list`
@@ -1111,6 +1122,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   as one of the base's: `FakeBookshelvesApi` holds a private `answers`, and
   a constructor parameter `private readonly answers` fails `vue-tsc` with
   `TS2415 … Types have separate declarations of a private property`.
+- A spec helper whose parameter is typed `ReturnType<typeof within>`
+  gets untyped elements back from its queries, so a `.map((button) => …)`
+  over them fails `vue-tsc` with TS7006 while Vitest stays green: annotate
+  `(button: HTMLElement)` or pass the wrapper (T199).
 - jsdom 30 has no `scrollIntoView`: `vitest.setup.ts` (the `setupFiles`
   of `vite.config.ts`, in the `include` of `tsconfig.app.json`) defines
   `Element.prototype.scrollIntoView` as a no-op before every spec file, so
