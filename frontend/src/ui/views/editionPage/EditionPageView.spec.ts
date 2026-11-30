@@ -29,6 +29,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Book } from "../../../domain/Book";
+import type { KnownReader } from "../../../domain/KnownReader";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -944,6 +945,29 @@ describe("EditionPageView", () => {
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
   });
 
+  it("shows the household's lines under the reader's stars", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi()
+      .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
+      .householdHasSet(
+        [{ reader: tom, state: "READING", rating: 4 }],
+        asterixLeGaulois,
+      );
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    const lines = householdLines(screen);
+    expect(lines).toHaveLength(1);
+    within(lines[0]!).getByText("Tom");
+    expect(
+      screen
+        .getByRole("button", { name: "Note\u00a0: 5 étoiles" })
+        .compareDocumentPosition(lines[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("saves the stars tapped, the reading whole", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().readerHasSet(
@@ -1077,6 +1101,11 @@ async function tapStar(screen: ReturnType<typeof within>, star: string) {
   await flushPromises();
 }
 
+function householdLines(screen: ReturnType<typeof within>) {
+  const lines = screen.queryByRole("list", { name: "Lectures de la maison" });
+  return lines === null ? [] : within(lines).getAllByRole("listitem");
+}
+
 function pressedStars(screen: ReturnType<typeof within>) {
   return screen
     .queryAllByRole("button", { name: starName, pressed: true })
@@ -1165,6 +1194,11 @@ async function askingToRemove(
   await flushPromises();
   return screen;
 }
+
+const tom: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "Tom",
+};
 
 const romanceDawnOnlyViewed: Book = {
   ...romanceDawn,
