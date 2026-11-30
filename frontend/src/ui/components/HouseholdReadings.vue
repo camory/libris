@@ -19,6 +19,13 @@ const lines = computed(() => householdInOrder(props.readings, locale.value));
     >
       <span class="font-semibold">{{ reading.reader.displayName }}</span>
       <span>{{ t(`reading.state.${reading.state}`) }}</span>
+      <span
+        v-if="reading.rating !== null"
+        role="img"
+        :aria-label="
+          t('reading.rating', { count: reading.rating }, reading.rating)
+        "
+      ></span>
     </li>
   </ul>
 </template>

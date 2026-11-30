@@ -46,6 +46,16 @@ describe("HouseholdReadings", () => {
     // Then
     within(line!).getByText("En cours");
   });
+
+  it("draws the stars of a line as one image named after its rating", () => {
+    // When
+    const [line] = linesOf(
+      mountLines([{ reader: tom, state: "READING", rating: 4 }]),
+    );
+
+    // Then
+    within(line!).getByRole("img", { name: "Note\u00a0: 4 étoiles" });
+  });
 });
 
 function mountLines(readings: HouseholdReading[]) {
