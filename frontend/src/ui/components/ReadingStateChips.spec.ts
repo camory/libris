@@ -1,5 +1,5 @@
-import { within } from "@testing-library/dom";
-import { mount } from "@vue/test-utils";
+import { fireEvent, within } from "@testing-library/dom";
+import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { ReadingState } from "../../domain/Reading";
 import { createLibrisI18n } from "../i18n";
@@ -28,13 +28,31 @@ describe("ReadingStateChips", () => {
         .map((chip) => chip.textContent.trim()),
     ).toEqual(["En cours"]);
   });
+
+  it("hands up the state tapped", async () => {
+    // Given
+    const wrapper = mountChips(null, null);
+
+    // When
+    await fireEvent.click(groupOf(wrapper).getByRole("button", { name: "Lu" }));
+
+    // Then
+    expect(wrapper.emitted("choose")).toEqual([["FINISHED"]]);
+  });
 });
 
 function chips(chosen: ReadingState | null, sending: ReadingState | null) {
-  const wrapper = mount(ReadingStateChips, {
+  return groupOf(mountChips(chosen, sending));
+}
+
+function mountChips(chosen: ReadingState | null, sending: ReadingState | null) {
+  return mount(ReadingStateChips, {
     props: { chosen, sending },
     global: { plugins: [createLibrisI18n()] },
   });
+}
+
+function groupOf(wrapper: VueWrapper) {
   return within(
     within(wrapper.element.parentElement!).getByRole("group", {
       name: "État de lecture",

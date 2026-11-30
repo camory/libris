@@ -7,6 +7,8 @@ defineProps<{
   sending: ReadingState | null;
 }>();
 
+const emit = defineEmits<{ choose: [state: ReadingState] }>();
+
 const { t } = useI18n();
 
 const states: ReadingState[] = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
@@ -24,6 +26,7 @@ const states: ReadingState[] = ["TO_READ", "READING", "FINISHED", "ABANDONED"];
       type="button"
       :aria-pressed="state === chosen"
       class="flex h-11 grow items-center"
+      @click="emit('choose', state)"
     >
       <span
         class="flex h-9 w-full items-center justify-center rounded-[18px] border-[1.5px] px-3 text-body font-semibold"
