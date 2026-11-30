@@ -57,6 +57,21 @@ describe("householdInOrder", () => {
     // Then
     expect(readers(readings)).toEqual(["Tom", "Zoé"]);
   });
+
+  it("ignores case and accents in the names", () => {
+    // When
+    const readings = householdInOrder(
+      [
+        readingOf({ ...zoe, displayName: "zoé" }),
+        readingOf(emile),
+        readingOf(tom),
+      ],
+      "fr",
+    );
+
+    // Then
+    expect(readers(readings)).toEqual(["Émile", "Tom", "zoé"]);
+  });
 });
 
 function readingOf(reader: KnownReader): HouseholdReading {
@@ -70,6 +85,11 @@ function readers(readings: HouseholdReading[]): string[] {
 const tom: KnownReader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
+};
+
+const emile: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000009",
+  displayName: "Émile",
 };
 
 const zoe: KnownReader = {
