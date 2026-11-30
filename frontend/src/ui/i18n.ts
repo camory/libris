@@ -220,6 +220,7 @@ const fr = {
     notFound: "Ouvrage introuvable.",
   },
   reading: {
+    household: "Lectures de la maison",
     label: "État de lecture",
     rating: "Note\u00A0: {count} étoile | Note\u00A0: {count} étoiles",
     state: {

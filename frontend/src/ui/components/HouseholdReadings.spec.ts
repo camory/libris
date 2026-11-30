@@ -1,0 +1,46 @@
+import { within } from "@testing-library/dom";
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import type { KnownReader } from "../../domain/KnownReader";
+import type { HouseholdReading } from "../../domain/Reading";
+import { createLibrisI18n } from "../i18n";
+import HouseholdReadings from "./HouseholdReadings.vue";
+
+describe("HouseholdReadings", () => {
+  it("names the list Lectures de la maison, one line per reading", () => {
+    // When
+    const lines = within(
+      rootOf(
+        mountLines([
+          { reader: tom, state: "READING", rating: 4 },
+          { reader: zoe, state: "FINISHED", rating: null },
+        ]),
+      ),
+    );
+
+    // Then
+    const list = lines.getByRole("list", { name: "Lectures de la maison" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+  });
+});
+
+function mountLines(readings: HouseholdReading[]) {
+  return mount(HouseholdReadings, {
+    props: { readings },
+    global: { plugins: [createLibrisI18n()] },
+  });
+}
+
+function rootOf(wrapper: ReturnType<typeof mountLines>) {
+  return wrapper.element.parentElement!;
+}
+
+const tom: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "Tom",
+};
+
+const zoe: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000008",
+  displayName: "Zoé",
+};
