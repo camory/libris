@@ -270,13 +270,24 @@ Format:
   characters; not amended, history is not rewritten.
 - Left over: the frontend's pin and the lists' screens (T198 on).
 
-## 2026-11-30 — T198 the state of a reading on v0.20.0 — handoff
-- Done: steps 1 to 27; S1 *the state* green (its red at step 1: `Unable to
-  find role="group" and name "État de lecture"`); gotchas rewritten.
-- Next: *Finish*: tick T198, rewrite this entry as the diary entry, gate, PR.
-- Decided: `useSetReading`'s state is `ReadingShown`; `choose` keeps the reading on a problem or `null` answer (T200, T202); the chip's word stays `text-transparent` under the spinner, `invisible` dropping its name; a `style(frontend)` commit formats the view after step 26.
-- Deviation: *shows the stored cover as the house's, with no button* and *offers the pencil on the card whatever the reader's role* count every button, so they give `new FakeReadingsApi().doesNotAnswer()`; assertions as on `main`.
-- Guard 7: `problemOf(response, new Map([[400, …validation]]))`, red `+ "type": "WNf0OrEjO1"`; reverted.
-- Guard 25: chips drawn whatever the status, `chosen` `null` unless shown; red `expected <div role="group" …(2)>…(4)</div> to be null`; reverted.
-- Step 27's commit subject runs to 77 characters; not amended.
-- Left over for the PR: a new `id` on a mounted page keeps the last reading until the new one answers (`find` sets no `loading`); handed off after steps 1, 10, 21 and 27.
+## 2026-11-30 — T198 the state of a reading on v0.20.0 — done
+- Did: the frontend pins `v0.20.0` and holds the readings' port
+  (`FetchReadingsApi`); the ouvrage's card shows the four chips of the
+  reader's state, saving a tap whole, and the summary sits over the fields.
+- Decided: `useSetReading`'s state type is `ReadingShown`; `choose` keeps
+  the reading shown on a problem or a `null` answer, left to T200 and T202.
+- Decided: the chip's word stays `text-transparent` under the spinner;
+  `invisible` would drop the chip's accessible name.
+- Decided: a `style(frontend)` commit formats the view after step 26.
+- Deviations from the brief: *shows the stored cover as the house's, with
+  no button* and *offers the pencil on the card whatever the reader's
+  role* count every button of the page, so they give a
+  `FakeReadingsApi` that `doesNotAnswer()`; assertions as on `main`.
+- Deviations from the brief: step 27's commit subject runs to 77
+  characters; not amended, history is not rewritten.
+- Deviations from the brief: the run handed off after steps 1, 10, 21 and
+  27; the last run did the finish alone.
+- Left over: a new `id` on a mounted page keeps the last reading until the
+  new one answers (`find` sets no `loading`); a refused `set` leaves the
+  chips disabled until T202; the stars (T199) and the rest of the reading
+  scenarios (T200 to T206).
