@@ -40,6 +40,20 @@ describe("FetchReadingsApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "set", reading: aReading });
   });
+
+  it("answers no reading once forgotten", async () => {
+    // Given
+    const api = new FetchReadingsApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.set("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", {
+      state: null,
+      rating: null,
+    });
+
+    // Then
+    expect(answer).toEqual({ outcome: "set", reading: null });
+  });
 });
 
 const states = ["TO_READ", "READING", "FINISHED", "ABANDONED"];

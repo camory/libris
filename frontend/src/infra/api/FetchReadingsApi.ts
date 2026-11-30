@@ -52,6 +52,7 @@ export class FetchReadingsApi implements ReadingsApi {
         body: JSON.stringify(reading),
       },
     );
+    if (response.status === 204) return { outcome: "set", reading: null };
     const body = (await response.json()) as ReadingResponse;
     return { outcome: "set", reading: readingOf(body) };
   }
