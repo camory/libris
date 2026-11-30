@@ -219,6 +219,15 @@ const fr = {
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     notFound: "Ouvrage introuvable.",
   },
+  reading: {
+    label: "État de lecture",
+    state: {
+      TO_READ: "À lire",
+      READING: "En cours",
+      FINISHED: "Lu",
+      ABANDONED: "Abandonné",
+    },
+  },
   role: {
     BOOK: {
       WRITER: "texte",
