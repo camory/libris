@@ -20,6 +20,7 @@ const stars = [1, 2, 3, 4, 5];
       v-for="star in stars"
       :key="star"
       :label="t('reading.rating', { count: star }, star)"
+      :aria-pressed="star === rating"
     >
       <Star :size="22" />
     </IconButton>

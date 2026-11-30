@@ -23,6 +23,18 @@ describe("RatingStars", () => {
     ]);
     expect(stars.queryAllByRole("button", { pressed: true })).toEqual([]);
   });
+
+  it("presses the star of the rating alone", () => {
+    // When
+    const stars = within(rootOf(mountStars(3, null)));
+
+    // Then
+    expect(
+      stars
+        .getAllByRole("button", { pressed: true })
+        .map((star) => star.getAttribute("aria-label")),
+    ).toEqual(["Note\u00a0: 3 étoiles"]);
+  });
 });
 
 function mountStars(
