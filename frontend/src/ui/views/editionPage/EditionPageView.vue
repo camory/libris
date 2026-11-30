@@ -7,18 +7,21 @@ import { authorsApiKey } from "../../../application/AuthorsApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { editionsApiKey } from "../../../application/EditionsApi";
+import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListAuthorNames } from "../../../application/useListAuthorNames";
 import { useListSeriesNames } from "../../../application/useListSeriesNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
+import { useSetReading } from "../../../application/useSetReading";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import EditionForm from "../../components/EditionForm.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
+import ReadingStateChips from "../../components/ReadingStateChips.vue";
 import SourceEditionCard from "../../components/SourceEditionCard.vue";
 
 const props = defineProps<{ id: string }>();
@@ -33,6 +36,9 @@ const { names: seriesNames, list: listSeriesNames } = useListSeriesNames(
 );
 const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
   inject(authorsApiKey)!,
+);
+const { state: reading, find: findReading } = useSetReading(
+  inject(readingsApiKey)!,
 );
 const editing = ref(false);
 const {
@@ -88,7 +94,10 @@ async function saveEdits(edition: SourceEdition) {
 
 watch(
   () => props.id,
-  (id) => void find(id),
+  (id) => {
+    void find(id);
+    void findReading(id);
+  },
   { immediate: true },
 );
 
@@ -144,6 +153,9 @@ const covers = computed<CoverCandidate[]>(() => {
         <IconButton :label="t('isbn.edit')" @click="edit">
           <Pencil :size="22" class="shrink-0" />
         </IconButton>
+      </template>
+      <template v-if="reading.status === 'shown'" #reading>
+        <ReadingStateChips :chosen="reading.reading.state" :sending="null" />
       </template>
     </SourceEditionCard>
     <FindFailureMessage
