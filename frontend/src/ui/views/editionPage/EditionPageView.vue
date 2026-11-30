@@ -166,6 +166,7 @@ const covers = computed<CoverCandidate[]>(() => {
           <ReadingStateChips
             :chosen="reading.reading.state"
             :sending="reading.choosing"
+            :disabled="reading.giving !== null"
             @choose="setReading(id, { state: $event })"
           />
           <RatingStars

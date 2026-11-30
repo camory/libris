@@ -996,6 +996,26 @@ describe("EditionPageView", () => {
       stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
     ).toEqual([true, true, true, true, true]);
   });
+
+  it("accepts no state while the stars are sent", async () => {
+    // Given
+    const screen = await pageOf(asterixLeGaulois, {
+      readingsApi: new LibrisNotSavingTheReading().readerHasSet(
+        { state: "TO_READ", rating: 2 },
+        asterixLeGaulois,
+      ),
+    });
+
+    // When
+    await tapStar(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(
+      readingStates(screen)
+        .getAllByRole("button")
+        .map((chip) => chip.hasAttribute("disabled")),
+    ).toEqual([true, true, true, true]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
