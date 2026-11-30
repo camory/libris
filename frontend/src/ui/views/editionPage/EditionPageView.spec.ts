@@ -214,7 +214,7 @@ describe("EditionPageView", () => {
       name: "Couverture de Romance dawn",
     });
     expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
-    expect(buttonsBesideTheStates(screen)).toEqual([]);
+    expect(buttonsBesideTheReading(screen)).toEqual([]);
   });
 
   it("shows the stand-in when no cover is stored", async () => {
@@ -543,7 +543,7 @@ describe("EditionPageView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(buttonsBesideTheStates(screen)).toEqual([
+    expect(buttonsBesideTheReading(screen)).toEqual([
       screen.getByRole("button", { name: "Modifier" }),
     ]);
   });
@@ -929,6 +929,20 @@ describe("EditionPageView", () => {
         .map((chip) => chip.hasAttribute("disabled")),
     ).toEqual([true, true, true, true]);
   });
+
+  it("shows the reader's stars on the card", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().readerHasSet(
+      { state: null, rating: 3 },
+      asterixLeGaulois,
+    );
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+
+    // Then
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -937,11 +951,15 @@ class LibrisNotSavingTheReading extends FakeReadingsApi {
   }
 }
 
-function buttonsBesideTheStates(screen: ReturnType<typeof within>) {
+function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
   const states = screen.getByRole("group", { name: "État de lecture" });
   return screen
     .queryAllByRole("button")
-    .filter((button: HTMLElement) => !states.contains(button));
+    .filter(
+      (button: HTMLElement) =>
+        !states.contains(button) &&
+        !button.getAttribute("aria-label")?.startsWith("Note\u00a0:"),
+    );
 }
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
@@ -959,6 +977,12 @@ function pressedStates(screen: ReturnType<typeof within>) {
   return readingStates(screen)
     .queryAllByRole("button", { pressed: true })
     .map((chip) => chip.textContent?.trim());
+}
+
+function pressedStars(screen: ReturnType<typeof within>) {
+  return screen
+    .queryAllByRole("button", { name: /^Note\u00a0: /, pressed: true })
+    .map((star: HTMLElement) => star.getAttribute("aria-label"));
 }
 
 function seen(wrapper: ReturnType<typeof mountEditionPageView>) {

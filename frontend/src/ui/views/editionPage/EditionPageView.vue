@@ -21,6 +21,7 @@ import EditionForm from "../../components/EditionForm.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
+import RatingStars from "../../components/RatingStars.vue";
 import ReadingStateChips from "../../components/ReadingStateChips.vue";
 import SourceEditionCard from "../../components/SourceEditionCard.vue";
 
@@ -161,11 +162,18 @@ const covers = computed<CoverCandidate[]>(() => {
         </IconButton>
       </template>
       <template v-if="reading" #reading>
-        <ReadingStateChips
-          :chosen="reading.reading.state"
-          :sending="reading.choosing"
-          @choose="setReading(id, { state: $event })"
-        />
+        <div>
+          <ReadingStateChips
+            :chosen="reading.reading.state"
+            :sending="reading.choosing"
+            @choose="setReading(id, { state: $event })"
+          />
+          <RatingStars
+            :rating="reading.reading.rating"
+            :sending="reading.giving"
+            class="-ml-2.75"
+          />
+        </div>
       </template>
     </SourceEditionCard>
     <FindFailureMessage
