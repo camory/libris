@@ -20,6 +20,7 @@ import type { SourceEdition } from "../../../domain/SourceEdition";
 import EditionForm from "../../components/EditionForm.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
+import HouseholdReadings from "../../components/HouseholdReadings.vue";
 import IconButton from "../../components/IconButton.vue";
 import RatingStars from "../../components/RatingStars.vue";
 import ReadingStateChips from "../../components/ReadingStateChips.vue";
@@ -176,6 +177,7 @@ const covers = computed<CoverCandidate[]>(() => {
             class="-ml-2.75"
             @rate="setReading(id, { rating: $event })"
           />
+          <HouseholdReadings :readings="state.readings.household" />
         </div>
       </template>
     </SourceEditionCard>

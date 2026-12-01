@@ -1,4 +1,5 @@
 import type { KnownReader } from "./KnownReader";
+import { nameOrder } from "./nameOrder";
 
 export type ReadingState = "TO_READ" | "READING" | "FINISHED" | "ABANDONED";
 
@@ -27,4 +28,14 @@ export function readingToggled(
   if ("rating" in change && change.rating === reading.rating)
     return { ...reading, rating: null };
   return { ...reading, ...change };
+}
+
+export function householdInOrder(
+  household: HouseholdReading[],
+  locale: string,
+): HouseholdReading[] {
+  const byName = nameOrder(locale);
+  return [...household].sort((a, b) =>
+    byName(a.reader.displayName, b.reader.displayName),
+  );
 }

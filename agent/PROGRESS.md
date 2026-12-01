@@ -360,3 +360,22 @@ Format:
   (step 9 reworded in a commit of its own, step 10 written so).
 - Left over: a refused or unanswered save leaves chips and stars disabled
   (T202); the household's lines (T201); the card of an ISBN (T203).
+
+## 2026-12-01 — T201 the household's readings on the card — done
+- Did: the ouvrage's page draws, under the reader's stars, one line per
+  other reader with a reading, in the order of their names: the name, the
+  state word, the rating as one image of five stars at 16.
+- Decided: in `HouseholdReadings` the filled stars take `text-accent` from
+  their `span` and the outlined ones `text-muted` on the icon, as
+  `RatingStars` does; jsdom draws no colour, so it goes to Tophe with the
+  layout.
+- Deviations from the brief: step 8 drew the image under
+  `v-if="reading.rating !== null"`, since `t`'s plural takes a number and
+  `vue-tsc` refuses a `null` rating; step 10 was then green on its first
+  run, proven by mutation (`v-if="true"`), in the PR.
+- Deviations from the brief: step 13 asserts the number of lines before
+  reading the first, so its red is the case's assertion and not a
+  `within(undefined)`.
+- Left over: the layout of the lines (spacing, the stars 2 apart and their
+  colours) against the mockup *The household's*, for Tophe; the lines on
+  the card of an ISBN (T203); a failed save (T202).
