@@ -55,7 +55,7 @@ describe("householdInOrder", () => {
     const readings = householdInOrder([readingOf(zoe), readingOf(tom)], "fr");
 
     // Then
-    expect(readers(readings)).toEqual(["Tom", "Zoé"]);
+    expect(readerNames(readings)).toEqual(["Tom", "Zoé"]);
   });
 
   it("ignores case and accents in the names", () => {
@@ -70,7 +70,7 @@ describe("householdInOrder", () => {
     );
 
     // Then
-    expect(readers(readings)).toEqual(["Émile", "Tom", "zoé"]);
+    expect(readerNames(readings)).toEqual(["Émile", "Tom", "zoé"]);
   });
 
   it("leaves the readings it is given as they were", () => {
@@ -81,7 +81,7 @@ describe("householdInOrder", () => {
     householdInOrder(given, "fr");
 
     // Then
-    expect(readers(given)).toEqual(["Zoé", "Tom"]);
+    expect(readerNames(given)).toEqual(["Zoé", "Tom"]);
   });
 });
 
@@ -89,7 +89,7 @@ function readingOf(reader: KnownReader): HouseholdReading {
   return { reader, state: "FINISHED", rating: null };
 }
 
-function readers(readings: HouseholdReading[]): string[] {
+function readerNames(readings: HouseholdReading[]): string[] {
   return readings.map((reading) => reading.reader.displayName);
 }
 

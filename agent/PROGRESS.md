@@ -361,7 +361,7 @@ Format:
 - Left over: a refused or unanswered save leaves chips and stars disabled
   (T202); the household's lines (T201); the card of an ISBN (T203).
 
-## 2026-11-30 — T201 the household's readings on the card — done
+## 2026-12-01 — T201 the household's readings on the card — done
 - Did: the ouvrage's page draws, under the reader's stars, one line per
   other reader with a reading, in the order of their names: the name, the
   state word, the rating as one image of five stars at 16.
