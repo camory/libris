@@ -135,7 +135,7 @@ D02, D12).
       (U05). Realises S9, choosing a state and choosing the stars;
       un-skips those two frontend tests.
 
-- [ ] T203 Frontend: a reading set from the card of an ISBN.
+- [x] T203 Frontend: a reading set from the card of an ISBN.
       The card of an ISBN carries the chips, the stars and the household's
       lines as the ouvrage's page does, set, cleared and failing as there,
       once it shows a copy of the reader's catalogue, one already there or

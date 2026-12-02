@@ -394,19 +394,27 @@ Format:
 - Left over: the card of an ISBN (T203); the home page's readings (T206);
   the message's spacing, for Tophe.
 
-## 2026-12-02 — T203 a reading set from the card of an ISBN — handoff
-- Done: step 1 (un-skip, red on `Unable to find role="group" and name
-  "État de lecture"`), the `CardReading` refactor, steps 2, 3 and 4.
-- Start with: step 5 (guard, mutation `:failed="false"`), then 6 to 10.
-- Decided: the card's events send to `ouvrage.book.id`, the id of the book
-  the find answered (a `computed` `ouvrage`, the found state or `null`), no
-  id ref of its own; the same `ouvrage` gates the draw with `reading`.
-- Deviation: `openCard`'s option is `catalogueApi?: CatalogueApi` (default
-  the find of `heldBook`, held's id), not `catalogue`, so step 10 hands its
-  hand-held double there. Holders are rebuilt per lookup since step 2 and
-  `showReadingsOf` captures them, so step 10 should be green first: prove it
-  by mutation (one holder for every lookup) and declare it in the PR.
-- Guards: none reached, no mutation run yet.
-- Gate: red on *S8 …, a state set after an add* alone (no group *État de
-  lecture* after the add), cited, step 7's; *…, an ouvrage already there*
-  is green since step 2. The branch is not pushed.
+## 2026-12-02 — T203 a reading set from the card of an ISBN — done
+- Did: the card of an ISBN showing a copy of the reader's, the lookup's or
+  the one just added, carries the chips, the stars, the household's lines
+  and the failed save's message, drawn by `CardReading` as on the page.
+- Decided: the card sends to `ouvrage.book.id`, the id of the book the find
+  answered, held by a `computed` that also gates the draw, with no id ref
+  of its own; it reads `shownCopies` too, so the last copy removed takes
+  the reading away.
+- Decided: `send` captures its add, find and reading holders before the
+  add, and the re-lookup writes only to them, as `showReadingsOf` does for
+  a lookup.
+- Deviations from the brief: `openCard`'s option is `catalogueApi?` (the
+  find of `heldBook` by default), not `catalogue`, so step 10 hands its
+  hand-held double there.
+- Deviations from the brief: step 8 as worded stayed green under its
+  mutation, the bookshelf's one row then reading *2 exemplaires*; the case
+  also asserts that count is absent (own commit).
+- Deviations from the brief: step 10 was green on its first run, the
+  holders being rebuilt per lookup since step 2; proven by mutation, in
+  the PR.
+- Left over: a readings find that fails on the card draws nothing, and S9
+  names no message for it: a question for Tophe. The card's spacing
+  against *Card added*, for Tophe (no browser in the sandbox). The home
+  page's readings (T206).

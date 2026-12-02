@@ -557,14 +557,34 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   étoile* to *Note : 5 étoiles*, U+00A0 before the colon), in no group,
   `Star` filled up to the rating, the rating's alone `aria-pressed`,
   `BusySpinner` in the star sent, all five disabled while `sending` or
-  `disabled`. `EditionPageView` asks the ouvrage alone, shows
-  `readings.mine` each time a find answers, and fills the card's `reading`
-  slot, once a reading is held, with one plain `div` (the card's gap would
-  fall between them otherwise) of the chips, `disabled` while `giving`, then
-  the stars, `disabled` while `choosing`, at `-ml-2.75`, then, while
-  `failed`, `FailureMessage` with `reading.error`: the reading a `set`
-  answered is held by `useSetReading` alone, the found state keeping the
-  one found. `EditionPageView.spec.ts`' options take a `readingsApi`, a
+  `disabled`. `CardReading` (`ui/components`, props `reading`,
+  `choosing`, `giving`, `failed`, `household`, emitting `choose` and
+  `rate`, no spec of its own) fills a card's `reading` slot with one plain
+  `div` (the card's gap would fall between them otherwise) of the chips,
+  `disabled` while `giving`, then the stars, `disabled` while `choosing`,
+  at `-ml-2.75`, then, while `failed`, `FailureMessage` with
+  `reading.error`, then `HouseholdReadings`; `EditionPageView` and
+  `IsbnView` draw it (since T203). `EditionPageView` asks the ouvrage
+  alone, shows `readings.mine` each time a find answers, and draws
+  `CardReading` once a reading is held: the reading a `set` answered is
+  held by `useSetReading` alone, the found state keeping the one found.
+  `IsbnView` injects `catalogueApiKey` and `readingsApiKey` and holds a
+  `useFindCatalogueEdition` and a `useSetReading` in `shallowRef`s
+  (`findReadings`, `setReading`) rebuilt in `search()`; on a found answer
+  with an `id` and copies it awaits `find(id)` then `show(readings.mine)`
+  through `showReadingsOf(id, finding, setting)`, which writes to the
+  holders it is given, so a late answer of an earlier lookup lands on
+  holders no longer drawn. After an `added` add, `send` looks the ISBN up
+  again (`isbnApi.asked` holds it twice) and keeps only the answer's `id`
+  for that find, never its copies. Both its `SourceEditionCard`s, the
+  lookup's and the added one, draw `CardReading` while `ouvrage` (the
+  found state, `null` once `shownCopies` is empty) and the reading are
+  held, and send to `ouvrage.book.id`; a failed find draws nothing.
+  `IsbnView.spec.ts`' `mountView` takes `{ catalogueApi, readingsApi }`
+  last, a `FakeCatalogueApi([])`, whose find rejects, and a
+  `FakeReadingsApi()` by default; `openCard(isbnApi, { readings,
+  catalogueApi, bookshelfApi, copiesApi })` mounts with a find of
+  `heldBook`, `held`'s id, over those readings. `EditionPageView.spec.ts`' options take a `readingsApi`, a
   `FakeReadingsApi()` by default, given to the page and to its
   `FakeCatalogueApi`; chips and stars are on every found page, so a case
   counting the page's buttons reads `buttonsBesideTheReading(screen)`,
@@ -747,7 +767,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the form draws the same rows. A row's text
   reads its name and its count as two elements: `getByText("Dans
   Bibliothèque de Léa")` and `getByText("2 exemplaires")`, never one
-  sentence. The card's
+  sentence. A copy counted twice on a bookshelf still draws one row,
+  with *2 exemplaires*: a case "one row" asserts that count is absent. The card's
   props are `edition` (a `SourceEdition` or a `Book`, whose `isbn13` may be
   `null`), `copies`, `covers` and `held`, required, `pageTitle`,
   optional, which makes its heading the `h1` instead of the `h2`, and
