@@ -524,6 +524,27 @@ describe("HomeView", () => {
     expect(offersSeeAll(screen)).toBe(false);
   });
 
+  it("offers no Voir tout with three ouvrages À lire", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
+      .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
+      .readerHasSet({ state: "TO_READ", rating: null }, romanceDawn);
+    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(titlesIn(screen, "À lire")).toEqual([
+      "Romance dawn",
+      "Le Petit Prince",
+      "Astérix et ses amis",
+    ]);
+    expect(offersSeeAll(screen)).toBe(false);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {

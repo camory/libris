@@ -69,8 +69,14 @@ function isChoice(bookshelfId: string, status: ChooseDefaultState["status"]) {
   );
 }
 
+const firstToRead = 3;
+
 function booksShown(books: Book[]) {
-  return allToRead.value ? books : books.slice(0, 3);
+  return allToRead.value ? books : books.slice(0, firstToRead);
+}
+
+function hidesSome(books: Book[]) {
+  return booksShown(books).length < books.length;
 }
 
 async function create(name: string) {
@@ -123,7 +129,7 @@ void listReadings();
               </ul>
             </div>
             <button
-              v-if="!allToRead"
+              v-if="hidesSome(readingsState.books[readingState])"
               type="button"
               class="-ml-3 h-11 self-start px-3 text-button text-accent"
               @click="allToRead = true"
