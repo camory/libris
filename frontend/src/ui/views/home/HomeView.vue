@@ -16,6 +16,7 @@ import { useListReaderBookshelves } from "../../../application/useListReaderBook
 import type { Book } from "../../../domain/Book";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
+import type { ReadingState } from "../../../domain/Reading";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
 import CatalogueRow from "../../components/CatalogueRow.vue";
@@ -71,12 +72,14 @@ function isChoice(bookshelfId: string, status: ChooseDefaultState["status"]) {
 
 const firstToRead = 3;
 
-function booksShown(books: Book[]) {
-  return allToRead.value ? books : books.slice(0, firstToRead);
+function booksShown(books: Book[], readingState: ReadingState) {
+  return readingState === "TO_READ" && !allToRead.value
+    ? books.slice(0, firstToRead)
+    : books;
 }
 
-function hidesSome(books: Book[]) {
-  return booksShown(books).length < books.length;
+function hidesSome(books: Book[], readingState: ReadingState) {
+  return booksShown(books, readingState).length < books.length;
 }
 
 async function create(name: string) {
@@ -121,7 +124,10 @@ void listReadings();
                 class="divide-y divide-border"
               >
                 <li
-                  v-for="book in booksShown(readingsState.books[readingState])"
+                  v-for="book in booksShown(
+                    readingsState.books[readingState],
+                    readingState,
+                  )"
                   :key="book.id"
                 >
                   <CatalogueRow :book="book" />
@@ -129,7 +135,7 @@ void listReadings();
               </ul>
             </div>
             <button
-              v-if="hidesSome(readingsState.books[readingState])"
+              v-if="hidesSome(readingsState.books[readingState], readingState)"
               type="button"
               class="-ml-3 h-11 self-start px-3 text-button text-accent"
               @click="allToRead = true"

@@ -545,6 +545,29 @@ describe("HomeView", () => {
     expect(offersSeeAll(screen)).toBe(false);
   });
 
+  it("shows every ouvrage En cours, with no Voir tout", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
+      .readerHasSet({ state: "READING", rating: null }, asterixEtSesAmis)
+      .readerHasSet({ state: "READING", rating: null }, lePetitPrince)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn);
+    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(titlesIn(screen, "En cours")).toEqual([
+      "Romance dawn",
+      "Le Petit Prince",
+      "Astérix et ses amis",
+      "Astérix le Gaulois",
+    ]);
+    expect(offersSeeAll(screen)).toBe(false);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
