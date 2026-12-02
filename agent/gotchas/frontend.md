@@ -592,7 +592,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   and `shownCopies` not empty), the slot draws `FailureMessage` with
   `isbn.readingsError` (*Erreur lors du chargement, veuillez réessayer
   plus tard.*), on both cards (since T211). An add whose look-up again
-  does not answer asks no find, so the added card draws nothing there.
+  does not answer asks no find, so the added card draws what the
+  lookup's find left: nothing when none was asked, the message after a
+  failed one, `CardReading` after a found one.
   `IsbnView.spec.ts`' `mountView` takes `{ catalogueApi, readingsApi }`
   last, a `FakeCatalogueApi([])`, whose find rejects, and a
   `FakeReadingsApi()` by default; `openCard(isbnApi, { readings,
