@@ -165,3 +165,17 @@ Format:
   looked at; a readings find that fails on the card of an ISBN draws
   nothing and S9 names no message for it, Tophe's to say; the phase
   *Tidy* waits for the planner.
+
+## 2026-12-02 — T211 The card of an ISBN whose readings fail says so — pr_opened
+- Did: the card of an ISBN showing a copy of the reader's draws
+  *Erreur lors du chargement, veuillez réessayer plus tard.*
+  (`isbn.readingsError`) in its reading slot when the find of its readings
+  fails, on the lookup's card and on the card of the copy just added.
+- Decided: one `computed`, `readingsFailed`, beside `ouvrage` in
+  `IsbnView`, read by a `v-else-if` template of the `reading` slot after
+  `CardReading`'s; it names `unavailable` and `notFound`, so `loading`
+  draws nothing.
+- Deviations from the brief: none.
+- Left over: the message's place on the card is Tophe's to look at (no
+  browser here); whether an add whose look-up again fails reads as S9 is
+  a follow-up of the PR.
