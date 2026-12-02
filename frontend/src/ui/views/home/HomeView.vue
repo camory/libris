@@ -13,6 +13,7 @@ import {
 import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
+import type { Book } from "../../../domain/Book";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
 import BookshelfRow from "../../components/BookshelfRow.vue";
@@ -25,6 +26,7 @@ import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
 const { t, locale } = useI18n();
 const reader = ref<Reader>();
 const naming = ref(false);
+const allToRead = ref(false);
 
 const meApi = inject(meApiKey)!;
 const revision = inject(revisionKey)!;
@@ -65,6 +67,10 @@ function isChoice(bookshelfId: string, status: ChooseDefaultState["status"]) {
     chooseState.value.status === status &&
     chooseState.value.bookshelfId === bookshelfId
   );
+}
+
+function booksShown(books: Book[]) {
+  return allToRead.value ? books : books.slice(0, 3);
 }
 
 async function create(name: string) {
@@ -109,7 +115,7 @@ void listReadings();
                 class="divide-y divide-border"
               >
                 <li
-                  v-for="book in readingsState.books[readingState].slice(0, 3)"
+                  v-for="book in booksShown(readingsState.books[readingState])"
                   :key="book.id"
                 >
                   <CatalogueRow :book="book" />
@@ -117,8 +123,10 @@ void listReadings();
               </ul>
             </div>
             <button
+              v-if="!allToRead"
               type="button"
               class="-ml-3 h-11 self-start px-3 text-button text-accent"
+              @click="allToRead = true"
             >
               {{ t("home.readings.seeAll") }}
             </button>
