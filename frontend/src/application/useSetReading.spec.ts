@@ -237,6 +237,7 @@ describe("useSetReading", () => {
       failed: true,
     });
   });
+
   it("says the reading was not saved when Libris does not answer, the reading as it was", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().doesNotAnswer();
@@ -254,6 +255,7 @@ describe("useSetReading", () => {
       failed: true,
     });
   });
+
   it("keeps the stars as they were when Libris does not answer them", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().doesNotAnswer();
@@ -271,6 +273,7 @@ describe("useSetReading", () => {
       failed: true,
     });
   });
+
   it("forgets the failure from the next tap on", async () => {
     // Given
     const { state, show, set } = useSetReading(
