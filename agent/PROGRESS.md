@@ -395,12 +395,18 @@ Format:
   the message's spacing, for Tophe.
 
 ## 2026-12-02 — T203 a reading set from the card of an ISBN — handoff
-- Done: step 1, the two S8 `it.skip` turned `it`, committed alone, red:
-  each fails on `Unable to find role="group" and name "État de lecture"`
-  (the first inside its `waitFor` on the chips, the second on its
-  `findByRole`); *the card with no copy* still passes.
-- Start with: the refactor commit before step 2 (`CardReading`), then steps
-  2 to 10 of the brief's test plan.
-- Decided or deviated: nothing yet. No guard reached, no mutation run.
-- Learned: nothing the brief does not say. The gate is red on the two S8
-  scenarios only, cited and not yet reached, so the branch is not pushed.
+- Done: step 1 (un-skip, red on `Unable to find role="group" and name
+  "État de lecture"`), the `CardReading` refactor, steps 2, 3 and 4.
+- Start with: step 5 (guard, mutation `:failed="false"`), then 6 to 10.
+- Decided: the card's events send to `ouvrage.book.id`, the id of the book
+  the find answered (a `computed` `ouvrage`, the found state or `null`), no
+  id ref of its own; the same `ouvrage` gates the draw with `reading`.
+- Deviation: `openCard`'s option is `catalogueApi?: CatalogueApi` (default
+  the find of `heldBook`, held's id), not `catalogue`, so step 10 hands its
+  hand-held double there. Holders are rebuilt per lookup since step 2 and
+  `showReadingsOf` captures them, so step 10 should be green first: prove it
+  by mutation (one holder for every lookup) and declare it in the PR.
+- Guards: none reached, no mutation run yet.
+- Gate: red on *S8 …, a state set after an add* alone (no group *État de
+  lecture* after the add), cited, step 7's; *…, an ouvrage already there*
+  is green since step 2. The branch is not pushed.
