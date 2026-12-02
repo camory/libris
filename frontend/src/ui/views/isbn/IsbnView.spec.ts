@@ -1754,6 +1754,25 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
+  it("draws nothing in the place of the reading while its find runs", async () => {
+    // Given
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      catalogueApi: new FindsAnsweredByHand(),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const readings = new FakeReadingsApi().readerHasSet(
