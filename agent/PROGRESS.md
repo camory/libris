@@ -379,3 +379,17 @@ Format:
 - Left over: the layout of the lines (spacing, the stars 2 apart and their
   colours) against the mockup *The household's*, for Tophe; the lines on
   the card of an ISBN (T203); a failed save (T202).
+
+## 2026-12-02 — T202 a reading Libris does not answer — done
+- Did: a tap on a chip or a star that Libris refuses or does not answer
+  shows *Erreur lors de l'enregistrement, veuillez réessayer plus tard.*
+  under the stars, the reading as it was, chips and stars accepting taps.
+- Decided: `set` reads the port's rejection as no answer through
+  `.catch(() => null)`, one branch holding the failure for a problem and a
+  rejection alike.
+- Decided: the message carries no spacing class; its spacing against the
+  mockup *Unavailable* goes to Tophe, the sandbox having no browser.
+- Deviations from the brief: none; step 4, the guard, was green on its
+  first run as the brief says, proven by its mutation, in the PR.
+- Left over: the card of an ISBN (T203); the home page's readings (T206);
+  the message's spacing, for Tophe.

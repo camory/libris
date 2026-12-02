@@ -128,7 +128,7 @@ D02, D12).
       reading and the lines as shown. Realises S5; un-skips its two
       frontend tests.
 
-- [ ] T202 Frontend: a reading Libris does not answer.
+- [x] T202 Frontend: a reading Libris does not answer.
       A state or stars Libris does not answer, or refuses, say *Erreur
       lors de l'enregistrement, veuillez réessayer plus tard.* under the
       stars, above the household's lines, the reading shown as it was
