@@ -444,3 +444,20 @@ Format:
   find, which is never asked now.
 - Left over: the bug noted in `PROPOSED.md` by the rework is fixed here and
   its item removed. The rest as in the first entry.
+
+## 2026-12-02 — T204 the current readings on the home page — done
+- Did: the home page draws, between its header and *Mes bibliothèques*,
+  the block *En cours* then *À lire*, catalogue rows in Libris's order, a
+  block with no ouvrage left out; the three cited S7 scenarios run.
+- Decided: `list()` asks both states through `Promise.all`, so both
+  requests leave at once and the blocks appear together.
+- Decided: the view draws the blocks from one `v-for` over the two states,
+  a `template` around each `section` carrying its `v-if`, since a `v-if`
+  beside a `v-for` on one element cannot read the loop's variable.
+- Decided: `HomeView.spec.ts`' order of labels reads the `h2`s of the page
+  by role, rather than the document position of three texts.
+- Deviations from the brief: none; step 4 was red on its first run, step 3
+  drawing every block whatever its list.
+- Left over: *Voir tout* and the three first rows (T205); the readings'
+  failure and its message (T206); the blocks' spacing against *Home with
+  readings*, for Tophe, the sandbox having no browser.

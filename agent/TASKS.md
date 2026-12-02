@@ -143,7 +143,7 @@ D02, D12).
       card of an ISBN with no such copy carries none of them (U06).
       Realises S8; un-skips its three frontend tests.
 
-- [ ] T204 Frontend: the current readings on the home page.
+- [x] T204 Frontend: the current readings on the home page.
       Between the header and *Mes bibliothèques*, the block *En cours*
       then the block *À lire*, each with its label and one catalogue row
       per ouvrage in Libris's order, a row opening the ouvrage's page

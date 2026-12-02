@@ -617,6 +617,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   state set first, a rating alone moving none, `asked` holds each
   `{ bookId, reading }`, and from `doesNotAnswer()` on `set` and `list`
   reject, `keptOf` answering still.
+  `useListCurrentReadings(readingsApi)` holds `loading`, then `listed`
+  with `books: { READING, TO_READ }` as the port answered them, asked
+  together, and `list()`, its one verb, with no `catch` yet (T206).
+  `HomeView` calls it at setup beside the bookshelves and, once `listed`,
+  draws one `section` per state that holds a book, its `h2` and its `ul`'s
+  `aria-label` the catalogue's `reading.state.<state>` (*En cours*, *À
+  lire*), one `CatalogueRow` per book, in a `flex flex-col gap-5` parent
+  with *Mes bibliothèques*; `HomeView.spec.ts`' `mountHomeView` takes a
+  `readingsApi` fifth, `new FakeReadingsApi()` by default, and its
+  `titlesIn(screen, label)` reads a block's titles.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
   in order, whose last answer then repeats: the lookup before an add, then
   after it.
