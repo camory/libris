@@ -26,6 +26,7 @@ describe("useSetReading", () => {
       reading: { state: "FINISHED", rating: 2 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -41,6 +42,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: null },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -74,6 +76,7 @@ describe("useSetReading", () => {
       reading: { state: "READING", rating: 3 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -107,6 +110,7 @@ describe("useSetReading", () => {
       reading: { state: "TO_READ", rating: null },
       choosing: "READING",
       giving: null,
+      failed: false,
     });
   });
 
@@ -123,6 +127,7 @@ describe("useSetReading", () => {
       reading: { state: "TO_READ", rating: null },
       choosing: null,
       giving: 4,
+      failed: false,
     });
   });
 
@@ -139,6 +144,7 @@ describe("useSetReading", () => {
       reading: { state: "READING", rating: 4 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -160,6 +166,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: 4 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -176,6 +183,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: null },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -192,6 +200,7 @@ describe("useSetReading", () => {
       reading: { state: "FINISHED", rating: null },
       choosing: "FINISHED",
       giving: null,
+      failed: false,
     });
   });
 
@@ -208,6 +217,24 @@ describe("useSetReading", () => {
       reading: { state: null, rating: 2 },
       choosing: null,
       giving: 2,
+      failed: false,
+    });
+  });
+
+  it("says the reading was not saved when Libris refuses it, the reading as it was", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisRefusing());
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+      failed: true,
     });
   });
 });
@@ -215,6 +242,16 @@ describe("useSetReading", () => {
 class LibrisNotSaving implements ReadingsApi {
   set(): Promise<SetReadingAnswer> {
     return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
+class LibrisRefusing implements ReadingsApi {
+  set(): Promise<SetReadingAnswer> {
+    return Promise.resolve({ outcome: "problem", type: "/problems/not-found" });
   }
 
   list(): Promise<Book[]> {
