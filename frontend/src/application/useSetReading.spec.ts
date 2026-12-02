@@ -271,6 +271,25 @@ describe("useSetReading", () => {
       failed: true,
     });
   });
+  it("forgets the failure from the next tap on", async () => {
+    // Given
+    const { state, show, set } = useSetReading(
+      new LibrisRefusingThenNotSaving(),
+    );
+    show({ state: "READING", rating: 4 });
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // When
+    void set(asterixLeGaulois.id, { state: "TO_READ" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: "TO_READ",
+      giving: null,
+      failed: false,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {
@@ -286,6 +305,21 @@ class LibrisNotSaving implements ReadingsApi {
 class LibrisRefusing implements ReadingsApi {
   set(): Promise<SetReadingAnswer> {
     return Promise.resolve({ outcome: "problem", type: "/problems/not-found" });
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
+class LibrisRefusingThenNotSaving implements ReadingsApi {
+  private readonly answers: Promise<SetReadingAnswer>[] = [
+    Promise.resolve({ outcome: "problem", type: "/problems/not-found" }),
+    new Promise(() => {}),
+  ];
+
+  set(): Promise<SetReadingAnswer> {
+    return this.answers.shift()!;
   }
 
   list(): Promise<Book[]> {
