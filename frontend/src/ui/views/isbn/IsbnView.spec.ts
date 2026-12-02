@@ -1682,9 +1682,7 @@ describe("IsbnView", () => {
     await flushPromises();
 
     // Then
-    expect(
-      screen.queryByRole("group", { name: "État de lecture" }),
-    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
   it("stops the camera when the screen goes away", async () => {
