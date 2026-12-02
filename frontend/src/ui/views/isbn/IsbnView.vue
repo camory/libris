@@ -362,6 +362,9 @@ async function send(edition: SourceEdition) {
               @rate="chooseOnCard({ rating: $event })"
             />
           </template>
+          <template v-else-if="readingsFailed" #reading>
+            <FailureMessage :sentence="t('isbn.readingsError')" />
+          </template>
         </SourceEditionCard>
         <EditionForm
           v-else-if="answerShown === 'form'"
