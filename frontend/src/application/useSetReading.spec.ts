@@ -237,6 +237,23 @@ describe("useSetReading", () => {
       failed: true,
     });
   });
+  it("says the reading was not saved when Libris does not answer, the reading as it was", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+      failed: true,
+    });
+  });
 });
 
 class LibrisNotSaving implements ReadingsApi {
