@@ -200,16 +200,3 @@ stays green and guards each task.
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, adding an ouvrage with no ISBN, a link from the
   edition page to its series, changing a member's role, renaming a series.
-- **A readings find that fails on the card of an ISBN draws nothing.**
-  Reading's S9 names its message for choosing a state, choosing the stars
-  and the home page, not for the household's readings the card asks when
-  it opens; say what the card shows then, and a spec line or a *Still to
-  spec* line will carry it (left over at reading's Done walk, 2026-12-02).
-- **A refusal the bookshelves screens never provoke.** The spec says what
-  each form shows when Libris does not answer (S9), and the taken name
-  (S3), not what it shows when Libris refuses otherwise: a blank name the
-  screen never sends, an add of a member answered `400`, `404` or `409`, a
-  default answered `400` or `404`, all reachable only by a race with
-  another reader. T081, T088 and T084 read such a refusal as no answer and
-  show their S9 sentence; say if one should read otherwise. T135 reads
-  the removal's `400`, which the screen never provokes, the same way.
