@@ -403,8 +403,8 @@ Format:
   of its own; it reads `shownCopies` too, so the last copy removed takes
   the reading away.
 - Decided: `send` captures its add, find and reading holders before the
-  add, and the re-lookup writes only to them, as `showReadingsOf` does for
-  a lookup.
+  add, and the re-lookup writes only to them, as `search()` does with the
+  holders it rebuilds, taken before the lookup's await (since the rework).
 - Deviations from the brief: `openCard`'s option is `catalogueApi?` (the
   find of `heldBook` by default), not `catalogue`, so step 10 hands its
   hand-held double there.
@@ -418,3 +418,19 @@ Format:
   names no message for it: a question for Tophe. The card's spacing
   against *Card added*, for Tophe (no browser in the sandbox). The home
   page's readings (T206).
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — reworked
+- Did: `search()` takes its find and reading holders right after
+  rebuilding them, before the lookup's await, so a lookup answered after a
+  later scan writes to its own holders; a case holds the first lookup until
+  the second ISBN is scanned. Both cards' events go through `chooseOnCard`.
+- Decided: the reviewer's verdict of 2026-12-02 amended nothing; its
+  blocking finding was the brief's step 10 unmet for a held lookup, and its
+  suggestions (the gotcha and diary claims, the duplicated listeners) are
+  applied. The second search starts from the camera, the one control the
+  reader has while a lookup runs: the search button is disabled then.
+- Deviations from the brief: `openCard` takes a `scanner` too, for that
+  case.
+- Left over: a lookup answered after the next one still writes the card's
+  edition and copies, as on `main` before T203: noted in `PROPOSED.md`.
+  The rest as in the entry above.

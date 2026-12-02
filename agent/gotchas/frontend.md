@@ -570,21 +570,28 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   held by `useSetReading` alone, the found state keeping the one found.
   `IsbnView` injects `catalogueApiKey` and `readingsApiKey` and holds a
   `useFindCatalogueEdition` and a `useSetReading` in `shallowRef`s
-  (`findReadings`, `setReading`) rebuilt in `search()`; on a found answer
-  with an `id` and copies it awaits `find(id)` then `show(readings.mine)`
-  through `showReadingsOf(id, finding, setting)`, which writes to the
-  holders it is given, so a late answer of an earlier lookup lands on
-  holders no longer drawn. After an `added` add, `send` looks the ISBN up
+  (`findReadings`, `setReading`) rebuilt in `search()`, which takes both
+  into locals before the lookup's await; on a found answer with an `id`
+  and copies it awaits `find(id)` then `show(readings.mine)` through
+  `showReadingsOf(id, finding, setting)`, which writes to the holders it
+  is given, so a late answer of an earlier lookup lands on holders no
+  longer drawn. A holder read through `.value` after an await is the next
+  lookup's: the search button is disabled while `searching`, but the
+  camera's is not, so a scan starts a second search while the first
+  lookup waits (T203's rework). After an `added` add, `send` looks the ISBN up
   again (`isbnApi.asked` holds it twice) and keeps only the answer's `id`
   for that find, never its copies. Both its `SourceEditionCard`s, the
   lookup's and the added one, draw `CardReading` while `ouvrage` (the
   found state, `null` once `shownCopies` is empty) and the reading are
-  held, and send to `ouvrage.book.id`; a failed find draws nothing.
+  held, and send to `ouvrage.book.id` through `chooseOnCard(change)`; a
+  failed find draws nothing.
   `IsbnView.spec.ts`' `mountView` takes `{ catalogueApi, readingsApi }`
   last, a `FakeCatalogueApi([])`, whose find rejects, and a
   `FakeReadingsApi()` by default; `openCard(isbnApi, { readings,
-  catalogueApi, bookshelfApi, copiesApi })` mounts with a find of
-  `heldBook`, `held`'s id, over those readings. `EditionPageView.spec.ts`' options take a `readingsApi`, a
+  catalogueApi, bookshelfApi, copiesApi, scanner })` mounts with a find of
+  `heldBook`, `held`'s id, over those readings; a case holding a lookup
+  hands `FakeIsbnApi` a promise it resolves by hand, and a scan read late
+  a `FakeBarcodeScanner` built over a promise of the code. `EditionPageView.spec.ts`' options take a `readingsApi`, a
   `FakeReadingsApi()` by default, given to the page and to its
   `FakeCatalogueApi`; chips and stars are on every found page, so a case
   counting the page's buttons reads `buttonsBesideTheReading(screen)`,

@@ -16,6 +16,12 @@
 > moves to *With Tophe* instead and leaves when it is done in a session.
 > Nothing else here is picked up by a run.
 
+## Bugs
+
+- Frontend: `IsbnView`'s `search()` writes a lookup's edition, copies and
+  `searching` whenever it answers: type an ISBN, scan another while it waits,
+  the first answering last shows its card under the second (T203's rework, 2026-12-02).
+
 ## Tidy
 
 - Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
