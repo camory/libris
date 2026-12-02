@@ -12,6 +12,12 @@ import {
   type AuthorsApi,
 } from "../../../application/AuthorsApi";
 import { barcodeScannerKey } from "../../../application/BarcodeScanner";
+import {
+  catalogueApiKey,
+  type BookPage,
+  type CatalogueApi,
+  type FindBookAnswer,
+} from "../../../application/CatalogueApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
 import {
@@ -29,18 +35,28 @@ import {
   type IsbnApi,
 } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
+import {
+  readingsApiKey,
+  type ReadingsApi,
+} from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../../../fixture/FakeBeepSetting";
 import { FakeBeeper } from "../../../fixture/FakeBeeper";
 import { FakeBookshelfApi } from "../../../fixture/FakeBookshelfApi";
+import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
+import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
-import { onePiece1 } from "../../../fixture/SourceEditions";
+import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
+import type { Book } from "../../../domain/Book";
+import type { KnownReader } from "../../../domain/KnownReader";
+import type { Reading } from "../../../domain/Reading";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -134,6 +150,39 @@ const heldOnChambre: IsbnAnswer = {
     },
   ],
 };
+
+const heldBook: Book = {
+  ...romanceDawn,
+  id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+};
+
+const tom: KnownReader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "Tom",
+};
+
+class FindsAnsweredByHand implements CatalogueApi {
+  readonly asked: string[] = [];
+  private readonly finds = new Map<string, (answer: FindBookAnswer) => void>();
+
+  browse(): Promise<BookPage> {
+    return Promise.reject(Error("no browse in this case"));
+  }
+
+  find(id: string): Promise<FindBookAnswer> {
+    this.asked.push(id);
+    return new Promise((resolve) => this.finds.set(id, resolve));
+  }
+
+  async answer(book: Book, mine: Reading) {
+    this.finds.get(book.id)!({
+      outcome: "found",
+      book,
+      readings: { mine, household: [] },
+    });
+    await flushPromises();
+  }
+}
 
 const neverRead = new Promise<string | null>(() => {});
 
@@ -1558,6 +1607,284 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("shows the reader's reading and the household's on the card of a copy of theirs", async () => {
+    // Given
+    const readings = new FakeReadingsApi()
+      .readerHasSet({ state: "READING", rating: 4 }, heldBook)
+      .householdHasSet(
+        [{ reader: tom, state: "FINISHED", rating: 5 }],
+        heldBook,
+      );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+    expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
+    const [line] = householdLines(screen);
+    within(line!).getByText("Tom");
+    within(line!).getByText("Lu");
+    within(line!).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
+  });
+
+  it("saves the state chosen on the card for the ouvrage the lookup named", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    await ask(screen, "9782723488525");
+
+    // When
+    await tapState(screen, "Lu");
+
+    // Then
+    expect(readings.asked).toEqual([
+      {
+        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        reading: { state: "FINISHED", rating: 4 },
+      },
+    ]);
+    expect(pressedStates(screen)).toEqual(["Lu"]);
+  });
+
+  it("clears the stars tapped again on the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(readings.asked).toEqual([
+      {
+        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        reading: { state: "READING", rating: null },
+      },
+    ]);
+    expect(pressedStars(screen)).toEqual([]);
+  });
+
+  it("says the reading was not saved under the stars of the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    await ask(screen, "9782723488525");
+    readings.doesNotAnswer();
+
+    // When
+    await tapState(screen, "Lu");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+  });
+
+  it("carries no reading on a card with no copy of the reader's", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(held), { readings });
+
+    // When
+    await ask(screen, "9782723488525");
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("shows the reading on the card of the copy just added", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+    expect(isbnApi.asked).toEqual(["9782723488525", "9782723488525"]);
+  });
+
+  it("keeps one row of the copy just added", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(screen.getAllByText("Dans Bibliothèque de Léa")).toHaveLength(1);
+    expect(screen.queryByText("2 exemplaires")).toBeNull();
+  });
+
+  it("takes the reading away with the last copy removed from the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("never shows the reading of an earlier ISBN", async () => {
+    // Given
+    const catalogueApi = new FindsAnsweredByHand();
+    const isbnApi = new FakeIsbnApi([
+      heldOnChambre,
+      { ...heldOnChambre, id: romanceDawn.id },
+    ]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+    });
+    await ask(screen, "9782723488525");
+    await ask(screen, "9782723488532");
+
+    // When
+    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
+    await catalogueApi.answer(heldBook, { state: "READING", rating: 4 });
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+  });
+
+  it("never shows the reading of an ISBN whose lookup answers after the next scan", async () => {
+    // Given
+    let answerFirstLookup: (answer: IsbnAnswer) => void = () => {};
+    const firstLookup = new Promise<IsbnAnswer>((resolve) => {
+      answerFirstLookup = resolve;
+    });
+    let readSecondIsbn: (code: string) => void = () => {};
+    const secondIsbn = new Promise<string>((resolve) => {
+      readSecondIsbn = resolve;
+    });
+    const catalogueApi = new FindsAnsweredByHand();
+    const screen = openCard(
+      new FakeIsbnApi([firstLookup, { ...heldOnChambre, id: romanceDawn.id }]),
+      {
+        readings: new FakeReadingsApi(),
+        catalogueApi,
+        scanner: new FakeBarcodeScanner(true, secondIsbn),
+      },
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Scanner le code-barres");
+    readSecondIsbn("9782723488532");
+    await flushPromises();
+
+    // When
+    answerFirstLookup(heldOnChambre);
+    await flushPromises();
+    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+  });
+
+  it("never shows the edition of an ISBN whose lookup answers after the next scan", async () => {
+    // Given
+    let answerFirstLookup: (answer: IsbnAnswer) => void = () => {};
+    const firstLookup = new Promise<IsbnAnswer>((resolve) => {
+      answerFirstLookup = resolve;
+    });
+    let readSecondIsbn: (code: string) => void = () => {};
+    const secondIsbn = new Promise<string>((resolve) => {
+      readSecondIsbn = resolve;
+    });
+    const screen = openCard(
+      new FakeIsbnApi([firstLookup, { ...found, edition: onePiece2 }]),
+      {
+        readings: new FakeReadingsApi(),
+        scanner: new FakeBarcodeScanner(true, secondIsbn),
+      },
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Scanner le code-barres");
+    readSecondIsbn("9782723489898");
+    await flushPromises();
+
+    // When
+    answerFirstLookup(heldOnChambre);
+    await flushPromises();
+
+    // Then
+    expect(screen.getByText(onePiece2.title)).toBeDefined();
+    expect(screen.queryByText(onePiece1.title)).toBeNull();
+  });
+
+  it("asks for no reading once the copy just added is removed", async () => {
+    // Given
+    let answerSecondLookup: (answer: IsbnAnswer) => void = () => {};
+    const secondLookup = new Promise<IsbnAnswer>((resolve) => {
+      answerSecondLookup = resolve;
+    });
+    const catalogueApi = new FindsAnsweredByHand();
+    const screen = openCard(new FakeIsbnApi([found, secondLookup]), {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+      bookshelfApi: new FakeBookshelfApi(added),
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+    await removeCopy(screen);
+
+    // When
+    answerSecondLookup({ ...held, copies: [added.copy] });
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.asked).toEqual([]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -1592,6 +1919,40 @@ describe("IsbnView", () => {
     );
   }
 
+  function openCard(
+    isbnApi: IsbnApi,
+    {
+      readings,
+      catalogueApi = new FakeCatalogueApi(
+        [],
+        { outcome: "found", book: heldBook },
+        readings,
+      ),
+      bookshelfApi,
+      copiesApi,
+      scanner,
+    }: {
+      readings: FakeReadingsApi;
+      catalogueApi?: CatalogueApi;
+      bookshelfApi?: FakeBookshelfApi;
+      copiesApi?: CopiesApi;
+      scanner?: FakeBarcodeScanner;
+    },
+  ) {
+    return within(
+      mountView(
+        isbnApi,
+        scanner,
+        bookshelfApi,
+        undefined,
+        copiesApi,
+        undefined,
+        undefined,
+        { catalogueApi, readingsApi: readings },
+      ).element as HTMLElement,
+    );
+  }
+
   async function answeredUnderClosedCamera(api: IsbnApi) {
     const screen = open(api, new FakeBarcodeScanner(true, neverRead));
     await flushPromises();
@@ -1610,6 +1971,10 @@ describe("IsbnView", () => {
     ),
     beeper = new FakeBeeper(),
     authorsApi: AuthorsApi = new FakeAuthorsApi([]),
+    {
+      catalogueApi = new FakeCatalogueApi([]),
+      readingsApi = new FakeReadingsApi(),
+    }: { catalogueApi?: CatalogueApi; readingsApi?: ReadingsApi } = {},
   ) {
     return mount(IsbnView, {
       global: {
@@ -1624,6 +1989,8 @@ describe("IsbnView", () => {
           [beeperKey]: beeper,
           [beepSettingKey]: new FakeBeepSetting(),
           [authorsApiKey]: authorsApi,
+          [catalogueApiKey]: catalogueApi,
+          [readingsApiKey]: readingsApi,
         },
       },
     });
@@ -1678,6 +2045,36 @@ describe("IsbnView", () => {
 
   function idsOf(answer: IsbnAnswer) {
     return answer.outcome === "found" ? answer.copies.map(({ id }) => id) : [];
+  }
+
+  async function tapState(screen: Screen, state: string) {
+    await fireEvent.click(
+      readingStates(screen).getByRole("button", { name: state }),
+    );
+    await flushPromises();
+  }
+
+  function readingStates(screen: Screen) {
+    return within(screen.getByRole("group", { name: "État de lecture" }));
+  }
+
+  function pressedStates(screen: Screen) {
+    return readingStates(screen)
+      .queryAllByRole("button", { pressed: true })
+      .map((chip: HTMLElement) => chip.textContent?.trim());
+  }
+
+  function pressedStars(screen: Screen) {
+    return screen
+      .queryAllByRole("button", { name: /^Note\u00a0: /, pressed: true })
+      .map((star: HTMLElement) => star.getAttribute("aria-label"));
+  }
+
+  function householdLines(screen: Screen) {
+    const lines = screen.queryByRole("list", {
+      name: "Lectures de la maison",
+    });
+    return lines === null ? [] : within(lines).getAllByRole("listitem");
   }
 
   function field(screen: Screen) {

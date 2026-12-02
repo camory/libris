@@ -253,7 +253,7 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
-  it.skip("S8 A reading set from the card of an ISBN, an ouvrage already there", async () => {
+  it("S8 A reading set from the card of an ISBN, an ouvrage already there", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
@@ -286,7 +286,7 @@ describe("Reading", () => {
     within(line).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
   });
 
-  it.skip("S8 A reading set from the card of an ISBN, a state set after an add", async () => {
+  it("S8 A reading set from the card of an ISBN, a state set after an add", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn]);
     const [copy] = romanceDawn.copies;

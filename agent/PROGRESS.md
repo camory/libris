@@ -393,3 +393,54 @@ Format:
   first run as the brief says, proven by its mutation, in the PR.
 - Left over: the card of an ISBN (T203); the home page's readings (T206);
   the message's spacing, for Tophe.
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — done
+- Did: the card of an ISBN showing a copy of the reader's, the lookup's or
+  the one just added, carries the chips, the stars, the household's lines
+  and the failed save's message, drawn by `CardReading` as on the page.
+- Decided: the card sends to `ouvrage.book.id`, the id of the book the find
+  answered, held by a `computed` that also gates the draw, with no id ref
+  of its own; it reads `shownCopies` too, so the last copy removed takes
+  the reading away.
+- Decided: `send` captures its add, find and reading holders before the
+  add, and the re-lookup writes only to them, as `search()` does with the
+  holders it rebuilds, taken before the lookup's await (since the rework).
+- Deviations from the brief: `openCard`'s option is `catalogueApi?` (the
+  find of `heldBook` by default), not `catalogue`, so step 10 hands its
+  hand-held double there.
+- Deviations from the brief: step 8 as worded stayed green under its
+  mutation, the bookshelf's one row then reading *2 exemplaires*; the case
+  also asserts that count is absent (own commit).
+- Deviations from the brief: step 10 was green on its first run, the
+  holders being rebuilt per lookup since step 2; proven by mutation, in
+  the PR.
+- Left over: a readings find that fails on the card draws nothing, and S9
+  names no message for it: a question for Tophe. The card's spacing
+  against *Card added*, for Tophe (no browser in the sandbox). The home
+  page's readings (T206).
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — reworked
+- Did: `search()` takes its find and reading holders right after
+  rebuilding them, before the lookup's await, so a lookup answered after a
+  later scan writes to its own holders; a case holds the first lookup until
+  the second ISBN is scanned. Both cards' events go through `chooseOnCard`.
+- Decided: the reviewer's verdict of 2026-12-02 amended nothing; its
+  blocking finding was the brief's step 10 unmet for a held lookup, and its
+  suggestions (the gotcha and diary claims, the duplicated listeners) are
+  applied. The second search starts from the camera, the one control the
+  reader has while a lookup runs: the search button is disabled then.
+- Deviations from the brief: `openCard` takes a `scanner` too, for that
+  case.
+- Left over: a lookup answered after the next one still writes the card's
+  edition and copies, as on `main` before T203: noted in `PROPOSED.md`.
+  The rest as in the entry above.
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — fixed up
+- Did: with Tophe, after the second review. A lookup answered after a
+  later search began returns at once, so it writes neither edition, copies
+  nor `searching`, and asks no find. `send` asks no find once the copy it
+  added is removed before its re-lookup answers. One case each, red first.
+- Decided: the case of the rework no longer answers the first lookup's
+  find, which is never asked now.
+- Left over: the bug noted in `PROPOSED.md` by the rework is fixed here and
+  its item removed. The rest as in the first entry.

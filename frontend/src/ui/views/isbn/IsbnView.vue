@@ -16,20 +16,26 @@ import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
 import { bookshelfApiKey } from "../../../application/BookshelfApi";
+import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
+import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
+import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListAuthorNames } from "../../../application/useListAuthorNames";
 import { useListSeriesNames } from "../../../application/useListSeriesNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
+import { useSetReading } from "../../../application/useSetReading";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import { Isbn } from "../../../domain/Isbn";
+import type { ReadingChange } from "../../../domain/Reading";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import BusySpinner from "../../components/BusySpinner.vue";
+import CardReading from "../../components/CardReading.vue";
 import DockedButton from "../../components/DockedButton.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
@@ -46,6 +52,8 @@ const { beep, tap } = useBeepAtEachRead(beeper, beepSetting);
 const meApi = inject(meApiKey)!;
 const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
+const catalogueApi = inject(catalogueApiKey)!;
+const readingsApi = inject(readingsApiKey)!;
 const { names: seriesNames, list: listSeriesNames } = useListSeriesNames(
   inject(seriesApiKey)!,
 );
@@ -89,6 +97,15 @@ const removing = computed(() => removalState.value.status === "removing");
 const removalFailed = computed(
   () => removalState.value.status === "unavailable",
 );
+const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
+const setReading = shallowRef(useSetReading(readingsApi));
+const ouvrage = computed(() => {
+  const found = findReadings.value.state.value;
+  return found.status === "found" && shownCopies.value.length > 0
+    ? found
+    : null;
+});
+const reading = computed(() => setReading.value.state.value);
 const scanning = ref(false);
 const answerShown = computed(() => {
   if (scanning.value) {
@@ -143,6 +160,10 @@ async function search() {
   coverSource.value = null;
   addBookToBookshelf.value = useAddBookToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
+  findReadings.value = useFindCatalogueEdition(catalogueApi);
+  setReading.value = useSetReading(readingsApi);
+  const finding = findReadings.value;
+  const setting = setReading.value;
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
@@ -155,6 +176,9 @@ async function search() {
   void listAuthorNames();
   searching.value = true;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
+  if (findReadings.value !== finding) {
+    return;
+  }
   searching.value = false;
   if (answer === null) {
     return;
@@ -164,11 +188,27 @@ async function search() {
     held.value = answer.id !== null;
     copies.value = answer.copies;
     covers.value = answer.covers;
+    if (answer.id !== null && answer.copies.length > 0)
+      await showReadingsOf(answer.id, finding, setting);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
     message.value = "isbn.error";
   }
+}
+
+async function showReadingsOf(
+  id: string,
+  finding: typeof findReadings.value,
+  setting: typeof setReading.value,
+) {
+  await finding.find(id);
+  const found = finding.state.value;
+  if (found.status === "found") setting.show(found.readings.mine);
+}
+
+function chooseOnCard(change: ReadingChange) {
+  setReading.value.set(ouvrage.value!.book.id, change);
 }
 
 function copyRemoval() {
@@ -192,9 +232,21 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(edition: SourceEdition) {
+  const isbn13 = shownIsbn13.value!;
+  const addition = addBookToBookshelf.value;
+  const finding = findReadings.value;
+  const setting = setReading.value;
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
-  await addBookToBookshelf.value.add(edition, sentCoverSource.value);
+  await addition.add(edition, sentCoverSource.value);
+  if (addition.state.value.status !== "added") return;
+  const answer = await isbnApi.lookUp(isbn13).catch(() => null);
+  if (
+    answer?.outcome === "found" &&
+    answer.id !== null &&
+    shownCopies.value.length > 0
+  )
+    await showReadingsOf(answer.id, finding, setting);
 }
 </script>
 
@@ -291,7 +343,19 @@ async function send(edition: SourceEdition) {
           :removing="removing"
           :removal-failed="removalFailed"
           @remove="removeCopyFromCard.remove"
-        />
+        >
+          <template v-if="reading && ouvrage" #reading>
+            <CardReading
+              :reading="reading.reading"
+              :choosing="reading.choosing"
+              :giving="reading.giving"
+              :failed="reading.failed"
+              :household="ouvrage.readings.household"
+              @choose="chooseOnCard({ state: $event })"
+              @rate="chooseOnCard({ rating: $event })"
+            />
+          </template>
+        </SourceEditionCard>
         <EditionForm
           v-else-if="answerShown === 'form'"
           :isbn13="shownIsbn13"
@@ -339,6 +403,17 @@ async function send(edition: SourceEdition) {
             >
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
+          </template>
+          <template v-if="reading && ouvrage" #reading>
+            <CardReading
+              :reading="reading.reading"
+              :choosing="reading.choosing"
+              :giving="reading.giving"
+              :failed="reading.failed"
+              :household="ouvrage.readings.household"
+              @choose="chooseOnCard({ state: $event })"
+              @rate="chooseOnCard({ rating: $event })"
+            />
           </template>
         </SourceEditionCard>
       </KeepAlive>
