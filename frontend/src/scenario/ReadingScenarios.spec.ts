@@ -409,7 +409,7 @@ describe("Reading", () => {
     expect(screen.queryByText("En cours")).toBeNull();
   });
 
-  it.skip("S7 The reader's current readings, five ouvrages À lire", async () => {
+  it("S7 The reader's current readings, five ouvrages À lire", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
