@@ -48,8 +48,6 @@ class LibrisNotAnswering extends FakeBookshelvesApi {
   }
 }
 
-const ouvrages = [asterixLeGaulois, asterixEtSesAmis, romanceDawn];
-
 const mountHomeView = (
   reader: Reader,
   memberships: Membership[] | Error = [],
@@ -542,3 +540,5 @@ describe("HomeView", () => {
       );
   }
 });
+
+const ouvrages = [asterixLeGaulois, asterixEtSesAmis, romanceDawn];
