@@ -1695,6 +1695,38 @@ describe("IsbnView", () => {
     expect(pressedStates(screen)).toEqual(["En cours"]);
   });
 
+  it("says the readings cannot load on the card of a copy of the reader's when Libris does not answer them", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        new TypeError("Failed to fetch"),
+        readings,
+      ),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Chambre")).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual(
+      [],
+    );
+    expect(householdLines(screen)).toEqual([]);
+  });
+
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const readings = new FakeReadingsApi().readerHasSet(

@@ -70,6 +70,7 @@ const fr = {
     error: "Erreur lors de la recherche, veuillez réessayer plus tard.",
     addError: "Erreur lors de l'ajout, veuillez réessayer plus tard.",
     saveError: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    readingsError: "Erreur lors du chargement, veuillez réessayer plus tard.",
     card: {
       series: {
         BOOK: "{name} · tome {volume}",
