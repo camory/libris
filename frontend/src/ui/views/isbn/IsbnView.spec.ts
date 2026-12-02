@@ -1727,6 +1727,25 @@ describe("IsbnView", () => {
     expect(screen.queryByText("2 exemplaires")).toBeNull();
   });
 
+  it("takes the reading away with the last copy removed from the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);

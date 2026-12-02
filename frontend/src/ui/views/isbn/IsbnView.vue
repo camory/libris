@@ -100,7 +100,9 @@ const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
 const setReading = shallowRef(useSetReading(readingsApi));
 const ouvrage = computed(() => {
   const found = findReadings.value.state.value;
-  return found.status === "found" ? found : null;
+  return found.status === "found" && shownCopies.value.length > 0
+    ? found
+    : null;
 });
 const reading = computed(() => setReading.value.state.value);
 const scanning = ref(false);
