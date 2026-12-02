@@ -156,10 +156,20 @@
 ## Tidy — agent/PROPOSED.md
 
 The entries of *Promoted*, each prefixed with the ID of the task that takes
-it; the run that ticks a task removes its entries. All four are refactors,
-the frontend's first, then the backend's. No task touches the contract
-(D04), and none edits a scenario test: every scenario test running today
-stays green and guards each task.
+it; the run that ticks a task removes its entries. The bug comes first,
+then the refactors, the frontend's before the backend's. No task touches
+the contract (D04), and none edits a scenario test beyond the un-skip its
+line names: every scenario test running today stays green and guards each
+task.
+
+- [ ] T211 Frontend: the card of an ISBN whose readings fail says so.
+      Bug, its entry T211. Goes red: the scenario test its entry names,
+      un-skipped; the card of an ISBN holding a copy of the reader's
+      catalogue draws nothing in the place of the reading when Libris does
+      not answer its readings. Green: *Erreur lors du chargement, veuillez
+      réessayer plus tard.* takes the place of the states, the stars and
+      the household's lines, the rest of the card shown as without them
+      (U05). Every other scenario test of reading green unchanged.
 
 - [ ] T207 Frontend: the house's names listed by one composable.
       Refactor, its entry T207: the series' names and the authors' names
