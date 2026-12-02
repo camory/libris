@@ -18,32 +18,22 @@
 
 ## Tidy
 
+## Loop, CI and gate
+
+## Promoted
+
 - Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
   their port, the latest-ask guard included; one composable over a
   `() => Promise<string[]>` would serve both (found on T178, 2026-11-14).
 - Frontend tests: `later()`, a promise settled by hand, is written in the
-  specs of `useListSeriesNames`, `useListAuthorNames`, `useSearchCatalogue`
-  and in `SearchScenarios`; one generic in `src/fixture` (T178, 2026-11-14).
+  specs of `useListSeriesNames`, `useListAuthorNames` and
+  `useSearchCatalogue`; one generic in `src/fixture` (T178, 2026-11-14).
 - Backend tests: `EditionDetailsRequestTest` and `NewBookRequestTest` assert
   the codes `blank` and `not-an-isbn`, which no operation of the contract
   enumerates; assert the refusal and its field only (T181, 2026-11-15).
 - Frontend: `BookshelfView` picks its failure's words in a `switch` of its
   own, `undefined` outside a failure; it could draw `FindFailureMessage` as
   the series and edition pages do (found on T185, 2026-11-15).
-- Frontend tests: three scenario files define and delete a `scrollIntoView`
-  that `vitest.setup.ts` now defines for every spec file; drop theirs, a
-  scenario edit, Tophe's (found on T188, 2026-11-15).
-- Backend tests: nine classes keep fixtures above the class (`AddBookToBookshelfTest`,
-  `ExecutorCoverWorkerTest`, `FileCoverStoreTest`, three `Jdbc…RepositoryTest`,
-  `CoverFetchesTest`, `CoverNameTest`, `FetchAwaitedCoversTest`) (T191, 2026-11-15).
-
-## Loop, CI and gate
-
-- No check holds a commit subject to D10's 72 characters: T184, T185, T189
-  slipped; a `guardrails` step over the PR's commits, or the sandbox's guard
-  hook on `git commit`, would refuse it (found on T189, 2026-11-15).
-
-## Promoted
 
 ## With Tophe
 
@@ -80,7 +70,18 @@
   reset and rerun the role once with `claude -p --resume <session_id>`,
   with a case in `agent/test-loop.sh` (seen 2026-09-08).
 - Gate: nothing runs Prettier, so `src/domain/Copy.ts`,
-  `src/scenario/CoversScenarios.spec.ts` and
+  `src/scenario/CoversScenarios.spec.ts`,
+  `src/scenario/ReadingScenarios.spec.ts` and
   `src/ui/components/SourceEditionCard.spec.ts` are unformatted on `main`
   and `npm run format` rewrites them. Add a `prettier --check` to the
-  frontend gate and format the three (found on T032, decided 2026-11-14).
+  frontend gate and format the four (found on T032, decided 2026-11-14).
+- Frontend tests: `SearchScenarios` writes a `later()` of its own, a
+  promise settled by hand; take the generic of `src/fixture` once it is
+  there, a scenario edit, Tophe's (T178, 2026-11-14).
+- Frontend tests: three scenario files define and delete a `scrollIntoView`
+  that `vitest.setup.ts` now defines for every spec file; drop theirs, a
+  scenario edit, Tophe's (found on T188, 2026-11-15).
+- No check holds a commit subject to D10's 72 characters: T184, T185,
+  T189, T203 and T204 slipped; a `guardrails` step over the PR's commits,
+  or the sandbox's guard hook on `git commit`, would refuse it (found on
+  T189, 2026-11-15).
