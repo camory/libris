@@ -434,3 +434,13 @@ Format:
 - Left over: a lookup answered after the next one still writes the card's
   edition and copies, as on `main` before T203: noted in `PROPOSED.md`.
   The rest as in the entry above.
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — fixed up
+- Did: with Tophe, after the second review. A lookup answered after a
+  later search began returns at once, so it writes neither edition, copies
+  nor `searching`, and asks no find. `send` asks no find once the copy it
+  added is removed before its re-lookup answers. One case each, red first.
+- Decided: the case of the rework no longer answers the first lookup's
+  find, which is never asked now.
+- Left over: the bug noted in `PROPOSED.md` by the rework is fixed here and
+  its item removed. The rest as in the first entry.

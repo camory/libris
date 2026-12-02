@@ -574,13 +574,17 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   into locals before the lookup's await; on a found answer with an `id`
   and copies it awaits `find(id)` then `show(readings.mine)` through
   `showReadingsOf(id, finding, setting)`, which writes to the holders it
-  is given, so a late answer of an earlier lookup lands on holders no
-  longer drawn. A holder read through `.value` after an await is the next
-  lookup's: the search button is disabled while `searching`, but the
-  camera's is not, so a scan starts a second search while the first
-  lookup waits (T203's rework). After an `added` add, `send` looks the ISBN up
-  again (`isbnApi.asked` holds it twice) and keeps only the answer's `id`
-  for that find, never its copies. Both its `SourceEditionCard`s, the
+  is given. A lookup whose `finding` is no longer `findReadings.value`
+  after its await returns at once: a later search began, and its answer
+  writes nothing, neither edition, copies, `searching` nor a find. A
+  holder read through `.value` after an await is the next lookup's: the
+  search button is disabled while `searching`, but the camera's is not,
+  so a scan starts a second search while the first lookup waits (T203's
+  rework). After an `added` add, `send` looks the ISBN up again
+  (`isbnApi.asked` holds it twice) and keeps only the answer's `id` for
+  that find, never its copies, and asks no find once `shownCopies` is
+  empty, the added copy removed meanwhile; the spec's
+  `FindsAnsweredByHand` holds the ids asked in `asked`. Both its `SourceEditionCard`s, the
   lookup's and the added one, draw `CardReading` while `ouvrage` (the
   found state, `null` once `shownCopies` is empty) and the reading are
   held, and send to `ouvrage.book.id` through `chooseOnCard(change)`; a
