@@ -98,9 +98,9 @@ const removalFailed = computed(
 );
 const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
 const setReading = shallowRef(useSetReading(readingsApi));
-const household = computed(() => {
+const ouvrage = computed(() => {
   const found = findReadings.value.state.value;
-  return found.status === "found" ? found.readings.household : null;
+  return found.status === "found" ? found : null;
 });
 const reading = computed(() => setReading.value.state.value);
 const scanning = ref(false);
@@ -366,13 +366,14 @@ async function send(edition: SourceEdition) {
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
           </template>
-          <template v-if="reading && household" #reading>
+          <template v-if="reading && ouvrage" #reading>
             <CardReading
               :reading="reading.reading"
               :choosing="reading.choosing"
               :giving="reading.giving"
               :failed="reading.failed"
-              :household="household"
+              :household="ouvrage.readings.household"
+              @choose="setReading.set(ouvrage.book.id, { state: $event })"
             />
           </template>
         </SourceEditionCard>
