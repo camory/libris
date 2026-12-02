@@ -197,10 +197,14 @@ Then the screen says to try again later
 	And nothing changes
 ```
 
-Three cases: choosing a state, choosing the stars, the home page's
-readings. On a card the message sits under the stars and the reading shows
-as it was. On the home page one message takes the place of the two blocks,
-and *Mes bibliothèques* shows as it does without them. A refusal the
+Four cases: choosing a state, choosing the stars, the readings of the
+card of an ISBN, the home page's readings. On a card the message sits
+under the stars and the reading shows as it was. On the card of an ISBN
+whose readings Libris does not answer, the message takes the place of the
+states, the stars and the household's lines, and the rest of the card
+shows as it does without them. On the home page one message takes the
+place of the two blocks, and *Mes bibliothèques* shows as it does without
+them. A refusal the
 screen never provokes (S3, S4) reads the same way. Proof: frontend
 scenario test with the API failing, one per case.
 
@@ -254,6 +258,10 @@ States:
 - **Home without** (S7): neither block, the home page as today.
 - **Home unavailable** (S9): *Erreur lors du chargement, veuillez
   réessayer plus tard.* above *Mes bibliothèques*.
+
+Not drawn: the card of an ISBN whose readings Libris does not answer (S9),
+the message of the home page in the place of the states, the stars and the
+household's lines.
 
 ## Contract
 
