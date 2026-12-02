@@ -4,6 +4,9 @@ const fr = {
   home: {
     title: "Libris",
     greeting: "Bonjour {name}",
+    readings: {
+      seeAll: "Voir tout",
+    },
     bookshelves: {
       label: "Mes bibliothèques",
       role: {

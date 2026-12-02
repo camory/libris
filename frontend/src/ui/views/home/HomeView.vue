@@ -94,7 +94,10 @@ void listReadings();
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
         >
-          <section v-if="readingsState.books[readingState].length > 0">
+          <section
+            v-if="readingsState.books[readingState].length > 0"
+            class="flex flex-col"
+          >
             <h2 class="pb-2 text-label text-muted">
               {{ t(`reading.state.${readingState}`) }}
             </h2>
@@ -106,13 +109,19 @@ void listReadings();
                 class="divide-y divide-border"
               >
                 <li
-                  v-for="book in readingsState.books[readingState]"
+                  v-for="book in readingsState.books[readingState].slice(0, 3)"
                   :key="book.id"
                 >
                   <CatalogueRow :book="book" />
                 </li>
               </ul>
             </div>
+            <button
+              type="button"
+              class="-ml-3 h-11 self-start px-3 text-button text-accent"
+            >
+              {{ t("home.readings.seeAll") }}
+            </button>
           </section>
         </template>
       </template>
