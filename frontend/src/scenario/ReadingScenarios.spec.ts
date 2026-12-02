@@ -211,7 +211,7 @@ describe("Reading", () => {
     expect(householdLines(screen)).toEqual([]);
   });
 
-  it.skip("S9 Libris unavailable, choosing a state", async () => {
+  it("S9 Libris unavailable, choosing a state", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: "READING", rating: 4 },
@@ -232,7 +232,7 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
-  it.skip("S9 Libris unavailable, choosing the stars", async () => {
+  it("S9 Libris unavailable, choosing the stars", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: "READING", rating: 4 },
