@@ -17,14 +17,11 @@ import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { SourceEdition } from "../../../domain/SourceEdition";
+import CardReading from "../../components/CardReading.vue";
 import EditionForm from "../../components/EditionForm.vue";
-import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
-import HouseholdReadings from "../../components/HouseholdReadings.vue";
 import IconButton from "../../components/IconButton.vue";
-import RatingStars from "../../components/RatingStars.vue";
-import ReadingStateChips from "../../components/ReadingStateChips.vue";
 import SourceEditionCard from "../../components/SourceEditionCard.vue";
 
 const props = defineProps<{ id: string }>();
@@ -164,26 +161,15 @@ const covers = computed<CoverCandidate[]>(() => {
         </IconButton>
       </template>
       <template v-if="reading" #reading>
-        <div>
-          <ReadingStateChips
-            :chosen="reading.reading.state"
-            :sending="reading.choosing"
-            :disabled="reading.giving !== null"
-            @choose="setReading(id, { state: $event })"
-          />
-          <RatingStars
-            :rating="reading.reading.rating"
-            :sending="reading.giving"
-            :disabled="reading.choosing !== null"
-            class="-ml-2.75"
-            @rate="setReading(id, { rating: $event })"
-          />
-          <FailureMessage
-            v-if="reading.failed"
-            :sentence="t('reading.error')"
-          />
-          <HouseholdReadings :readings="state.readings.household" />
-        </div>
+        <CardReading
+          :reading="reading.reading"
+          :choosing="reading.choosing"
+          :giving="reading.giving"
+          :failed="reading.failed"
+          :household="state.readings.household"
+          @choose="setReading(id, { state: $event })"
+          @rate="setReading(id, { rating: $event })"
+        />
       </template>
     </SourceEditionCard>
     <FindFailureMessage
