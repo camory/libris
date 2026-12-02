@@ -374,6 +374,7 @@ async function send(edition: SourceEdition) {
               :failed="reading.failed"
               :household="ouvrage.readings.household"
               @choose="setReading.set(ouvrage.book.id, { state: $event })"
+              @rate="setReading.set(ouvrage.book.id, { rating: $event })"
             />
           </template>
         </SourceEditionCard>

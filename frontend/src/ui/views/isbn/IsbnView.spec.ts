@@ -1625,6 +1625,28 @@ describe("IsbnView", () => {
     expect(pressedStates(screen)).toEqual(["Lu"]);
   });
 
+  it("clears the stars tapped again on the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Note\u00a0: 4 étoiles");
+
+    // Then
+    expect(readings.asked).toEqual([
+      {
+        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        reading: { state: "READING", rating: null },
+      },
+    ]);
+    expect(pressedStars(screen)).toEqual([]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
