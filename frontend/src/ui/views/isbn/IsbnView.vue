@@ -161,6 +161,8 @@ async function search() {
   removeCopyFromCard.value = copyRemoval();
   findReadings.value = useFindCatalogueEdition(catalogueApi);
   setReading.value = useSetReading(readingsApi);
+  const finding = findReadings.value;
+  const setting = setReading.value;
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
@@ -183,7 +185,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsOf(answer.id, findReadings.value, setReading.value);
+      await showReadingsOf(answer.id, finding, setting);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {

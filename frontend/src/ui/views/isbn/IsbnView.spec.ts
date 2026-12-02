@@ -1792,6 +1792,41 @@ describe("IsbnView", () => {
     expect(pressedStates(screen)).toEqual(["À lire"]);
   });
 
+  it("never shows the reading of an ISBN whose lookup answers after the next scan", async () => {
+    // Given
+    let answerFirstLookup: (answer: IsbnAnswer) => void = () => {};
+    const firstLookup = new Promise<IsbnAnswer>((resolve) => {
+      answerFirstLookup = resolve;
+    });
+    let readSecondIsbn: (code: string) => void = () => {};
+    const secondIsbn = new Promise<string>((resolve) => {
+      readSecondIsbn = resolve;
+    });
+    const catalogueApi = new FindsAnsweredByHand();
+    const screen = openCard(
+      new FakeIsbnApi([firstLookup, { ...heldOnChambre, id: romanceDawn.id }]),
+      {
+        readings: new FakeReadingsApi(),
+        catalogueApi,
+        scanner: new FakeBarcodeScanner(true, secondIsbn),
+      },
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Scanner le code-barres");
+    readSecondIsbn("9782723488532");
+    await flushPromises();
+
+    // When
+    answerFirstLookup(heldOnChambre);
+    await flushPromises();
+    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
+    await catalogueApi.answer(heldBook, { state: "READING", rating: 4 });
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -1837,17 +1872,19 @@ describe("IsbnView", () => {
       ),
       bookshelfApi,
       copiesApi,
+      scanner,
     }: {
       readings: FakeReadingsApi;
       catalogueApi?: CatalogueApi;
       bookshelfApi?: FakeBookshelfApi;
       copiesApi?: CopiesApi;
+      scanner?: FakeBarcodeScanner;
     },
   ) {
     return within(
       mountView(
         isbnApi,
-        undefined,
+        scanner,
         bookshelfApi,
         undefined,
         copiesApi,
