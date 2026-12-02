@@ -547,7 +547,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `200` `set` holds the answer as `show` does, a `reading` `null` as no
   reading, `choosing` and `giving` back to `null`; any problem answer and a
   rejection hold the reading as it was, both sent values `null` and
-  `failed` `true` (T202).
+  `failed` `true` (T202); an answer that comes after another `show`
+  changes nothing.
   `ReadingStateChips` (props `chosen`, `sending`, `disabled`, optional,
   emitting `choose`) draws the group *État de lecture*, its word kept
   `text-transparent` under the spinner so the chip keeps its name;

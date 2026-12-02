@@ -293,7 +293,66 @@ describe("useSetReading", () => {
       failed: false,
     });
   });
+
+  it("leaves the reading shown since the tap as it is when Libris answers late", async () => {
+    // Given
+    const libris = new LibrisAnsweringLate();
+    const { state, show, set } = useSetReading(libris);
+    show({ state: "READING", rating: 4 });
+    const sent = set(asterixLeGaulois.id, { state: "FINISHED" });
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    libris.answers({
+      outcome: "set",
+      reading: { state: "FINISHED", rating: 4 },
+    });
+    await sent;
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: null,
+      failed: false,
+    });
+  });
+
+  it("leaves the reading shown since the tap as it is when Libris refuses late", async () => {
+    // Given
+    const libris = new LibrisAnsweringLate();
+    const { state, show, set } = useSetReading(libris);
+    show({ state: "READING", rating: 4 });
+    const sent = set(asterixLeGaulois.id, { state: "FINISHED" });
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    libris.answers({ outcome: "problem", type: "/problems/not-found" });
+    await sent;
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: null,
+      failed: false,
+    });
+  });
 });
+
+class LibrisAnsweringLate implements ReadingsApi {
+  answers: (answer: SetReadingAnswer) => void = () => {};
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise((resolve) => {
+      this.answers = resolve;
+    });
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
 
 class LibrisNotSaving implements ReadingsApi {
   set(): Promise<SetReadingAnswer> {

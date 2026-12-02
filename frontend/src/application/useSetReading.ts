@@ -38,7 +38,9 @@ export function useSetReading(readingsApi: ReadingsApi): {
       "state" in change
         ? { ...state.value, choosing: change.state, failed: false }
         : { ...state.value, giving: change.rating, failed: false };
+    const sent = state.value;
     const answer = await readingsApi.set(bookId, reading).catch(() => null);
+    if (state.value !== sent) return;
     if (answer?.outcome === "set") show(answer.reading);
     else
       state.value = {
