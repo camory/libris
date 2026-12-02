@@ -1727,6 +1727,33 @@ describe("IsbnView", () => {
     expect(householdLines(screen)).toEqual([]);
   });
 
+  it("says the same when Libris finds the ouvrage of the card no more", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        { outcome: "problem", type: "/problems/not-found" },
+        readings,
+      ),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const readings = new FakeReadingsApi().readerHasSet(

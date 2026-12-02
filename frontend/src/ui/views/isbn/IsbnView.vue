@@ -105,11 +105,13 @@ const ouvrage = computed(() => {
     ? found
     : null;
 });
-const readingsFailed = computed(
-  () =>
-    findReadings.value.state.value.status === "unavailable" &&
-    shownCopies.value.length > 0,
-);
+const readingsFailed = computed(() => {
+  const { status } = findReadings.value.state.value;
+  return (
+    (status === "unavailable" || status === "notFound") &&
+    shownCopies.value.length > 0
+  );
+});
 const reading = computed(() => setReading.value.state.value);
 const scanning = ref(false);
 const answerShown = computed(() => {
