@@ -4,17 +4,20 @@ import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
 import { meApiKey } from "../../../application/MeApi";
+import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
 import {
   type ChooseDefaultState,
   useChooseDefaultBookshelf,
 } from "../../../application/useChooseDefaultBookshelf";
 import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
+import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
+import CatalogueRow from "../../components/CatalogueRow.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
@@ -26,11 +29,14 @@ const naming = ref(false);
 const meApi = inject(meApiKey)!;
 const revision = inject(revisionKey)!;
 const bookshelvesApi = inject(bookshelvesApiKey)!;
+const readingsApi = inject(readingsApiKey)!;
 const { state, list } = useListReaderBookshelves(bookshelvesApi);
 const { state: createState, create: createBookshelf } =
   useCreateBookshelf(bookshelvesApi);
 const { state: chooseState, choose } =
   useChooseDefaultBookshelf(bookshelvesApi);
+const { state: readingsState, list: listReadings } =
+  useListCurrentReadings(readingsApi);
 
 const defaultBookshelfId = computed(
   () =>
@@ -70,6 +76,7 @@ meApi.currentReader().then((current) => {
   reader.value = current;
 });
 void list();
+void listReadings();
 </script>
 
 <template>
@@ -81,55 +88,88 @@ void list();
       </p>
     </header>
 
-    <section>
-      <div class="flex min-h-11 items-center justify-between pb-2">
-        <h2 class="text-label text-muted">
-          {{ t("home.bookshelves.label") }}
-        </h2>
-        <IconButton
-          v-if="memberships && !naming"
-          :label="t('home.bookshelves.new')"
-          @click="naming = true"
+    <div class="flex flex-col gap-5">
+      <template v-if="readingsState.status === 'listed'">
+        <template
+          v-for="readingState in ['READING', 'TO_READ'] as const"
+          :key="readingState"
         >
-          <CirclePlus :size="22" />
-        </IconButton>
-      </div>
-      <FailureMessage
-        v-if="state.status === 'unavailable'"
-        :sentence="t('home.bookshelves.error')"
-      />
-      <div
-        v-else
-        class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
-      >
-        <ul
-          v-if="memberships"
-          :aria-label="t('home.bookshelves.label')"
-          class="divide-y divide-border"
-        >
-          <li v-for="membership in memberships" :key="membership.bookshelf.id">
-            <BookshelfRow
-              :membership="membership"
-              :is-default="membership.bookshelf.id === defaultBookshelfId"
-              :busy="isChoice(membership.bookshelf.id, 'choosing')"
-              :locked="chooseState.status === 'choosing'"
-              :failed="isChoice(membership.bookshelf.id, 'unavailable')"
-              @choose="choose(membership.bookshelf.id)"
-            />
-          </li>
-          <li v-if="naming">
-            <NewBookshelfRow
-              :creating="createState.status === 'creating'"
-              :failure="createFailure"
-              @create="create"
-            />
-          </li>
-        </ul>
-        <template v-else>
-          <BookshelfRowSkeleton v-for="row in 3" :key="row" />
+          <section v-if="readingsState.books[readingState].length > 0">
+            <h2 class="pb-2 text-label text-muted">
+              {{ t(`reading.state.${readingState}`) }}
+            </h2>
+            <div
+              class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
+            >
+              <ul
+                :aria-label="t(`reading.state.${readingState}`)"
+                class="divide-y divide-border"
+              >
+                <li
+                  v-for="book in readingsState.books[readingState]"
+                  :key="book.id"
+                >
+                  <CatalogueRow :book="book" />
+                </li>
+              </ul>
+            </div>
+          </section>
         </template>
-      </div>
-    </section>
+      </template>
+
+      <section>
+        <div class="flex min-h-11 items-center justify-between pb-2">
+          <h2 class="text-label text-muted">
+            {{ t("home.bookshelves.label") }}
+          </h2>
+          <IconButton
+            v-if="memberships && !naming"
+            :label="t('home.bookshelves.new')"
+            @click="naming = true"
+          >
+            <CirclePlus :size="22" />
+          </IconButton>
+        </div>
+        <FailureMessage
+          v-if="state.status === 'unavailable'"
+          :sentence="t('home.bookshelves.error')"
+        />
+        <div
+          v-else
+          class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
+        >
+          <ul
+            v-if="memberships"
+            :aria-label="t('home.bookshelves.label')"
+            class="divide-y divide-border"
+          >
+            <li
+              v-for="membership in memberships"
+              :key="membership.bookshelf.id"
+            >
+              <BookshelfRow
+                :membership="membership"
+                :is-default="membership.bookshelf.id === defaultBookshelfId"
+                :busy="isChoice(membership.bookshelf.id, 'choosing')"
+                :locked="chooseState.status === 'choosing'"
+                :failed="isChoice(membership.bookshelf.id, 'unavailable')"
+                @choose="choose(membership.bookshelf.id)"
+              />
+            </li>
+            <li v-if="naming">
+              <NewBookshelfRow
+                :creating="createState.status === 'creating'"
+                :failure="createFailure"
+                @create="create"
+              />
+            </li>
+          </ul>
+          <template v-else>
+            <BookshelfRowSkeleton v-for="row in 3" :key="row" />
+          </template>
+        </div>
+      </section>
+    </div>
 
     <p class="mt-5 text-label text-muted">{{ revision }}</p>
   </main>

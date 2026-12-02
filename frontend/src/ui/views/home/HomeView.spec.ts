@@ -7,13 +7,20 @@ import {
   type CreateAnswer,
 } from "../../../application/BookshelvesApi";
 import { meApiKey } from "../../../application/MeApi";
+import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
 import type { Bookshelf } from "../../../domain/Bookshelf";
 import type { Membership } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
-import { salon } from "../../../fixture/Books";
+import {
+  asterixEtSesAmis,
+  asterixLeGaulois,
+  romanceDawn,
+  salon,
+} from "../../../fixture/Books";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
+import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { chloe } from "../../../fixture/Readers";
 import { normalised } from "../../../fixture/normalised";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
@@ -46,6 +53,7 @@ const mountHomeView = (
   memberships: Membership[] | Error = [],
   create?: CreateAnswer | Error,
   bookshelvesApi = new FakeBookshelvesApi({ memberships, create }),
+  readingsApi = new FakeReadingsApi(),
 ) =>
   mount(HomeView, {
     global: {
@@ -53,6 +61,7 @@ const mountHomeView = (
       provide: {
         [meApiKey]: new FakeMeApi(reader),
         [bookshelvesApiKey]: bookshelvesApi,
+        [readingsApiKey]: readingsApi,
         [revisionKey]: "sha-abc1234",
       },
     },
@@ -424,6 +433,49 @@ describe("HomeView", () => {
     expect(starOf(screen, "Atelier").disabled).toBe(false);
   });
 
+  it("shows En cours then À lire above Mes bibliothèques, in the order Libris answers", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn)
+      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis);
+    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(titlesIn(screen, "En cours")).toEqual([
+      "Romance dawn",
+      "Astérix le Gaulois",
+    ]);
+    expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent?.trim()),
+    ).toEqual(["En cours", "À lire", "Mes bibliothèques"]);
+  });
+
+  it("draws no block for a state with no ouvrage", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "TO_READ", rating: null },
+      asterixEtSesAmis,
+    );
+    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(screen.queryByRole("list", { name: "En cours" })).toBeNull();
+    expect(screen.queryByText("En cours")).toBeNull();
+    expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
@@ -477,4 +529,16 @@ describe("HomeView", () => {
       { target: { value: name } },
     );
   }
+
+  function titlesIn(screen: ReturnType<typeof within>, label: string) {
+    return within(screen.getByRole("list", { name: label }))
+      .getAllByRole("listitem")
+      .map(
+        (item) =>
+          ouvrages.find(({ title }) => within(item).queryByText(title) !== null)
+            ?.title,
+      );
+  }
 });
+
+const ouvrages = [asterixLeGaulois, asterixEtSesAmis, romanceDawn];

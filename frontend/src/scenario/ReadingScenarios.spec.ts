@@ -363,7 +363,7 @@ describe("Reading", () => {
     expect(householdLines(screen)).toEqual([]);
   });
 
-  it.skip("S7 The reader's current readings", async () => {
+  it("S7 The reader's current readings", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "FINISHED", rating: 5 }, lePetitPrince)
@@ -392,7 +392,7 @@ describe("Reading", () => {
     ).toBe(true);
   });
 
-  it.skip("S7 The reader's current readings, the block À lire alone", async () => {
+  it("S7 The reader's current readings, the block À lire alone", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "FINISHED", rating: 5 }, lePetitPrince)
@@ -442,7 +442,7 @@ describe("Reading", () => {
     expect(screen.queryByRole("button", { name: "Voir tout" })).toBeNull();
   });
 
-  it.skip("S7 The reader's current readings, a row opening the ouvrage's page", async () => {
+  it("S7 The reader's current readings, a row opening the ouvrage's page", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages).readerHasSet(
       { state: "READING", rating: null },

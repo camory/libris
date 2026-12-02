@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import {
+  asterixEtSesAmis,
+  asterixLeGaulois,
+  lePetitPrince,
+  romanceDawn,
+} from "../fixture/Books";
+import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
+import { useListCurrentReadings } from "./useListCurrentReadings";
+
+describe("useListCurrentReadings", () => {
+  it("lists the ouvrages En cours and À lire in the order Libris answers", async () => {
+    // Given
+    const readings = new FakeReadingsApi([
+      asterixLeGaulois,
+      asterixEtSesAmis,
+      lePetitPrince,
+      romanceDawn,
+    ])
+      .readerHasSet({ state: "FINISHED", rating: 5 }, lePetitPrince)
+      .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
+      .readerHasSet({ state: "READING", rating: 4 }, romanceDawn)
+      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis);
+    const { state, list } = useListCurrentReadings(readings);
+    const before = state.value;
+
+    // When
+    await list();
+
+    // Then
+    expect(before).toEqual({ status: "loading" });
+    expect(state.value).toEqual({
+      status: "listed",
+      books: {
+        READING: [romanceDawn, asterixLeGaulois],
+        TO_READ: [asterixEtSesAmis],
+      },
+    });
+  });
+});
