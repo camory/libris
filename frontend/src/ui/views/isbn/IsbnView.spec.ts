@@ -1724,6 +1724,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getAllByText("Dans Bibliothèque de Léa")).toHaveLength(1);
+    expect(screen.queryByText("2 exemplaires")).toBeNull();
   });
 
   it("stops the camera when the screen goes away", async () => {
