@@ -1685,6 +1685,27 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
+  it("shows the reading on the card of the copy just added", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+    expect(isbnApi.asked).toEqual(["9782723488525", "9782723488525"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);

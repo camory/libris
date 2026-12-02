@@ -181,7 +181,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsOf(answer.id);
+      await showReadingsOf(answer.id, findReadings.value, setReading.value);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -189,9 +189,11 @@ async function search() {
   }
 }
 
-async function showReadingsOf(id: string) {
-  const finding = findReadings.value;
-  const setting = setReading.value;
+async function showReadingsOf(
+  id: string,
+  finding: typeof findReadings.value,
+  setting: typeof setReading.value,
+) {
   await finding.find(id);
   const found = finding.state.value;
   if (found.status === "found") setting.show(found.readings.mine);
@@ -218,9 +220,17 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(edition: SourceEdition) {
+  const isbn13 = shownIsbn13.value!;
+  const addition = addBookToBookshelf.value;
+  const finding = findReadings.value;
+  const setting = setReading.value;
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
-  await addBookToBookshelf.value.add(edition, sentCoverSource.value);
+  await addition.add(edition, sentCoverSource.value);
+  if (addition.state.value.status !== "added") return;
+  const answer = await isbnApi.lookUp(isbn13).catch(() => null);
+  if (answer?.outcome === "found" && answer.id !== null)
+    await showReadingsOf(answer.id, finding, setting);
 }
 </script>
 
@@ -317,7 +327,19 @@ async function send(edition: SourceEdition) {
           :removing="removing"
           :removal-failed="removalFailed"
           @remove="removeCopyFromCard.remove"
-        />
+        >
+          <template v-if="reading && ouvrage" #reading>
+            <CardReading
+              :reading="reading.reading"
+              :choosing="reading.choosing"
+              :giving="reading.giving"
+              :failed="reading.failed"
+              :household="ouvrage.readings.household"
+              @choose="setReading.set(ouvrage.book.id, { state: $event })"
+              @rate="setReading.set(ouvrage.book.id, { rating: $event })"
+            />
+          </template>
+        </SourceEditionCard>
         <EditionForm
           v-else-if="answerShown === 'form'"
           :isbn13="shownIsbn13"
