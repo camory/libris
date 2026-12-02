@@ -1647,6 +1647,28 @@ describe("IsbnView", () => {
     expect(pressedStars(screen)).toEqual([]);
   });
 
+  it("says the reading was not saved under the stars of the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    await ask(screen, "9782723488525");
+    readings.doesNotAnswer();
+
+    // When
+    await tapState(screen, "Lu");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
