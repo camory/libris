@@ -1706,6 +1706,26 @@ describe("IsbnView", () => {
     expect(isbnApi.asked).toEqual(["9782723488525", "9782723488525"]);
   });
 
+  it("keeps one row of the copy just added", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(screen.getAllByText("Dans Bibliothèque de Léa")).toHaveLength(1);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
