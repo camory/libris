@@ -159,7 +159,7 @@ D02, D12).
       stays on the home page. Realises S7, five ouvrages *À lire*;
       un-skips that frontend test.
 
-- [ ] T206 Frontend: the home page's readings unavailable.
+- [x] T206 Frontend: the home page's readings unavailable.
       Readings Libris does not answer say *Erreur lors du chargement,
       veuillez réessayer plus tard.* in the place of the two blocks, above
       *Mes bibliothèques*, which shows as it does without them (U05).

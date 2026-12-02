@@ -619,9 +619,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   reject, `keptOf` answering still.
   `useListCurrentReadings(readingsApi)` holds `loading`, then `listed`
   with `books: { READING, TO_READ }` as the port answered them, asked
-  together, and `list()`, its one verb, with no `catch` yet (T206).
-  `HomeView` calls it at setup beside the bookshelves and, once `listed`,
-  draws one `section` per state that holds a book, its `h2` and its `ul`'s
+  together, or `unavailable` when either list rejects, no list kept, and
+  `list()`, its one verb, which never rejects.
+  `HomeView` calls it at setup beside the bookshelves; while `unavailable`
+  it draws `FailureMessage` with `home.readings.error` as the first block
+  of the `gap-5` parent, no block of readings, and, once `listed`, draws one `section` per state that holds a book, its `h2` and its `ul`'s
   `aria-label` the catalogue's `reading.state.<state>` (*En cours*, *À
   lire*), one `CatalogueRow` per book, in a `flex flex-col gap-5` parent
   with *Mes bibliothèques*. *En cours* is drawn whole; of *À lire*

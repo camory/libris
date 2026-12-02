@@ -496,3 +496,17 @@ Format:
 - Left over: the readings' failure and its message (T206); the button's
   place against *Home with more*, for Tophe, the sandbox having no
   browser.
+
+## 2026-12-02 — T206 the home page's readings unavailable — done
+- Did: when Libris does not answer the current readings, the home page
+  says *Erreur lors du chargement, veuillez réessayer plus tard.* in the
+  place of *En cours* and *À lire*, above *Mes bibliothèques*. S9, the home
+  page's readings, runs; the reading spec's scenarios all run on the
+  frontend.
+- Decided: nothing the brief left open: one `unavailable` for the two
+  lists, the key `home.readings.error`, the message a block of the `gap-5`
+  parent, all as the brief decided.
+- Deviations from the brief: none. Step 3, a guard, was proven by its
+  mutation; steps 1, 2 and 4 were red first.
+- Left over: the message's place against *Home unavailable*, for Tophe,
+  the sandbox having no browser; the reading spec's *Done* on the Pixel.
