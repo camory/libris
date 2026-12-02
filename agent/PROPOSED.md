@@ -22,16 +22,16 @@
 
 ## Promoted
 
-- Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
+- T207 Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
   their port, the latest-ask guard included; one composable over a
   `() => Promise<string[]>` would serve both (found on T178, 2026-11-14).
-- Frontend tests: `later()`, a promise settled by hand, is written in the
+- T208 Frontend tests: `later()`, a promise settled by hand, is written in the
   specs of `useListSeriesNames`, `useListAuthorNames` and
   `useSearchCatalogue`; one generic in `src/fixture` (T178, 2026-11-14).
-- Backend tests: `EditionDetailsRequestTest` and `NewBookRequestTest` assert
+- T210 Backend tests: `EditionDetailsRequestTest` and `NewBookRequestTest` assert
   the codes `blank` and `not-an-isbn`, which no operation of the contract
   enumerates; assert the refusal and its field only (T181, 2026-11-15).
-- Frontend: `BookshelfView` picks its failure's words in a `switch` of its
+- T209 Frontend: `BookshelfView` picks its failure's words in a `switch` of its
   own, `undefined` outside a failure; it could draw `FindFailureMessage` as
   the series and edition pages do (found on T185, 2026-11-15).
 
