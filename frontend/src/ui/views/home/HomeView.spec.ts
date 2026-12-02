@@ -460,6 +460,24 @@ describe("HomeView", () => {
     ).toEqual(["En cours", "À lire", "Mes bibliothèques"]);
   });
 
+  it("draws no block for a state with no ouvrage", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "TO_READ", rating: null },
+      asterixEtSesAmis,
+    );
+    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(screen.queryByRole("list", { name: "En cours" })).toBeNull();
+    expect(screen.queryByText("En cours")).toBeNull();
+    expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {

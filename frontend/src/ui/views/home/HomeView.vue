@@ -90,29 +90,31 @@ void listReadings();
 
     <div class="flex flex-col gap-5">
       <template v-if="readingsState.status === 'listed'">
-        <section
+        <template
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
         >
-          <h2 class="pb-2 text-label text-muted">
-            {{ t(`reading.state.${readingState}`) }}
-          </h2>
-          <div
-            class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
-          >
-            <ul
-              :aria-label="t(`reading.state.${readingState}`)"
-              class="divide-y divide-border"
+          <section v-if="readingsState.books[readingState].length > 0">
+            <h2 class="pb-2 text-label text-muted">
+              {{ t(`reading.state.${readingState}`) }}
+            </h2>
+            <div
+              class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
             >
-              <li
-                v-for="book in readingsState.books[readingState]"
-                :key="book.id"
+              <ul
+                :aria-label="t(`reading.state.${readingState}`)"
+                class="divide-y divide-border"
               >
-                <CatalogueRow :book="book" />
-              </li>
-            </ul>
-          </div>
-        </section>
+                <li
+                  v-for="book in readingsState.books[readingState]"
+                  :key="book.id"
+                >
+                  <CatalogueRow :book="book" />
+                </li>
+              </ul>
+            </div>
+          </section>
+        </template>
       </template>
 
       <section>
