@@ -495,16 +495,6 @@ describe("HomeView", () => {
     );
   }
 
-  function titlesIn(screen: ReturnType<typeof within>, label: string) {
-    return within(screen.getByRole("list", { name: label }))
-      .getAllByRole("listitem")
-      .map(
-        (item) =>
-          ouvrages.find(({ title }) => within(item).queryByText(title) !== null)
-            ?.title,
-      );
-  }
-
   function rows(screen: ReturnType<typeof within>) {
     return listItems(screen).map(normalised);
   }
@@ -540,5 +530,15 @@ describe("HomeView", () => {
       screen.getByRole("textbox", { name: "Nom de la bibliothèque" }),
       { target: { value: name } },
     );
+  }
+
+  function titlesIn(screen: ReturnType<typeof within>, label: string) {
+    return within(screen.getByRole("list", { name: label }))
+      .getAllByRole("listitem")
+      .map(
+        (item) =>
+          ouvrages.find(({ title }) => within(item).queryByText(title) !== null)
+            ?.title,
+      );
   }
 });
