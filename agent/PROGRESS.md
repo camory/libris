@@ -393,3 +393,14 @@ Format:
   first run as the brief says, proven by its mutation, in the PR.
 - Left over: the card of an ISBN (T203); the home page's readings (T206);
   the message's spacing, for Tophe.
+
+## 2026-12-02 — T203 a reading set from the card of an ISBN — handoff
+- Done: step 1, the two S8 `it.skip` turned `it`, committed alone, red:
+  each fails on `Unable to find role="group" and name "État de lecture"`
+  (the first inside its `waitFor` on the chips, the second on its
+  `findByRole`); *the card with no copy* still passes.
+- Start with: the refactor commit before step 2 (`CardReading`), then steps
+  2 to 10 of the brief's test plan.
+- Decided or deviated: nothing yet. No guard reached, no mutation run.
+- Learned: nothing the brief does not say. The gate is red on the two S8
+  scenarios only, cited and not yet reached, so the branch is not pushed.
