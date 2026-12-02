@@ -18,6 +18,7 @@ import { useSetReading } from "../../../application/useSetReading";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import EditionForm from "../../components/EditionForm.vue";
+import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import HouseholdReadings from "../../components/HouseholdReadings.vue";
@@ -176,6 +177,10 @@ const covers = computed<CoverCandidate[]>(() => {
             :disabled="reading.choosing !== null"
             class="-ml-2.75"
             @rate="setReading(id, { rating: $event })"
+          />
+          <FailureMessage
+            v-if="reading.failed"
+            :sentence="t('reading.error')"
           />
           <HouseholdReadings :readings="state.readings.household" />
         </div>

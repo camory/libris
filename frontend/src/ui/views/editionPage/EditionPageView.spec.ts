@@ -968,6 +968,35 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
+  it("says the reading was not saved under the stars, above the household's lines", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi()
+      .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
+      .householdHasSet(
+        [{ reader: tom, state: "READING", rating: 4 }],
+        asterixLeGaulois,
+      );
+    const screen = await pageOf(asterixLeGaulois, { readingsApi });
+    readingsApi.doesNotAnswer();
+
+    // When
+    await tapState(screen, "En cours");
+
+    // Then
+    const message = screen.getByText(
+      "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "Note\u00a0: 5 étoiles" })
+        .compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      message.compareDocumentPosition(householdLines(screen)[0]!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("keeps the household's lines once the edition is saved", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().householdHasSet(

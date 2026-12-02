@@ -537,15 +537,18 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `open()` giving `world.readings` to the port and to its
   `FakeCatalogueApi`, the other scenario files a `FakeReadingsApi()`.
   `useSetReading(readingsApi)` holds `null`, or the `reading`, `choosing`,
-  the state sent, and `giving`, the star sent; `show(mine)` holds the
-  reading given, `null` held as `{ state: null, rating: null }`, both sent
-  values `null`, and `set(bookId, change)`, its one verb, sends
-  `readingToggled(held, change)` and does nothing while `null`; `choosing`
-  and `giving` take the change's value, not the reading sent's, so the
-  spinner turns in the chip or star tapped while it is cleared. On a `200`
-  `set` holds the answer as `show` does, a `reading` `null` as no reading,
-  `choosing` and `giving` back to `null`; on a problem they stay set, and
-  chips and stars stay disabled until the next `show` (T202 settles it).
+  the state sent, `giving`, the star sent, and `failed`; `show(mine)` holds
+  the reading given, `null` held as `{ state: null, rating: null }`, both
+  sent values `null`, `failed` `false`, and `set(bookId, change)`, its one
+  verb, never rejects, sends `readingToggled(held, change)` and does
+  nothing while `null`; `choosing` and `giving` take the change's value,
+  not the reading sent's, so the spinner turns in the chip or star tapped
+  while it is cleared, and `failed` turns `false` from the tap on. On a
+  `200` `set` holds the answer as `show` does, a `reading` `null` as no
+  reading, `choosing` and `giving` back to `null`; any problem answer and a
+  rejection hold the reading as it was, both sent values `null` and
+  `failed` `true` (T202); an answer that comes after another `show`
+  changes nothing.
   `ReadingStateChips` (props `chosen`, `sending`, `disabled`, optional,
   emitting `choose`) draws the group *État de lecture*, its word kept
   `text-transparent` under the spinner so the chip keeps its name;
@@ -558,7 +561,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `readings.mine` each time a find answers, and fills the card's `reading`
   slot, once a reading is held, with one plain `div` (the card's gap would
   fall between them otherwise) of the chips, `disabled` while `giving`, then
-  the stars, `disabled` while `choosing`, at `-ml-2.75`: the reading a `set`
+  the stars, `disabled` while `choosing`, at `-ml-2.75`, then, while
+  `failed`, `FailureMessage` with `reading.error`: the reading a `set`
   answered is held by `useSetReading` alone, the found state keeping the
   one found. `EditionPageView.spec.ts`' options take a `readingsApi`, a
   `FakeReadingsApi()` by default, given to the page and to its
@@ -572,7 +576,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `readings` is empty, one line per reading: the name, the state word when
   there is a state, and a rating as one `span` `role="img"` named
   `reading.rating`, five `Star`s at 16 inside it. `EditionPageView` draws
-  it in the `reading` slot's `div` after the stars, from
+  it in the `reading` slot's `div` after the stars and the message, from
   `state.readings.household`, which an edit's `show(book)` keeps; its
   spec's `householdLines(screen)` reads the list's items, `[]` without it.
   `FakeReadingsApi(catalogue)` keeps what is set: `readerHasSet(reading,

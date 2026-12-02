@@ -26,6 +26,7 @@ describe("useSetReading", () => {
       reading: { state: "FINISHED", rating: 2 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -41,6 +42,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: null },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -74,6 +76,7 @@ describe("useSetReading", () => {
       reading: { state: "READING", rating: 3 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -107,6 +110,7 @@ describe("useSetReading", () => {
       reading: { state: "TO_READ", rating: null },
       choosing: "READING",
       giving: null,
+      failed: false,
     });
   });
 
@@ -123,6 +127,7 @@ describe("useSetReading", () => {
       reading: { state: "TO_READ", rating: null },
       choosing: null,
       giving: 4,
+      failed: false,
     });
   });
 
@@ -139,6 +144,7 @@ describe("useSetReading", () => {
       reading: { state: "READING", rating: 4 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -160,6 +166,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: 4 },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -176,6 +183,7 @@ describe("useSetReading", () => {
       reading: { state: null, rating: null },
       choosing: null,
       giving: null,
+      failed: false,
     });
   });
 
@@ -192,6 +200,7 @@ describe("useSetReading", () => {
       reading: { state: "FINISHED", rating: null },
       choosing: "FINISHED",
       giving: null,
+      failed: false,
     });
   });
 
@@ -208,13 +217,171 @@ describe("useSetReading", () => {
       reading: { state: null, rating: 2 },
       choosing: null,
       giving: 2,
+      failed: false,
+    });
+  });
+
+  it("says the reading was not saved when Libris refuses it, the reading as it was", async () => {
+    // Given
+    const { state, show, set } = useSetReading(new LibrisRefusing());
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+      failed: true,
+    });
+  });
+
+  it("says the reading was not saved when Libris does not answer, the reading as it was", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+      failed: true,
+    });
+  });
+
+  it("keeps the stars as they were when Libris does not answer them", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().doesNotAnswer();
+    const { state, show, set } = useSetReading(readingsApi);
+    show({ state: "READING", rating: 4 });
+
+    // When
+    await set(asterixLeGaulois.id, { rating: 2 });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: null,
+      giving: null,
+      failed: true,
+    });
+  });
+
+  it("forgets the failure from the next tap on", async () => {
+    // Given
+    const { state, show, set } = useSetReading(
+      new LibrisRefusingThenNotSaving(),
+    );
+    show({ state: "READING", rating: 4 });
+    await set(asterixLeGaulois.id, { state: "FINISHED" });
+
+    // When
+    void set(asterixLeGaulois.id, { state: "TO_READ" });
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "READING", rating: 4 },
+      choosing: "TO_READ",
+      giving: null,
+      failed: false,
+    });
+  });
+
+  it("leaves the reading shown since the tap as it is when Libris answers late", async () => {
+    // Given
+    const libris = new LibrisAnsweringLate();
+    const { state, show, set } = useSetReading(libris);
+    show({ state: "READING", rating: 4 });
+    const sent = set(asterixLeGaulois.id, { state: "FINISHED" });
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    libris.answers({
+      outcome: "set",
+      reading: { state: "FINISHED", rating: 4 },
+    });
+    await sent;
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: null,
+      failed: false,
+    });
+  });
+
+  it("leaves the reading shown since the tap as it is when Libris refuses late", async () => {
+    // Given
+    const libris = new LibrisAnsweringLate();
+    const { state, show, set } = useSetReading(libris);
+    show({ state: "READING", rating: 4 });
+    const sent = set(asterixLeGaulois.id, { state: "FINISHED" });
+    show({ state: "TO_READ", rating: null });
+
+    // When
+    libris.answers({ outcome: "problem", type: "/problems/not-found" });
+    await sent;
+
+    // Then
+    expect(state.value).toEqual({
+      reading: { state: "TO_READ", rating: null },
+      choosing: null,
+      giving: null,
+      failed: false,
     });
   });
 });
 
+class LibrisAnsweringLate implements ReadingsApi {
+  answers: (answer: SetReadingAnswer) => void = () => {};
+
+  set(): Promise<SetReadingAnswer> {
+    return new Promise((resolve) => {
+      this.answers = resolve;
+    });
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
 class LibrisNotSaving implements ReadingsApi {
   set(): Promise<SetReadingAnswer> {
     return new Promise(() => {});
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
+class LibrisRefusing implements ReadingsApi {
+  set(): Promise<SetReadingAnswer> {
+    return Promise.resolve({ outcome: "problem", type: "/problems/not-found" });
+  }
+
+  list(): Promise<Book[]> {
+    return Promise.resolve([]);
+  }
+}
+
+class LibrisRefusingThenNotSaving implements ReadingsApi {
+  private readonly answers: Promise<SetReadingAnswer>[] = [
+    Promise.resolve({ outcome: "problem", type: "/problems/not-found" }),
+    new Promise(() => {}),
+  ];
+
+  set(): Promise<SetReadingAnswer> {
+    return this.answers.shift()!;
   }
 
   list(): Promise<Book[]> {
