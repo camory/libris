@@ -241,7 +241,11 @@ async function send(edition: SourceEdition) {
   await addition.add(edition, sentCoverSource.value);
   if (addition.state.value.status !== "added") return;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
-  if (answer?.outcome === "found" && answer.id !== null)
+  if (
+    answer?.outcome === "found" &&
+    answer.id !== null &&
+    shownCopies.value.length > 0
+  )
     await showReadingsOf(answer.id, finding, setting);
 }
 </script>

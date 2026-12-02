@@ -162,6 +162,7 @@ const tom: KnownReader = {
 };
 
 class FindsAnsweredByHand implements CatalogueApi {
+  readonly asked: string[] = [];
   private readonly finds = new Map<string, (answer: FindBookAnswer) => void>();
 
   browse(): Promise<BookPage> {
@@ -169,6 +170,7 @@ class FindsAnsweredByHand implements CatalogueApi {
   }
 
   find(id: string): Promise<FindBookAnswer> {
+    this.asked.push(id);
     return new Promise((resolve) => this.finds.set(id, resolve));
   }
 
@@ -1856,6 +1858,31 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText(onePiece2.title)).toBeDefined();
     expect(screen.queryByText(onePiece1.title)).toBeNull();
+  });
+
+  it("asks for no reading once the copy just added is removed", async () => {
+    // Given
+    let answerSecondLookup: (answer: IsbnAnswer) => void = () => {};
+    const secondLookup = new Promise<IsbnAnswer>((resolve) => {
+      answerSecondLookup = resolve;
+    });
+    const catalogueApi = new FindsAnsweredByHand();
+    const screen = openCard(new FakeIsbnApi([found, secondLookup]), {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+      bookshelfApi: new FakeBookshelfApi(added),
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+    await removeCopy(screen);
+
+    // When
+    answerSecondLookup({ ...held, copies: [added.copy] });
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.asked).toEqual([]);
   });
 
   it("stops the camera when the screen goes away", async () => {
