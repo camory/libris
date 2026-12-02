@@ -461,3 +461,17 @@ Format:
 - Left over: *Voir tout* and the three first rows (T205); the readings'
   failure and its message (T206); the blocks' spacing against *Home with
   readings*, for Tophe, the sandbox having no browser.
+
+## 2026-12-02 — T204 the current readings on the home page — reworked
+- Did: `HomeView.spec.ts`' helper `titlesIn` moves to the end of the
+  helpers, below `nameNewBookshelf`, the last one an earlier case reaches;
+  the fixture `ouvrages` moves below the `describe`. No case changed.
+- Decided: the reviewer's verdict of 2026-12-02 amended nothing; its
+  blocking finding was the stepdown of the brief's *Rules in play* unmet
+  by `titlesIn`, and its suggestion on `ouvrages` is applied, as the
+  `application/` specs already keep their fixtures below the `describe`.
+  `etagere`, `atelier` and the helpers already out of order on `main`
+  stay where they are, outside the diff. The 75-character subject of
+  `df221973` stays: history is never rewritten.
+- Deviations from the brief: none.
+- Left over: as in the entry above.
