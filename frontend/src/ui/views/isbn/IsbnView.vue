@@ -32,6 +32,7 @@ import { useSetReading } from "../../../application/useSetReading";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import { Isbn } from "../../../domain/Isbn";
+import type { ReadingChange } from "../../../domain/Reading";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
@@ -203,6 +204,10 @@ async function showReadingsOf(
   if (found.status === "found") setting.show(found.readings.mine);
 }
 
+function chooseOnCard(change: ReadingChange) {
+  setReading.value.set(ouvrage.value!.book.id, change);
+}
+
 function copyRemoval() {
   const removal = useRemoveCopy(copiesApi, async (copyId) => {
     if (removeCopyFromCard.value === removal) dropRemovedCopy(copyId);
@@ -339,8 +344,8 @@ async function send(edition: SourceEdition) {
               :giving="reading.giving"
               :failed="reading.failed"
               :household="ouvrage.readings.household"
-              @choose="setReading.set(ouvrage.book.id, { state: $event })"
-              @rate="setReading.set(ouvrage.book.id, { rating: $event })"
+              @choose="chooseOnCard({ state: $event })"
+              @rate="chooseOnCard({ rating: $event })"
             />
           </template>
         </SourceEditionCard>
@@ -399,8 +404,8 @@ async function send(edition: SourceEdition) {
               :giving="reading.giving"
               :failed="reading.failed"
               :household="ouvrage.readings.household"
-              @choose="setReading.set(ouvrage.book.id, { state: $event })"
-              @rate="setReading.set(ouvrage.book.id, { rating: $event })"
+              @choose="chooseOnCard({ state: $event })"
+              @rate="chooseOnCard({ rating: $event })"
             />
           </template>
         </SourceEditionCard>
