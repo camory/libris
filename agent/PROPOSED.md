@@ -22,7 +22,7 @@
 
 ## Promoted
 
-- Bug, frontend: the card of an ISBN draws nothing in the place of the
+- T211 Bug, frontend: the card of an ISBN draws nothing in the place of the
   reading when the find of its readings fails; unskip `S9 Libris
   unavailable, the readings of the card of an ISBN` (found 2026-12-02).
 - T207 Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
