@@ -475,3 +475,24 @@ Format:
   `df221973` stays: history is never rewritten.
 - Deviations from the brief: none.
 - Left over: as in the entry above.
+
+## 2026-12-02 — T205 Voir tout on the home page — done
+- Did: the block *À lire* of the home page shows the first three ouvrages
+  Libris answers and, past three, the text button *Voir tout* under its
+  box, whose tap draws every row in place; *En cours* stays whole. The
+  cited S7 scenario, five ouvrages *À lire*, runs.
+- Decided: the limit is two functions of `HomeView`, `booksShown` and
+  `hidesSome`, over the books and the state, with the constant
+  `firstToRead`; the flag `allToRead` lives in the view's setup, so it
+  dies with the view, as the brief asks.
+- Decided: the key is `home.readings.seeAll`, in a `readings` block of
+  `home` placed before `bookshelves`, the order the blocks are drawn.
+- Decided: the parameter type of the state is the domain's `ReadingState`,
+  no narrower type of the two current states being named anywhere.
+- Deviations from the brief: the block's `section` takes `flex flex-col`,
+  so that the button's `self-start` has a flex parent to act in; the
+  `h2` and the box stretch as they did in block flow. Steps 4 and 5 were
+  red on their first run; step 6, a guard, was proven by its mutation.
+- Left over: the readings' failure and its message (T206); the button's
+  place against *Home with more*, for Tophe, the sandbox having no
+  browser.

@@ -624,9 +624,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   draws one `section` per state that holds a book, its `h2` and its `ul`'s
   `aria-label` the catalogue's `reading.state.<state>` (*En cours*, *À
   lire*), one `CatalogueRow` per book, in a `flex flex-col gap-5` parent
-  with *Mes bibliothèques*; `HomeView.spec.ts`' `mountHomeView` takes a
-  `readingsApi` fifth, `new FakeReadingsApi()` by default, and its
-  `titlesIn(screen, label)` reads a block's titles.
+  with *Mes bibliothèques*. *En cours* is drawn whole; of *À lire*
+  `booksShown` draws the first three answered (`firstToRead`) until
+  `allToRead`, a `ref` of the view's setup, so a new mount shows three
+  again, and `hidesSome` draws the text button *Voir tout*
+  (`home.readings.seeAll`) under the block's box while rows are left out;
+  its tap sets `allToRead`. `HomeView.spec.ts`' `mountHomeView` takes a
+  `readingsApi` fifth, `new FakeReadingsApi()` by default, its
+  `titlesIn(screen, label)` reads a block's titles among `ouvrages` (four
+  books, *Le Petit Prince* included), and `offersSeeAll(screen)` whether
+  *Voir tout* is drawn.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
   in order, whose last answer then repeats: the lookup before an add, then
   after it.
