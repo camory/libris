@@ -14,7 +14,9 @@ import {
 import { barcodeScannerKey } from "../../../application/BarcodeScanner";
 import {
   catalogueApiKey,
+  type BookPage,
   type CatalogueApi,
+  type FindBookAnswer,
 } from "../../../application/CatalogueApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
@@ -54,6 +56,7 @@ import { lea } from "../../../fixture/Readers";
 import { onePiece1 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
+import type { Reading } from "../../../domain/Reading";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -157,6 +160,27 @@ const tom: KnownReader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };
+
+class FindsAnsweredByHand implements CatalogueApi {
+  private readonly finds = new Map<string, (answer: FindBookAnswer) => void>();
+
+  browse(): Promise<BookPage> {
+    return Promise.reject(Error("no browse in this case"));
+  }
+
+  find(id: string): Promise<FindBookAnswer> {
+    return new Promise((resolve) => this.finds.set(id, resolve));
+  }
+
+  async answer(book: Book, mine: Reading) {
+    this.finds.get(book.id)!({
+      outcome: "found",
+      book,
+      readings: { mine, household: [] },
+    });
+    await flushPromises();
+  }
+}
 
 const neverRead = new Promise<string | null>(() => {});
 
@@ -1744,6 +1768,28 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("never shows the reading of an earlier ISBN", async () => {
+    // Given
+    const catalogueApi = new FindsAnsweredByHand();
+    const isbnApi = new FakeIsbnApi([
+      heldOnChambre,
+      { ...heldOnChambre, id: romanceDawn.id },
+    ]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+    });
+    await ask(screen, "9782723488525");
+    await ask(screen, "9782723488532");
+
+    // When
+    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
+    await catalogueApi.answer(heldBook, { state: "READING", rating: 4 });
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["À lire"]);
   });
 
   it("stops the camera when the screen goes away", async () => {
