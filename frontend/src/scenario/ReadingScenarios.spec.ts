@@ -253,7 +253,7 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
-  it.skip("S9 Libris unavailable, the readings of the card of an ISBN", async () => {
+  it("S9 Libris unavailable, the readings of the card of an ISBN", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
