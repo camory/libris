@@ -152,7 +152,7 @@ D02, D12).
       alone and a row opening the ouvrage's page; un-skips those three
       frontend tests.
 
-- [ ] T205 Frontend: *Voir tout* on the home page.
+- [x] T205 Frontend: *Voir tout* on the home page.
       *À lire* shows its first three rows, then the text button *Voir
       tout* under them, its word on the label's left edge (U04): a tap
       shows every row and the button goes, for as long as the reader
