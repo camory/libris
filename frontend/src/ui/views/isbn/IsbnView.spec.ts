@@ -1803,6 +1803,32 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
+  it("takes the message away with the last copy removed from the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi();
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        new TypeError("Failed to fetch"),
+        readings,
+      ),
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+  });
+
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const readings = new FakeReadingsApi().readerHasSet(
