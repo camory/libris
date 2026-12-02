@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Book } from "../domain/Book";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -37,4 +38,41 @@ describe("useListCurrentReadings", () => {
       },
     });
   });
+
+  it("is unavailable when Libris does not answer", async () => {
+    // Given
+    const { state, list } = useListCurrentReadings(
+      new FakeReadingsApi().doesNotAnswer(),
+    );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
+
+  it("is unavailable when one list does not come", async () => {
+    // Given
+    const readings = new ToReadNotAnswering([romanceDawn]).readerHasSet(
+      { state: "READING", rating: null },
+      romanceDawn,
+    );
+    const { state, list } = useListCurrentReadings(readings);
+
+    // When
+    await list();
+
+    // Then
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });
+
+class ToReadNotAnswering extends FakeReadingsApi {
+  override list(state: "READING" | "TO_READ"): Promise<Book[]> {
+    if (state === "TO_READ")
+      return Promise.reject(new TypeError("Failed to fetch"));
+    return super.list(state);
+  }
+}

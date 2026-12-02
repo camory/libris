@@ -6,6 +6,7 @@ const fr = {
     greeting: "Bonjour {name}",
     readings: {
       seeAll: "Voir tout",
+      error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     },
     bookshelves: {
       label: "Mes bibliothèques",

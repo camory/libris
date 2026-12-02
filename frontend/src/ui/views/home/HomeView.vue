@@ -104,7 +104,11 @@ void listReadings();
     </header>
 
     <div class="flex flex-col gap-5">
-      <template v-if="readingsState.status === 'listed'">
+      <FailureMessage
+        v-if="readingsState.status === 'unavailable'"
+        :sentence="t('home.readings.error')"
+      />
+      <template v-else-if="readingsState.status === 'listed'">
         <template
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"

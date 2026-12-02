@@ -463,7 +463,7 @@ describe("Reading", () => {
     );
   });
 
-  it.skip("S9 Libris unavailable, the home page's readings", async () => {
+  it("S9 Libris unavailable, the home page's readings", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)

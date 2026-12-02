@@ -598,6 +598,38 @@ describe("HomeView", () => {
     expect(offersSeeAll(screen)).toBe(true);
   });
 
+  it("says the readings cannot load above Mes bibliothèques when Libris does not answer", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn)
+      .doesNotAnswer();
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      readings,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    const message = screen.getByText(
+      "Erreur lors du chargement, veuillez réessayer plus tard.",
+    );
+    expect(screen.queryByRole("list", { name: "En cours" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "À lire" })).toBeNull();
+    expect(
+      screen.getByRole("list", { name: "Mes bibliothèques" }),
+    ).toBeDefined();
+    expect(
+      message.compareDocumentPosition(screen.getByText("Mes bibliothèques")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
