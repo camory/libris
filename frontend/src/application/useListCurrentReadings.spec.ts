@@ -37,4 +37,18 @@ describe("useListCurrentReadings", () => {
       },
     });
   });
+
+  it("is unavailable when Libris does not answer", async () => {
+    // Given
+    const { state, list } = useListCurrentReadings(
+      new FakeReadingsApi().doesNotAnswer(),
+    );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });

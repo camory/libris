@@ -4,7 +4,8 @@ import type { ReadingsApi } from "./ReadingsApi";
 
 export type CurrentReadingsState =
   | { status: "loading" }
-  | { status: "listed"; books: { READING: Book[]; TO_READ: Book[] } };
+  | { status: "listed"; books: { READING: Book[]; TO_READ: Book[] } }
+  | { status: "unavailable" };
 
 export function useListCurrentReadings(readingsApi: ReadingsApi): {
   state: Ref<CurrentReadingsState>;
@@ -13,14 +14,18 @@ export function useListCurrentReadings(readingsApi: ReadingsApi): {
   const state = ref<CurrentReadingsState>({ status: "loading" });
 
   async function list() {
-    const [reading, toRead] = await Promise.all([
-      readingsApi.list("READING"),
-      readingsApi.list("TO_READ"),
-    ]);
-    state.value = {
-      status: "listed",
-      books: { READING: reading, TO_READ: toRead },
-    };
+    try {
+      const [reading, toRead] = await Promise.all([
+        readingsApi.list("READING"),
+        readingsApi.list("TO_READ"),
+      ]);
+      state.value = {
+        status: "listed",
+        books: { READING: reading, TO_READ: toRead },
+      };
+    } catch {
+      state.value = { status: "unavailable" };
+    }
   }
 
   return { state, list };
