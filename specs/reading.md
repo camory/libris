@@ -6,7 +6,7 @@ what the rest of the household thought, and finds on the home page what
 they are reading and what they mean to read next.
 Now, because the family uses Libris and §1 promises "who is reading what,
 and what did they think of it", which nothing answers yet.
-**Status:** draft
+**Status:** done 2026-12-02
 
 ## Scenarios
 
@@ -302,6 +302,7 @@ open the same ouvrage and read the first account's reading under the
 stars; choose *À lire* and read it on the home page.
 Back on the first account, choose *Lu*: the ouvrage leaves *En cours*.
 Then tap *Lu* again and the fourth star: the card shows no reading.
+Checked by Tophe on staging, recorded on 2026-12-02.
 
 ## Tasks
 
