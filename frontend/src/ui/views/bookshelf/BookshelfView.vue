@@ -15,7 +15,7 @@ import {
 } from "../../../domain/Member";
 import type { MembershipRole } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
-import FailureMessage from "../../components/FailureMessage.vue";
+import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import MemberRow from "../../components/MemberRow.vue";
 import MemberRowSkeleton from "../../components/MemberRowSkeleton.vue";
@@ -63,17 +63,6 @@ const nonMembers = computed(() =>
     : [],
 );
 
-const failure = computed(() => {
-  switch (state.value.status) {
-    case "notFound":
-      return t("bookshelf.notFound");
-    case "unavailable":
-      return t("bookshelf.error");
-    default:
-      return undefined;
-  }
-});
-
 async function add(readerId: string, role: MembershipRole) {
   await addMember(props.id, readerId, role);
   if (addState.value.status === "added") choosing.value = false;
@@ -91,7 +80,13 @@ watch([() => props.id, reader], ([id, current]) => {
 
 <template>
   <main class="mx-auto w-full max-w-120 px-5 pb-5">
-    <FailureMessage v-if="failure" class="pt-5" :sentence="failure" />
+    <FindFailureMessage
+      v-if="state.status === 'notFound' || state.status === 'unavailable'"
+      class="pt-5"
+      :status="state.status"
+      :not-found="t('bookshelf.notFound')"
+      :unavailable="t('bookshelf.error')"
+    />
     <template v-else>
       <header class="pt-5 pb-3">
         <h1 v-if="state.status === 'found'" class="text-page-title">
