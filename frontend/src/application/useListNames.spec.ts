@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { later } from "../fixture/later";
 import { useListNames } from "./useListNames";
 
 describe("useListNames", () => {
@@ -33,10 +34,10 @@ describe("useListNames", () => {
 
   it("holds the latest ask's names when an earlier answer lands after it", async () => {
     // Given
-    const first = later();
-    const second = later();
+    const first = later<string[]>();
+    const second = later<string[]>();
     const { names, list } = useListNames(
-      answeringInTurn([first.names, second.names]),
+      answeringInTurn([first.answer, second.answer]),
     );
     const earlier = list();
     const latest = list();
@@ -53,10 +54,10 @@ describe("useListNames", () => {
 
   it("keeps the latest ask's names when an earlier ask fails after it", async () => {
     // Given
-    const first = later();
-    const second = later();
+    const first = later<string[]>();
+    const second = later<string[]>();
     const { names, list } = useListNames(
-      answeringInTurn([first.names, second.names]),
+      answeringInTurn([first.answer, second.answer]),
     );
     const earlier = list();
     const latest = list();
@@ -74,14 +75,4 @@ describe("useListNames", () => {
 
 function answeringInTurn(inTurn: Promise<string[]>[]): () => Promise<string[]> {
   return () => inTurn.shift()!;
-}
-
-function later() {
-  let arrives: (names: string[]) => void = () => {};
-  let fails: (error: Error) => void = () => {};
-  const names = new Promise<string[]>((resolve, reject) => {
-    arrives = resolve;
-    fails = reject;
-  });
-  return { names, arrives, fails };
 }

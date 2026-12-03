@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { asterixLeGaulois, lePetitPrince, romanceDawn } from "../fixture/Books";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
+import { later } from "../fixture/later";
 import type { SearchPage } from "./SearchApi";
 import { useSearchCatalogue } from "./useSearchCatalogue";
 
@@ -349,10 +350,10 @@ describe("useSearchCatalogue", () => {
 
   it("holds the latest search's answer when an earlier one arrives after it", async () => {
     // Given
-    const goscinny = later();
-    const oda = later();
+    const goscinny = later<SearchPage>();
+    const oda = later<SearchPage>();
     const { state, search } = useSearchCatalogue(
-      new FakeSearchApi({ goscinny: [goscinny.page], oda: [oda.page] }),
+      new FakeSearchApi({ goscinny: [goscinny.answer], oda: [oda.answer] }),
     );
     const earlier = search("goscinny");
     const latest = search("oda");
@@ -373,11 +374,11 @@ describe("useSearchCatalogue", () => {
 
   it("asks the latest search's next page after an earlier answer arrives late", async () => {
     // Given
-    const goscinny = later();
-    const oda = later();
+    const goscinny = later<SearchPage>();
+    const oda = later<SearchPage>();
     const searchApi = new FakeSearchApi({
-      goscinny: [goscinny.page],
-      oda: [oda.page, lastPage()],
+      goscinny: [goscinny.answer],
+      oda: [oda.answer, lastPage()],
     });
     const { search, searchMore } = useSearchCatalogue(searchApi);
     const earlier = search("goscinny");
@@ -403,10 +404,10 @@ describe("useSearchCatalogue", () => {
 
   it("drops a next page of an earlier search arriving after the latest search's answer", async () => {
     // Given
-    const nextPage = later();
+    const nextPage = later<SearchPage>();
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [firstPage(), nextPage.page],
+        goscinny: [firstPage(), nextPage.answer],
         oda: [{ books: [lePetitPrince], next: null, near: false }],
       }),
     );
@@ -428,12 +429,12 @@ describe("useSearchCatalogue", () => {
 
   it("drops a next page asked while a later search is coming", async () => {
     // Given
-    const nextPage = later();
-    const oda = later();
+    const nextPage = later<SearchPage>();
+    const oda = later<SearchPage>();
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [firstPage(), nextPage.page],
-        oda: [oda.page],
+        goscinny: [firstPage(), nextPage.answer],
+        oda: [oda.answer],
       }),
     );
     await search("goscinny");
@@ -456,10 +457,10 @@ describe("useSearchCatalogue", () => {
 
   it("drops an earlier answer to the same query asked again", async () => {
     // Given
-    const first = later();
-    const second = later();
+    const first = later<SearchPage>();
+    const second = later<SearchPage>();
     const { state, search } = useSearchCatalogue(
-      new FakeSearchApi({ goscinny: [first.page, second.page] }),
+      new FakeSearchApi({ goscinny: [first.answer, second.answer] }),
     );
     const earlier = search("goscinny");
     const latest = search("goscinny");
@@ -480,10 +481,10 @@ describe("useSearchCatalogue", () => {
 
   it("drops an earlier search's failure arriving after the latest search's answer", async () => {
     // Given
-    const goscinny = later();
+    const goscinny = later<SearchPage>();
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [goscinny.page],
+        goscinny: [goscinny.answer],
         oda: [{ books: [lePetitPrince], next: null, near: false }],
       }),
     );
@@ -504,10 +505,10 @@ describe("useSearchCatalogue", () => {
 
   it("drops a failing next page of an earlier search", async () => {
     // Given
-    const nextPage = later();
+    const nextPage = later<SearchPage>();
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [firstPage(), nextPage.page],
+        goscinny: [firstPage(), nextPage.answer],
         oda: [{ books: [lePetitPrince], next: null, near: false }],
       }),
     );
@@ -529,9 +530,9 @@ describe("useSearchCatalogue", () => {
 
   it("shows the whole catalogue when a search arrives after the box is emptied", async () => {
     // Given
-    const goscinny = later();
+    const goscinny = later<SearchPage>();
     const { state, search } = useSearchCatalogue(
-      new FakeSearchApi({ goscinny: [goscinny.page] }),
+      new FakeSearchApi({ goscinny: [goscinny.answer] }),
     );
     const earlier = search("goscinny");
     await search("");
@@ -550,15 +551,5 @@ describe("useSearchCatalogue", () => {
 
   function lastPage(near = false): SearchPage {
     return { books: [asterixLeGaulois], next: null, near };
-  }
-
-  function later() {
-    let arrives: (page: SearchPage) => void = () => {};
-    let fails: (error: Error) => void = () => {};
-    const page = new Promise<SearchPage>((resolve, reject) => {
-      arrives = resolve;
-      fails = reject;
-    });
-    return { page, arrives, fails };
   }
 });
