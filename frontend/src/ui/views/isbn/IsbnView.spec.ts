@@ -1695,6 +1695,140 @@ describe("IsbnView", () => {
     expect(pressedStates(screen)).toEqual(["En cours"]);
   });
 
+  it("says the readings cannot load on the card of a copy of the reader's when Libris does not answer them", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        new TypeError("Failed to fetch"),
+        readings,
+      ),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Chambre")).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual(
+      [],
+    );
+    expect(householdLines(screen)).toEqual([]);
+  });
+
+  it("says the same when Libris finds the ouvrage of the card no more", async () => {
+    // Given
+    const readings = new FakeReadingsApi().readerHasSet(
+      { state: "READING", rating: 4 },
+      heldBook,
+    );
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        { outcome: "problem", type: "/problems/not-found" },
+        readings,
+      ),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("draws nothing in the place of the reading while its find runs", async () => {
+    // Given
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      catalogueApi: new FindsAnsweredByHand(),
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("says the readings cannot load on the card of the copy just added", async () => {
+    // Given
+    const readings = new FakeReadingsApi();
+    const screen = openCard(
+      new FakeIsbnApi([found, { ...held, copies: [added.copy] }]),
+      {
+        readings,
+        catalogueApi: new FakeCatalogueApi(
+          [],
+          new TypeError("Failed to fetch"),
+          readings,
+        ),
+        bookshelfApi: new FakeBookshelfApi(added),
+      },
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
+  });
+
+  it("takes the message away with the last copy removed from the card", async () => {
+    // Given
+    const readings = new FakeReadingsApi();
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings,
+      catalogueApi: new FakeCatalogueApi(
+        [],
+        new TypeError("Failed to fetch"),
+        readings,
+      ),
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors du chargement, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+  });
+
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const readings = new FakeReadingsApi().readerHasSet(

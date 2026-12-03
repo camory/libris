@@ -162,7 +162,7 @@ the contract (D04), and none edits a scenario test beyond the un-skip its
 line names: every scenario test running today stays green and guards each
 task.
 
-- [ ] T211 Frontend: the card of an ISBN whose readings fail says so.
+- [x] T211 Frontend: the card of an ISBN whose readings fail says so.
       Bug, its entry T211. Goes red: the scenario test its entry names,
       un-skipped; the card of an ISBN holding a copy of the reader's
       catalogue draws nothing in the place of the reading when Libris does

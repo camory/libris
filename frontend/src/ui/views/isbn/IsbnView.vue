@@ -105,6 +105,13 @@ const ouvrage = computed(() => {
     ? found
     : null;
 });
+const readingsFailed = computed(() => {
+  const { status } = findReadings.value.state.value;
+  return (
+    (status === "unavailable" || status === "notFound") &&
+    shownCopies.value.length > 0
+  );
+});
 const reading = computed(() => setReading.value.state.value);
 const scanning = ref(false);
 const answerShown = computed(() => {
@@ -355,6 +362,9 @@ async function send(edition: SourceEdition) {
               @rate="chooseOnCard({ rating: $event })"
             />
           </template>
+          <template v-else-if="readingsFailed" #reading>
+            <FailureMessage :sentence="t('isbn.readingsError')" />
+          </template>
         </SourceEditionCard>
         <EditionForm
           v-else-if="answerShown === 'form'"
@@ -414,6 +424,9 @@ async function send(edition: SourceEdition) {
               @choose="chooseOnCard({ state: $event })"
               @rate="chooseOnCard({ rating: $event })"
             />
+          </template>
+          <template v-else-if="readingsFailed" #reading>
+            <FailureMessage :sentence="t('isbn.readingsError')" />
           </template>
         </SourceEditionCard>
       </KeepAlive>
