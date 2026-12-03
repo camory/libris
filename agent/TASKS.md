@@ -194,7 +194,7 @@ task.
       bookshelf page's tests and the bookshelves scenario tests green
       unchanged.
 
-- [ ] T210 Backend tests: the edge's refusals asserted by their field.
+- [x] T210 Backend tests: the edge's refusals asserted by their field.
       Refactor of tests, its entry T210: the tests of the add's and of the
       correction's request bodies assert the refusal and the field it
       names, no longer the codes `blank` and `not-an-isbn`, which no

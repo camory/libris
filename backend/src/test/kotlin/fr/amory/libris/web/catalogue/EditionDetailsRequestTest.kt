@@ -11,7 +11,6 @@ import fr.amory.libris.web.bookshelf.NewAuthorRequest
 import fr.amory.libris.web.bookshelf.NewSeriesRequest
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
-import fr.amory.libris.web.problem.ValidationErrorResponse
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -48,7 +47,7 @@ class EditionDetailsRequestTest {
     val request = baggyAndHisMen(title = " ")
 
     // When / Then
-    request.validate() shouldBe Refused(listOf(ValidationErrorResponse("title", "blank")))
+    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("title")
   }
 
   @Test
@@ -57,7 +56,7 @@ class EditionDetailsRequestTest {
     val request = baggyAndHisMen(artist = " ")
 
     // When / Then
-    request.validate() shouldBe Refused(listOf(ValidationErrorResponse("authors", "blank")))
+    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("authors")
   }
 
   @Test
@@ -66,7 +65,7 @@ class EditionDetailsRequestTest {
     val request = baggyAndHisMen(series = " ")
 
     // When / Then
-    request.validate() shouldBe Refused(listOf(ValidationErrorResponse("series", "blank")))
+    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("series")
   }
 
   @Test

@@ -22,10 +22,6 @@
 
 ## Promoted
 
-- T210 Backend tests: `EditionDetailsRequestTest` and `NewBookRequestTest` assert
-  the codes `blank` and `not-an-isbn`, which no operation of the contract
-  enumerates; assert the refusal and its field only (T181, 2026-11-15).
-
 ## With Tophe
 
 - Backend: `BnfSource` builds its cover candidate on the constant
