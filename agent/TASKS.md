@@ -152,54 +152,10 @@
   shows the household's readings; the home page lists *En cours* then
   *À lire*, three rows of it before *Voir tout*; a reading Libris does not
   answer says so; checked on the Pixel from the installed app on staging.
-
-## Tidy — agent/PROPOSED.md
-
-The entries of *Promoted*, each prefixed with the ID of the task that takes
-it; the run that ticks a task removes its entries. The bug comes first,
-then the refactors, the frontend's before the backend's. No task touches
-the contract (D04), and none edits a scenario test beyond the un-skip its
-line names: every scenario test running today stays green and guards each
-task.
-
-- [x] T211 Frontend: the card of an ISBN whose readings fail says so.
-      Bug, its entry T211. Goes red: the scenario test its entry names,
-      un-skipped; the card of an ISBN holding a copy of the reader's
-      catalogue draws nothing in the place of the reading when Libris does
-      not answer its readings. Green: *Erreur lors du chargement, veuillez
-      réessayer plus tard.* takes the place of the states, the stars and
-      the household's lines, the rest of the card shown as without them
-      (U05). Every other scenario test of reading green unchanged.
-
-- [x] T207 Frontend: the house's names listed by one composable.
-      Refactor, its entry T207: the series' names and the authors' names
-      the form suggests are listed by one composable over the ask it is
-      given, the guard that keeps only the latest answer written once and
-      tested once (D05). Behaviour stays as it is: the lookup screen's and
-      the ouvrage's page's tests, and the scenario tests of the edition
-      form, of authors edit and of held edition edit, green unchanged.
-
-- [x] T208 Frontend tests: the promise settled by hand written once.
-      Refactor of tests, its entry T208: the specs of the house's names and
-      of the catalogue's search take one generic promise settled by hand
-      from the test fixtures instead of writing their own (D07). Behaviour
-      stays as it is: `npm test` green, as many cases as before, no
-      scenario test edited.
-
-- [x] T209 Frontend: a bookshelf's failure drawn as a find's.
-      Refactor, its entry T209: the page of a bookshelf draws an unknown
-      bookshelf and Libris unavailable through the find's failure message
-      the pages of a series and of an ouvrage use, its words picked no
-      longer by a mapping of its own (D05). Behaviour stays as it is: the
-      bookshelf page's tests and the bookshelves scenario tests green
-      unchanged.
-
-- [x] T210 Backend tests: the edge's refusals asserted by their field.
-      Refactor of tests, its entry T210: the tests of the add's and of the
-      correction's request bodies assert the refusal and the field it
-      names, no longer the codes `blank` and `not-an-isbn`, which no
-      operation of the pinned contract enumerates (D04, D07). Behaviour
-      stays as it is: `./gradlew check` green, as many cases as before.
+- Tidy, T207 to T211, done 2026-12-04, `agent/PROPOSED.md`: the entries
+  Tophe promoted on 2026-12-02, one bug then four refactors; the card of
+  an ISBN whose readings Libris does not answer says so; the refactors
+  left behaviour as it was.
 
 ## Questions for the human
 
