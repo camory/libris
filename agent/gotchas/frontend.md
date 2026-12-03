@@ -253,9 +253,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   asked before the latest call, whenever it arrives, and a next page
   whose rows are no longer the latest search's, asked before it or while
   it comes, so a dropped answer, a failure included, changes neither
-  `state`, nor the query kept, nor the cursor (T174, T175); its spec's
-  `later()` gives a `{ page, arrives, fails }` to hand `FakeSearchApi` and
-  settle or reject by hand. `SearchField`
+  `state`, nor the query kept, nor the cursor (T174, T175); its spec
+  settles its pages through `later<SearchPage>()` of `src/fixture/later.ts`
+  (`{ answer, arrives, fails }`), whose `answer` it hands `FakeSearchApi`
+  to settle or reject by hand. `SearchField`
   (`ui/components`, a `defineModel<string>` of the text as typed, a
   `type="search"` input, so a `searchbox`, inside a `<form>` with no name,
   so no `form` role) emits `search` with its text 300 ms after the last

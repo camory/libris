@@ -191,3 +191,14 @@ Format:
 - Left over: T208's entry in `agent/PROPOSED.md` still names the specs of
   `useListSeriesNames` and `useListAuthorNames`, now one,
   `useListNames.spec.ts`; the planner's to reword.
+
+## 2026-12-03 — T208 The promise settled by hand written once — pr_opened
+- Did: `later<T>()` in `src/fixture/later.ts` gives `{ answer, arrives,
+  fails }`; `useListNames.spec.ts` and `useSearchCatalogue.spec.ts` take it
+  in place of their own copies, still 4 and 27 cases.
+- Decided: nothing; the brief settled the name, the field and the two
+  moves.
+- Deviations from the brief: none.
+- Left over: `SearchScenarios`' own `later()` stays, Tophe's (its entry
+  under *With Tophe*); the other promises settled by hand in the view
+  specs were not looked at, out of scope.

@@ -179,7 +179,7 @@ task.
       the ouvrage's page's tests, and the scenario tests of the edition
       form, of authors edit and of held edition edit, green unchanged.
 
-- [ ] T208 Frontend tests: the promise settled by hand written once.
+- [x] T208 Frontend tests: the promise settled by hand written once.
       Refactor of tests, its entry T208: the specs of the house's names and
       of the catalogue's search take one generic promise settled by hand
       from the test fixtures instead of writing their own (D07). Behaviour
