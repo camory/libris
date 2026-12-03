@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
-import type { AuthorsApi } from "./AuthorsApi";
-import { useListAuthorNames } from "./useListAuthorNames";
+import { useListNames } from "./useListNames";
 
-describe("useListAuthorNames", () => {
+describe("useListNames", () => {
   it("holds the names Libris answers", async () => {
     // Given
-    const { names, list } = useListAuthorNames(
-      new FakeAuthorsApi(["René Goscinny", "Hergé"]),
+    const { names, list } = useListNames(() =>
+      Promise.resolve(["One piece", "Astérix"]),
     );
     const before = names.value;
 
@@ -16,13 +14,13 @@ describe("useListAuthorNames", () => {
 
     // Then
     expect(before).toBeNull();
-    expect(names.value).toEqual(["René Goscinny", "Hergé"]);
+    expect(names.value).toEqual(["One piece", "Astérix"]);
   });
 
   it("holds no names when Libris does not answer", async () => {
     // Given
-    const { names, list } = useListAuthorNames(
-      new FakeAuthorsApi(new TypeError("Failed to fetch")),
+    const { names, list } = useListNames(() =>
+      Promise.reject(new TypeError("Failed to fetch")),
     );
 
     // When
@@ -37,49 +35,45 @@ describe("useListAuthorNames", () => {
     // Given
     const first = later();
     const second = later();
-    const { names, list } = useListAuthorNames(
-      new LibrisAnsweringInTurn([first.names, second.names]),
+    const { names, list } = useListNames(
+      answeringInTurn([first.names, second.names]),
     );
     const earlier = list();
     const latest = list();
 
     // When
-    second.arrives(["René Goscinny", "Hergé"]);
+    second.arrives(["One piece", "Astérix"]);
     await latest;
-    first.arrives(["Hergé"]);
+    first.arrives(["One piece"]);
     await earlier;
 
     // Then
-    expect(names.value).toEqual(["René Goscinny", "Hergé"]);
+    expect(names.value).toEqual(["One piece", "Astérix"]);
   });
 
   it("keeps the latest ask's names when an earlier ask fails after it", async () => {
     // Given
     const first = later();
     const second = later();
-    const { names, list } = useListAuthorNames(
-      new LibrisAnsweringInTurn([first.names, second.names]),
+    const { names, list } = useListNames(
+      answeringInTurn([first.names, second.names]),
     );
     const earlier = list();
     const latest = list();
 
     // When
-    second.arrives(["René Goscinny", "Hergé"]);
+    second.arrives(["One piece", "Astérix"]);
     await latest;
     first.fails(new TypeError("Failed to fetch"));
 
     // Then
     await expect(earlier).resolves.toBeUndefined();
-    expect(names.value).toEqual(["René Goscinny", "Hergé"]);
+    expect(names.value).toEqual(["One piece", "Astérix"]);
   });
 });
 
-class LibrisAnsweringInTurn implements AuthorsApi {
-  constructor(private readonly inTurn: Promise<string[]>[]) {}
-
-  names(): Promise<string[]> {
-    return this.inTurn.shift()!;
-  }
+function answeringInTurn(inTurn: Promise<string[]>[]): () => Promise<string[]> {
+  return () => inTurn.shift()!;
 }
 
 function later() {

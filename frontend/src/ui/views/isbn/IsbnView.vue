@@ -25,8 +25,7 @@ import { seriesApiKey } from "../../../application/SeriesApi";
 import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
-import { useListAuthorNames } from "../../../application/useListAuthorNames";
-import { useListSeriesNames } from "../../../application/useListSeriesNames";
+import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
 import type { Copy } from "../../../domain/Copy";
@@ -54,11 +53,13 @@ const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
 const catalogueApi = inject(catalogueApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
-const { names: seriesNames, list: listSeriesNames } = useListSeriesNames(
-  inject(seriesApiKey)!,
+const seriesApi = inject(seriesApiKey)!;
+const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
+  seriesApi.names(),
 );
-const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
-  inject(authorsApiKey)!,
+const authorsApi = inject(authorsApiKey)!;
+const { names: authorNames, list: listAuthorNames } = useListNames(() =>
+  authorsApi.names(),
 );
 
 const typed = ref("");
