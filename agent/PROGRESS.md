@@ -179,3 +179,15 @@ Format:
 - Left over: the message's place on the card is Tophe's to look at (no
   browser here); whether an add whose look-up again fails reads as S9 is
   a follow-up of the PR.
+
+## 2026-12-03 — T207 The house's names listed by one composable — pr_opened
+- Did: `useListNames(ask)` holds the names of the ask it is given, the
+  latest-call guard written and tested once; `IsbnView` and
+  `EditionPageView` list the series' and the authors' names through it.
+- Decided: the in-turn cases hand the composable `answeringInTurn(...)`, a
+  spec helper answering the next of its promises at each call, in place of
+  the `LibrisAnsweringInTurn` subclass of a port; `later()` kept as it was.
+- Deviations from the brief: none.
+- Left over: T208's entry in `agent/PROPOSED.md` still names the specs of
+  `useListSeriesNames` and `useListAuthorNames`, now one,
+  `useListNames.spec.ts`; the planner's to reword.

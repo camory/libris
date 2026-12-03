@@ -22,9 +22,6 @@
 
 ## Promoted
 
-- T207 Frontend: `useListSeriesNames` and `useListAuthorNames` differ only by
-  their port, the latest-ask guard included; one composable over a
-  `() => Promise<string[]>` would serve both (found on T178, 2026-11-14).
 - T208 Frontend tests: `later()`, a promise settled by hand, is written in the
   specs of `useListSeriesNames`, `useListAuthorNames` and
   `useSearchCatalogue`; one generic in `src/fixture` (T178, 2026-11-14).

@@ -171,7 +171,7 @@ task.
       the household's lines, the rest of the card shown as without them
       (U05). Every other scenario test of reading green unchanged.
 
-- [ ] T207 Frontend: the house's names listed by one composable.
+- [x] T207 Frontend: the house's names listed by one composable.
       Refactor, its entry T207: the series' names and the authors' names
       the form suggests are listed by one composable over the ask it is
       given, the guard that keeps only the latest answer written once and

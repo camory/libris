@@ -336,7 +336,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   passes `undefined` second to keep the find's default.
   `EditionFormScenarios`' `open()` gives `world.names` as its `seriesApi`.
   `FetchSeriesApi.names()` rejects any answer but `200`. `IsbnView` holds
-  them through `useListSeriesNames(seriesApi)` (`names`, `null` until
+  them through `useListNames(() => seriesApi.names())` (`names`, `null` until
   answered and when Libris does not answer, never `[]` then, so the form
   tells "the house holds none" from "unknown"; `list()` never rejects, and
   only the answer to the latest `list()` call counts, a rejection included:
@@ -355,7 +355,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `authorsApi` is a port of `LibrisPorts` since T144, provided by
   `createLibrisApp`. `AuthorsEditScenarios`' `open()` gives `world.authors`,
   the other scenario files a `FakeAuthorsApi([])`. `IsbnView` holds them
-  through `useListAuthorNames(authorsApi)` (`names`, `null` until answered
+  through `useListNames(() => authorsApi.names())` (`names`, `null` until answered
   and when Libris does not answer; `list()` never rejects, and only the
   latest call's answer counts, a rejection included, as for the series'
   names), calls `list()` unawaited on each accepted lookup beside the
