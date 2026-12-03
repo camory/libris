@@ -1153,7 +1153,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `notFound` and `unavailable`, the two sentences translated by the
   caller) draws `FailureMessage` with the one of the status;
   `SeriesPageView` and `EditionPageView` draw it in their last `v-else`
-  (since T185).
+  (since T185), `BookshelfView` first, its `v-if` naming the two failure
+  statuses so that `vue-tsc` narrows `state`, before the `v-else` of its
+  header and members (since T209).
 - `findComponent(SomeIcon)` over a tree that draws none answers an empty
   wrapper whose `.element` throws `Cannot call element on an empty
   VueWrapper`: that is the red of a case asserting an icon before the icon is

@@ -186,7 +186,7 @@ task.
       stays as it is: `npm test` green, as many cases as before, no
       scenario test edited.
 
-- [ ] T209 Frontend: a bookshelf's failure drawn as a find's.
+- [x] T209 Frontend: a bookshelf's failure drawn as a find's.
       Refactor, its entry T209: the page of a bookshelf draws an unknown
       bookshelf and Libris unavailable through the find's failure message
       the pages of a series and of an ouvrage use, its words picked no

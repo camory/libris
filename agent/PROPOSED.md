@@ -25,9 +25,6 @@
 - T210 Backend tests: `EditionDetailsRequestTest` and `NewBookRequestTest` assert
   the codes `blank` and `not-an-isbn`, which no operation of the contract
   enumerates; assert the refusal and its field only (T181, 2026-11-15).
-- T209 Frontend: `BookshelfView` picks its failure's words in a `switch` of its
-  own, `undefined` outside a failure; it could draw `FindFailureMessage` as
-  the series and edition pages do (found on T185, 2026-11-15).
 
 ## With Tophe
 
