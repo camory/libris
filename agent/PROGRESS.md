@@ -211,3 +211,12 @@ Format:
   `v-if` naming `notFound` and `unavailable`) and `pt-5` on it.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-03 — T210 The edge's refusals asserted by their field — pr_opened
+- Did: the three blank cases of `EditionDetailsRequestTest` and the first
+  five of `NewBookRequestTest` assert `Refused` and its fields' list; no
+  test names `blank`, `not-an-isbn` or `ValidationErrorResponse` any more.
+- Decided: nothing; the brief settled the form, the kept order of
+  *every refused field has its error* and the markers.
+- Deviations from the brief: none.
+- Left over: nothing.

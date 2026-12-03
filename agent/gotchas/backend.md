@@ -121,7 +121,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   call. The tree's forms are `// Given / When / Then` above a run of
   assertions (`IsbnTest`, `CoverNameTest`), and `// Given` then
   `// When / Then` when a `val` sets up the case (`FileCoverStoreTest`).
-  Older unmarked cases (`NewBookRequestTest`'s first five) are not a model.
+  Older unmarked cases are not a model.
 - A test file's top-level fixtures sit below its class and the class's
   helpers, in the order the class reaches them; the reviewer blocks one
   above. A fixture's place is the first helper that reaches it, and within
