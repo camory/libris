@@ -11,7 +11,7 @@ import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListAuthorNames } from "../../../application/useListAuthorNames";
-import { useListSeriesNames } from "../../../application/useListSeriesNames";
+import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
@@ -31,8 +31,9 @@ const router = useRouter();
 const { state, find, refresh, show } = useFindCatalogueEdition(
   inject(catalogueApiKey)!,
 );
-const { names: seriesNames, list: listSeriesNames } = useListSeriesNames(
-  inject(seriesApiKey)!,
+const seriesApi = inject(seriesApiKey)!;
+const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
+  seriesApi.names(),
 );
 const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
   inject(authorsApiKey)!,

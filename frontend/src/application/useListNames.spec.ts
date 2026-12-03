@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
-import { useListSeriesNames } from "./useListSeriesNames";
+import { useListNames } from "./useListNames";
 
-describe("useListSeriesNames", () => {
+describe("useListNames", () => {
   it("holds the names Libris answers", async () => {
     // Given
-    const { names, list } = useListSeriesNames(
-      new FakeSeriesApi([], undefined, ["One piece", "Astérix"]),
+    const { names, list } = useListNames(() =>
+      Promise.resolve(["One piece", "Astérix"]),
     );
     const before = names.value;
 
@@ -20,8 +19,8 @@ describe("useListSeriesNames", () => {
 
   it("holds no names when Libris does not answer", async () => {
     // Given
-    const { names, list } = useListSeriesNames(
-      new FakeSeriesApi([], undefined, new TypeError("Failed to fetch")),
+    const { names, list } = useListNames(() =>
+      Promise.reject(new TypeError("Failed to fetch")),
     );
 
     // When
@@ -36,8 +35,8 @@ describe("useListSeriesNames", () => {
     // Given
     const first = later();
     const second = later();
-    const { names, list } = useListSeriesNames(
-      new LibrisAnsweringInTurn([first.names, second.names]),
+    const { names, list } = useListNames(
+      answeringInTurn([first.names, second.names]),
     );
     const earlier = list();
     const latest = list();
@@ -56,8 +55,8 @@ describe("useListSeriesNames", () => {
     // Given
     const first = later();
     const second = later();
-    const { names, list } = useListSeriesNames(
-      new LibrisAnsweringInTurn([first.names, second.names]),
+    const { names, list } = useListNames(
+      answeringInTurn([first.names, second.names]),
     );
     const earlier = list();
     const latest = list();
@@ -73,14 +72,8 @@ describe("useListSeriesNames", () => {
   });
 });
 
-class LibrisAnsweringInTurn extends FakeSeriesApi {
-  constructor(private readonly inTurn: Promise<string[]>[]) {
-    super([]);
-  }
-
-  override names(): Promise<string[]> {
-    return this.inTurn.shift()!;
-  }
+function answeringInTurn(inTurn: Promise<string[]>[]): () => Promise<string[]> {
+  return () => inTurn.shift()!;
 }
 
 function later() {

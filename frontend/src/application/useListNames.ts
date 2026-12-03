@@ -1,7 +1,6 @@
 import { ref, type Ref } from "vue";
-import type { SeriesApi } from "./SeriesApi";
 
-export function useListSeriesNames(seriesApi: SeriesApi): {
+export function useListNames(ask: () => Promise<string[]>): {
   names: Ref<string[] | null>;
   list: () => Promise<void>;
 } {
@@ -10,7 +9,7 @@ export function useListSeriesNames(seriesApi: SeriesApi): {
 
   async function list() {
     const asked = ++latest;
-    const answer = await seriesApi.names().catch(() => null);
+    const answer = await ask().catch(() => null);
     if (asked !== latest) return;
     names.value = answer;
   }
