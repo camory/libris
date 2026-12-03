@@ -234,7 +234,10 @@ Layers under `frontend/src`:
 
 Wiring happens once, in `createLibrisApp`, through provide/inject with typed
 keys: a composable takes its port as an argument, the view that calls it
-injects the port; tests provide fakes. Enforced by `eslint-plugin-boundaries`:
+injects the port; tests provide fakes. The one exception is a composable
+that asks one method several ports share: it takes that ask alone,
+`() => Promise<T>`, and the view hands it `() => port.method()`
+(`useListNames`). Enforced by `eslint-plugin-boundaries`:
 1. `domain` imports only `domain`.
 2. `application` imports `domain` and its own ports, never `infra` or `ui`.
 3. `infra` imports `domain` and `application` ports, never `ui`.
@@ -346,7 +349,8 @@ session, no BCrypt.
 - The frontend follows the same slicing. `domain` is plain Vitest, no
   doubles. `application` composables and stores run over fakes of their
   ports, with a fresh Pinia per test and no component mounted: a composable
-  is called with its fake port as an argument. `ui/components` mount with
+  is called with its fake port as an argument, or with plain functions
+  when it takes an ask alone. `ui/components` mount with
   props and assert the rendered text and the emitted events. `ui/views`
   mount with the real i18n and a fake port provided through its injection
   key, and await `flushPromises` before asserting what the port answered. A
