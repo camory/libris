@@ -10,7 +10,6 @@ import { editionsApiKey } from "../../../application/EditionsApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
-import { useListAuthorNames } from "../../../application/useListAuthorNames";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
@@ -35,8 +34,9 @@ const seriesApi = inject(seriesApiKey)!;
 const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
   seriesApi.names(),
 );
-const { names: authorNames, list: listAuthorNames } = useListAuthorNames(
-  inject(authorsApiKey)!,
+const authorsApi = inject(authorsApiKey)!;
+const { names: authorNames, list: listAuthorNames } = useListNames(() =>
+  authorsApi.names(),
 );
 const {
   state: reading,
