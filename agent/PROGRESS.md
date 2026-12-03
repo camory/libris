@@ -202,3 +202,12 @@ Format:
 - Left over: `SearchScenarios`' own `later()` stays, Tophe's (its entry
   under *With Tophe*); the other promises settled by hand in the view
   specs were not looked at, out of scope.
+
+## 2026-12-03 — T209 A bookshelf's failure drawn as a find's — pr_opened
+- Did: `BookshelfView` draws an unknown bookshelf and Libris unavailable
+  through `FindFailureMessage`, as the series and ouvrage pages do; its
+  `failure` computed, its `switch` and its `FailureMessage` import are gone.
+- Decided: nothing; the brief settled the place of the tag (first, its
+  `v-if` naming `notFound` and `unavailable`) and `pt-5` on it.
+- Deviations from the brief: none.
+- Left over: nothing.
