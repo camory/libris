@@ -408,4 +408,20 @@ leaves the card.
 
 ## Tasks
 
-Filled by the planner.
+- T212 — S8, the backend on `v0.21.0` — backend
+- T213 — S1, S2 the tag gone, S7 — backend
+- T214 — S3, S2 the name another reader put — backend
+- T215 — S6 — backend
+- T216 — S4, S5 — backend
+- T217 — S10 a tag alone, S9 — backend
+- T218 — S10 a tag and words at once — backend
+- T219 — S11 — backend
+- T220 — S1 a name typed, the frontend on `v0.21.0` — frontend
+- T221 — S2 — frontend
+- T222 — S3 — frontend
+- T223 — S6, S1 a suggested name tapped — frontend
+- T224 — S13 — frontend
+- T225 — S14 — frontend
+- T226 — S12 — frontend
+- T227 — S10 a tag tapped, the cross — frontend
+- T228 — S10 none carrying it, a `?tag=` that is not a name — frontend
