@@ -114,6 +114,23 @@ true; the diary keeps the date it was found.
   operation answers `image/*` alone, one case sent with `Accept: image/*`,
   any image accepted, no example needed. `externalValue` is not read: the
   example is seen as null.
+- A `pattern` beside `minLength` or `maxLength` makes Contracteer ignore
+  the lengths: it warns `'minLength'/'maxLength' ignored because 'pattern'
+  takes precedence` at start, and the mock then accepts a text of any
+  length the pattern matches (measured on Contracteer 4.1.1, 2026-12-07).
+  A bound that must hold goes in the pattern, as `TagName` of `v0.21.0`,
+  `^\S(.{0,28}\S)?$`, 1 to 30 characters.
+- The verifier's generated `2xx` case sends every optional query parameter
+  at once, `GET /api/v1/books?q=…&tag=…&after=…`, and expects the `2xx`:
+  an operation answers its parameters together. The verifier adds a
+  refusal of its own for a type mismatch only, never for a `pattern` or a
+  length: such a `400` is verified once an example keys it, as
+  `400_TAG_TOO_LONG` on `tag`.
+- A keyed scenario fixes the request elements that carry its key and
+  nothing else, the rest is generated: `400_TAG_TOO_LONG`, keyed on `tag`
+  alone, arrives with a generated `q` and `after`, and
+  `404_NOT_IN_MY_CATALOGUE` of `PUT /api/v1/me/tags/{bookId}`, keyed on
+  the path alone, with a generated body of valid names.
 - The backend's `ApiContractTest` is a web slice over `MockitoBean` use
   cases, so a stub answering `any()` serves the generated cases, where a
   stub on exact arguments answers nothing to a random value. The reviewer
