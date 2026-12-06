@@ -6,7 +6,7 @@ household, taps one to read the ouvrages of their catalogue that carry
 it, and finds an ouvrage by a tag's name from the search.
 Now, because the house's ouvrages are found only by what their cover
 says, and nothing lets the family sort them its own way.
-**Status:** draft, not to plan before its contract `v0.21.0` is released
+**Status:** draft
 
 ## Scenarios
 
@@ -18,9 +18,10 @@ sees the tags of the whole household on every ouvrage of their catalogue,
 a name once, with nothing saying who put it. A name is 1 to 30
 characters once trimmed, spaces and hyphens included. No tag comes from a
 lookup. Renaming or merging names, a screen of all the tags, tags on the
-form of an add, on the rows of the catalogue or on the series view, a tag
-combined with the search's words or with another filter, private tags,
-and the tags of borrowed books and of wishes are not in this spec.
+form of an add, on the rows of the catalogue or on the series view, a
+screen that combines a tag with the search's words or with another
+filter, private tags, and the tags of borrowed books and of wishes are
+not in this spec.
 
 PRD §3 changes with this spec: a tag is a reader's on an edition, in
 place of an edition's own. `docs/ARCHITECTURE.md` D03 changes with it:
@@ -41,13 +42,14 @@ Then Libris answers the ouvrage's tags, theirs among them
 ```
 
 The plus opens a field; the check, the keyboard's key or a tap on a
-suggested name (S6) puts the name. Each change is saved on its own and
-the screen shows the tag once Libris answers, not before; the field then
-closes. A field left empty closes too. A save sends the reader's whole
-list on the ouvrage. Proof: the set operation verified by Contracteer on
-both sides, its `200` case; backend scenario test over HTTP, the ouvrage
-then answered with the tag as the reader's; frontend scenario test over
-the fakes, two cases: a name typed and checked, a suggested name tapped.
+suggested name (S6) puts the name, trimmed by the screen before it is
+sent. Each change is saved on its own and the screen shows the tag once
+Libris answers, not before; the field then closes. A field left empty
+closes too. A save sends the reader's whole list on the ouvrage. Proof:
+the set operation verified by Contracteer on both sides, its `200` case;
+backend scenario test over HTTP, the ouvrage then answered with the tag
+as the reader's; frontend scenario test over the fakes, two cases: a
+name typed and checked, a suggested name tapped.
 
 **S2 A reader removes their tag** · frontend, backend
 
@@ -97,9 +99,12 @@ Then Libris answers the tag as *shōnen*
 ```
 
 The house has one vocabulary: a name is matched ignoring case and
-accents, and the first spelling stays (PRD §3). A name the reader
-already has on the ouvrage changes nothing. Proof: backend scenario test
-over HTTP.
+accents, and the first spelling stays (PRD §3). Names of one save that
+match count as one, under the house's spelling when it has one, else
+under the first of the list: so a name the reader already has on the
+ouvrage changes nothing. Proof: backend scenario test over HTTP, two
+cases: a name put under the spelling the house has, a list carrying a
+name under two spellings answered with it once.
 
 **S5 A name nobody uses is forgotten** · backend
 
@@ -150,9 +155,10 @@ Then Libris answers that the tags are refused, naming the field
 	And their tags stay as they were
 ```
 
-Three cases: a blank name, a name over 30 characters, an eleventh tag.
-The screen sends none: its field holds 30 characters, puts nothing when
-blank, and is not offered at ten (S13). An id that is not one is refused
+Four cases: a blank name, a name over 30 characters, a name with a
+space first or last, an eleventh tag. The screen sends none: its field
+holds 30 characters, puts nothing when blank, trims what it sends, and
+is not offered at ten (S13). An id that is not one is refused
 as everywhere and is not a case here. Proof: contract example
 `400_TAG_NAME_TOO_LONG` verified by Contracteer on both sides; backend
 scenario test over HTTP, one per case, the refusal and its field
@@ -209,17 +215,23 @@ Then Libris answers the ouvrages of their catalogue that carry it,
 Anyone's tag counts; the name is matched ignoring case and accents. The
 rows, the order and the pages are the catalogue's (catalogue S1, S2).
 The narrowed catalogue has neither the switch to the series nor the
-search box: a tag is not combined with words. A tag that no ouvrage of
-the reader's catalogue carries reads *Aucun ouvrage ne correspond à
-« manga ».* in the rows' place, as a search that finds nothing (search
-S3). Libris not answering reads as the catalogue's own (catalogue S4).
-Proof: the catalogue's operation with a tag verified by Contracteer on
-both sides; backend scenario test over HTTP, three cases: another
-reader's tag counting and the ouvrage outside the catalogue left out,
-fifty-one ouvrages carrying the tag in two pages, a tag nobody put
-answering none; frontend scenario test over the fakes, three cases: a
-tag tapped, the cross back to the whole catalogue, the sentence when
-none carries it.
+search box: a tag is not combined with words on the screen; asked for a
+tag and for words at once, Libris searches the words among the ouvrages
+that carry the tag. A tag that no ouvrage of the reader's catalogue
+carries reads *Aucun ouvrage ne correspond à « manga ».* in the rows'
+place, as a search that finds nothing (search S3). A `?tag=` that is
+not a name once trimmed, empty or over 30 characters, reads as no tag:
+the whole catalogue, and Libris is not asked for it. Libris not
+answering reads as the catalogue's own (catalogue S4). Proof: the
+catalogue's operation with a tag and contract example
+`400_TAG_TOO_LONG` verified by Contracteer on both sides; backend
+scenario test over HTTP, four cases: another reader's tag counting and
+the ouvrage outside the catalogue left out, fifty-one ouvrages carrying
+the tag in two pages, a tag nobody put answering none, a tag and words
+at once answering the tagged ouvrages the words find; frontend scenario
+test over the fakes, four cases: a tag tapped, the cross back to the
+whole catalogue, the sentence when none carries it, a `?tag=` that is
+not a name showing the whole catalogue.
 
 **S11 The search finds a tag's name** · backend
 
@@ -344,36 +356,43 @@ name, its screen unchanged.
 ## Contract
 
 Release `v0.21.0` of `camory/libris-api`, after `v0.20.0`, written with
-Tophe. Two operations are added, two change.
+Tophe. Two operations are added, two change. A name is a `TagName`
+wherever the contract carries one: 1 to 30 characters, the first and the
+last not a space.
 
-- `PUT /api/v1/me/tags/{bookId}`, body an array of names, the reader's
-  whole list on the ouvrage → `200` an array of `Tag`, the ouvrage's
-  tags, each name once; `400` `Problem` `/problems/validation` on the
-  field refused, its code not enumerated, for a blank name, a name over
-  30 characters or more than 10 names, and for an id that is not one;
-  `404` `Problem` `/problems/not-found` when no copy of the edition sits
-  on a bookshelf the reader belongs to. Keys `400_TAG_NAME_TOO_LONG`,
-  `404_NOT_IN_MY_CATALOGUE`.
-- `GET /api/v1/tag-names` → `200` an array of names, those the reader can
-  see (S6), in no promised order.
-- `GET /api/v1/books/{id}` → `BookWithReadings` gains `tags`, an array of
-  `Tag`, each name once, in no promised order: the screen sorts them
-  (S3). Its problems are unchanged.
-- `GET /api/v1/books` gains `tag`, a name: the ouvrages of the reader's
-  catalogue that carry it, in the catalogue's order and pages.
+- `PUT /api/v1/me/tags/{bookId}`, body an array of at most 10 `TagName`,
+  the reader's whole list on the ouvrage, names that match ignoring case
+  and accents counting as one → `200` an array of `Tag`, the ouvrage's
+  tags, each name once, in no promised order, for an empty list too;
+  `400` `Problem` `/problems/validation` on the field refused, its code
+  not enumerated, for a text that is not a name, for more than 10 names,
+  and for an id that is not one; `404` `Problem` `/problems/not-found`
+  when no copy of the edition sits on a bookshelf the reader belongs to.
+  Keys `400_TAG_NAME_TOO_LONG`, `404_NOT_IN_MY_CATALOGUE`; the `200`
+  case is generated.
+- `GET /api/v1/tag-names` → `200` an array of `TagName`, those the reader
+  can see (S6), each once, in no promised order.
+- `GET /api/v1/books/{id}` → `BookDetails`, the `BookWithReadings`
+  renamed, with `tags`, an array of `Tag`, each name once, in no promised
+  order: the screen sorts them (S3). Its problems are unchanged.
+- `GET /api/v1/books` gains `tag`, a `TagName` matched ignoring case and
+  accents: the ouvrages of the reader's catalogue that carry it, in the
+  catalogue's order and pages, none when no ouvrage carries it. With `q`
+  too, the words search among the ouvrages that carry the tag, and `near`
+  says what it says of any search; without `q`, `near` is false. `400`
+  `Problem` `/problems/validation` on `tag` for a text that is not a
+  name. Key `400_TAG_TOO_LONG`.
 
 ```yaml
 Tag:
-  name: string 1..30
+  name: TagName
   mine: boolean
+TagName: string, pattern ^\S(.{0,28}\S)?$
 ```
 
 The search's operation is unchanged, and so are the lookup and the add:
 the card of an ISBN asks `GET /api/v1/books/{id}` for the tags of the
 ouvrage it shows, as it does for its readings.
-
-Open: what `GET /api/v1/books` answers when asked for a tag and for
-words at once, which the screen never does.
 
 ## Done
 
