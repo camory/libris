@@ -131,18 +131,29 @@ PostgreSQL 18, nothing else. Search is one SQL query that answers in the
 order of the catalogue, not ranked, over:
 - `edition.search_text`, written by the persistence adapter on every insert
   and update of an edition from the names the aggregate holds: title,
-  subtitle, series name, author names, and tag names once it holds tags.
-  The domain never sees it.
-- `edition.search_vector`, a generated column derived from `search_text` and
-  the volume number, indexed with GIN, using one custom text search
+  subtitle, series name and author names. The domain never sees it.
+- `edition.tag_text`, the names any reader put on the edition, each once,
+  empty until one is put. It is the library's column on the bibliography's
+  table: the library's persistence adapter rewrites it from the stored tags
+  inside every write and delete of a reader's tags on the edition (D12),
+  and the bibliography's adapter neither reads nor writes it, so an edition
+  corrected keeps it. The domain never sees it. A table of the library's
+  own would keep each table to one context, but one index serves one
+  table: on 10 000 editions, half of them tagged, a search through an
+  index of each cost 16–57 ms at the median, 100 at most, against 4–16
+  and 24 through the column, and a near match asked row by row 200 and
+  345 (measured 2026-12-07, PRD §5).
+- `edition.search_vector`, a generated column derived from `search_text`,
+  `tag_text` and the volume number, indexed with GIN, using one custom text
+  search
   configuration: `unaccent`, then plain tokens, so that "Astérix",
   "asterix" and a romanised manga title match alike; each word of a query
   is a prefix, every one required. No French stemming: on the house's
   titles it over-matched, *petit* finding *Peter Pan*, and the near
   matches cover what it would catch, a plural where the title has the
   singular.
-- a `pg_trgm` index on `search_text` for the near matches, queried only
-  when the words find nothing.
+- a `pg_trgm` index on `search_text` and `tag_text` together for the near
+  matches, queried only when the words find nothing.
 - the edition's volume number, held in `search_vector` as one exact token,
   `#` then the number (`#2`), never in `search_text`: a word of digits alone
   is asked as a prefix or as that token, so it also finds the tome of that
@@ -152,11 +163,15 @@ order of the catalogue, not ranked, over:
   0.3–2.7 ms through it (measured 2026-11-12, PRD §5).
 - its ISBN, which alone answers a query that reads as a whole ISBN.
 
+A catalogue narrowed to a tag is no search: the tag is matched to its
+name's row (D12), and words asked with it are searched among the editions
+carrying it.
+
 The search's migrations create the `unaccent` and `pg_trgm` extensions; both
 are trusted, so the application user, which owns the database, needs no
 superuser. No Elasticsearch, Meilisearch, ParadeDB or embedded Lucene. If the
-search ever proves insufficient, `search_text` is exactly the document a
-Meilisearch container would index.
+search ever proves insufficient, `search_text` with `tag_text` is exactly
+the document a Meilisearch container would index.
 
 ### D04 — Contract-first API, Contracteer on both sides
 The OpenAPI 3.1 document `openapi.yaml` in the repository
@@ -748,7 +763,7 @@ Contract
   respelling: an edition written with a name that matches its own series
   respells that series, for every edition of it; since no two series
   match so, a respelling never merges two.
-- An author and a tag are values of the edition, not aggregates:
+- An author is a value of the edition, not an aggregate:
   `Contribution(name, role)` on the `Edition`, matched by name as PRD §3
   says. Each name has a row of its own in persistence, with a uuid key and
   never doubled, and the edition's child tables reference it: that row is
@@ -759,6 +774,31 @@ Contract
   Such a value becomes an aggregate the
   day it gains a fact of its own, or the day something outside the edition
   addresses it, as the series did when the API gave it an id.
+- A reader's tags on an edition are an aggregate of the library,
+  `ReaderTags(id, readerId, editionId, names)`, referring to the edition by
+  its id as a `Reading` does, and no part of the edition's aggregate. A tag
+  has no identity: it is a name in the list. `TagName.of(text)` answers
+  `null` for a text that is not a name, 1 to 30 characters with no space
+  first or last, and trims nothing. `TagNames.of(list)` keeps one name per
+  match, the first of the list, the names matched as PRD §3 matches them,
+  and answers `null` for none or for more than ten. A list of more than ten
+  is refused as sent, at the edge, before any name is matched to another;
+  `TagNames` counts what is left, the last defence. A reader with no tag on
+  an edition has no `ReaderTags`: the use case that is given none deletes
+  it.
+- The house has one vocabulary of tag names: no two names match, the first
+  spelling stays, and a name no reader puts on any edition is forgotten. A
+  name stays a value: the API addresses a tag by its text, never by an id,
+  and there is no renaming. Each name has a row of its own in persistence,
+  with a uuid key and never doubled, which the rows of a reader's tags
+  reference: that row is what the catalogue narrowed to a tag and the
+  names a reader can see read. The rule spans every `ReaderTags` and is
+  kept atomically by `ReaderTagsRepository`: `insert` and `update` answer
+  the aggregate as stored, each name under the house's spelling when it
+  has one, and a use case keeps what the repository answers, never the
+  aggregate it built; an `update` or a `delete` that leaves a name with no
+  tag forgets it in the same write. The schema's unique index on the name
+  is the rule's only implementation.
 
 ## Local development (human)
 
