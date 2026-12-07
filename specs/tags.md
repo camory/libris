@@ -158,8 +158,9 @@ Then Libris answers that the tags are refused, naming the field
 Four cases: a blank name, a name over 30 characters, a name with a
 space first or last, an eleventh tag. The screen sends none: its field
 holds 30 characters, puts nothing when blank, trims what it sends, and
-is not offered at ten (S13). An id that is not one is refused
-as everywhere and is not a case here. Proof: contract example
+is not offered at ten (S13). The field named is `tags` in the four
+cases. An id that is not one is refused as everywhere and is not a case
+here. Proof: contract example
 `400_TAG_NAME_TOO_LONG` verified by Contracteer on both sides; backend
 scenario test over HTTP, one per case, the refusal and its field
 asserted, no code.
