@@ -22,4 +22,10 @@ class TagListTest {
     // Given / When / Then
     tagListOf(listOf("manga", " manga")) shouldBe null
   }
+
+  @Test
+  fun `ten names are a list`() {
+    // Given / When / Then
+    tagListOf((1..10).map { "tag $it" }) shouldBe (1..10).map { TagName("tag $it") }
+  }
 }
