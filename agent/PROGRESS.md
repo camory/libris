@@ -178,10 +178,24 @@ Format:
   backlog is empty, *Promoted* in `agent/PROPOSED.md` is empty; the next
   feature needs its spec, written with Tophe.
 
-## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — handoff
-- Done: steps 1 to 12, one commit each, plus `8d2b138e`, a refactor fixing a detekt `MagicNumber` the step-4 commit let in. Start at step 13 (`listOf("manga", " manga")` answers null: `tagListOf` still builds with `TagName(it)`, which throws; `TagName.of` is the green).
-- `tests=57` on main before step 1. Step 1's red: both S8 `IllegalStateException: not a problem: 404 NOT_FOUND {…"error":"Not Found","path":"/api/v1/me/tags/…"}` at `lea.setsTags`. Step 2's red: 63 cases, 7 red, as the brief expects (tags PUT ×4 and tag-names seen `403`, `400_TAG_TOO_LONG` answered `200`, the ouvrage's `200` lacking `tags`).
-- Deviation to declare: the verifier emits no `auto: body type mismatch` for the tags PUT (array body); the case the brief lists does not exist, so 63 is the count to expect, nothing to work around. Worth a gotcha in `every-run.md`.
-- Guard step 9: mutation `{0,28}` → `{0,27}`, red `a text of thirty characters is a name() FAILED … IllegalArgumentException: a tag name is 1 to 30 characters, no space first or last`. Guard step 10: `(.{0,28}` → `(\S{0,28}`, red `a text with a space inside is a name() FAILED`, same exception.
-- Open choice for step 17: `tagListOf` answers null alone, so the controller's code (`too-many-tags` or `not-a-tag-name`) needs the count again; codes are not asserted.
-- Gate at handoff: red on the cited tests alone, not pushed: both S8 of `TagsScenarios` and the 7 `ApiContractTest` cases of step 2; every other class green.
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — done
+- Did: the backend pins `v0.21.0`; `TagName`, `tagListOf`, `SetTags`,
+  `ListTagNames` and `TagController` answer tags as none and no such
+  ouvrage; the catalogue's `tag` answers an empty page. S8 runs and passes.
+- Decided: `tagListOf` answers null alone, so `tagListErrorOf`, beside it
+  in `TagList.kt`, picks the code (`too-many-tags` past ten texts,
+  `not-a-tag-name` otherwise) from the same bound; codes are not asserted.
+  `TagResponse` arrived bare at step 16 and gained `from` with
+  `HouseholdTag` at step 17, where `Kept` needs it.
+- Decided: the handoff run (steps 1 to 12) added `8d2b138e`, a refactor
+  naming the 30-character bound, which detekt's `MagicNumber` refused.
+- Deviations from the brief: the verifier emits no `auto: body type
+  mismatch` for the tags PUT, whose body is an array, so `tests=` goes
+  from 57 to 63; noted in `every-run.md`. Step 15 gave `catalogueAnswers`
+  its fourth `any()` and the controller a `null` tag, since the new
+  parameter broke both at compilation; step 17 reads `tag`.
+- Deviations from the brief: commit `107b946c` holds the tick of
+  `agent/TASKS.md` alone, a failed edit script having left the rest out;
+  the entry and the gotchas follow in the next commit.
+- Left over: T213 to T219 keep, answer and narrow by tags behind the same
+  use cases; `SetTags` and `ListTagNames` answer constants until then.
