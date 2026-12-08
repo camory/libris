@@ -8,6 +8,7 @@ import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.tag.TagName
 import org.springframework.stereotype.Service
 
 private const val PAGE_SIZE = 50
@@ -19,7 +20,8 @@ class BrowseCatalogue(
   private val copies: CopyRepository,
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository) {
-  operator fun invoke(readerId: ReaderId, query: CatalogueQuery?, after: EditionId?): CataloguePage {
+  operator fun invoke(readerId: ReaderId, query: CatalogueQuery?, tag: TagName?, after: EditionId?): CataloguePage {
+    if (tag != null) return CataloguePage(emptyList(), null, near = false)
     val page = query
       ?.let { catalogueEditions.findPage(readerId, it, after, PAGE_SIZE) }
       ?: catalogueEditions.findPage(readerId, after, PAGE_SIZE)

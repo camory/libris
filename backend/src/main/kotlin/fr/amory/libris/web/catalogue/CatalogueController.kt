@@ -50,7 +50,7 @@ class CatalogueController(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
     @RequestParam("after") after: UUID?): BookPageResponse =
-    BookPageResponse.from(browseCatalogue(reader.id, q?.let(CatalogueQuery::of), after?.let { EditionId(it) }))
+    BookPageResponse.from(browseCatalogue(reader.id, q?.let(CatalogueQuery::of), null, after?.let { EditionId(it) }))
 
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
