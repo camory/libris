@@ -28,6 +28,7 @@ import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
 import fr.amory.libris.web.reader.ReaderResponse
 import fr.amory.libris.web.reading.ReadingResponse
+import fr.amory.libris.web.tag.TagResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.OK
 import org.springframework.http.ResponseEntity
@@ -72,7 +73,7 @@ class CatalogueController(
   private fun foundResponseOf(found: Found): ResponseEntity<Any> =
     ResponseEntity
       .status(OK)
-      .body(BookWithReadingsResponse.from(found.held, found.readersReading, found.householdReadings))
+      .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings))
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
@@ -133,7 +134,7 @@ data class BookResponse(
   }
 }
 
-data class BookWithReadingsResponse(
+data class BookDetailsResponse(
   val id: String,
   val isbn13: String?,
   val kind: Kind,
@@ -150,13 +151,14 @@ data class BookWithReadingsResponse(
   val coverUrl: String?,
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>) {
+  val readings: List<HouseholdReadingResponse>,
+  val tags: List<TagResponse>) {
   companion object {
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<HouseholdReading>): BookWithReadingsResponse =
-      BookWithReadingsResponse(
+      householdReadings: List<HouseholdReading>): BookDetailsResponse =
+      BookDetailsResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
         kind = held.edition.kind,
@@ -174,6 +176,7 @@ data class BookWithReadingsResponse(
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
         readings = householdReadings.map { HouseholdReadingResponse.from(it) },
+        tags = emptyList(),
       )
   }
 }
