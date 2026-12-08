@@ -198,7 +198,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S8 An ouvrage outside the reader's catalogue, an edition Libris does not know`() {
     // Given
     val book = libris.unknownBook()
@@ -212,7 +211,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S8 An ouvrage outside the reader's catalogue, copies on bookshelves the reader does not belong to`() {
     // Given
     val sam = libris.reader("sam", "Sam")
