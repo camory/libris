@@ -9,4 +9,10 @@ class TagNameTest {
     // Given / When / Then
     TagName.of("manga") shouldBe TagName("manga")
   }
+
+  @Test
+  fun `a text of thirty-one characters is no name`() {
+    // Given / When / Then
+    TagName.of("a".repeat(31)) shouldBe null
+  }
 }
