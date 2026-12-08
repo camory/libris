@@ -78,6 +78,10 @@ import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.reading.SetReadingResult
 import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
+import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.ListTagNames
+import fr.amory.libris.library.application.tag.SetTags
+import fr.amory.libris.library.application.tag.SetTagsResult
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -89,6 +93,7 @@ import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
@@ -133,7 +138,9 @@ class ApiContractTest @Autowired constructor(
   private val removeCopy: RemoveCopy,
   private val saveEdition: SaveEdition,
   private val setReading: SetReading,
-  private val listReadings: ListReadings) {
+  private val listReadings: ListReadings,
+  private val setTags: SetTags,
+  private val listTagNames: ListTagNames) {
   @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.21.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
@@ -156,6 +163,8 @@ class ApiContractTest @Autowired constructor(
     savingABookAnswers()
     settingAReadingAnswers()
     listingReadingsAnswers()
+    settingTagsAnswers()
+    tagNamesAnswer()
   }
 
   private fun contracteerIsWelcomed() {
@@ -283,6 +292,24 @@ class ApiContractTest @Autowired constructor(
   private fun listingReadingsAnswers() {
     given(listReadings(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value), any() ?: READING))
       .willReturn(listOf(ASTERIX_1_HELD))
+  }
+
+  private fun settingTagsAnswers() {
+    val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
+    given(setTags(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value), any() ?: emptyList()))
+      .willReturn(SetTagsResult.Kept(listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false))))
+    given(
+      setTags(
+        ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value),
+        EditionId(eq(EDITION_NOT_IN_MY_CATALOGUE.value) ?: EDITION_NOT_IN_MY_CATALOGUE.value),
+        any() ?: emptyList(),
+      ),
+    ).willReturn(SetTagsResult.NoSuchEdition)
+  }
+
+  private fun tagNamesAnswer() {
+    given(listTagNames(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
+      .willReturn(listOf(MANGA_TAG, TO_LEND_TAG))
   }
 
   private fun noCopy(answer: EditionLookupResult) =
@@ -465,6 +492,10 @@ private val CONTRACTEERS_READING = Reading(
   Instant.parse("2026-11-29T09:30:00Z"),
   Instant.parse("2026-11-29T09:30:00Z"),
 )
+
+private val MANGA_TAG = TagName("manga")
+
+private val TO_LEND_TAG = TagName("à prêter")
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
