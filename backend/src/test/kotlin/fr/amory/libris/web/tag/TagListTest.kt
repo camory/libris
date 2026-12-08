@@ -1,0 +1,13 @@
+package fr.amory.libris.web.tag
+
+import fr.amory.libris.library.domain.tag.TagName
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+class TagListTest {
+  @Test
+  fun `the names of a list are its tags, in order`() {
+    // Given / When / Then
+    tagListOf(listOf("manga", "à prêter")) shouldBe listOf(TagName("manga"), TagName("à prêter"))
+  }
+}
