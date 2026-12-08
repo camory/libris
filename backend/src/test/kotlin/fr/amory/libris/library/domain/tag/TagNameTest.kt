@@ -1,5 +1,6 @@
 package fr.amory.libris.library.domain.tag
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -32,5 +33,11 @@ class TagNameTest {
   fun `a text ending with a space is no name`() {
     // Given / When / Then
     TagName.of("manga ") shouldBe null
+  }
+
+  @Test
+  fun `a tag name cannot be built from what is no name`() {
+    // Given / When / Then
+    shouldThrow<IllegalArgumentException> { TagName(" manga") }
   }
 }
