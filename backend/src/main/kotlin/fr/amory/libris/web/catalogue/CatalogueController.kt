@@ -77,13 +77,13 @@ class CatalogueController(
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
 
+  private fun notATagName(): ProblemDetail =
+    validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
+
   private fun foundResponseOf(found: Found): ResponseEntity<Any> =
     ResponseEntity
       .status(OK)
       .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings))
-
-  private fun notATagName(): ProblemDetail =
-    validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
