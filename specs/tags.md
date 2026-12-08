@@ -424,5 +424,5 @@ leaves the card.
 - T224 — S13 — frontend
 - T225 — S14 — frontend
 - T226 — S12 — frontend
-- T227 — S10 a tag tapped, the cross — frontend
-- T228 — S10 none carrying it, a `?tag=` that is not a name — frontend
+- T227 — S10 a tag tapped, the cross, a `?tag=` that is not a name — frontend
+- T228 — S10 none carrying it — frontend
