@@ -11,6 +11,8 @@ import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
+import fr.amory.libris.web.tag.TagList.Names
+import fr.amory.libris.web.tag.TagList.Refused
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.OK
 import org.springframework.http.ResponseEntity
@@ -30,10 +32,11 @@ class TagController(
   fun set(
     @AuthenticationPrincipal reader: Reader,
     @PathVariable("bookId") bookId: UUID,
-    @RequestBody texts: List<String>): ResponseEntity<Any> {
-    val names = tagListOf(texts) ?: return validationProblem(listOf(tagListErrorOf(texts))).asResponse()
-    return responseOf(setTags(reader.id, EditionId(bookId), names))
-  }
+    @RequestBody texts: List<String>): ResponseEntity<Any> =
+    when (val tagList = TagList.of(texts)) {
+      is Refused -> validationProblem(listOf(tagList.error)).asResponse()
+      is Names   -> responseOf(setTags(reader.id, EditionId(bookId), tagList.names))
+    }
 
   @GetMapping("/api/v1/tag-names")
   fun names(@AuthenticationPrincipal reader: Reader): List<String> =
