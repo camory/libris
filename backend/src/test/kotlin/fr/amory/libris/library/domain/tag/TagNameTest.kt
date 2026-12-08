@@ -27,4 +27,10 @@ class TagNameTest {
     // Given / When / Then
     TagName.of(" manga") shouldBe null
   }
+
+  @Test
+  fun `a text ending with a space is no name`() {
+    // Given / When / Then
+    TagName.of("manga ") shouldBe null
+  }
 }
