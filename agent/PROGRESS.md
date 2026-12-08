@@ -177,3 +177,10 @@ Format:
   look-up again does not answer reads as S9 is Tophe's to say; the
   backlog is empty, *Promoted* in `agent/PROPOSED.md` is empty; the next
   feature needs its spec, written with Tophe.
+
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — handoff
+- Done: steps 1 to 12, one commit each, plus `8d2b138e`, a refactor fixing a detekt `MagicNumber` the step-4 commit let in. Start at step 13 (`listOf("manga", " manga")` answers null: `tagListOf` still builds with `TagName(it)`, which throws; `TagName.of` is the green).
+- `tests=57` on main before step 1. Step 1's red: both S8 `IllegalStateException: not a problem: 404 NOT_FOUND {…"error":"Not Found","path":"/api/v1/me/tags/…"}` at `lea.setsTags`. Step 2's red: 63 cases, 7 red, as the brief expects (tags PUT ×4 and tag-names seen `403`, `400_TAG_TOO_LONG` answered `200`, the ouvrage's `200` lacking `tags`).
+- Deviation to declare: the verifier emits no `auto: body type mismatch` for the tags PUT (array body); the case the brief lists does not exist, so 63 is the count to expect, nothing to work around. Worth a gotcha in `every-run.md`.
+- Guard step 9: mutation `{0,28}` → `{0,27}`, red `a text of thirty characters is a name() FAILED … IllegalArgumentException: a tag name is 1 to 30 characters, no space first or last`. Guard step 10: `(.{0,28}` → `(\S{0,28}`, red `a text with a space inside is a name() FAILED`, same exception.
+- Open choice for step 17: `tagListOf` answers null alone, so the controller's code (`too-many-tags` or `not-a-tag-name`) needs the count again; codes are not asserted.
