@@ -48,7 +48,12 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
     const body = (await response.json()) as BookResponse & ReadingsResponse;
-    return { outcome: "found", book: bookOf(body), readings: readingsOf(body) };
+    return {
+      outcome: "found",
+      book: bookOf(body),
+      readings: readingsOf(body),
+      tags: [],
+    };
   }
 
   private async bodyAt<Body>(address: string): Promise<Body> {

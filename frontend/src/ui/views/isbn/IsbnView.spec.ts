@@ -179,6 +179,7 @@ class FindsAnsweredByHand implements CatalogueApi {
       outcome: "found",
       book,
       readings: { mine, household: [] },
+      tags: [],
     });
     await flushPromises();
   }

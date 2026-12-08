@@ -5,6 +5,7 @@ import type {
 } from "../application/CatalogueApi";
 import type { Book } from "../domain/Book";
 import { FakeReadingsApi } from "./FakeReadingsApi";
+import { FakeTagsApi } from "./FakeTagsApi";
 
 export type FindGiven =
   { outcome: "found"; book: Book } | { outcome: "problem"; type: string };
@@ -21,15 +22,26 @@ export class FakeCatalogueApi implements CatalogueApi {
       "no find in this scenario",
     ),
     private readonly readings = new FakeReadingsApi(),
+    private readonly tags = new FakeTagsApi(),
   ) {
     this.finds = Array.isArray(found) ? [...found] : [found];
   }
 
-  browse(after: string | null): Promise<BookPage> {
+  browse(after: string | null, tag?: string): Promise<BookPage> {
     this.asked.push(after);
+    if (tag !== undefined)
+      return Promise.resolve({ books: this.carrying(tag), next: null });
     const page = this.pages.length > 1 ? this.pages.shift() : this.pages.at(0);
     if (page === undefined) return Promise.reject(Error("No page left"));
     return page instanceof Error ? Promise.reject(page) : Promise.resolve(page);
+  }
+
+  private carrying(tag: string): Book[] {
+    return this.pages
+      .flatMap((page) => (page instanceof Error ? [] : page.books))
+      .filter((book) =>
+        this.tags.keptOf(book.id).some(({ name }) => name === tag),
+      );
   }
 
   find(id: string): Promise<FindBookAnswer> {
@@ -42,6 +54,7 @@ export class FakeCatalogueApi implements CatalogueApi {
       outcome: "found",
       book: { ...found.book, copies: [...found.book.copies] },
       readings: this.readings.keptOf(id),
+      tags: this.tags.keptOf(id),
     });
   }
 }
