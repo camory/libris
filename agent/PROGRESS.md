@@ -184,3 +184,4 @@ Format:
 - Deviation to declare: the verifier emits no `auto: body type mismatch` for the tags PUT (array body); the case the brief lists does not exist, so 63 is the count to expect, nothing to work around. Worth a gotcha in `every-run.md`.
 - Guard step 9: mutation `{0,28}` → `{0,27}`, red `a text of thirty characters is a name() FAILED … IllegalArgumentException: a tag name is 1 to 30 characters, no space first or last`. Guard step 10: `(.{0,28}` → `(\S{0,28}`, red `a text with a space inside is a name() FAILED`, same exception.
 - Open choice for step 17: `tagListOf` answers null alone, so the controller's code (`too-many-tags` or `not-a-tag-name`) needs the count again; codes are not asserted.
+- Gate at handoff: red on the cited tests alone, not pushed: both S8 of `TagsScenarios` and the 7 `ApiContractTest` cases of step 2; every other class green.
