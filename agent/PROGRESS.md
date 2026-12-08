@@ -178,10 +178,26 @@ Format:
   backlog is empty, *Promoted* in `agent/PROPOSED.md` is empty; the next
   feature needs its spec, written with Tophe.
 
-## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — handoff
-- Done: steps 1 to 17 and step 18's tidy, gate and gotchas; the gate is green (716 tests, 16 skipped), `ApiContractTest` `tests=63` (57 on main; added the tags PUT ×4, tag-names, `400_TAG_TOO_LONG`). Start at step 18's end: tick T212 (`107b946c` ticked it and this commit un-ticks it, the signal forbidding the tick), the diary entry, the PR.
-- Reds: step 1, both S8 `IllegalStateException: not a problem: 404 NOT_FOUND {…"path":"/api/v1/me/tags/…"}` at `lea.setsTags`; step 2, 7 of 63 red as the brief expects; step 13, `IllegalArgumentException` from `TagName(it)` in `tagListOf`; step 15, compilation, then `CataloguePage` diff `held: Unexpected elements from index 0`.
-- Guards: step 9 `{0,28}`→`{0,27}`, step 10 `(.{0,28}`→`(\S{0,28}`, both red `IllegalArgumentException: a tag name is 1 to 30 characters…`; step 14 `<= MOST_TAGS`→`< MOST_TAGS`, red `ten names are a list() … but actual was null`.
-- Deviations: no `auto: body type mismatch` for the array body (gotcha written); step 15 gave `catalogueAnswers` its fourth `any()` and the controller a `null` tag, since compilation required them; `8d2b138e` refactor for detekt's `MagicNumber`; `ApiContractTest`'s NoSuchEdition stub is written all in matchers (raw values beside `any()` threw `InvalidUseOfMatchersException`).
-- Decided: `tagListErrorOf`, in `TagList.kt`, picks `too-many-tags` past ten texts, `not-a-tag-name` otherwise; codes not asserted. `TagResponse` bare at step 16, `from` and `HouseholdTag` at step 17.
-- Self-review of `git diff main...HEAD` done: nothing changed.
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — done
+- Did: the backend pins `v0.21.0`; `TagName`, `tagListOf`, `SetTags`,
+  `ListTagNames` and `TagController` answer tags as none and no such
+  ouvrage; the catalogue's `tag` answers an empty page. S8 runs and passes.
+- Decided: `tagListOf` answers null alone, so `tagListErrorOf`, beside it
+  in `TagList.kt`, picks the code (`too-many-tags` past ten texts,
+  `not-a-tag-name` otherwise) from the same bound; codes are not asserted.
+  `TagResponse` arrived bare at step 16 and gained `from` with
+  `HouseholdTag` at step 17, where `Kept` needs it.
+- Decided: `8d2b138e`, a refactor naming the 30-character bound, which
+  detekt's `MagicNumber` refused after step 4.
+- Deviations from the brief: the verifier emits no `auto: body type
+  mismatch` for the tags PUT, whose body is an array, so `tests=` goes
+  from 57 to 63; noted in `every-run.md`. Step 15 gave `catalogueAnswers`
+  its fourth `any()` and the controller a `null` tag, since the new
+  parameter broke both at compilation; step 17 reads `tag`.
+  `ApiContractTest`'s `NoSuchEdition` stub is all matchers, since raw
+  values beside `any()` threw `InvalidUseOfMatchersException`.
+- Deviations from the brief: the run handed off twice, after step 12 and
+  before the pull request; `107b946c` ticked T212 and the handoff commit
+  un-ticked it, the tick returning with this entry.
+- Left over: T213 to T219 keep, answer and narrow by tags behind the same
+  use cases; `SetTags` and `ListTagNames` answer constants until then.

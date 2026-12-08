@@ -81,8 +81,8 @@ true; the diary keeps the date it was found.
   wrong types, not Spring's plain 400. A body that is a bare array gets no
   such case: `PUT /api/v1/me/tags/{bookId}` of `v0.21.0` runs four cases,
   none of them `auto: body type mismatch` (T212). A `format: uuid` path
-  parameter gets such a case too, `auto: path 'id' type mismatch`, whose value is
-  `<<not-a-uuid>>` since Contracteer 4.1.0 (4.0.0 sent
+  parameter gets such a case too, `auto: path 'id' type mismatch`, whose
+  value is `<<not-a-uuid>>` since Contracteer 4.1.0 (4.0.0 sent
   `<<not a string/uuid>>`, whose encoded slash Tomcat rejected with its own
   `text/html` 400 before Spring), answered `400`, `404` or `422` with the
   declared problem body. No hand-written `400` scenario removes a generated
@@ -141,8 +141,8 @@ true; the diary keeps the date it was found.
   read it there after the gate, never count by hand.
 - No schema of the contract says `additionalProperties: false` since
   `v0.11.0`; the backend pins `v0.21.0` since T212, the frontend
-  `v0.20.0` since T198, so no verifier refuses an extra field in any answer. The
-  keyword cannot sit on a branch of an `allOf` anyway: the standard applies
+  `v0.20.0` since T198, so no verifier refuses an extra field in any
+  answer. The keyword cannot sit on a branch of an `allOf` anyway: the standard applies
   each branch on its own, so the base refuses the fields the other branch
   adds. A property declared again in a second branch tightens the base's,
   `isbn13` never null on `IsbnLookup`.
