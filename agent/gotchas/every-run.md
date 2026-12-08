@@ -80,8 +80,8 @@ true; the diary keeps the date it was found.
   declared problem body: the backend answers a `Problem` to a body of the
   wrong types, not Spring's plain 400. A body that is a bare array gets no
   such case: `PUT /api/v1/me/tags/{bookId}` of `v0.21.0` runs four cases,
-  none of them `auto: body type mismatch` (T212). A `format: uuid` path parameter gets
-  such a case too, `auto: path 'id' type mismatch`, whose value is
+  none of them `auto: body type mismatch` (T212). A `format: uuid` path
+  parameter gets such a case too, `auto: path 'id' type mismatch`, whose value is
   `<<not-a-uuid>>` since Contracteer 4.1.0 (4.0.0 sent
   `<<not a string/uuid>>`, whose encoded slash Tomcat rejected with its own
   `text/html` 400 before Spring), answered `400`, `404` or `422` with the

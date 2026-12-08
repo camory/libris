@@ -34,7 +34,7 @@ failure, the card of an ISBN, then the catalogue narrowed to a tag. No
 other task touches the contract (D04). A tag is a reader's on an edition,
 never on a copy, referring to the edition by its id (PRD §3, D12).
 
-- [x] T212 Backend: tags on `v0.21.0`, the thinnest answer.
+- [ ] T212 Backend: tags on `v0.21.0`, the thinnest answer.
       `ApiContractTest` pins `v0.21.0` (D04). The ouvrage answers no tag,
       the set no such ouvrage whatever the edition, the names none, a
       `tag` on the catalogue an empty page; a text that is not a name,
