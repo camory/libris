@@ -1254,3 +1254,22 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   live on `Element.prototype`), as `SourceEditionCard.spec.ts` does. The
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
+- The tags' port is `TagsApi` (`application/TagsApi.ts`, `tagsApiKey`):
+  `set(bookId, names)`, the reader's whole list, answering `{ outcome:
+  "set", tags }` or a problem, and `names()`. A `Tag` is `{ name, mine }`
+  (`domain/Tag.ts`). It is no port of `LibrisPorts` yet, and no client
+  exists: `TagsScenarios`' `open()` provides it itself, `app.provide(
+  tagsApiKey, world.tags)`, after `createLibrisApp`. The found answer of
+  `CatalogueApi.find` carries `tags`, which `FetchCatalogueApi` answers
+  `[]`, and `browse(after, tag?)` takes the tag the catalogue is narrowed
+  to, which the client does not send.
+  `FakeTagsApi` keeps what is set: `readerHasPut(names, book)` and
+  `householdHasPut(names, book)` are its Givens, `keptOf(bookId)`, read
+  by `FakeCatalogueApi`, answers the household's names then the reader's
+  other ones, unsorted, `mine` on the reader's, `asked` holds each
+  `{ bookId, names }`, from `doesNotAnswer()` on `set` rejects,
+  `seesTheNames(...names)` gives what `names()` answers, `[]` by default,
+  and from `doesNotAnswerTheNames()` on it rejects. `FakeCatalogueApi`
+  takes the tags fake fourth, a `FakeTagsApi()` by default, and its
+  `browse` with a tag answers, in one page, the books of its pages that
+  carry that exact name.

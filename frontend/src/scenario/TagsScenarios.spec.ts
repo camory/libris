@@ -1,0 +1,625 @@
+import {
+  fireEvent,
+  queries,
+  waitFor,
+  within,
+  type BoundFunctions,
+} from "@testing-library/dom";
+import { flushPromises } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { App } from "vue";
+import type { BookshelfApi } from "../application/BookshelfApi";
+import type { IsbnAnswer } from "../application/IsbnApi";
+import { tagsApiKey } from "../application/TagsApi";
+import { createLibrisApp } from "../createLibrisApp";
+import type { Book } from "../domain/Book";
+import {
+  asterixLeGaulois,
+  bibliothequeDeLea,
+  lePetitPrince,
+  romanceDawn,
+} from "../fixture/Books";
+import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
+import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
+import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
+import { FakeBeepSetting } from "../fixture/FakeBeepSetting";
+import { FakeBeeper } from "../fixture/FakeBeeper";
+import { FakeBookshelfApi } from "../fixture/FakeBookshelfApi";
+import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
+import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
+import { FakeCopiesApi } from "../fixture/FakeCopiesApi";
+import { FakeEditionsApi } from "../fixture/FakeEditionsApi";
+import { FakeIsbnApi } from "../fixture/FakeIsbnApi";
+import { FakeMeApi } from "../fixture/FakeMeApi";
+import { FakeReadersApi } from "../fixture/FakeReadersApi";
+import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
+import { FakeSearchApi } from "../fixture/FakeSearchApi";
+import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
+import { FakeTagsApi } from "../fixture/FakeTagsApi";
+import { lea } from "../fixture/Readers";
+import { onePiece1 } from "../fixture/SourceEditions";
+
+type Screen = BoundFunctions<typeof queries>;
+
+const houseNames = [
+  "sport",
+  "politique",
+  "manga",
+  "Pôle Nord",
+  "policier",
+  "à prêter",
+  "Épopée",
+  "pop",
+  "Apocalypse",
+];
+
+const tenNames = [
+  "aventure",
+  "bd",
+  "classique",
+  "drôle",
+  "enfance",
+  "franco-belge",
+  "gaulois",
+  "histoire",
+  "humour",
+  "romains",
+];
+
+const ouvrages = [asterixLeGaulois, lePetitPrince, romanceDawn];
+
+describe("Tags", () => {
+  const host = document.createElement("div");
+  let app: App;
+
+  afterEach(() => {
+    app.unmount();
+    window.history.replaceState(null, "", "/");
+    vi.unstubAllGlobals();
+  });
+
+  it.skip("S1 A reader puts a tag on an ouvrage, a name typed", async () => {
+    // Given
+    const tags = new FakeTagsApi();
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+
+    // When
+    await fireEvent.click(plus(screen));
+    await fireEvent.input(field(screen), { target: { value: " à prêter " } });
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter le tag" }),
+    );
+
+    // Then
+    await waitFor(() => expect(shownTags(screen)).toEqual(["à prêter"]));
+    expect(removableTags(screen)).toEqual(["à prêter"]);
+    expect(tags.asked).toEqual([
+      { bookId: asterixLeGaulois.id, names: ["à prêter"] },
+    ]);
+    expect(
+      screen.queryByRole("textbox", { name: "Ajouter un tag" }),
+    ).toBeNull();
+    plus(screen);
+    app.unmount();
+    const page = await theOuvrageOpen(asterixLeGaulois, tags);
+    await waitFor(() => expect(removableTags(page)).toEqual(["à prêter"]));
+  });
+
+  it.skip("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
+    // Given
+    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await fireEvent.click(plus(screen));
+    await fireEvent.input(field(screen), { target: { value: "prê" } });
+    await waitFor(() => expect(suggestions(screen)).toEqual(["à prêter"]));
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: "à prêter" }));
+
+    // Then
+    await waitFor(() => expect(removableTags(screen)).toEqual(["à prêter"]));
+    expect(tags.asked).toEqual([
+      { bookId: asterixLeGaulois.id, names: ["à prêter"] },
+    ]);
+    expect(
+      screen.queryByRole("textbox", { name: "Ajouter un tag" }),
+    ).toBeNull();
+    plus(screen);
+  });
+
+  it.skip("S2 A reader removes their tag", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(
+      ["manga", "à prêter"],
+      asterixLeGaulois,
+    );
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await waitFor(() =>
+      expect(removableTags(screen)).toEqual(["à prêter", "manga"]),
+    );
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag à prêter" }),
+    );
+
+    // Then
+    await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
+    expect(removableTags(screen)).toEqual(["manga"]);
+    expect(tags.asked).toEqual([
+      { bookId: asterixLeGaulois.id, names: ["manga"] },
+    ]);
+    app.unmount();
+    const page = await theOuvrageOpen(asterixLeGaulois, tags);
+    await waitFor(() => expect(shownTags(page)).toEqual(["manga"]));
+  });
+
+  it.skip("S3 The household's tags", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga"], asterixLeGaulois)
+      .householdHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
+
+    // When
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+
+    // Then
+    await waitFor(() =>
+      expect(shownTags(screen)).toEqual(["À prêter", "manga", "pirates"]),
+    );
+    expect(removableTags(screen)).toEqual(["manga"]);
+  });
+
+  it.skip("S3 The household's tags, with none", async () => {
+    // Given
+    const tags = new FakeTagsApi();
+
+    // When
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+
+    // Then
+    plus(screen);
+    expect(shownTags(screen)).toEqual([]);
+    expect(removableTags(screen)).toEqual([]);
+  });
+
+  it.skip("S6 The names suggested", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .seesTheNames(...houseNames)
+      .readerHasPut(["policier"], asterixLeGaulois);
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await fireEvent.click(plus(screen));
+
+    // When
+    await fireEvent.input(field(screen), { target: { value: "POL" } });
+
+    // Then
+    await waitFor(() =>
+      expect(suggestions(screen)).toEqual(["Pôle Nord", "politique"]),
+    );
+  });
+
+  it.skip("S6 The names suggested, more than five", async () => {
+    // Given
+    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await fireEvent.click(plus(screen));
+
+    // When
+    await fireEvent.input(field(screen), { target: { value: "po" } });
+
+    // Then
+    await waitFor(() =>
+      expect(suggestions(screen)).toEqual([
+        "Apocalypse",
+        "Épopée",
+        "Pôle Nord",
+        "policier",
+        "politique",
+      ]),
+    );
+  });
+
+  it.skip("S6 The names suggested, the names failing", async () => {
+    // Given
+    const tags = new FakeTagsApi().doesNotAnswerTheNames();
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await fireEvent.click(plus(screen));
+
+    // When
+    await fireEvent.input(field(screen), { target: { value: "po" } });
+    await flushPromises();
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+    expect(screen.queryByText(/^Erreur/)).toBeNull();
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter le tag" }),
+    );
+    await waitFor(() => expect(removableTags(screen)).toEqual(["po"]));
+  });
+
+  it.skip("S13 Ten tags on an ouvrage", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(tenNames, asterixLeGaulois)
+      .householdHasPut(["manga", "pirates"], asterixLeGaulois);
+
+    // When
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+
+    // Then
+    await waitFor(() => expect(removableTags(screen)).toEqual(tenNames));
+    expect(screen.queryByRole("button", { name: "Ajouter un tag" })).toBeNull();
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag romains" }),
+    );
+    await waitFor(() => expect(shownTags(screen)).toHaveLength(11));
+    plus(screen);
+  });
+
+  it.skip("S14 Libris unavailable, a put", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
+    tags.doesNotAnswer();
+
+    // When
+    await fireEvent.click(plus(screen));
+    await fireEvent.input(field(screen), { target: { value: "à prêter" } });
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter le tag" }),
+    );
+
+    // Then
+    await screen.findByText(
+      "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    );
+    expect(shownTags(screen)).toEqual(["manga"]);
+    expect(field(screen).value).toBe("à prêter");
+  });
+
+  it.skip("S14 Libris unavailable, a removal", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
+    tags.doesNotAnswer();
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag manga" }),
+    );
+
+    // Then
+    await screen.findByText(
+      "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    );
+    expect(shownTags(screen)).toEqual(["manga"]);
+    expect(removableTags(screen)).toEqual(["manga"]);
+  });
+
+  it.skip("S12 Tags from the card of an ISBN, an ouvrage already there", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga"], romanceDawn)
+      .householdHasPut(["pirates"], romanceDawn);
+    const screen = open("/isbn", {
+      catalogue: [romanceDawn],
+      tags,
+      lookup: {
+        outcome: "found",
+        id: romanceDawn.id,
+        edition: onePiece1,
+        copies: romanceDawn.copies,
+        covers: [],
+      },
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    await screen.findByText("Romance dawn");
+    await waitFor(() =>
+      expect(shownTags(screen)).toEqual(["manga", "pirates"]),
+    );
+    expect(removableTags(screen)).toEqual(["manga"]);
+    plus(screen);
+  });
+
+  it.skip("S12 Tags from the card of an ISBN, a tag put after an add", async () => {
+    // Given
+    const tags = new FakeTagsApi();
+    const [copy] = romanceDawn.copies;
+    const screen = open("/isbn", {
+      catalogue: [romanceDawn],
+      tags,
+      lookup: [
+        {
+          outcome: "found",
+          id: null,
+          edition: onePiece1,
+          copies: [],
+          covers: [],
+        },
+        {
+          outcome: "found",
+          id: romanceDawn.id,
+          edition: onePiece1,
+          copies: [copy],
+          covers: [],
+        },
+      ],
+      add: new FakeBookshelfApi({ outcome: "added", copy }),
+    });
+    await ask(screen, "9782723488525");
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    );
+    await screen.findByText("Dans Bibliothèque de Léa");
+
+    // When
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Ajouter un tag" }),
+    );
+    await fireEvent.input(field(screen), { target: { value: "à prêter" } });
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter le tag" }),
+    );
+
+    // Then
+    await waitFor(() => expect(removableTags(screen)).toEqual(["à prêter"]));
+    expect(tags.asked).toEqual([
+      { bookId: romanceDawn.id, names: ["à prêter"] },
+    ]);
+    app.unmount();
+    const page = await theOuvrageOpen(romanceDawn, tags);
+    await waitFor(() => expect(removableTags(page)).toEqual(["à prêter"]));
+  });
+
+  it("S12 Tags from the card of an ISBN, the card with no copy", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga"], romanceDawn)
+      .householdHasPut(["pirates"], romanceDawn);
+    const screen = open("/isbn", {
+      catalogue: [],
+      tags,
+      lookup: {
+        outcome: "found",
+        id: romanceDawn.id,
+        edition: onePiece1,
+        copies: [],
+        covers: [],
+      },
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    await screen.findByText("Romance dawn");
+    await screen.findByText("Dans aucune de vos bibliothèques");
+    expect(screen.queryByText("Tags")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ajouter un tag" })).toBeNull();
+    expect(shownTags(screen)).toEqual([]);
+  });
+
+  it.skip("S10 The catalogue narrowed to a tag, a tag tapped", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga", "à prêter"], romanceDawn)
+      .householdHasPut(["à prêter"], asterixLeGaulois);
+    const screen = open(`/catalogue/ouvrages/${romanceDawn.id}`, {
+      catalogue: ouvrages,
+      tags,
+    });
+    await waitFor(() =>
+      expect(shownTags(screen)).toEqual(["à prêter", "manga"]),
+    );
+
+    // When
+    await fireEvent.click(screen.getByRole("link", { name: "à prêter" }));
+
+    // Then
+    await screen.findByText("Tag\u00a0: à prêter");
+    await waitFor(() =>
+      expect(shownOuvrages(screen)).toEqual([
+        "Astérix le Gaulois",
+        "Romance dawn",
+      ]),
+    );
+    expect(window.location.pathname).toBe("/catalogue");
+    expect(new URLSearchParams(window.location.search).get("tag")).toBe(
+      "à prêter",
+    );
+    screen.getByText("Parcourir le catalogue");
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(
+      screen.queryByRole("navigation", { name: "Vue du catalogue" }),
+    ).toBeNull();
+  });
+
+  it.skip("S10 The catalogue narrowed to a tag, the cross", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], romanceDawn);
+    const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
+    await screen.findByText("Tag\u00a0: manga");
+    await waitFor(() =>
+      expect(shownOuvrages(screen)).toEqual(["Romance dawn"]),
+    );
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Tous les ouvrages" }),
+    );
+
+    // Then
+    await waitFor(() =>
+      expect(shownOuvrages(screen)).toEqual(ouvrages.map(({ title }) => title)),
+    );
+    expect(screen.queryByText("Tag\u00a0: manga")).toBeNull();
+    expect(window.location.pathname).toBe("/catalogue");
+    expect(window.location.search).toBe("");
+    screen.getByRole("searchbox");
+  });
+
+  it.skip("S10 The catalogue narrowed to a tag, none carrying it", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["pirates"], romanceDawn);
+
+    // When
+    const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
+
+    // Then
+    await screen.findByText("Aucun ouvrage ne correspond à « manga ».");
+    screen.getByText("Tag\u00a0: manga");
+    expect(shownOuvrages(screen)).toEqual([]);
+  });
+
+  it.each([
+    { reads: "empty", tag: "%20" },
+    { reads: "over 30 characters", tag: "a".repeat(31) },
+  ])(
+    "S10 The catalogue narrowed to a tag, a `?tag=` that is not a name, $reads",
+    async ({ tag }) => {
+      // Given
+      const tags = new FakeTagsApi().readerHasPut(["manga"], romanceDawn);
+
+      // When
+      const screen = open(`/catalogue?tag=${tag}`, {
+        catalogue: ouvrages,
+        tags,
+      });
+
+      // Then
+      await waitFor(() =>
+        expect(shownOuvrages(screen)).toEqual(
+          ouvrages.map(({ title }) => title),
+        ),
+      );
+      expect(screen.queryByText(/^Tag\u00a0: /)).toBeNull();
+      screen.getByRole("searchbox");
+    },
+  );
+
+  async function theOuvrageOpen(book: Book, tags: FakeTagsApi) {
+    const screen = open(`/catalogue/ouvrages/${book.id}`, {
+      catalogue: [book],
+      tags,
+    });
+    await screen.findByRole("heading", { level: 1, name: book.title });
+    await screen.findByText("Tags");
+    return screen;
+  }
+
+  function open(
+    path: string,
+    world: {
+      catalogue: Book[];
+      tags: FakeTagsApi;
+      lookup?: IsbnAnswer | IsbnAnswer[];
+      add?: BookshelfApi;
+    },
+  ) {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    window.history.replaceState(null, "", path);
+    const readings = new FakeReadingsApi();
+    app = createLibrisApp(
+      {
+        meApi: new FakeMeApi(lea),
+        isbnApi: new FakeIsbnApi(
+          world.lookup ?? { outcome: "problem", type: "/problems/not-found" },
+        ),
+        bookshelfApi:
+          world.add ??
+          new FakeBookshelfApi(new Error("no add in this scenario")),
+        barcodeScanner: new FakeBarcodeScanner(false),
+        appUpdate: new FakeAppUpdate(),
+        catalogueApi: new FakeCatalogueApi(
+          [{ books: world.catalogue, next: null }],
+          world.catalogue.map((book) => ({ outcome: "found", book })),
+          readings,
+          world.tags,
+        ),
+        bookshelvesApi: new FakeBookshelvesApi({
+          memberships: [{ bookshelf: bibliothequeDeLea, role: "OWNER" }],
+        }),
+        readersApi: new FakeReadersApi([]),
+        seriesApi: new FakeSeriesApi([]),
+        copiesApi: new FakeCopiesApi(new Error("no removal in this scenario")),
+        beeper: new FakeBeeper(),
+        beepSetting: new FakeBeepSetting(),
+        authorsApi: new FakeAuthorsApi([]),
+        editionsApi: new FakeEditionsApi(new Error("no save in this scenario")),
+        searchApi: new FakeSearchApi(),
+        readingsApi: readings,
+      },
+      "sha-abc1234",
+    );
+    app.provide(tagsApiKey, world.tags);
+    app.mount(host);
+    return within(host);
+  }
+
+  async function ask(screen: Screen, isbn: string) {
+    await fireEvent.input(screen.getByRole("textbox", { name: "ISBN" }), {
+      target: { value: isbn },
+    });
+    await fireEvent.click(screen.getByRole("button", { name: "Chercher" }));
+  }
+
+  function plus(screen: Screen) {
+    return screen.getByRole("button", { name: "Ajouter un tag" });
+  }
+
+  function field(screen: Screen) {
+    return screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Ajouter un tag",
+    });
+  }
+
+  function suggestions(screen: Screen) {
+    return screen
+      .queryAllByRole("button")
+      .map((button) => button.textContent.trim())
+      .filter((name) => houseNames.includes(name));
+  }
+
+  function shownOuvrages(screen: Screen) {
+    return screen
+      .queryAllByRole("listitem")
+      .map(
+        (row) =>
+          ouvrages.find(({ title }) => within(row).queryByText(title) !== null)
+            ?.title,
+      )
+      .filter((title) => title !== undefined);
+  }
+
+  function shownTags(screen: Screen) {
+    const list = screen.queryByRole("list", { name: "Tags" });
+    if (list === null) return [];
+    return within(list)
+      .getAllByRole("link")
+      .map((tag) => tag.textContent.trim());
+  }
+
+  function removableTags(screen: Screen) {
+    return screen
+      .queryAllByRole("button", { name: /^Retirer le tag / })
+      .map((cross) =>
+        cross.getAttribute("aria-label")?.replace("Retirer le tag ", ""),
+      );
+  }
+});

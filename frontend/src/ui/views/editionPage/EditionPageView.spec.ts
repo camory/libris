@@ -357,6 +357,7 @@ describe("EditionPageView", () => {
         outcome: "found",
         book: romanceDawnTwiceOnLea,
         readings: { mine: null, household: [] },
+        tags: [],
       }),
       romanceDawn.id,
       { copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
@@ -480,6 +481,7 @@ describe("EditionPageView", () => {
       outcome: "found",
       book: romanceDawnOnceOnLea,
       readings: { mine: null, household: [] },
+      tags: [],
     });
     const router = await routerOn(romanceDawnPage);
     const screen = await askingToRemove(router, libris);
@@ -849,6 +851,7 @@ describe("EditionPageView", () => {
       outcome: "found",
       book: asterixLeGaulois,
       readings: { mine: { state: "FINISHED", rating: null }, household: [] },
+      tags: [],
     });
 
     // When
