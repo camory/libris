@@ -36,6 +36,12 @@ class TagNameTest {
   }
 
   @Test
+  fun `a text starting with a no-break space is no name`() {
+    // Given / When / Then
+    TagName.of("\u00A0manga") shouldBe null
+  }
+
+  @Test
   fun `a tag name cannot be built from what is no name`() {
     // Given / When / Then
     shouldThrow<IllegalArgumentException> { TagName(" manga") }
