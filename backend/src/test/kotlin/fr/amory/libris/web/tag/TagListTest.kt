@@ -10,4 +10,10 @@ class TagListTest {
     // Given / When / Then
     tagListOf(listOf("manga", "à prêter")) shouldBe listOf(TagName("manga"), TagName("à prêter"))
   }
+
+  @Test
+  fun `eleven names are no list`() {
+    // Given / When / Then
+    tagListOf((1..11).map { "tag $it" }) shouldBe null
+  }
 }
