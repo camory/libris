@@ -7,4 +7,5 @@ private const val MOST_TAGS = 10
 fun tagListOf(texts: List<String>): List<TagName>? =
   texts
     .takeIf { it.size <= MOST_TAGS }
-    ?.map { TagName(it) }
+    ?.mapNotNull { TagName.of(it) }
+    ?.takeIf { it.size == texts.size }

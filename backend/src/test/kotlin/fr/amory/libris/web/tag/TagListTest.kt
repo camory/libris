@@ -16,4 +16,10 @@ class TagListTest {
     // Given / When / Then
     tagListOf((1..11).map { "tag $it" }) shouldBe null
   }
+
+  @Test
+  fun `a text that is no name makes no list`() {
+    // Given / When / Then
+    tagListOf(listOf("manga", " manga")) shouldBe null
+  }
 }
