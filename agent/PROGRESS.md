@@ -201,3 +201,19 @@ Format:
   un-ticked it, the tick returning with this entry.
 - Left over: T213 to T219 keep, answer and narrow by tags behind the same
   use cases; `SetTags` and `ListTagNames` answer constants until then.
+
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — reworked
+- Did: `notATagName` sits below `books`, its one user; `TagList.of`, in
+  `TagList.kt`, answers `Names` or `Refused(error)` in one decision, in
+  place of `tagListOf` and `tagListErrorOf`; `TagName`'s pattern carries
+  `(?U)`, so a no-break space first or last is refused.
+- Decided: the reviewer's verdict of 2026-12-08 settled the stepdown place
+  of `notATagName` (blocking) and asked for the sealed result and `(?U)`
+  (suggestions, applied); Tophe left no review.
+- Deviations from the brief: the sealed type is `TagList` with the decision
+  on its companion, `TagList.of`, not a top-level `tagListOf`, since detekt's
+  `Filename` refuses a file of one class named otherwise. Java's engine
+  still reads two characters differently from ECMAScript under `(?U)`:
+  U+FEFF at either end is a name here and not in the contract, U+0085 is
+  refused here and accepted there; noted in the PR, left as is.
+- Left over: nothing.
