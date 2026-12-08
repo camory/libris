@@ -15,4 +15,10 @@ class TagNameTest {
     // Given / When / Then
     TagName.of("a".repeat(31)) shouldBe null
   }
+
+  @Test
+  fun `the empty text is no name`() {
+    // Given / When / Then
+    TagName.of("") shouldBe null
+  }
 }

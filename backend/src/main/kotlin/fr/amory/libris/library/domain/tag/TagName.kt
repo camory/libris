@@ -6,6 +6,6 @@ value class TagName(val value: String) {
     private const val LONGEST = 30
 
     fun of(text: String): TagName? =
-      text.takeIf { it.length <= LONGEST }?.let { TagName(it) }
+      text.takeIf { it.length in 1..LONGEST }?.let { TagName(it) }
   }
 }
