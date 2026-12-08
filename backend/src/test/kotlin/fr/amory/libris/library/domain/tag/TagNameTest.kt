@@ -40,4 +40,10 @@ class TagNameTest {
     // Given / When / Then
     shouldThrow<IllegalArgumentException> { TagName(" manga") }
   }
+
+  @Test
+  fun `a text of thirty characters is a name`() {
+    // Given / When / Then
+    TagName.of("a".repeat(30)) shouldBe TagName("a".repeat(30))
+  }
 }
