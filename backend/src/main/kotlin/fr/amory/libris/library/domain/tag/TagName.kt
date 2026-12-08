@@ -3,9 +3,9 @@ package fr.amory.libris.library.domain.tag
 @JvmInline
 value class TagName(val value: String) {
   companion object {
-    private const val LONGEST = 30
+    private val PATTERN = Regex("\\S.{0,29}")
 
     fun of(text: String): TagName? =
-      text.takeIf { it.length in 1..LONGEST }?.let { TagName(it) }
+      text.takeIf { PATTERN.matches(it) }?.let { TagName(it) }
   }
 }
