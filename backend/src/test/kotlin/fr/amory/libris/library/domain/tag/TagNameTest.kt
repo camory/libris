@@ -1,0 +1,12 @@
+package fr.amory.libris.library.domain.tag
+
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+class TagNameTest {
+  @Test
+  fun `a text of a few characters is a name`() {
+    // Given / When / Then
+    TagName.of("manga") shouldBe TagName("manga")
+  }
+}
