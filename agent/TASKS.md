@@ -60,7 +60,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       that reader's catalogue (PRD §3). Realises S3, S2 the name another
       reader put; un-skips those backend tests.
 
-- [ ] T215 Backend: the names a reader can see.
+- [x] T215 Backend: the names a reader can see.
       Libris answers the tag names the reader can see, each once, in no
       promised order: theirs, wherever they put them, and those on the
       ouvrages of their catalogue; a name only on an ouvrage outside it,

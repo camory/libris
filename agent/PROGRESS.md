@@ -283,3 +283,24 @@ Format:
   review.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-09 — T215 The names a reader can see — done
+- Did: the query port `VisibleTagNames`, in `library.domain.tag`, answers
+  the names a reader can see; `JdbcVisibleTagNames` builds them from one
+  statement, the reader's own and those on the editions of their
+  catalogue, each once; `ListTagNames` calls it alone. S6 passes.
+- Decided, with Tophe after the review: the first version read the
+  reader's bookshelves, their copies, then every reader's tags on those
+  editions through two new finders of `ReaderTagsRepository`, and kept
+  only the names. Measured on 10 000 editions all tagged by two readers,
+  that read took 479 ms against 40 ms for one statement, so the read
+  became a query port and the two finders, their fake's and their slice
+  cases were removed; `JdbcReaderTagsRepository` is as T214 left it.
+- Decided: the visibility cases sit in `JdbcVisibleTagNamesTest`, since
+  the statement holds the rule; `ListTagNamesTest` keeps one case, the
+  reader passed on and the names answered.
+- Deviations from the brief: the brief's two finders and its steps on
+  them are not in the tree.
+- Left over: T216 matches names ignoring case and accents, which the
+  statement's `DISTINCT` leaves to the stored name rows; T223 reads the
+  names for the field's suggestions.

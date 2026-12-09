@@ -574,6 +574,14 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   one of the reader's, whatever copies the other readers hold:
   `FindCatalogueEdition` and both branches of `SetTags` answer it, the set
   reading it back after its write (T214).
+- The names a reader can see come from the query port `VisibleTagNames`,
+  in `library.domain.tag`: `JdbcVisibleTagNames.findByReader` answers them
+  from one statement, the reader's own wherever they put them and every
+  reader's on an edition with a copy on a bookshelf the reader is a member
+  of, each once. `ListTagNames` calls it alone, and its fake,
+  `VisibleTagNamesAnswering`, records the readers `asked`. No finder of
+  `ReaderTagsRepository` answers a reader's tags or a list of editions'
+  (T215).
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside
