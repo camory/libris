@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository
 
 private const val FIND_VISIBLE_TAG_NAMES_BY_READER =
   """
-    SELECT tag_name.name
+    SELECT DISTINCT tag_name.name
     FROM reader_tags
     JOIN tag ON tag.reader_tags_id = reader_tags.id
     JOIN tag_name ON tag_name.id = tag.tag_name_id

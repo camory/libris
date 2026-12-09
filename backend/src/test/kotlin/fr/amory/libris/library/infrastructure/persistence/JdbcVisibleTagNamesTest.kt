@@ -59,6 +59,23 @@ class JdbcVisibleTagNamesTest @Autowired constructor(
     names shouldBe listOf(A_PRETER)
   }
 
+  @Test
+  fun `a name put by several readers and on several editions is found once`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val tom = readerOf("tom", "Tom")
+    val romanceDawn = heldBy(lea, edition("Romance Dawn"))
+    tagged(lea, romanceDawn, MANGA)
+    tagged(tom, romanceDawn, MANGA)
+    tagged(lea, edition("Le Fils d'Astérix"), MANGA)
+
+    // When
+    val names = visibleTagNames.findByReader(lea.id)
+
+    // Then
+    names shouldBe listOf(MANGA)
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -97,5 +114,7 @@ private val PIRATES = TagName("pirates")
 private val GAULOIS = TagName("gaulois")
 
 private val A_PRETER = TagName("à prêter")
+
+private val MANGA = TagName("manga")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00Z")
