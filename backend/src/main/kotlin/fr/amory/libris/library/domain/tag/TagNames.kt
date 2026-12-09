@@ -6,9 +6,11 @@ value class TagNames private constructor(private val all: List<TagName>) : Itera
     all.iterator()
 
   companion object {
+    private const val MOST_NAMES = 10
+
     fun of(names: List<TagName>): TagNames? =
       names
-        .takeIf { it.isNotEmpty() }
+        .takeIf { it.size in 1..MOST_NAMES }
         ?.let { TagNames(it) }
   }
 }

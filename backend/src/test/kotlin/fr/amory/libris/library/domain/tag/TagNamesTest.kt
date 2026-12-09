@@ -20,6 +20,12 @@ class TagNamesTest {
     // Given / When / Then
     TagNames.of(emptyList()) shouldBe null
   }
+
+  @Test
+  fun `eleven names are no list`() {
+    // Given / When / Then
+    TagNames.of((1..11).map { TagName("tag $it") }) shouldBe null
+  }
 }
 
 private val MANGA = TagName("manga")
