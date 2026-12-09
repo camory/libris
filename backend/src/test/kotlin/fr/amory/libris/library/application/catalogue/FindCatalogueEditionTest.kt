@@ -255,6 +255,22 @@ class FindCatalogueEditionTest {
     result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
   }
 
+  @Test
+  fun `another reader's tag shows when no copy sits on a bookshelf they belong to`() {
+    // Given
+    val tom = ReaderId.new()
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
