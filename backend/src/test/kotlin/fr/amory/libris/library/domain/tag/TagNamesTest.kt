@@ -1,6 +1,7 @@
 package fr.amory.libris.library.domain.tag
 
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -25,6 +26,15 @@ class TagNamesTest {
   fun `eleven names are no list`() {
     // Given / When / Then
     TagNames.of((1..11).map { TagName("tag $it") }) shouldBe null
+  }
+
+  @Test
+  fun `ten names are a list`() {
+    // When
+    val names = TagNames.of((1..10).map { TagName("tag $it") })
+
+    // Then
+    names.shouldNotBeNull().toList() shouldHaveSize 10
   }
 
   @Test
