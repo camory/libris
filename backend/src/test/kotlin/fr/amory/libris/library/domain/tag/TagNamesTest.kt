@@ -35,6 +35,12 @@ class TagNamesTest {
     // Then
     names.shouldNotBeNull().toList() shouldContainExactlyInAnyOrder listOf(MANGA, A_PRETER)
   }
+
+  @Test
+  fun `the order of the names makes no difference`() {
+    // Given / When / Then
+    TagNames.of(listOf(MANGA, A_PRETER)) shouldBe TagNames.of(listOf(A_PRETER, MANGA))
+  }
 }
 
 private val MANGA = TagName("manga")
