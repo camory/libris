@@ -217,3 +217,15 @@ Format:
   U+FEFF at either end is a name here and not in the contract, U+0085 is
   refused here and accepted there; noted in the PR, left as is.
 - Left over: nothing.
+
+## 2026-12-09 — T213 A reader puts and removes their tags — handoff
+- Done: steps 1 to 5 of the test plan, one commit each; step 1 is the red
+  un-skip (S1 red at `TagsScenarios.kt:48`, the set's `404` through
+  `Answer.getValue`; S2 and S7's four cases red at `hasSetTags`, the same
+  `404`). `ApiContractTest` read `tests="63"` on the brief's tree, before step 1.
+- Next: step 6, `TagNamesTest`, two lists of the same names in another order
+  equal; `TagNames` still holds a `List` (`distinct()` then the 1..10 bound),
+  so step 6 is red until it holds a `Set`.
+- Decided: nothing beyond the brief. No guard run yet (steps 7, 8 to come).
+- Red now: S1, S2 "the tag gone" and S7's four cases, the cited scenarios
+  not yet reached; nothing else.
