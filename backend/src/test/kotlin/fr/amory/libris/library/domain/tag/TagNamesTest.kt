@@ -26,6 +26,15 @@ class TagNamesTest {
     // Given / When / Then
     TagNames.of((1..11).map { TagName("tag $it") }) shouldBe null
   }
+
+  @Test
+  fun `a name given twice is held once`() {
+    // When
+    val names = TagNames.of(listOf(MANGA, A_PRETER, MANGA))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldContainExactlyInAnyOrder listOf(MANGA, A_PRETER)
+  }
 }
 
 private val MANGA = TagName("manga")

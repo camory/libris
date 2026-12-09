@@ -10,6 +10,7 @@ value class TagNames private constructor(private val all: List<TagName>) : Itera
 
     fun of(names: List<TagName>): TagNames? =
       names
+        .distinct()
         .takeIf { it.size in 1..MOST_NAMES }
         ?.let { TagNames(it) }
   }
