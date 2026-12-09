@@ -52,7 +52,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       catalogue stays not found (S8). Realises S1, S2 the tag gone, S7;
       un-skips those backend tests, S7's four cases.
 
-- [x] T214 Backend: the household's tags on an ouvrage.
+- [ ] T214 Backend: the household's tags on an ouvrage.
       The ouvrage and the set answer, beside the reader's own, the names
       every other reader put on it, each name once, `mine` when the reader
       put it too, in no promised order (D11). The viewer's catalogue
