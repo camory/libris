@@ -31,16 +31,16 @@ class SetTags(
 
   private fun remove(readerId: ReaderId, editionId: EditionId): Kept {
     readerTagsRepository.findByReaderAndEdition(readerId, editionId)?.let { readerTagsRepository.delete(it.id) }
-    return Kept(emptyList())
+    return Kept(householdTagsOf(readerTagsRepository, readerId, editionId))
   }
 
   private fun keep(readerId: ReaderId, editionId: EditionId, names: TagNames): Kept {
-    val kept = transactions.execute {
+    transactions.executeWithoutResult {
       readerTagsRepository
         .findByReaderAndEdition(readerId, editionId)
         ?.let { readerTagsRepository.update(it.copy(names = names)) }
         ?: readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), readerId, editionId, names, clock.instant()))
     }
-    return Kept(kept.names.map { HouseholdTag(it, mine = true) })
+    return Kept(householdTagsOf(readerTagsRepository, readerId, editionId))
   }
 }

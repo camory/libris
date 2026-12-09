@@ -222,6 +222,55 @@ class FindCatalogueEditionTest {
     result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
   }
 
+  @Test
+  fun `another reader's tag on an edition of the reader's catalogue is found, not theirs`() {
+    // Given
+    val tom = ReaderId.new()
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+  }
+
+  @Test
+  fun `a name the reader and another reader put is found once, theirs`() {
+    // Given
+    val tom = ReaderId.new()
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    val names = TagNames.of(listOf(MANGA_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
+  }
+
+  @Test
+  fun `another reader's tag shows when no copy sits on a bookshelf they belong to`() {
+    // Given
+    val tom = ReaderId.new()
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -255,3 +304,5 @@ private val ROMANCE_DAWN = ASTERIX_LE_GAULOIS.copy(
 )
 
 private val MANGA_TAG = TagName("manga")
+
+private val PIRATES_TAG = TagName("pirates")

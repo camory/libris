@@ -253,3 +253,33 @@ Format:
   the two long commit subjects asked for nothing. Tophe left no review.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-09 — T214 The household's tags on an ouvrage — done
+- Did: `ReaderTagsRepository.findByEditionId` answers every reader's
+  `ReaderTags` on an edition; `householdTagsOf`, in `HouseholdTagReads.kt`,
+  answers each name once, `mine` when the reader's, for the ouvrage and the
+  set. S3 and S2 the name another reader put staying pass.
+- Decided: `keep` writes inside its block and reads the household's tags
+  after it, so the block holds the write alone (`executeWithoutResult`);
+  `remove` reads after its delete, both outside any transaction.
+- Decided: the finder repeats the select and joins of
+  `FIND_READER_TAGS_BY_READER_AND_EDITION` with its own `WHERE`, two
+  statements read whole, rather than a shared `const` part.
+- Deviations from the brief: none; the run handed off once, before the
+  pull request, which a second run opened.
+- Left over: T215 answers the names a reader can see; T216 matches names
+  ignoring case and accents, which `householdTagsOf`'s `distinct()` leaves
+  to the stored name rows.
+
+## 2026-12-09 — T214 The household's tags on an ouvrage — reworked
+- Did: `PIRATES` sits above `TOM` in `SetTagsTest`, in the order the class
+  reaches them; `JdbcReaderTagsRepository`'s two finders build on one
+  `const` part, `READER_TAGS_WITH_NAMES`, their select and joins, each
+  adding its own `WHERE`.
+- Decided: the reviewer's verdict of 2026-12-09 settled the fixtures'
+  order (blocking) and the shared part (suggestion, applied), which
+  replaces the first run's choice of two statements read whole; its note
+  on the seven long commit subjects asked for nothing. Tophe left no
+  review.
+- Deviations from the brief: none.
+- Left over: nothing.

@@ -41,14 +41,25 @@ private const val DELETE_TAGS =
     WHERE tag.reader_tags_id = :readerTagsId
     """
 
-private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
+private const val READER_TAGS_WITH_NAMES =
   """
     SELECT reader_tags.id, reader_tags.reader_id, reader_tags.edition_id, reader_tags.created_at, tag_name.name
     FROM reader_tags
     JOIN tag ON tag.reader_tags_id = reader_tags.id
     JOIN tag_name ON tag_name.id = tag.tag_name_id
+    """
+
+private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
+  """
+    $READER_TAGS_WITH_NAMES
     WHERE reader_tags.reader_id = :readerId
       AND reader_tags.edition_id = :editionId
+    """
+
+private const val FIND_READER_TAGS_BY_EDITION =
+  """
+    $READER_TAGS_WITH_NAMES
+    WHERE reader_tags.edition_id = :editionId
     """
 
 private const val DELETE_READER_TAGS =
@@ -116,6 +127,16 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .list()
       .takeIf { it.isNotEmpty() }
       ?.let { readerTagsOf(it) }
+
+  override fun findByEditionId(editionId: EditionId): List<ReaderTags> =
+    jdbcClient
+      .sql(FIND_READER_TAGS_BY_EDITION)
+      .param("editionId", editionId.value)
+      .query { rs, _ -> rowOf(rs) }
+      .list()
+      .groupBy { it.id }
+      .values
+      .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
     jdbcClient

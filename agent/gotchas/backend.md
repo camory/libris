@@ -569,6 +569,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   those copies alone: `BrowseCatalogue` and `ListReadings` rely on it to
   keep the reader's catalogue, so a caller that must answer an edition the
   reader holds no copy of does not build on it (T197).
+- `householdTagsOf`, in `library.application.tag.HouseholdTagReads.kt`,
+  answers every reader's tags on an edition, each name once, `mine` when
+  one of the reader's, whatever copies the other readers hold:
+  `FindCatalogueEdition` and both branches of `SetTags` answer it, the set
+  reading it back after its write (T214).
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside
