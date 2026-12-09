@@ -113,8 +113,8 @@ class SetTagsTest {
     // Given
     val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
     copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
-    val toms = TagNames.of(listOf(PIRATES)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), TOM, ROMANCE_DAWN, toms, clock.instant()))
+    val tomsNames = TagNames.of(listOf(PIRATES)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), TOM, ROMANCE_DAWN, tomsNames, clock.instant()))
 
     // When
     val result = setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
@@ -124,6 +124,24 @@ class SetTagsTest {
       HouseholdTag(MANGA, mine = true),
       HouseholdTag(PIRATES, mine = false),
     )
+  }
+
+  @Test
+  fun `a set of no name answers the names other readers put, their tags still stored`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    val tomsNames = TagNames.of(listOf(MANGA)).shouldNotBeNull()
+    val toms = ReaderTags(ReaderTagsId.new(), TOM, ROMANCE_DAWN, tomsNames, clock.instant())
+    readerTagsRepository.insert(toms)
+    setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, null)
+
+    // Then
+    result shouldBe Kept(listOf(HouseholdTag(MANGA, mine = false)))
+    readerTagsRepository.stored shouldBe listOf(toms)
   }
 
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
