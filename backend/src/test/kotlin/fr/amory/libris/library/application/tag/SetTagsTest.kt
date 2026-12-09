@@ -31,10 +31,10 @@ import kotlin.time.Duration.Companion.days
 class SetTagsTest {
   private val bookshelves = BookshelvesInMemory()
   private val copies = CopiesInMemory()
-  private val readerTags = ReaderTagsInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val clock = MutableClock()
-  private val transactions = TransactionsObserving { readerTags.stored }
-  private val setTags = SetTags(bookshelves, copies, readerTags, clock, transactions)
+  private val transactions = TransactionsObserving { readerTagsRepository.stored }
+  private val setTags = SetTags(bookshelves, copies, readerTagsRepository, clock, transactions)
 
   @Test
   fun `a first set stores the names as the reader's, created at the clock's instant, in one transaction`() {
@@ -50,7 +50,7 @@ class SetTagsTest {
       HouseholdTag(MANGA, mine = true),
       HouseholdTag(A_PRETER, mine = true),
     )
-    val stored = readerTags.stored.single()
+    val stored = readerTagsRepository.stored.single()
     stored.readerId shouldBe LEA
     stored.editionId shouldBe ROMANCE_DAWN
     stored.names shouldBe TagNames.of(listOf(A_PRETER, MANGA))
@@ -69,7 +69,7 @@ class SetTagsTest {
 
     // Then
     result shouldBe NoSuchEdition
-    readerTags.stored shouldBe emptyList()
+    readerTagsRepository.stored shouldBe emptyList()
     transactions.recorded shouldBe emptyList()
   }
 
@@ -79,7 +79,7 @@ class SetTagsTest {
     val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
     copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
     setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
-    val first = readerTags.stored.single()
+    val first = readerTagsRepository.stored.single()
     clock.advance(2.days)
 
     // When
@@ -88,7 +88,7 @@ class SetTagsTest {
     // Then
     val replaced = first.copy(names = TagNames.of(listOf(A_PRETER)).shouldNotBeNull())
     result shouldBe Kept(listOf(HouseholdTag(A_PRETER, mine = true)))
-    readerTags.stored shouldBe listOf(replaced)
+    readerTagsRepository.stored shouldBe listOf(replaced)
     transactions.recorded.last() shouldBe Transaction(before = listOf(first), after = listOf(replaced))
   }
 
@@ -104,7 +104,7 @@ class SetTagsTest {
 
     // Then
     result shouldBe Kept(emptyList())
-    readerTags.stored shouldBe emptyList()
+    readerTagsRepository.stored shouldBe emptyList()
   }
 
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =

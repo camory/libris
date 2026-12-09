@@ -61,10 +61,10 @@ class FindCatalogueEditionTest {
   }
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
-  private val readerTags = ReaderTagsInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
-    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers, readerTags)
+    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers, readerTagsRepository)
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -213,7 +213,7 @@ class FindCatalogueEditionTest {
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
     val names = TagNames.of(listOf(MANGA_TAG)).shouldNotBeNull()
-    readerTags.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
 
     // When
     val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
