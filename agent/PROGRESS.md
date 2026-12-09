@@ -254,11 +254,19 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing.
 
-## 2026-12-09 — T214 The household's tags on an ouvrage — handoff
-- Done: steps 1 to 8, and of step 9 the gate, green on `3758ed3d` plus docs; `ApiContractTest` `tests="63"` on `main` and on the branch. Start with step 9's end: tick T214, rewrite this entry as the diary entry, push, open the PR.
-- Step 1's red: S3 `Collection should contain [Tag(name=manga, mine=true), Tag(name=pirates, mine=false)] in any order, but was [Tag(name=manga, mine=true)]`; S2 `expected:<[Tag(name=manga, mine=false)]> but was:<[]>`.
-- Guard step 3: `WHERE reader_tags.edition_id = :editionId` dropped from `FIND_READER_TAGS_BY_EDITION`; red `expected:<[]> but was:<[ReaderTags(… names=TagNames(all=[TagName(value=manga)]) …)]>`. Reverted.
-- Guard step 6: `.filter { it.readerId == readerId || readersCopiesOf(bookshelves, copies, it.readerId, editionId).isNotEmpty() }` on the edition's tags; red `expected:<[HouseholdTag(name=TagName(value=pirates), mine=false)]> but was:<[]>`. Reverted.
-- Decided: `keep` writes in `executeWithoutResult` and reads `householdTagsOf` after the block; `remove` reads after its delete. Step 7 went green with a private copy in `SetTags`, then `refactor` `3b3034ae` moved it to `HouseholdTagReads.kt` for both use cases.
-- Decided: the finder repeats the select and joins of `FIND_READER_TAGS_BY_READER_AND_EDITION` with its own `WHERE`, rather than a shared `const` part. Step 8 renamed step 7's `toms` to `tomsNames`, beside its own `toms`.
-- Deviations from the brief: none. Self-review of `git diff main...HEAD` changed nothing.
+## 2026-12-09 — T214 The household's tags on an ouvrage — done
+- Did: `ReaderTagsRepository.findByEditionId` answers every reader's
+  `ReaderTags` on an edition; `householdTagsOf`, in `HouseholdTagReads.kt`,
+  answers each name once, `mine` when the reader's, for the ouvrage and the
+  set. S3 and S2 the name another reader put staying pass.
+- Decided: `keep` writes inside its block and reads the household's tags
+  after it, so the block holds the write alone (`executeWithoutResult`);
+  `remove` reads after its delete, both outside any transaction.
+- Decided: the finder repeats the select and joins of
+  `FIND_READER_TAGS_BY_READER_AND_EDITION` with its own `WHERE`, two
+  statements read whole, rather than a shared `const` part.
+- Deviations from the brief: none; the run handed off once, before the
+  pull request, which a second run opened.
+- Left over: T215 answers the names a reader can see; T216 matches names
+  ignoring case and accents, which `householdTagsOf`'s `distinct()` leaves
+  to the stored name rows.
