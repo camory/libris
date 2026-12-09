@@ -25,9 +25,14 @@ class SetTags(
   operator fun invoke(readerId: ReaderId, editionId: EditionId, names: TagNames?): SetTagsResult =
     when {
       readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty() -> NoSuchEdition
-      names == null                                                       -> NoSuchEdition
+      names == null                                                       -> remove(readerId, editionId)
       else                                                                -> keep(readerId, editionId, names)
     }
+
+  private fun remove(readerId: ReaderId, editionId: EditionId): Kept {
+    readerTagsRepository.findByReaderAndEdition(readerId, editionId)?.let { readerTagsRepository.delete(it.id) }
+    return Kept(emptyList())
+  }
 
   private fun keep(readerId: ReaderId, editionId: EditionId, names: TagNames): Kept {
     val kept = transactions.execute {

@@ -92,6 +92,21 @@ class SetTagsTest {
     transactions.recorded.last() shouldBe Transaction(before = listOf(first), after = listOf(replaced))
   }
 
+  @Test
+  fun `a set of no name deletes the reader's tags`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, null)
+
+    // Then
+    result shouldBe Kept(emptyList())
+    readerTags.stored shouldBe emptyList()
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 }
