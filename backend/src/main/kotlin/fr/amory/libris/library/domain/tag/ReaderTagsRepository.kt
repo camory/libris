@@ -12,5 +12,7 @@ interface ReaderTagsRepository {
 
   fun findByEditionId(editionId: EditionId): List<ReaderTags>
 
+  fun findByReaderId(readerId: ReaderId): List<ReaderTags>
+
   fun delete(id: ReaderTagsId)
 }

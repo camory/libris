@@ -27,6 +27,9 @@ class ReaderTagsInMemory : ReaderTagsRepository {
   override fun findByEditionId(editionId: EditionId): List<ReaderTags> =
     readerTags.filter { it.editionId == editionId }
 
+  override fun findByReaderId(readerId: ReaderId): List<ReaderTags> =
+    readerTags.filter { it.readerId == readerId }
+
   override fun delete(id: ReaderTagsId) {
     readerTags.removeIf { it.id == id }
   }

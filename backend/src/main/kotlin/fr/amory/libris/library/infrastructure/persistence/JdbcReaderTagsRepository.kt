@@ -62,6 +62,12 @@ private const val FIND_READER_TAGS_BY_EDITION =
     WHERE reader_tags.edition_id = :editionId
     """
 
+private const val FIND_READER_TAGS_BY_READER =
+  """
+    $READER_TAGS_WITH_NAMES
+    WHERE reader_tags.reader_id = :readerId
+    """
+
 private const val DELETE_READER_TAGS =
   """
     DELETE FROM reader_tags
@@ -132,6 +138,16 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     jdbcClient
       .sql(FIND_READER_TAGS_BY_EDITION)
       .param("editionId", editionId.value)
+      .query { rs, _ -> rowOf(rs) }
+      .list()
+      .groupBy { it.id }
+      .values
+      .mapNotNull { readerTagsOf(it) }
+
+  override fun findByReaderId(readerId: ReaderId): List<ReaderTags> =
+    jdbcClient
+      .sql(FIND_READER_TAGS_BY_READER)
+      .param("readerId", readerId.value)
       .query { rs, _ -> rowOf(rs) }
       .list()
       .groupBy { it.id }
