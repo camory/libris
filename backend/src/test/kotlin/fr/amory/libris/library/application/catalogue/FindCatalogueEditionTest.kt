@@ -16,6 +16,7 @@ import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
+import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -28,14 +29,20 @@ import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -54,9 +61,10 @@ class FindCatalogueEditionTest {
   }
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
-    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers)
+    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers, readerTagsRepository)
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -77,6 +85,7 @@ class FindCatalogueEditionTest {
       ),
       readersReading = null,
       householdReadings = emptyList(),
+      tags = emptyList(),
     )
   }
 
@@ -198,6 +207,21 @@ class FindCatalogueEditionTest {
     result shouldBe NoSuchEdition
   }
 
+  @Test
+  fun `an edition of the reader's catalogue they put a tag on is found with that tag, theirs`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    val names = TagNames.of(listOf(MANGA_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -229,3 +253,5 @@ private val ROMANCE_DAWN = ASTERIX_LE_GAULOIS.copy(
   title = "Romance dawn",
   seriesVolume = SeriesVolume(ONE_PIECE.id, 1),
 )
+
+private val MANGA_TAG = TagName("manga")

@@ -36,7 +36,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  @Disabled("tags")
   fun `S1 A reader puts a tag on an ouvrage`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
@@ -51,7 +50,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S2 A reader removes their tag, the tag gone`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
@@ -182,7 +180,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
 
   @ParameterizedTest(name = "S7 A tag Libris refuses, {argumentSetName}")
   @FieldSource("REFUSED")
-  @Disabled("tags")
   fun `S7 A tag Libris refuses`(names: List<String>) {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)

@@ -217,3 +217,39 @@ Format:
   U+FEFF at either end is a name here and not in the contract, U+0085 is
   refused here and accepted there; noted in the PR, left as is.
 - Left over: nothing.
+
+## 2026-12-09 — T213 A reader puts and removes their tags — done
+- Did: `ReaderTags`, `TagNames` and `ReaderTagsRepository` keep a reader's
+  tags on an edition, in `reader_tags`, `tag` and `tag_name` (`V021`);
+  `SetTags` stores, replaces and deletes them, `FindCatalogueEdition`
+  answers them as the reader's. S1, S2 the tag gone and S7 pass.
+- Decided: `remove` runs outside a transaction, one finder and one delete;
+  `keep` wraps the finder and the insert or update in one block.
+- Deviations from the brief: step 9 also turned `ApiContractTest`'s two
+  `setTags` list matchers into `any()` and `SetTags`' parameter into
+  `TagNames?`, and `TagListTest`'s first case lost ", in order", for
+  compilation and since `TagNames` keeps no order. Step 10 added the
+  adapter to `JdbcSliceTest`'s `@Import`. Step 11 updates to `coup de
+  cœur` alone, since before step 13 a name inserted again hit
+  `tag_name_unique`.
+- Deviations from the brief: `SetTags` took `bookshelves` and `copies` at
+  step 16, not 15, since detekt's `UnusedPrivateProperty` fails a
+  collaborator no case reads; step 19 gave `ApiContractTest`'s `Found`
+  empty `tags` for compilation, and step 20 put in the two tags.
+- Deviations from the brief: the run handed off three times, after steps 5,
+  14 and 20; two commit subjects pass 72 characters (`5e43a43b`,
+  `81632640`), history kept as it is.
+- Left over: T214 adds the household's tags to the set and the ouvrage;
+  T216 matches names ignoring case and accents and forgets unused ones.
+
+## 2026-12-09 — T213 A reader puts and removes their tags — reworked
+- Did: `readersTagsOf` sits below `householdReadingsOf` in
+  `FindCatalogueEdition`, and `readerTagsOf` above `rowsOf` in
+  `JdbcReaderTagsRepositoryTest`, each in the order its file reaches it;
+  the `ReaderTagsInMemory` of `SetTagsTest` and `FindCatalogueEditionTest`
+  is named `readerTagsRepository`.
+- Decided: the reviewer's verdict of 2026-12-09 settled the two stepdown
+  places (blocking) and the fake's name (suggestion, applied); its note on
+  the two long commit subjects asked for nothing. Tophe left no review.
+- Deviations from the brief: none.
+- Left over: nothing.
