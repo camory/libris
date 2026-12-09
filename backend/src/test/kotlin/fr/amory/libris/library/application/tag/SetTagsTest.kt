@@ -5,6 +5,7 @@ import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.fixture.Transaction
 import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.tag.SetTagsResult.Kept
+import fr.amory.libris.library.application.tag.SetTagsResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -31,7 +32,7 @@ class SetTagsTest {
   private val readerTags = ReaderTagsInMemory()
   private val clock = MutableClock()
   private val transactions = TransactionsObserving { readerTags.stored }
-  private val setTags = SetTags(readerTags, clock, transactions)
+  private val setTags = SetTags(bookshelves, copies, readerTags, clock, transactions)
 
   @Test
   fun `a first set stores the names as the reader's, created at the clock's instant, in one transaction`() {
@@ -55,6 +56,21 @@ class SetTagsTest {
     transactions.recorded shouldBe listOf(Transaction(before = emptyList<ReaderTags>(), after = listOf(stored)))
   }
 
+  @Test
+  fun `an edition only on a bookshelf the reader does not belong to stores nothing`() {
+    // Given
+    val samsBookshelf = bookshelfOf(Membership(SAM, OWNER))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+
+    // Then
+    result shouldBe NoSuchEdition
+    readerTags.stored shouldBe emptyList()
+    transactions.recorded shouldBe emptyList()
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -66,3 +82,5 @@ private val ROMANCE_DAWN = EditionId.new()
 private val MANGA = TagName("manga")
 
 private val A_PRETER = TagName("à prêter")
+
+private val SAM = ReaderId.new()

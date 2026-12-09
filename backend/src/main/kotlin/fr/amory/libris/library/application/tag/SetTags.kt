@@ -1,8 +1,11 @@
 package fr.amory.libris.library.application.tag
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.catalogue.readersCopiesOf
 import fr.amory.libris.library.application.tag.SetTagsResult.Kept
 import fr.amory.libris.library.application.tag.SetTagsResult.NoSuchEdition
+import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
+import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
@@ -14,16 +17,20 @@ import java.time.Clock
 
 @Service
 class SetTags(
+  private val bookshelves: BookshelfRepository,
+  private val copies: CopyRepository,
   private val readerTagsRepository: ReaderTagsRepository,
   private val clock: Clock,
   private val transactions: TransactionOperations) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId, names: TagNames?): SetTagsResult =
-    when (names) {
-      null -> NoSuchEdition
-      else -> keep(ReaderTags(ReaderTagsId.new(), readerId, editionId, names, clock.instant()))
+    when {
+      readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty() -> NoSuchEdition
+      names == null                                                       -> NoSuchEdition
+      else                                                                -> keep(readerId, editionId, names)
     }
 
-  private fun keep(readerTags: ReaderTags): Kept {
+  private fun keep(readerId: ReaderId, editionId: EditionId, names: TagNames): Kept {
+    val readerTags = ReaderTags(ReaderTagsId.new(), readerId, editionId, names, clock.instant())
     val kept = transactions.execute { readerTagsRepository.insert(readerTags) }
     return Kept(kept.names.map { HouseholdTag(it, mine = true) })
   }
