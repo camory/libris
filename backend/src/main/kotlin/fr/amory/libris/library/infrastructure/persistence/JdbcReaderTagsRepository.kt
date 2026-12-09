@@ -50,6 +50,12 @@ private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
       AND reader_tags.edition_id = :editionId
     """
 
+private const val DELETE_READER_TAGS =
+  """
+    DELETE FROM reader_tags
+    WHERE reader_tags.id = :id
+    """
+
 private class ReaderTagsRow(
   val id: ReaderTagsId,
   val readerId: ReaderId,
@@ -109,6 +115,13 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .list()
       .takeIf { it.isNotEmpty() }
       ?.let { readerTagsOf(it) }
+
+  override fun delete(id: ReaderTagsId) {
+    jdbcClient
+      .sql(DELETE_READER_TAGS)
+      .param("id", id.value)
+      .update()
+  }
 
   private fun rowOf(rs: ResultSet): ReaderTagsRow =
     ReaderTagsRow(

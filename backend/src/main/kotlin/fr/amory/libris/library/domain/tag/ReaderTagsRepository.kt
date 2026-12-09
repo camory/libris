@@ -9,4 +9,6 @@ interface ReaderTagsRepository {
   fun update(readerTags: ReaderTags): ReaderTags
 
   fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags?
+
+  fun delete(id: ReaderTagsId)
 }
