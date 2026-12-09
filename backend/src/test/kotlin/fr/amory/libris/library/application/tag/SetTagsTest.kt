@@ -158,6 +158,6 @@ private val A_PRETER = TagName("à prêter")
 
 private val SAM = ReaderId.new()
 
-private val TOM = ReaderId.new()
-
 private val PIRATES = TagName("pirates")
+
+private val TOM = ReaderId.new()
