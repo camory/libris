@@ -146,9 +146,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", editionId.value)
       .query { rs, _ -> rowOf(rs) }
       .list()
-      .groupBy { it.id }
-      .values
-      .mapNotNull { readerTagsOf(it) }
+      .let { allReaderTagsOf(it) }
 
   override fun findByReaderId(readerId: ReaderId): List<ReaderTags> =
     jdbcClient
@@ -156,9 +154,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("readerId", readerId.value)
       .query { rs, _ -> rowOf(rs) }
       .list()
-      .groupBy { it.id }
-      .values
-      .mapNotNull { readerTagsOf(it) }
+      .let { allReaderTagsOf(it) }
 
   override fun findByEditionIds(editionIds: List<EditionId>): List<ReaderTags> =
     if (editionIds.isEmpty()) {
@@ -169,9 +165,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
         .param("editionIds", editionIds.map { it.value })
         .query { rs, _ -> rowOf(rs) }
         .list()
-        .groupBy { it.id }
-        .values
-        .mapNotNull { readerTagsOf(it) }
+        .let { allReaderTagsOf(it) }
     }
 
   override fun delete(id: ReaderTagsId) {
@@ -180,11 +174,6 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("id", id.value)
       .update()
   }
-
-  private fun readerTagsOf(rows: List<ReaderTagsRow>): ReaderTags? =
-    rows.first().let { row ->
-      TagNames.of(rows.map { it.name })?.let { ReaderTags(row.id, row.readerId, row.editionId, it, row.createdAt) }
-    }
 }
 
 private fun rowOf(rs: ResultSet): ReaderTagsRow =
@@ -195,3 +184,14 @@ private fun rowOf(rs: ResultSet): ReaderTagsRow =
     createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
     name = TagName(rs.getString("name")),
   )
+
+private fun allReaderTagsOf(rows: List<ReaderTagsRow>): List<ReaderTags> =
+  rows
+    .groupBy { it.id }
+    .values
+    .mapNotNull { readerTagsOf(it) }
+
+private fun readerTagsOf(rows: List<ReaderTagsRow>): ReaderTags? =
+  rows.first().let { row ->
+    TagNames.of(rows.map { it.name })?.let { ReaderTags(row.id, row.readerId, row.editionId, it, row.createdAt) }
+  }
