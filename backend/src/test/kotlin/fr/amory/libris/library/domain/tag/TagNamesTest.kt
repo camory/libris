@@ -2,6 +2,7 @@ package fr.amory.libris.library.domain.tag
 
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class TagNamesTest {
@@ -12,6 +13,12 @@ class TagNamesTest {
 
     // Then
     names.shouldNotBeNull().toList() shouldContainExactlyInAnyOrder listOf(MANGA, A_PRETER)
+  }
+
+  @Test
+  fun `no name is no list`() {
+    // Given / When / Then
+    TagNames.of(emptyList()) shouldBe null
   }
 }
 

@@ -7,6 +7,8 @@ value class TagNames private constructor(private val all: List<TagName>) : Itera
 
   companion object {
     fun of(names: List<TagName>): TagNames? =
-      TagNames(names)
+      names
+        .takeIf { it.isNotEmpty() }
+        ?.let { TagNames(it) }
   }
 }
