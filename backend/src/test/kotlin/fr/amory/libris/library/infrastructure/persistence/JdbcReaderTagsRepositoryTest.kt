@@ -205,6 +205,19 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     found shouldBe listOf(leasTags)
   }
 
+  @Test
+  fun `no id finds no tags`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    readerTagsRepository.insert(readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG)))
+
+    // When
+    val found = readerTagsRepository.findByEditionIds(emptyList())
+
+    // Then
+    found shouldBe emptyList()
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

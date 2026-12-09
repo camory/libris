@@ -161,14 +161,18 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .mapNotNull { readerTagsOf(it) }
 
   override fun findByEditionIds(editionIds: List<EditionId>): List<ReaderTags> =
-    jdbcClient
-      .sql(FIND_READER_TAGS_BY_EDITIONS)
-      .param("editionIds", editionIds.map { it.value })
-      .query { rs, _ -> rowOf(rs) }
-      .list()
-      .groupBy { it.id }
-      .values
-      .mapNotNull { readerTagsOf(it) }
+    if (editionIds.isEmpty()) {
+      emptyList()
+    } else {
+      jdbcClient
+        .sql(FIND_READER_TAGS_BY_EDITIONS)
+        .param("editionIds", editionIds.map { it.value })
+        .query { rs, _ -> rowOf(rs) }
+        .list()
+        .groupBy { it.id }
+        .values
+        .mapNotNull { readerTagsOf(it) }
+    }
 
   override fun delete(id: ReaderTagsId) {
     jdbcClient
