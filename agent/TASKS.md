@@ -43,7 +43,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       comparing the ouvrage whole gains `tags`, declared in the PR (D07).
       Walking skeleton; realises S8; un-skips its two backend tests.
 
-- [ ] T213 Backend: a reader puts and removes their tags.
+- [x] T213 Backend: a reader puts and removes their tags.
       A reader sets their whole list on an ouvrage of their catalogue, at
       most ten names; Libris answers its tags, theirs `mine`, and answers
       them with the ouvrage from then on. The library keeps them, a
