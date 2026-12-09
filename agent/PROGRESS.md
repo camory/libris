@@ -219,10 +219,10 @@ Format:
 - Left over: nothing.
 
 ## 2026-12-09 — T213 A reader puts and removes their tags — handoff
-- Done: steps 1 to 14, one commit each; step 1 the red un-skip (S1 red at `TagsScenarios.kt:48`, the set's `404`; S2 and S7's four cases at `hasSetTags`). `ApiContractTest` read `tests="63"` before step 1.
-- Next: step 15, `SetTagsTest`, with `ReaderTagsInMemory` (to write) and `SetTags` still the constant stub taking `TagNames?`.
-- Guards: step 7, bound mutated to `1 until MOST_NAMES`, red `Expected value to not be null, but was null.`; step 8, `takeIf` before `toSet()`, same red on `eleven names, two of them equal, are a list of ten`; step 14, `reader_tags.reader_id` dropped from the find's `WHERE`, red `Expected null but actual was ReaderTags(...)`.
-- Deviations: step 9 also turned `ApiContractTest`'s two `setTags` list matchers into `any()` and `SetTags`' parameter into `TagNames?`, for compilation (step 20's matcher change, early); `TagListTest`'s first case lost ", in order", since `TagNames` keeps none.
-- Deviations: step 11 updates to `coup de cœur` alone, not to a list keeping `manga`, since before step 13 a name inserted again hits `tag_name_unique`.
-- Learned: a value class cannot be a `vararg` (`Prohibited vararg parameter type`); the slice test builds names from a `List`.
-- Red now: S1, S2 "the tag gone" and S7's four cases, the cited scenarios not yet reached; nothing else.
+- Done: steps 1 to 20, one commit each; all eight live `TagsScenarios` pass, 13 stay skipped; `ApiContractTest` `tests="63"` before step 1 and after step 20. Self-review of `git diff main...HEAD`: nothing to change.
+- Next: step 21 only: gate, tick T213, rewrite this entry as the diary entry, PR. Step 1's red: S1 at `TagsScenarios.kt:48`, the set's `404`; S2 and S7's four cases at `hasSetTags`.
+- Guards: step 7, bound mutated to `1 until MOST_NAMES`, red `Expected value to not be null, but was null.`; step 8, `takeIf` before `toSet()`, same red on `eleven names, two of them equal, are a list of ten`; step 14, `reader_tags.reader_id` dropped from the find's `WHERE`, red `Expected null but actual was ReaderTags(...)`. Step 19 also mutation-checked: `emptyList()` for the tags, red `expected:<[HouseholdTag(name=TagName(value=manga), mine=true)]> but was:<[]>`.
+- Deviations: step 9 also turned `ApiContractTest`'s two `setTags` list matchers into `any()` and `SetTags`' parameter into `TagNames?`, for compilation; `TagListTest`'s first case lost ", in order". Step 10 added the adapter to `JdbcSliceTest`'s `@Import`. Step 11 updates to `coup de cœur` alone, since before step 13 a name inserted again hit `tag_name_unique`.
+- Deviations: `SetTags` took `bookshelves` and `copies` at step 16, not 15, since detekt's `UnusedPrivateProperty` fails a collaborator no case reads; step 19 gave `ApiContractTest`'s `Found` empty `tags` for compilation, and step 20 put in the two tags. `remove` runs outside a transaction (one finder, one delete).
+- Note for the PR: two commit subjects are past 72 characters (step 14 `5e43a43b`, step 15 `81632640`); history stays as it is. Three handoffs: after steps 5, 14 and 20.
+- Red now: nothing.
