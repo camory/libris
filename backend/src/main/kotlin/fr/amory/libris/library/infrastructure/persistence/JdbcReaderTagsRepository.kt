@@ -41,22 +41,24 @@ private const val DELETE_TAGS =
     WHERE tag.reader_tags_id = :readerTagsId
     """
 
-private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
+private const val READER_TAGS_WITH_NAMES =
   """
     SELECT reader_tags.id, reader_tags.reader_id, reader_tags.edition_id, reader_tags.created_at, tag_name.name
     FROM reader_tags
     JOIN tag ON tag.reader_tags_id = reader_tags.id
     JOIN tag_name ON tag_name.id = tag.tag_name_id
+    """
+
+private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
+  """
+    $READER_TAGS_WITH_NAMES
     WHERE reader_tags.reader_id = :readerId
       AND reader_tags.edition_id = :editionId
     """
 
 private const val FIND_READER_TAGS_BY_EDITION =
   """
-    SELECT reader_tags.id, reader_tags.reader_id, reader_tags.edition_id, reader_tags.created_at, tag_name.name
-    FROM reader_tags
-    JOIN tag ON tag.reader_tags_id = reader_tags.id
-    JOIN tag_name ON tag_name.id = tag.tag_name_id
+    $READER_TAGS_WITH_NAMES
     WHERE reader_tags.edition_id = :editionId
     """
 
