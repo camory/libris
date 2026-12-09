@@ -41,6 +41,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `another reader finds no tags on an edition Léa tagged`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // When
+    val found = readerTagsRepository.findByReaderAndEdition(sam.id, edition.id)
+
+    // Then
+    found shouldBe null
+  }
+
+  @Test
   fun `tags updated with other names are found with those names`() {
     // Given
     val lea = readerOf("lea", "Léa")
