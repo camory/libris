@@ -253,3 +253,19 @@ Format:
   the two long commit subjects asked for nothing. Tophe left no review.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-09 — T214 The household's tags on an ouvrage — done
+- Did: `ReaderTagsRepository.findByEditionId` answers every reader's
+  `ReaderTags` on an edition; `householdTagsOf`, in `HouseholdTagReads.kt`,
+  answers each name once, `mine` when the reader's, for the ouvrage and the
+  set. S3 and S2 the name another reader put staying pass.
+- Decided: `keep` writes inside its block and reads the household's tags
+  after it, so the block holds the write alone (`executeWithoutResult`);
+  `remove` reads after its delete, both outside any transaction.
+- Decided: the finder repeats the select and joins of
+  `FIND_READER_TAGS_BY_READER_AND_EDITION` with its own `WHERE`, two
+  statements read whole, rather than a shared `const` part.
+- Deviations from the brief: none.
+- Left over: T215 answers the names a reader can see; T216 matches names
+  ignoring case and accents, which `householdTagsOf`'s `distinct()` leaves
+  to the stored name rows.
