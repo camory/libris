@@ -50,8 +50,15 @@ class FindCatalogueEdition(
     }
   }
 
-  private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> =
-    readerTagsRepository
-      .findByEditionId(editionId)
-      .flatMap { readerTags -> readerTags.names.map { HouseholdTag(it, mine = readerTags.readerId == readerId) } }
+  private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> {
+    val editionsTags = readerTagsRepository.findByEditionId(editionId)
+    val readersNames = editionsTags
+      .filter { it.readerId == readerId }
+      .flatMap { it.names }
+      .toSet()
+    return editionsTags
+      .flatMap { it.names }
+      .distinct()
+      .map { HouseholdTag(it, mine = it in readersNames) }
+  }
 }
