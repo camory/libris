@@ -74,8 +74,10 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       list (PRD §3, D12). A name no reader puts on any edition any more is
       forgotten: no longer among the names, and spelled anew by the next
       reader to put it. A reader removing a name's last use while another
-      puts it: neither write fails and the name stays among the names
-      (D12). Realises S4, S5; un-skips their backend tests, S4's two cases.
+      puts it: neither write fails and the name stays among the names;
+      two readers putting the same names in another order at once: neither
+      write fails (D12). Realises S4, S5; un-skips their backend tests,
+      S4's two cases.
 
 - [ ] T217 Backend: the catalogue narrowed to a tag.
       The catalogue asked for a tag answers the ouvrages of the reader's

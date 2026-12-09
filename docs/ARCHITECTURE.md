@@ -775,17 +775,17 @@ Contract
   day it gains a fact of its own, or the day something outside the edition
   addresses it, as the series did when the API gave it an id.
 - A reader's tags on an edition are an aggregate of the library,
-  `ReaderTags(id, readerId, editionId, names)`, referring to the edition by
-  its id as a `Reading` does, and no part of the edition's aggregate. A tag
-  has no identity: it is a name in the list. `TagName.of(text)` answers
-  `null` for a text that is not a name, 1 to 30 characters with no space
-  first or last, and trims nothing. `TagNames.of(list)` keeps one name per
-  match, the first of the list, the names matched as PRD §3 matches them,
-  and answers `null` for none or for more than ten. A list of more than ten
-  is refused as sent, at the edge, before any name is matched to another;
-  `TagNames` counts what is left, the last defence. A reader with no tag on
-  an edition has no `ReaderTags`: the use case that is given none deletes
-  it.
+  `ReaderTags(id, readerId, editionId, names, createdAt)`, referring to the
+  edition by its id as a `Reading` does, and no part of the edition's
+  aggregate. A tag has no identity: it is a name in the list.
+  `TagName.of(text)` answers `null` for a text that is not a name, 1 to 30
+  characters with no space first or last, and trims nothing.
+  `TagNames.of(list)` keeps one name per match, the first of the list, the
+  names matched as PRD §3 matches them, and answers `null` for none or for
+  more than ten. A list of more than ten is refused as sent, at the edge,
+  before any name is matched to another; `TagNames` counts what is left, the
+  last defence. A reader with no tag on an edition has no `ReaderTags`: the
+  use case that is given none deletes it.
 - The house has one vocabulary of tag names: no two names match, the first
   spelling stays, and a name no reader puts on any edition is forgotten. A
   name stays a value: the API addresses a tag by its text, never by an id,
