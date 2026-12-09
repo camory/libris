@@ -34,6 +34,12 @@ private const val INSERT_TAG =
     VALUES (:readerTagsId, :tagNameId)
     """
 
+private const val DELETE_TAGS =
+  """
+    DELETE FROM tag
+    WHERE tag.reader_tags_id = :readerTagsId
+    """
+
 private const val FIND_READER_TAGS_BY_READER_AND_EDITION =
   """
     SELECT reader_tags.id, reader_tags.reader_id, reader_tags.edition_id, reader_tags.created_at, tag_name.name
@@ -62,6 +68,15 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("readerId", readerTags.readerId.value)
       .param("editionId", readerTags.editionId.value)
       .param("createdAt", readerTags.createdAt.atOffset(UTC))
+      .update()
+    insertTags(readerTags)
+    return readerTags
+  }
+
+  override fun update(readerTags: ReaderTags): ReaderTags {
+    jdbcClient
+      .sql(DELETE_TAGS)
+      .param("readerTagsId", readerTags.id.value)
       .update()
     insertTags(readerTags)
     return readerTags

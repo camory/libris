@@ -6,5 +6,7 @@ import fr.amory.libris.library.domain.reader.ReaderId
 interface ReaderTagsRepository {
   fun insert(readerTags: ReaderTags): ReaderTags
 
+  fun update(readerTags: ReaderTags): ReaderTags
+
   fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags?
 }
