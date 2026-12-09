@@ -241,3 +241,15 @@ Format:
   `81632640`), history kept as it is.
 - Left over: T214 adds the household's tags to the set and the ouvrage;
   T216 matches names ignoring case and accents and forgets unused ones.
+
+## 2026-12-09 — T213 A reader puts and removes their tags — reworked
+- Did: `readersTagsOf` sits below `householdReadingsOf` in
+  `FindCatalogueEdition`, and `readerTagsOf` above `rowsOf` in
+  `JdbcReaderTagsRepositoryTest`, each in the order its file reaches it;
+  the `ReaderTagsInMemory` of `SetTagsTest` and `FindCatalogueEditionTest`
+  is named `readerTagsRepository`.
+- Decided: the reviewer's verdict of 2026-12-09 settled the two stepdown
+  places (blocking) and the fake's name (suggestion, applied); its note on
+  the two long commit subjects asked for nothing. Tophe left no review.
+- Deviations from the brief: none.
+- Left over: nothing.

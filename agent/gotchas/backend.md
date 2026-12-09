@@ -132,6 +132,15 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   A fixture added to such a file moves all of them below the class (T110's
   `BrowseCatalogueTest` was sent back for it), in the order written, since
   top-level vals initialise in that order and a later one reads an earlier.
+- A step or a helper added to an existing class goes where the stepdown
+  order puts it, below the declarations reached before it, never on top of
+  its siblings: T213's `readersTagsOf`, reached last by `invoke`, was sent
+  back for sitting above `householdReadingsOf`, and a slice test's helper
+  for sitting below one only its last case reaches.
+- A variable holding a repository's fake is named as the production code
+  names the port's field. When the aggregate's name is already plural
+  (`ReaderTags`), the plural that names `readings` or `copies` reads as the
+  aggregate, so the fake is `readerTagsRepository` (T213's review).
 - A test written as an expression body, `fun \`case\`() = x shouldBe y`,
   returns what `shouldBe` answers, not `Unit`, and JUnit silently skips a
   non-`void` test method: the run is green with the case never run. A
