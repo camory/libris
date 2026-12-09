@@ -619,6 +619,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `LookupAnswering`, in `bibliography.fixture`, records the ISBNs it was asked
   and answers them as `asked`, so a case proves a source was never called with
   `source.asked shouldBe emptyList()`.
+- A value class cannot be the type of a `vararg` (`Prohibited vararg
+  parameter type 'TagName'`): a helper taking several takes a `List` (T213).
 - kotest's `shouldBeInstanceOf<T>()`, from `io.kotest.matchers.types`, answers
   the value narrowed to `T`: a case asserting one field of a result variant
   chains onto it and needs no cast.

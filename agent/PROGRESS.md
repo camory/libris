@@ -219,13 +219,10 @@ Format:
 - Left over: nothing.
 
 ## 2026-12-09 — T213 A reader puts and removes their tags — handoff
-- Done: steps 1 to 5 of the test plan, one commit each; step 1 is the red
-  un-skip (S1 red at `TagsScenarios.kt:48`, the set's `404` through
-  `Answer.getValue`; S2 and S7's four cases red at `hasSetTags`, the same
-  `404`). `ApiContractTest` read `tests="63"` on the brief's tree, before step 1.
-- Next: step 6, `TagNamesTest`, two lists of the same names in another order
-  equal; `TagNames` still holds a `List` (`distinct()` then the 1..10 bound),
-  so step 6 is red until it holds a `Set`.
-- Decided: nothing beyond the brief. No guard run yet (steps 7, 8 to come).
-- Red now: S1, S2 "the tag gone" and S7's four cases, the cited scenarios
-  not yet reached; nothing else.
+- Done: steps 1 to 14, one commit each; step 1 the red un-skip (S1 red at `TagsScenarios.kt:48`, the set's `404`; S2 and S7's four cases at `hasSetTags`). `ApiContractTest` read `tests="63"` before step 1.
+- Next: step 15, `SetTagsTest`, with `ReaderTagsInMemory` (to write) and `SetTags` still the constant stub taking `TagNames?`.
+- Guards: step 7, bound mutated to `1 until MOST_NAMES`, red `Expected value to not be null, but was null.`; step 8, `takeIf` before `toSet()`, same red on `eleven names, two of them equal, are a list of ten`; step 14, `reader_tags.reader_id` dropped from the find's `WHERE`, red `Expected null but actual was ReaderTags(...)`.
+- Deviations: step 9 also turned `ApiContractTest`'s two `setTags` list matchers into `any()` and `SetTags`' parameter into `TagNames?`, for compilation (step 20's matcher change, early); `TagListTest`'s first case lost ", in order", since `TagNames` keeps none.
+- Deviations: step 11 updates to `coup de cœur` alone, not to a list keeping `manga`, since before step 13 a name inserted again hits `tag_name_unique`.
+- Learned: a value class cannot be a `vararg` (`Prohibited vararg parameter type`); the slice test builds names from a `List`.
+- Red now: S1, S2 "the tag gone" and S7's four cases, the cited scenarios not yet reached; nothing else.
