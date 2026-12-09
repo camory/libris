@@ -12,11 +12,12 @@ private const val FIND_VISIBLE_TAG_NAMES_BY_READER =
     FROM reader_tags
     JOIN tag ON tag.reader_tags_id = reader_tags.id
     JOIN tag_name ON tag_name.id = tag.tag_name_id
-    WHERE EXISTS (
-        SELECT FROM copy
-        JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
-        WHERE copy.edition_id = reader_tags.edition_id AND membership.reader_id = :readerId
-    )
+    WHERE reader_tags.reader_id = :readerId
+       OR EXISTS (
+          SELECT FROM copy
+          JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+          WHERE copy.edition_id = reader_tags.edition_id AND membership.reader_id = :readerId
+      )
     """
 
 @Repository

@@ -46,6 +46,19 @@ class JdbcVisibleTagNamesTest @Autowired constructor(
     names shouldBe listOf(PIRATES)
   }
 
+  @Test
+  fun `the names the reader put on an edition outside their catalogue are found`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    tagged(lea, edition("Le Fils d'Astérix"), A_PRETER)
+
+    // When
+    val names = visibleTagNames.findByReader(lea.id)
+
+    // Then
+    names shouldBe listOf(A_PRETER)
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -82,5 +95,7 @@ class JdbcVisibleTagNamesTest @Autowired constructor(
 private val PIRATES = TagName("pirates")
 
 private val GAULOIS = TagName("gaulois")
+
+private val A_PRETER = TagName("à prêter")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00Z")
