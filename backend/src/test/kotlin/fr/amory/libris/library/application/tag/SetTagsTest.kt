@@ -21,10 +21,12 @@ import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import kotlin.time.Duration.Companion.days
 
 class SetTagsTest {
   private val bookshelves = BookshelvesInMemory()
@@ -69,6 +71,25 @@ class SetTagsTest {
     result shouldBe NoSuchEdition
     readerTags.stored shouldBe emptyList()
     transactions.recorded shouldBe emptyList()
+  }
+
+  @Test
+  fun `a second set replaces the names, keeping the id and creation instant, in one transaction`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+    val first = readerTags.stored.single()
+    clock.advance(2.days)
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(A_PRETER)))
+
+    // Then
+    val replaced = first.copy(names = TagNames.of(listOf(A_PRETER)).shouldNotBeNull())
+    result shouldBe Kept(listOf(HouseholdTag(A_PRETER, mine = true)))
+    readerTags.stored shouldBe listOf(replaced)
+    transactions.recorded.last() shouldBe Transaction(before = listOf(first), after = listOf(replaced))
   }
 
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
