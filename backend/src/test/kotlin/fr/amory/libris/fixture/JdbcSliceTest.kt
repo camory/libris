@@ -9,6 +9,7 @@ import fr.amory.libris.library.infrastructure.persistence.JdbcBookshelfRepositor
 import fr.amory.libris.library.infrastructure.persistence.JdbcCatalogueEditions
 import fr.amory.libris.library.infrastructure.persistence.JdbcCopyRepository
 import fr.amory.libris.library.infrastructure.persistence.JdbcReaderRepository
+import fr.amory.libris.library.infrastructure.persistence.JdbcReaderTagsRepository
 import fr.amory.libris.library.infrastructure.persistence.JdbcReadingRepository
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration
@@ -33,6 +34,7 @@ import org.springframework.context.annotation.Import
   JdbcCatalogueEditions::class,
   JdbcCopyRepository::class,
   JdbcReaderRepository::class,
+  JdbcReaderTagsRepository::class,
   JdbcReadingRepository::class,
 )
 @ExtendWith(FreshSchema::class)

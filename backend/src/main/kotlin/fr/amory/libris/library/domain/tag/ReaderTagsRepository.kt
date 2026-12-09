@@ -1,0 +1,10 @@
+package fr.amory.libris.library.domain.tag
+
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.reader.ReaderId
+
+interface ReaderTagsRepository {
+  fun insert(readerTags: ReaderTags): ReaderTags
+
+  fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags?
+}
