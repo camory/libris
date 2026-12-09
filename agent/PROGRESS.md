@@ -270,3 +270,16 @@ Format:
 - Left over: T215 answers the names a reader can see; T216 matches names
   ignoring case and accents, which `householdTagsOf`'s `distinct()` leaves
   to the stored name rows.
+
+## 2026-12-09 — T214 The household's tags on an ouvrage — reworked
+- Did: `PIRATES` sits above `TOM` in `SetTagsTest`, in the order the class
+  reaches them; `JdbcReaderTagsRepository`'s two finders build on one
+  `const` part, `READER_TAGS_WITH_NAMES`, their select and joins, each
+  adding its own `WHERE`.
+- Decided: the reviewer's verdict of 2026-12-09 settled the fixtures'
+  order (blocking) and the shared part (suggestion, applied), which
+  replaces the first run's choice of two statements read whole; its note
+  on the seven long commit subjects asked for nothing. Tophe left no
+  review.
+- Deviations from the brief: none.
+- Left over: nothing.
