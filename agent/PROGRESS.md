@@ -283,3 +283,22 @@ Format:
   review.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-09 — T215 The names a reader can see — done
+- Did: `ReaderTagsRepository` finds a reader's tags by `findByReaderId`
+  and every reader's on a list of editions by `findByEditionIds`;
+  `ListTagNames` answers the names of both, each once. S6 passes.
+- Decided: `ListTagNames` reads the reader's bookshelves with
+  `findByMember` and their copies with `findByBookshelfIds`, as
+  `ListCatalogueSeries` does, rather than `readersBookshelvesOf`, which
+  maps to `ReaderBookshelf` for nothing this read needs.
+- Decided: `TooManyFunctions` brought back by moving `rowOf` out of the
+  class in step 4's commit, so that each commit keeps detekt green; a
+  refactor commit then folded the rows of the three list finders through
+  one `allReaderTagsOf`, top-level beside `rowOf` and `readerTagsOf`, the
+  class at 9 functions.
+- Deviations from the brief: step 4's refactor sits in its feature commit
+  rather than one of its own, since the finder alone fails detekt.
+- Left over: T216 matches names ignoring case and accents, which
+  `ListTagNames`' `distinct()` leaves to the stored name rows; T223 reads
+  the names for the field's suggestions.

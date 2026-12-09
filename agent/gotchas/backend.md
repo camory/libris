@@ -82,7 +82,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   (`config/detekt/detekt.yml` does not override it) and reports a class
   that reaches 11 functions, private ones included: `JdbcEditionRepository`
   sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`), so a
-  function it gains costs another its place.
+  function it gains costs another its place. `JdbcReaderTagsRepository`
+  sits at 9 since T215, its row mapping and folding (`rowOf`,
+  `allReaderTagsOf`, `readerTagsOf`) top-level below the class.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
