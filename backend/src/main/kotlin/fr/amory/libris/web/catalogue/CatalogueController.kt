@@ -12,6 +12,7 @@ import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
+import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.Reading
@@ -83,7 +84,7 @@ class CatalogueController(
   private fun foundResponseOf(found: Found): ResponseEntity<Any> =
     ResponseEntity
       .status(OK)
-      .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings))
+      .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings, found.tags))
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
@@ -167,7 +168,8 @@ data class BookDetailsResponse(
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<HouseholdReading>): BookDetailsResponse =
+      householdReadings: List<HouseholdReading>,
+      tags: List<HouseholdTag>): BookDetailsResponse =
       BookDetailsResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
@@ -186,7 +188,7 @@ data class BookDetailsResponse(
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
         readings = householdReadings.map { HouseholdReadingResponse.from(it) },
-        tags = emptyList(),
+        tags = tags.map { TagResponse.from(it) },
       )
   }
 }

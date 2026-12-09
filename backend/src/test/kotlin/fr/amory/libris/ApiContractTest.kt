@@ -256,7 +256,7 @@ class ApiContractTest @Autowired constructor(
           ASTERIX_1_HELD,
           null,
           listOf(HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)),
-          emptyList(),
+          listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false)),
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
