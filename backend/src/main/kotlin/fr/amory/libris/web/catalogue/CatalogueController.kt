@@ -16,6 +16,7 @@ import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingState
+import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
@@ -23,13 +24,16 @@ import fr.amory.libris.web.cover.coverPathOf
 import fr.amory.libris.web.isbn.IsbnAuthorResponse
 import fr.amory.libris.web.isbn.IsbnSeriesResponse
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
+import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
 import fr.amory.libris.web.reader.ReaderResponse
 import fr.amory.libris.web.reading.ReadingResponse
+import fr.amory.libris.web.tag.TagResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.OK
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
@@ -49,8 +53,12 @@ class CatalogueController(
   fun books(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
-    @RequestParam("after") after: UUID?): BookPageResponse =
-    BookPageResponse.from(browseCatalogue(reader.id, q?.let(CatalogueQuery::of), after?.let { EditionId(it) }))
+    @RequestParam("tag") tag: String?,
+    @RequestParam("after") after: UUID?): ResponseEntity<Any> {
+    val tagName = tag?.let { TagName.of(it) ?: return notATagName().asResponse() }
+    val page = browseCatalogue(reader.id, q?.let(CatalogueQuery::of), tagName, after?.let { EditionId(it) })
+    return ResponseEntity.ok(BookPageResponse.from(page))
+  }
 
   @GetMapping("/api/v1/books/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
@@ -69,10 +77,13 @@ class CatalogueController(
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
 
+  private fun notATagName(): ProblemDetail =
+    validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
+
   private fun foundResponseOf(found: Found): ResponseEntity<Any> =
     ResponseEntity
       .status(OK)
-      .body(BookWithReadingsResponse.from(found.held, found.readersReading, found.householdReadings))
+      .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings))
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
@@ -133,7 +144,7 @@ data class BookResponse(
   }
 }
 
-data class BookWithReadingsResponse(
+data class BookDetailsResponse(
   val id: String,
   val isbn13: String?,
   val kind: Kind,
@@ -150,13 +161,14 @@ data class BookWithReadingsResponse(
   val coverUrl: String?,
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>) {
+  val readings: List<HouseholdReadingResponse>,
+  val tags: List<TagResponse>) {
   companion object {
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<HouseholdReading>): BookWithReadingsResponse =
-      BookWithReadingsResponse(
+      householdReadings: List<HouseholdReading>): BookDetailsResponse =
+      BookDetailsResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
         kind = held.edition.kind,
@@ -174,6 +186,7 @@ data class BookWithReadingsResponse(
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
         readings = householdReadings.map { HouseholdReadingResponse.from(it) },
+        tags = emptyList(),
       )
   }
 }

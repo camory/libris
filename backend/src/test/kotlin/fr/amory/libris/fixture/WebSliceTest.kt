@@ -21,6 +21,8 @@ import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.application.reading.ListReadings
 import fr.amory.libris.library.application.reading.SetReading
+import fr.amory.libris.library.application.tag.ListTagNames
+import fr.amory.libris.library.application.tag.SetTags
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
@@ -65,6 +67,8 @@ import org.springframework.test.web.servlet.client.RestTestClient
     SaveEdition::class,
     SetReading::class,
     ListReadings::class,
+    SetTags::class,
+    ListTagNames::class,
   ],
 )
 annotation class WebSliceTest

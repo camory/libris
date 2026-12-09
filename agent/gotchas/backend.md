@@ -393,6 +393,12 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   until the backend sends it. So `SearchPage`, read by the search
   scenarios alone, holds `near`, and `BookPage`, read by the catalogue's,
   does not (measured 2026-11-11, the backend on `v0.18.0`).
+- A contract `pattern` is ECMAScript, a Kotlin `Regex` is Java's engine:
+  Java's `\S` matches every Unicode space but the ASCII ones, the no-break
+  space included, unless the pattern opens with `(?U)` (`TagName`, T212).
+  Even then U+FEFF counts as a non-space in Java and as a space in
+  ECMAScript, and Java's `.` refuses U+0085, which ECMAScript's accepts
+  (probed with `jshell`, JDK 25, 2026-12-08).
 - `/actuator/health` answers `{"groups":["liveness","readiness"],
   "status":"UP"}`, not the bare status.
 - UNIMARC field 105 `$a` is fixed-length coded data whose form-of-contents

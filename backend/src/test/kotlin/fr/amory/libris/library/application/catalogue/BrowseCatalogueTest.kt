@@ -23,6 +23,7 @@ import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
@@ -55,7 +56,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id, PIERRE.id), next))
 
     // When
-    val page = browseCatalogue(lea, null, null)
+    val page = browseCatalogue(lea, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -82,6 +83,20 @@ class BrowseCatalogueTest {
   }
 
   @Test
+  fun `a tag no ouvrage of the catalogue carries answers an empty page`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copyOf(CIGARES, leasBookshelf)
+    val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id), EditionId.new()))
+
+    // When
+    val page = browseCatalogue(lea, null, TagName("manga"), null)
+
+    // Then
+    page shouldBe CataloguePage(emptyList(), null, near = false)
+  }
+
+  @Test
   fun `the catalogue holds the reader's copies, none of another's`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
@@ -91,7 +106,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id), null))
 
     // When
-    val page = browseCatalogue(lea, null, null)
+    val page = browseCatalogue(lea, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -116,7 +131,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id, PIERRE.id), next))
 
     // When
-    val page = browseCatalogue(lea, null, null)
+    val page = browseCatalogue(lea, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -142,7 +157,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, null, after)
+    browseCatalogue(lea, null, null, after)
 
     // Then
     catalogueEditions.asked shouldBe listOf(Triple(lea, after, 50))
@@ -157,7 +172,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, query, after)
+    browseCatalogue(lea, query, null, after)
 
     // Then
     catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50))

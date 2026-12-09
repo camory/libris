@@ -177,3 +177,43 @@ Format:
   look-up again does not answer reads as S9 is Tophe's to say; the
   backlog is empty, *Promoted* in `agent/PROPOSED.md` is empty; the next
   feature needs its spec, written with Tophe.
+
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — done
+- Did: the backend pins `v0.21.0`; `TagName`, `tagListOf`, `SetTags`,
+  `ListTagNames` and `TagController` answer tags as none and no such
+  ouvrage; the catalogue's `tag` answers an empty page. S8 runs and passes.
+- Decided: `tagListOf` answers null alone, so `tagListErrorOf`, beside it
+  in `TagList.kt`, picks the code (`too-many-tags` past ten texts,
+  `not-a-tag-name` otherwise) from the same bound; codes are not asserted.
+  `TagResponse` arrived bare at step 16 and gained `from` with
+  `HouseholdTag` at step 17, where `Kept` needs it.
+- Decided: `8d2b138e`, a refactor naming the 30-character bound, which
+  detekt's `MagicNumber` refused after step 4.
+- Deviations from the brief: the verifier emits no `auto: body type
+  mismatch` for the tags PUT, whose body is an array, so `tests=` goes
+  from 57 to 63; noted in `every-run.md`. Step 15 gave `catalogueAnswers`
+  its fourth `any()` and the controller a `null` tag, since the new
+  parameter broke both at compilation; step 17 reads `tag`.
+  `ApiContractTest`'s `NoSuchEdition` stub is all matchers, since raw
+  values beside `any()` threw `InvalidUseOfMatchersException`.
+- Deviations from the brief: the run handed off twice, after step 12 and
+  before the pull request; `107b946c` ticked T212 and the handoff commit
+  un-ticked it, the tick returning with this entry.
+- Left over: T213 to T219 keep, answer and narrow by tags behind the same
+  use cases; `SetTags` and `ListTagNames` answer constants until then.
+
+## 2026-12-08 — T212 Tags on v0.21.0, the thinnest answer — reworked
+- Did: `notATagName` sits below `books`, its one user; `TagList.of`, in
+  `TagList.kt`, answers `Names` or `Refused(error)` in one decision, in
+  place of `tagListOf` and `tagListErrorOf`; `TagName`'s pattern carries
+  `(?U)`, so a no-break space first or last is refused.
+- Decided: the reviewer's verdict of 2026-12-08 settled the stepdown place
+  of `notATagName` (blocking) and asked for the sealed result and `(?U)`
+  (suggestions, applied); Tophe left no review.
+- Deviations from the brief: the sealed type is `TagList` with the decision
+  on its companion, `TagList.of`, not a top-level `tagListOf`, since detekt's
+  `Filename` refuses a file of one class named otherwise. Java's engine
+  still reads two characters differently from ECMAScript under `(?U)`:
+  U+FEFF at either end is a name here and not in the contract, U+0085 is
+  refused here and accepted there; noted in the PR, left as is.
+- Left over: nothing.
