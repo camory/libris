@@ -35,12 +35,24 @@ class SetTags(
   }
 
   private fun keep(readerId: ReaderId, editionId: EditionId, names: TagNames): Kept {
-    val kept = transactions.execute {
+    transactions.executeWithoutResult {
       readerTagsRepository
         .findByReaderAndEdition(readerId, editionId)
         ?.let { readerTagsRepository.update(it.copy(names = names)) }
         ?: readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), readerId, editionId, names, clock.instant()))
     }
-    return Kept(kept.names.map { HouseholdTag(it, mine = true) })
+    return Kept(householdTagsOf(readerId, editionId))
+  }
+
+  private fun householdTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> {
+    val editionsTags = readerTagsRepository.findByEditionId(editionId)
+    val readersNames = editionsTags
+      .filter { it.readerId == readerId }
+      .flatMap { it.names }
+      .toSet()
+    return editionsTags
+      .flatMap { it.names }
+      .distinct()
+      .map { HouseholdTag(it, mine = it in readersNames) }
   }
 }

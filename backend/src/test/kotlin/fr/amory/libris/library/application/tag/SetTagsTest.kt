@@ -13,6 +13,7 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.BookshelvesInMemory
@@ -107,6 +108,24 @@ class SetTagsTest {
     readerTagsRepository.stored shouldBe emptyList()
   }
 
+  @Test
+  fun `a set answers the other readers' tags beside the reader's`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+    val toms = TagNames.of(listOf(PIRATES)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), TOM, ROMANCE_DAWN, toms, clock.instant()))
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+
+    // Then
+    result.shouldBeInstanceOf<Kept>().tags shouldContainExactlyInAnyOrder listOf(
+      HouseholdTag(MANGA, mine = true),
+      HouseholdTag(PIRATES, mine = false),
+    )
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -120,3 +139,7 @@ private val MANGA = TagName("manga")
 private val A_PRETER = TagName("à prêter")
 
 private val SAM = ReaderId.new()
+
+private val TOM = ReaderId.new()
+
+private val PIRATES = TagName("pirates")
