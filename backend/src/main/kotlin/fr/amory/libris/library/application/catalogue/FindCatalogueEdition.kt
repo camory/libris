@@ -52,8 +52,6 @@ class FindCatalogueEdition(
 
   private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> =
     readerTagsRepository
-      .findByReaderAndEdition(readerId, editionId)
-      ?.names
-      ?.map { HouseholdTag(it, mine = true) }
-      .orEmpty()
+      .findByEditionId(editionId)
+      .flatMap { readerTags -> readerTags.names.map { HouseholdTag(it, mine = readerTags.readerId == readerId) } }
 }
