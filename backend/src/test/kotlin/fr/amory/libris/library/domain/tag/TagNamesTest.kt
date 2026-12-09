@@ -47,6 +47,15 @@ class TagNamesTest {
   }
 
   @Test
+  fun `eleven names, two of them equal, are a list of ten`() {
+    // When
+    val names = TagNames.of((1..10).map { TagName("tag $it") } + TagName("tag 1"))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldHaveSize 10
+  }
+
+  @Test
   fun `the order of the names makes no difference`() {
     // Given / When / Then
     TagNames.of(listOf(MANGA, A_PRETER)) shouldBe TagNames.of(listOf(A_PRETER, MANGA))
