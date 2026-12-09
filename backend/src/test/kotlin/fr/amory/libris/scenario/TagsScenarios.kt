@@ -154,7 +154,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S6 The names suggested`() {
     // Given
     val tom = libris.reader("tom", "Tom")
