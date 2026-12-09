@@ -54,6 +54,21 @@ class ListTagNamesTest {
     names shouldBe listOf(A_PRETER)
   }
 
+  @Test
+  fun `a name put by several readers and on several editions is answered once`() {
+    // Given
+    copies.insert(copyOn(bookshelfOf(Membership(LEA, OWNER)), ROMANCE_DAWN))
+    tagged(LEA, ROMANCE_DAWN, MANGA)
+    tagged(TOM, ROMANCE_DAWN, MANGA)
+    tagged(LEA, LE_FILS_D_ASTERIX, MANGA)
+
+    // When
+    val names = listTagNames(LEA)
+
+    // Then
+    names shouldBe listOf(MANGA)
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 
@@ -80,5 +95,7 @@ private val GAULOIS = TagName("gaulois")
 private val LE_FILS_D_ASTERIX = EditionId.new()
 
 private val A_PRETER = TagName("à prêter")
+
+private val MANGA = TagName("manga")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00Z")

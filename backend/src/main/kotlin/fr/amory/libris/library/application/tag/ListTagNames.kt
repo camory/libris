@@ -16,6 +16,8 @@ class ListTagNames(
     val readersBookshelves = bookshelves.findByMember(readerId)
     val readersCopies = copies.findByBookshelfIds(readersBookshelves.map { it.id })
     val catalogueTags = readerTagsRepository.findByEditionIds(readersCopies.map { it.editionId })
-    return (catalogueTags + readerTagsRepository.findByReaderId(readerId)).flatMap { it.names }
+    return (catalogueTags + readerTagsRepository.findByReaderId(readerId))
+      .flatMap { it.names }
+      .distinct()
   }
 }
