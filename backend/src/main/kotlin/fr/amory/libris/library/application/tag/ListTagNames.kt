@@ -15,8 +15,7 @@ class ListTagNames(
   operator fun invoke(readerId: ReaderId): List<TagName> {
     val readersBookshelves = bookshelves.findByMember(readerId)
     val readersCopies = copies.findByBookshelfIds(readersBookshelves.map { it.id })
-    return readerTagsRepository
-      .findByEditionIds(readersCopies.map { it.editionId })
-      .flatMap { it.names }
+    val catalogueTags = readerTagsRepository.findByEditionIds(readersCopies.map { it.editionId })
+    return (catalogueTags + readerTagsRepository.findByReaderId(readerId)).flatMap { it.names }
   }
 }

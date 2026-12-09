@@ -42,6 +42,18 @@ class ListTagNamesTest {
     names shouldBe listOf(PIRATES)
   }
 
+  @Test
+  fun `the names the reader put on an edition outside their catalogue stay theirs to see`() {
+    // Given
+    tagged(LEA, LE_FILS_D_ASTERIX, A_PRETER)
+
+    // When
+    val names = listTagNames(LEA)
+
+    // Then
+    names shouldBe listOf(A_PRETER)
+  }
+
   private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
 
@@ -64,5 +76,9 @@ private val TOM = ReaderId.new()
 private val PIRATES = TagName("pirates")
 
 private val GAULOIS = TagName("gaulois")
+
+private val LE_FILS_D_ASTERIX = EditionId.new()
+
+private val A_PRETER = TagName("à prêter")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00Z")
