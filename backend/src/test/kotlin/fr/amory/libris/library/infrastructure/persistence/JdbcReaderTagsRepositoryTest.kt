@@ -12,6 +12,7 @@ import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -100,6 +101,24 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
 
     // Then
     rowsOf("tag_name") shouldBe 1
+  }
+
+  @Test
+  fun `every reader's tags on an edition are found by its id`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG, TO_LEND_TAG))
+    val samsTags = readerTagsOf(sam, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(samsTags)
+
+    // When
+    val found = readerTagsRepository.findByEditionId(edition.id)
+
+    // Then
+    found shouldContainExactlyInAnyOrder listOf(leasTags, samsTags)
   }
 
   private fun readerOf(username: String, displayName: String): Reader =
