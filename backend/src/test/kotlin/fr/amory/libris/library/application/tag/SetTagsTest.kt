@@ -1,0 +1,68 @@
+package fr.amory.libris.library.application.tag
+
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.fixture.Transaction
+import fr.amory.libris.fixture.TransactionsObserving
+import fr.amory.libris.library.application.tag.SetTagsResult.Kept
+import fr.amory.libris.library.domain.bookshelf.Bookshelf
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
+import fr.amory.libris.library.domain.bookshelf.BookshelfName
+import fr.amory.libris.library.domain.bookshelf.Membership
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.fixture.BookshelvesInMemory
+import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReaderTagsInMemory
+import fr.amory.libris.library.fixture.bookshelfOf
+import fr.amory.libris.library.fixture.copyOn
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class SetTagsTest {
+  private val bookshelves = BookshelvesInMemory()
+  private val copies = CopiesInMemory()
+  private val readerTags = ReaderTagsInMemory()
+  private val clock = MutableClock()
+  private val transactions = TransactionsObserving { readerTags.stored }
+  private val setTags = SetTags(readerTags, clock, transactions)
+
+  @Test
+  fun `a first set stores the names as the reader's, created at the clock's instant, in one transaction`() {
+    // Given
+    val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
+
+    // When
+    val result = setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA, A_PRETER)))
+
+    // Then
+    result.shouldBeInstanceOf<Kept>().tags shouldContainExactlyInAnyOrder listOf(
+      HouseholdTag(MANGA, mine = true),
+      HouseholdTag(A_PRETER, mine = true),
+    )
+    val stored = readerTags.stored.single()
+    stored.readerId shouldBe LEA
+    stored.editionId shouldBe ROMANCE_DAWN
+    stored.names shouldBe TagNames.of(listOf(A_PRETER, MANGA))
+    stored.createdAt shouldBe Instant.parse("2026-09-30T08:00:00Z")
+    transactions.recorded shouldBe listOf(Transaction(before = emptyList<ReaderTags>(), after = listOf(stored)))
+  }
+
+  private fun bookshelfOf(vararg memberships: Membership): Bookshelf =
+    bookshelfOf(BookshelfId.new(), BookshelfName("Bibliothèque"), memberships.toList()).also { bookshelves.insert(it) }
+}
+
+private val LEA = ReaderId.new()
+
+private val ROMANCE_DAWN = EditionId.new()
+
+private val MANGA = TagName("manga")
+
+private val A_PRETER = TagName("à prêter")
