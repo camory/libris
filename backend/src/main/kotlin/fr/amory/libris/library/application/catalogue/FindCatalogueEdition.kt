@@ -5,7 +5,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.householdTagsOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -34,7 +34,7 @@ class FindCatalogueEdition(
       HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
       readings.findByReaderAndEdition(readerId, editionId),
       householdReadingsOf(readerId, editionId),
-      readersTagsOf(readerId, editionId),
+      householdTagsOf(readerTagsRepository, readerId, editionId),
     )
   }
 
@@ -48,17 +48,5 @@ class FindCatalogueEdition(
     return editionsReadings.mapNotNull { reading ->
       readersById[reading.readerId]?.let { HouseholdReading(it.id, it.displayName, reading.state, reading.rating) }
     }
-  }
-
-  private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> {
-    val editionsTags = readerTagsRepository.findByEditionId(editionId)
-    val readersNames = editionsTags
-      .filter { it.readerId == readerId }
-      .flatMap { it.names }
-      .toSet()
-    return editionsTags
-      .flatMap { it.names }
-      .distinct()
-      .map { HouseholdTag(it, mine = it in readersNames) }
   }
 }
