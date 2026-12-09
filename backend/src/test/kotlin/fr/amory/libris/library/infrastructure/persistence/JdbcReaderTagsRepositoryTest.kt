@@ -188,6 +188,23 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     found shouldContainExactlyInAnyOrder listOf(leasTags, samsTags)
   }
 
+  @Test
+  fun `tags on a third edition are not found by the ids of two others`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val another = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(readerTagsOf(lea, romanceDawn(), listOf(TO_LEND_TAG)))
+
+    // When
+    val found = readerTagsRepository.findByEditionIds(listOf(edition.id, another.id))
+
+    // Then
+    found shouldBe listOf(leasTags)
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
