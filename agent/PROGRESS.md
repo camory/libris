@@ -285,20 +285,22 @@ Format:
 - Left over: nothing.
 
 ## 2026-12-09 — T215 The names a reader can see — done
-- Did: `ReaderTagsRepository` finds a reader's tags by `findByReaderId`
-  and every reader's on a list of editions by `findByEditionIds`;
-  `ListTagNames` answers the names of both, each once. S6 passes.
-- Decided: `ListTagNames` reads the reader's bookshelves with
-  `findByMember` and their copies with `findByBookshelfIds`, as
-  `ListCatalogueSeries` does, rather than `readersBookshelvesOf`, which
-  maps to `ReaderBookshelf` for nothing this read needs.
-- Decided: `TooManyFunctions` brought back by moving `rowOf` out of the
-  class in step 4's commit, so that each commit keeps detekt green; a
-  refactor commit then folded the rows of the three list finders through
-  one `allReaderTagsOf`, top-level beside `rowOf` and `readerTagsOf`, the
-  class at 9 functions.
-- Deviations from the brief: step 4's refactor sits in its feature commit
-  rather than one of its own, since the finder alone fails detekt.
-- Left over: T216 matches names ignoring case and accents, which
-  `ListTagNames`' `distinct()` leaves to the stored name rows; T223 reads
-  the names for the field's suggestions.
+- Did: the query port `VisibleTagNames`, in `library.domain.tag`, answers
+  the names a reader can see; `JdbcVisibleTagNames` builds them from one
+  statement, the reader's own and those on the editions of their
+  catalogue, each once; `ListTagNames` calls it alone. S6 passes.
+- Decided, with Tophe after the review: the first version read the
+  reader's bookshelves, their copies, then every reader's tags on those
+  editions through two new finders of `ReaderTagsRepository`, and kept
+  only the names. Measured on 10 000 editions all tagged by two readers,
+  that read took 479 ms against 40 ms for one statement, so the read
+  became a query port and the two finders, their fake's and their slice
+  cases were removed; `JdbcReaderTagsRepository` is as T214 left it.
+- Decided: the visibility cases sit in `JdbcVisibleTagNamesTest`, since
+  the statement holds the rule; `ListTagNamesTest` keeps one case, the
+  reader passed on and the names answered.
+- Deviations from the brief: the brief's two finders and its steps on
+  them are not in the tree.
+- Left over: T216 matches names ignoring case and accents, which the
+  statement's `DISTINCT` leaves to the stored name rows; T223 reads the
+  names for the field's suggestions.
