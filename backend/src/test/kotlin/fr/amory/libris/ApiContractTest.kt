@@ -296,13 +296,13 @@ class ApiContractTest @Autowired constructor(
 
   private fun settingTagsAnswers() {
     val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
-    given(setTags(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value), any() ?: emptyList()))
+    given(setTags(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value), any()))
       .willReturn(SetTagsResult.Kept(listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false))))
     given(
       setTags(
         ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value),
         EditionId(eq(EDITION_NOT_IN_MY_CATALOGUE.value) ?: EDITION_NOT_IN_MY_CATALOGUE.value),
-        any() ?: emptyList(),
+        any(),
       ),
     ).willReturn(SetTagsResult.NoSuchEdition)
   }
