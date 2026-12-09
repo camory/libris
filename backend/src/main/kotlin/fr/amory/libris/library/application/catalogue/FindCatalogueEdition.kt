@@ -38,13 +38,6 @@ class FindCatalogueEdition(
     )
   }
 
-  private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> =
-    readerTagsRepository
-      .findByReaderAndEdition(readerId, editionId)
-      ?.names
-      ?.map { HouseholdTag(it, mine = true) }
-      .orEmpty()
-
   private fun householdReadingsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdReading> {
     val editionsReadings = readings
       .findByEditionId(editionId)
@@ -56,4 +49,11 @@ class FindCatalogueEdition(
       readersById[reading.readerId]?.let { HouseholdReading(it.id, it.displayName, reading.state, reading.rating) }
     }
   }
+
+  private fun readersTagsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdTag> =
+    readerTagsRepository
+      .findByReaderAndEdition(readerId, editionId)
+      ?.names
+      ?.map { HouseholdTag(it, mine = true) }
+      .orEmpty()
 }
