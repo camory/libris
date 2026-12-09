@@ -123,11 +123,11 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
       coverName = null,
     ).also { editions.insert(it) }
 
-  private fun rowsOf(table: String): Int =
-    jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
-
   private fun readerTagsOf(reader: Reader, edition: Edition, names: List<TagName>): ReaderTags =
     ReaderTags(ReaderTagsId.new(), reader.id, edition.id, TagNames.of(names).shouldNotBeNull(), CREATED_AT)
+
+  private fun rowsOf(table: String): Int =
+    jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
 }
 
 private val MANGA_TAG = TagName("manga")
