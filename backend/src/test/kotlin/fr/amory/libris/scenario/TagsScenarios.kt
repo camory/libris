@@ -65,7 +65,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S2 A reader removes their tag, the name another reader put staying`() {
     // Given
     val tom = libris.reader("tom", "Tom")
@@ -84,7 +83,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S3 The household's tags`() {
     // Given
     val tom = libris.reader("tom", "Tom")
