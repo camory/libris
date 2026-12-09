@@ -22,9 +22,10 @@ private const val INSERT_READER_TAGS =
     VALUES (:id, :readerId, :editionId, :createdAt)
     """
 
-private const val INSERT_TAG_NAME =
+private const val FIND_OR_INSERT_TAG_NAME =
   """
     INSERT INTO tag_name (id, name) VALUES (:id, :name)
+    ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
     RETURNING id
     """
 
@@ -100,7 +101,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
 
   private fun tagNameIdOf(name: TagName): UUID =
     jdbcClient
-      .sql(INSERT_TAG_NAME)
+      .sql(FIND_OR_INSERT_TAG_NAME)
       .param("id", uuids.generate())
       .param("name", name.value)
       .query(UUID::class.java)

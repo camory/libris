@@ -16,13 +16,15 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.simple.JdbcClient
 import java.time.Instant
 
 @JdbcSliceTest
 class JdbcReaderTagsRepositoryTest @Autowired constructor(
   private val readerTagsRepository: JdbcReaderTagsRepository,
   private val readers: JdbcReaderRepository,
-  private val editions: JdbcEditionRepository) {
+  private val editions: JdbcEditionRepository,
+  private val jdbcClient: JdbcClient) {
   @Test
   fun `tags inserted are found by their reader and their edition`() {
     // Given
@@ -70,6 +72,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     readerTagsRepository.findByReaderAndEdition(lea.id, edition.id) shouldBe null
   }
 
+  @Test
+  fun `a name two readers put on an edition is one row`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(MANGA_TAG)))
+
+    // Then
+    rowsOf("tag_name") shouldBe 1
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -90,6 +107,9 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
       summary = null,
       coverName = null,
     ).also { editions.insert(it) }
+
+  private fun rowsOf(table: String): Int =
+    jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
 
   private fun readerTagsOf(reader: Reader, edition: Edition, names: List<TagName>): ReaderTags =
     ReaderTags(ReaderTagsId.new(), reader.id, edition.id, TagNames.of(names).shouldNotBeNull(), CREATED_AT)
