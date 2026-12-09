@@ -62,18 +62,6 @@ private const val FIND_READER_TAGS_BY_EDITION =
     WHERE reader_tags.edition_id = :editionId
     """
 
-private const val FIND_READER_TAGS_BY_READER =
-  """
-    $READER_TAGS_WITH_NAMES
-    WHERE reader_tags.reader_id = :readerId
-    """
-
-private const val FIND_READER_TAGS_BY_EDITIONS =
-  """
-    $READER_TAGS_WITH_NAMES
-    WHERE reader_tags.edition_id IN (:editionIds)
-    """
-
 private const val DELETE_READER_TAGS =
   """
     DELETE FROM reader_tags
@@ -146,27 +134,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", editionId.value)
       .query { rs, _ -> rowOf(rs) }
       .list()
-      .let { allReaderTagsOf(it) }
-
-  override fun findByReaderId(readerId: ReaderId): List<ReaderTags> =
-    jdbcClient
-      .sql(FIND_READER_TAGS_BY_READER)
-      .param("readerId", readerId.value)
-      .query { rs, _ -> rowOf(rs) }
-      .list()
-      .let { allReaderTagsOf(it) }
-
-  override fun findByEditionIds(editionIds: List<EditionId>): List<ReaderTags> =
-    if (editionIds.isEmpty()) {
-      emptyList()
-    } else {
-      jdbcClient
-        .sql(FIND_READER_TAGS_BY_EDITIONS)
-        .param("editionIds", editionIds.map { it.value })
-        .query { rs, _ -> rowOf(rs) }
-        .list()
-        .let { allReaderTagsOf(it) }
-    }
+      .groupBy { it.id }
+      .values
+      .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
     jdbcClient
@@ -174,24 +144,18 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("id", id.value)
       .update()
   }
+
+  private fun rowOf(rs: ResultSet): ReaderTagsRow =
+    ReaderTagsRow(
+      id = ReaderTagsId(rs.getObject("id", UUID::class.java)),
+      readerId = ReaderId(rs.getObject("reader_id", UUID::class.java)),
+      editionId = EditionId(rs.getObject("edition_id", UUID::class.java)),
+      createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
+      name = TagName(rs.getString("name")),
+    )
+
+  private fun readerTagsOf(rows: List<ReaderTagsRow>): ReaderTags? =
+    rows.first().let { row ->
+      TagNames.of(rows.map { it.name })?.let { ReaderTags(row.id, row.readerId, row.editionId, it, row.createdAt) }
+    }
 }
-
-private fun rowOf(rs: ResultSet): ReaderTagsRow =
-  ReaderTagsRow(
-    id = ReaderTagsId(rs.getObject("id", UUID::class.java)),
-    readerId = ReaderId(rs.getObject("reader_id", UUID::class.java)),
-    editionId = EditionId(rs.getObject("edition_id", UUID::class.java)),
-    createdAt = rs.getObject("created_at", OffsetDateTime::class.java).toInstant(),
-    name = TagName(rs.getString("name")),
-  )
-
-private fun allReaderTagsOf(rows: List<ReaderTagsRow>): List<ReaderTags> =
-  rows
-    .groupBy { it.id }
-    .values
-    .mapNotNull { readerTagsOf(it) }
-
-private fun readerTagsOf(rows: List<ReaderTagsRow>): ReaderTags? =
-  rows.first().let { row ->
-    TagNames.of(rows.map { it.name })?.let { ReaderTags(row.id, row.readerId, row.editionId, it, row.createdAt) }
-  }
