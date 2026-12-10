@@ -129,6 +129,17 @@ private const val FIND_PAGE_OF_WORDS =
     $IN_CATALOGUE_ORDER
     """
 
+private const val FIND_PAGE_OF_ISBN_AMONG_TAG =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE ranked.isbn13 = :isbn13
+      AND $CARRYING_TAG
+      AND $HELD_BY_READER_AFTER
+    $IN_CATALOGUE_ORDER
+    """
+
 private const val FIND_PAGE_OF_WORDS_AMONG_TAG =
   """
     $RANKED
@@ -170,12 +181,7 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     query: CatalogueQuery,
     after: EditionId?,
     size: Int): EditionIdPage =
-    pageOf(
-      jdbcClient.sql(FIND_PAGE_OF_WORDS_AMONG_TAG).param("tag", tag.value).param("words", query.text),
-      readerId,
-      after,
-      size,
-    )
+    pageOf(searchAmongOf(query).param("tag", tag.value), readerId, after, size)
 
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
     jdbcClient
@@ -188,6 +194,11 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     query.isbn
       ?.let { jdbcClient.sql(FIND_PAGE_OF_ISBN).param("isbn13", it.digits) }
       ?: jdbcClient.sql(FIND_PAGE_OF_WORDS).param("words", query.text)
+
+  private fun searchAmongOf(query: CatalogueQuery): StatementSpec =
+    query.isbn
+      ?.let { jdbcClient.sql(FIND_PAGE_OF_ISBN_AMONG_TAG).param("isbn13", it.digits) }
+      ?: jdbcClient.sql(FIND_PAGE_OF_WORDS_AMONG_TAG).param("words", query.text)
 
   private fun pageOf(statement: StatementSpec, readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
     val following = statement
