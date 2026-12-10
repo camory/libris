@@ -184,6 +184,19 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     updated shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
   }
 
+  @Test
+  fun `two names of one list the house matches but the list does not are one tag`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(TagName("Øre"), TagName("Ore")))
+
+    // When
+    val inserted = readerTagsRepository.insert(leasTags)
+
+    // Then
+    inserted.names.toList() shouldBe listOf(TagName("Øre"))
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

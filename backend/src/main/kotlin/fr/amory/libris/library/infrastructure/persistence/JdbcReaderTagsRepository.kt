@@ -33,6 +33,7 @@ private const val INSERT_TAG =
   """
     INSERT INTO tag (reader_tags_id, tag_name_id)
     VALUES (:readerTagsId, :tagNameId)
+    ON CONFLICT (reader_tags_id, tag_name_id) DO NOTHING
     """
 
 private const val DELETE_TAGS =
