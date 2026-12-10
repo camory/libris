@@ -304,3 +304,13 @@ Format:
 - Left over: T216 matches names ignoring case and accents, which the
   statement's `DISTINCT` leaves to the stored name rows; T223 reads the
   names for the field's suggestions.
+
+## 2026-12-10 — T216 The house's one vocabulary of tags — handoff
+- Done: steps 1 to 14, one commit each, plus one extra cycle; gate green on 2026-12-10 (762 tests, 7 skipped), `ApiContractTest` `tests="63"` on `main` and on the branch. Start at step 15: gotchas, tick, the diary entry, the PR. Tidy and self-review are done and changed nothing.
+- Step 1 reds: S4 a) `expected:<[Tag(name=shōnen, mine=true)]> but was:<[Tag(name=Shonen, mine=true)]>`; S4 b) `expected:<[Tag(name=Shōnen, mine=true)]> but was:<[Tag(name=Shōnen, mine=true), Tag(name=shonen, mine=true)]>`; S5 passed. Step 6's S5 red: `expected:<[Tag(name=Manga, mine=true)]> but was:<[Tag(name=manga, mine=true)]>`; green at step 11.
+- Guard 5: `folded` through `Collator` FRENCH at `PRIMARY` → *names apart by a hyphen are both held* red, `but was [TagName(value=à prêter)]`. Guard 12: `NOT EXISTS` dropped → `DataIntegrityViolationException` on `DELETE FROM tag_name` (tag's foreign key). Guard 13: forget before `write()` → `names: expected:<[shōnen]> but was:<[Shonen]>`. All reverted.
+- Deviation: step 4's case also checks `ex æquo`/`ex aequo`, since the `æ` line had no test to motivate it otherwise.
+- Deviation: an extra cycle, *a delete of tags no longer stored changes nothing*: the forget statement expanded no removed id to `IN ()` (`BadSqlGrammarException`), where `delete` used to change nothing; fixed by skipping the forget statement when nothing was removed.
+- Decided: `update` and `delete` run through a private `removingTags(id, write)`, which deletes the tags and gets back their name ids, runs the write, then forgets those ids with no tag left. That keeps the class at 10 functions (detekt fails at 11).
+- Two commit subjects run past 72 characters (the accents and ligature cycles); history stays as it is, so the PR declares them.
+- Gotchas still to write at step 15: the name-row item (add `tag_name` and its `DO UPDATE SET name = tag_name.name RETURNING id, name`), and the folding item (`TagNames.kt`'s third folding, with `Øre`/`Ore` left to the `tag` insert's `DO NOTHING`).
