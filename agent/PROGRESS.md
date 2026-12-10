@@ -326,3 +326,22 @@ Format:
   and opened the pull request.
 - Left over: T229 keeps these writes when two readers write at once; T217
   matches a tag in the catalogue ignoring case and accents.
+
+## 2026-12-10 — T229 Two readers writing the same names at once — done
+- Did: `insert`, `update` and `delete` of `JdbcReaderTagsRepository` take
+  `LOCK TABLE tag_name IN SHARE ROW EXCLUSIVE MODE` first, so the house's
+  tag writes go one at a time; `JdbcReaderTagsRepositoryRaceTest` proves
+  the three races and that a read does not wait.
+- Decided: a write under way runs on a virtual thread of the class's own
+  executor; every wait is bounded at five seconds, the guard's read at one.
+- Decided: the holder of steps 2 and 3 rolls back through
+  `setRollbackOnly`, the block it shares with the writes being
+  `(TransactionStatus) -> Unit`.
+- Decided: after step 3, the lock of `update` and `delete` moved into
+  `removingTags`, as the brief allowed; `insert` keeps its own, and the
+  class stays at 10 functions.
+- Deviations from the brief: `JdbcBookshelfRepository` joins the race
+  class's constructor: a committed reader needs their default bookshelf,
+  checked at commit, so `readerOf` inserts both in one transaction.
+- Left over: nothing; T219 rewrites `edition.tag_text` inside these
+  locked writes.

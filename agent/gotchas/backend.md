@@ -581,13 +581,32 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   one of the reader's, whatever copies the other readers hold:
   `FindCatalogueEdition` and both branches of `SetTags` answer it, the set
   reading it back after its write (T214).
-- `JdbcReaderTagsRepository`'s `update` and `delete` run through its
-  private `removingTags`: `DELETE FROM tag … RETURNING tag.tag_name_id`,
+- `JdbcReaderTagsRepository`'s `insert` opens with `LOCK TABLE tag_name IN
+  SHARE ROW EXCLUSIVE MODE` (`LOCK_TAG_NAMES`), and so does `removingTags`,
+  so the house's tag writes go one at a time while reads never wait; the
+  statement is refused outside a transaction block (`LOCK TABLE can only be
+  used in transaction blocks`), so every call of those writes, a test's
+  given too, runs inside one (T229).
+  `update` and `delete` run through its
+  private `removingTags`: the lock, `DELETE FROM tag … RETURNING tag.tag_name_id`,
   the write, then `FORGET_TAG_NAMES`, which deletes those name rows no
   `tag` references any more, skipped when no tag was removed (`IN ()`).
   Forgetting after the write keeps a name sent again under another
   spelling on its stored row. `SetTags` runs a removal's find and delete in
   one `transactions` block, as a keep's write (T216).
+- `JdbcReaderTagsRepositoryRaceTest` is the JDBC slice class whose cases
+  commit: `@Transactional(propagation = NOT_SUPPORTED)` on the class, which
+  keeps the one slice context, and `FreshSchema` wipes what they commit. A
+  committed reader needs their default bookshelf in the same transaction
+  (`JdbcBookshelfRepository` in its constructor), since that reference is
+  checked at commit. A write *under way* runs in a `transactions` block on
+  a virtual thread, signals once written and waits on a latch before it
+  commits; a second write is let go only once `pg_stat_activity` counts the
+  expected backends of `CURRENT_DATABASE()` with `wait_event_type =
+  'Lock'`. Every wait is bounded, so a red case fails with a timeout
+  instead of leaving a transaction open for the next clean. A row held
+  `FOR UPDATE` by a third transaction lines two writes up behind it, which
+  makes a deadlock between them certain rather than drawn (T229).
 - The names a reader can see come from the query port `VisibleTagNames`,
   in `library.domain.tag`: `JdbcVisibleTagNames.findByReader` answers them
   from one statement, the reader's own wherever they put them and every
