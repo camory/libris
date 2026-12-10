@@ -136,6 +136,144 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     found shouldBe emptyList()
   }
 
+  @Test
+  fun `a name put under another spelling than the house's is found under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(TagName("Shonen"))))
+
+    // Then
+    val found = readerTagsRepository.findByReaderAndEdition(lea.id, edition.id).shouldNotBeNull()
+    found.names.toList() shouldBe listOf(SHONEN_TAG)
+  }
+
+  @Test
+  fun `tags inserted under another spelling than the house's are answered under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(TagName("Shonen")))
+
+    // When
+    val inserted = readerTagsRepository.insert(leasTags)
+
+    // Then
+    inserted shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
+  }
+
+  @Test
+  fun `tags updated under another spelling than the house's are answered under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    val respelled = leasTags.copy(names = TagNames.of(listOf(TagName("Shonen"))).shouldNotBeNull())
+
+    // When
+    val updated = readerTagsRepository.update(respelled)
+
+    // Then
+    updated shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
+  }
+
+  @Test
+  fun `two names of one list the house matches but the list does not are one tag`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(TagName("Øre"), TagName("Ore")))
+
+    // When
+    val inserted = readerTagsRepository.insert(leasTags)
+
+    // Then
+    inserted.names.toList() shouldBe listOf(TagName("Øre"))
+  }
+
+  @Test
+  fun `a name an update leaves on no tag is forgotten`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.update(leasTags.copy(names = TagNames.of(listOf(FAVOURITE_TAG)).shouldNotBeNull()))
+
+    // Then
+    rowsOf("tag_name") shouldBe 1
+  }
+
+  @Test
+  fun `the names a delete leaves on no tag are forgotten`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG, TO_LEND_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    rowsOf("tag_name") shouldBe 0
+  }
+
+  @Test
+  fun `a name another reader still carries stays after a delete`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    val samsTags = readerTagsOf(sam, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(samsTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    readerTagsRepository.findByReaderAndEdition(sam.id, edition.id) shouldBe samsTags
+    rowsOf("tag_name") shouldBe 1
+  }
+
+  @Test
+  fun `a name kept under another spelling keeps the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(SHONEN_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.update(leasTags.copy(names = TagNames.of(listOf(TagName("Shonen"))).shouldNotBeNull()))
+
+    // Then
+    readerTagsRepository.findByReaderAndEdition(lea.id, edition.id) shouldBe leasTags
+  }
+
+  @Test
+  fun `a delete of tags no longer stored changes nothing`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.delete(leasTags.id)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    rowsOf("tag_name") shouldBe 0
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -169,5 +307,7 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val FAVOURITE_TAG = TagName("coup de cœur")
+
+private val SHONEN_TAG = TagName("shōnen")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")

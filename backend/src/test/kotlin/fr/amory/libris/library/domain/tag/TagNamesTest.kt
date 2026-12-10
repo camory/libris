@@ -60,6 +60,44 @@ class TagNamesTest {
     // Given / When / Then
     TagNames.of(listOf(MANGA, A_PRETER)) shouldBe TagNames.of(listOf(A_PRETER, MANGA))
   }
+
+  @Test
+  fun `names matching but for their case are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("Manga"), MANGA))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("Manga"))
+  }
+
+  @Test
+  fun `names matching but for their accents are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("shōnen"), TagName("Shonen")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("shōnen"))
+  }
+
+  @Test
+  fun `names matching but for a ligature spelt out are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("coup de cœur"), TagName("Coup de coeur")))
+    val tied = TagNames.of(listOf(TagName("ex æquo"), TagName("ex aequo")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("coup de cœur"))
+    tied.shouldNotBeNull().toList() shouldBe listOf(TagName("ex æquo"))
+  }
+
+  @Test
+  fun `names apart by a hyphen are both held`() {
+    // When
+    val names = TagNames.of(listOf(A_PRETER, TagName("à-prêter")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldContainExactlyInAnyOrder listOf(A_PRETER, TagName("à-prêter"))
+  }
 }
 
 private val MANGA = TagName("manga")

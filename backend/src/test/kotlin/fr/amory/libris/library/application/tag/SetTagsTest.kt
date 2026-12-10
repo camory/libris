@@ -94,11 +94,12 @@ class SetTagsTest {
   }
 
   @Test
-  fun `a set of no name deletes the reader's tags`() {
+  fun `a set of no name deletes the reader's tags, in one transaction`() {
     // Given
     val leasBookshelf = bookshelfOf(Membership(LEA, OWNER))
     copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN))
     setTags(LEA, ROMANCE_DAWN, TagNames.of(listOf(MANGA)))
+    val stored = readerTagsRepository.stored.single()
 
     // When
     val result = setTags(LEA, ROMANCE_DAWN, null)
@@ -106,6 +107,7 @@ class SetTagsTest {
     // Then
     result shouldBe Kept(emptyList())
     readerTagsRepository.stored shouldBe emptyList()
+    transactions.recorded.last() shouldBe Transaction(before = listOf(stored), after = emptyList())
   }
 
   @Test

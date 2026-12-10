@@ -30,7 +30,9 @@ class SetTags(
     }
 
   private fun remove(readerId: ReaderId, editionId: EditionId): Kept {
-    readerTagsRepository.findByReaderAndEdition(readerId, editionId)?.let { readerTagsRepository.delete(it.id) }
+    transactions.executeWithoutResult {
+      readerTagsRepository.findByReaderAndEdition(readerId, editionId)?.let { readerTagsRepository.delete(it.id) }
+    }
     return Kept(householdTagsOf(readerTagsRepository, readerId, editionId))
   }
 

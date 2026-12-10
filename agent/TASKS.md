@@ -68,7 +68,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       put by another reader, is not among them (PRD §3, D11). Realises
       S6; un-skips its backend test.
 
-- [ ] T216 Backend: the house's one vocabulary of tags.
+- [x] T216 Backend: the house's one vocabulary of tags.
       A name is matched to the house's ignoring case and accents and
       answered under its first spelling; names of one list that match
       count as one, under the house's spelling or else the first of the

@@ -304,3 +304,25 @@ Format:
 - Left over: T216 matches names ignoring case and accents, which the
   statement's `DISTINCT` leaves to the stored name rows; T223 reads the
   names for the field's suggestions.
+
+## 2026-12-10 — T216 The house's one vocabulary of tags — done
+- Did: `V022` makes `tag_name` unique ignoring case and accents; a name
+  lands on the stored row and keeps its first spelling; `TagNames.of` keeps
+  one name per match; an update or a delete forgets the names left on no tag.
+- Decided: `update` and `delete` run through a private `removingTags(id,
+  write)`, which deletes the tags getting back their name ids, runs the
+  write, then forgets those ids no tag references: one helper for both,
+  which keeps the class at 10 functions (detekt fails at 11).
+- Decided: the forget statement is skipped when no tag was removed, since
+  `JdbcClient` expands an empty list to `IN ()`.
+- Deviations from the brief: step 4's case also checks `ex æquo` against
+  `ex aequo`, since the `æ` line had no test to motivate it otherwise.
+- Deviations from the brief: one extra cycle, *a delete of tags no longer
+  stored changes nothing*: step 11's forget statement failed on `IN ()`
+  where `delete` used to change nothing.
+- Deviations from the brief: two commit subjects run past 72 characters
+  (the accents and ligature cycles); history stays as it is.
+- The run handed off once, after step 14; a second run wrote the gotchas
+  and opened the pull request.
+- Left over: T229 keeps these writes when two readers write at once; T217
+  matches a tag in the catalogue ignoring case and accents.

@@ -25,20 +25,29 @@ private const val INSERT_READER_TAGS =
 private const val FIND_OR_INSERT_TAG_NAME =
   """
     INSERT INTO tag_name (id, name) VALUES (:id, :name)
-    ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
-    RETURNING id
+    ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO UPDATE SET name = tag_name.name
+    RETURNING id, name
     """
 
 private const val INSERT_TAG =
   """
     INSERT INTO tag (reader_tags_id, tag_name_id)
     VALUES (:readerTagsId, :tagNameId)
+    ON CONFLICT (reader_tags_id, tag_name_id) DO NOTHING
     """
 
 private const val DELETE_TAGS =
   """
     DELETE FROM tag
     WHERE tag.reader_tags_id = :readerTagsId
+    RETURNING tag.tag_name_id
+    """
+
+private const val FORGET_TAG_NAMES =
+  """
+    DELETE FROM tag_name
+    WHERE tag_name.id IN (:ids)
+      AND NOT EXISTS (SELECT FROM tag WHERE tag.tag_name_id = tag_name.id)
     """
 
 private const val READER_TAGS_WITH_NAMES =
@@ -75,6 +84,8 @@ private class ReaderTagsRow(
   val createdAt: Instant,
   val name: TagName)
 
+private class StoredTagName(val id: UUID, val name: TagName)
+
 @Repository
 class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsRepository {
   private val uuids = Generators.timeBasedEpochGenerator()
@@ -87,36 +98,48 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", readerTags.editionId.value)
       .param("createdAt", readerTags.createdAt.atOffset(UTC))
       .update()
-    insertTags(readerTags)
-    return readerTags
+    return readerTags.copy(names = insertTags(readerTags))
   }
 
-  override fun update(readerTags: ReaderTags): ReaderTags {
-    jdbcClient
-      .sql(DELETE_TAGS)
-      .param("readerTagsId", readerTags.id.value)
-      .update()
-    insertTags(readerTags)
-    return readerTags
-  }
+  override fun update(readerTags: ReaderTags): ReaderTags =
+    removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
 
-  private fun insertTags(readerTags: ReaderTags) {
-    readerTags.names.forEach { name ->
-      jdbcClient
-        .sql(INSERT_TAG)
-        .param("readerTagsId", readerTags.id.value)
-        .param("tagNameId", tagNameIdOf(name))
-        .update()
-    }
-  }
+  private fun insertTags(readerTags: ReaderTags): TagNames =
+    readerTags.names
+      .map { name ->
+        val stored = storedNameOf(name)
+        jdbcClient
+          .sql(INSERT_TAG)
+          .param("readerTagsId", readerTags.id.value)
+          .param("tagNameId", stored.id)
+          .update()
+        stored.name
+      }
+      .let { checkNotNull(TagNames.of(it)) }
 
-  private fun tagNameIdOf(name: TagName): UUID =
+  private fun storedNameOf(name: TagName): StoredTagName =
     jdbcClient
       .sql(FIND_OR_INSERT_TAG_NAME)
       .param("id", uuids.generate())
       .param("name", name.value)
-      .query(UUID::class.java)
+      .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
       .single()
+
+  private fun <T> removingTags(readerTagsId: ReaderTagsId, write: () -> T): T {
+    val removed = jdbcClient
+      .sql(DELETE_TAGS)
+      .param("readerTagsId", readerTagsId.value)
+      .query { rs, _ -> rs.getObject("tag_name_id", UUID::class.java) }
+      .list()
+    val written = write()
+    if (removed.isNotEmpty()) {
+      jdbcClient
+        .sql(FORGET_TAG_NAMES)
+        .param("ids", removed)
+        .update()
+    }
+    return written
+  }
 
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags? =
     jdbcClient
@@ -139,10 +162,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
-    jdbcClient
-      .sql(DELETE_READER_TAGS)
-      .param("id", id.value)
-      .update()
+    removingTags(id) {
+      jdbcClient
+        .sql(DELETE_READER_TAGS)
+        .param("id", id.value)
+        .update()
+    }
   }
 
   private fun rowOf(rs: ResultSet): ReaderTagsRow =
