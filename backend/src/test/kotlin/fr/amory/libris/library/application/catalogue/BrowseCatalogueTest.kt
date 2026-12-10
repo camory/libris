@@ -28,6 +28,7 @@ import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.SearchAsked
+import fr.amory.libris.library.fixture.TagAsked
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.shouldBe
@@ -80,20 +81,6 @@ class BrowseCatalogueTest {
       next,
       near = false,
     )
-  }
-
-  @Test
-  fun `a tag no ouvrage of the catalogue carries answers an empty page`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copyOf(CIGARES, leasBookshelf)
-    val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id), EditionId.new()))
-
-    // When
-    val page = browseCatalogue(lea, null, TagName("manga"), null)
-
-    // Then
-    page shouldBe CataloguePage(emptyList(), null, near = false)
   }
 
   @Test
@@ -177,6 +164,22 @@ class BrowseCatalogueTest {
     // Then
     catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50))
     catalogueEditions.asked shouldBe emptyList()
+  }
+
+  @Test
+  fun `a tag asks the port for fifty editions of the reader after the one given, carrying the tag`() {
+    // Given
+    val after = EditionId.new()
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, null, TagName("manga"), after)
+
+    // Then
+    catalogueEditions.narrowed shouldBe listOf(TagAsked(lea, TagName("manga"), after, 50))
+    catalogueEditions.asked shouldBe emptyList()
+    catalogueEditions.searched shouldBe emptyList()
   }
 
   private fun browsing(answer: EditionIdPage): BrowseCatalogue =
