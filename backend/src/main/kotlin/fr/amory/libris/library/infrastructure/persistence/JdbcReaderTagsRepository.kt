@@ -16,6 +16,8 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset.UTC
 import java.util.UUID
 
+private const val LOCK_TAG_NAMES = "LOCK TABLE tag_name IN SHARE ROW EXCLUSIVE MODE"
+
 private const val INSERT_READER_TAGS =
   """
     INSERT INTO reader_tags (id, reader_id, edition_id, created_at)
@@ -162,6 +164,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
+    jdbcClient
+      .sql(LOCK_TAG_NAMES)
+      .update()
     removingTags(id) {
       jdbcClient
         .sql(DELETE_READER_TAGS)
