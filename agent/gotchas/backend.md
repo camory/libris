@@ -81,8 +81,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - detekt's `TooManyFunctions` keeps its default `thresholdInClasses: 11`
   (`config/detekt/detekt.yml` does not override it) and reports a class
   that reaches 11 functions, private ones included: `JdbcEditionRepository`
-  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`), so a
-  function it gains costs another its place.
+  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`), and
+  `JdbcReaderTagsRepository` since T216, so a function either gains costs
+  another its place.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
@@ -467,8 +468,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   edition already references, whatever the role, so `update` resolves its
   author ids before it deletes the edition's contributions; `insert` runs
   the same statement and never respells, since an edition not yet stored
-  has no contribution rows. Authors (since `V015`) and series (since
-  `V014`) are unique on `((BTRIM(name)) COLLATE ignoring_case_and_accents)`,
+  has no contribution rows. Authors (since `V015`), series (since
+  `V014`) and tag names (since `V022`) are unique on `((BTRIM(name)) COLLATE ignoring_case_and_accents)`,
   so case, accents and the spaces at the ends do not count.
   `JdbcSeriesRepository.respellOrFindOrInsert` is that statement with
   `SET name = CASE WHEN series.id = :ownSeriesId THEN EXCLUDED.name ELSE
@@ -484,6 +485,12 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `Contributions.of` does not (`Jo Nesbø`, `Jo Nesbo`) meet one author id:
   the contribution insert's `ON CONFLICT (edition_id, author_id, role) DO
   NOTHING` keeps the first link.
+  `JdbcReaderTagsRepository`'s `FIND_OR_INSERT_TAG_NAME` never respells,
+  `DO UPDATE SET name = tag_name.name RETURNING id, name`, so a tag name
+  reads back under the spelling that created the row; two names of one list
+  the index matches but `TagNames.of` does not (`Øre`, `Ore`) meet one name
+  id, and the `tag` insert's `ON CONFLICT (reader_tags_id, tag_name_id) DO
+  NOTHING` keeps the first (T216).
 - An edition writes only its `series_id`, which references `series`: a slice
   case inserting an edition with a `seriesVolume` stores its series first,
   hence `JdbcSeriesRepository` in the constructor of
@@ -574,6 +581,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   one of the reader's, whatever copies the other readers hold:
   `FindCatalogueEdition` and both branches of `SetTags` answer it, the set
   reading it back after its write (T214).
+- `JdbcReaderTagsRepository`'s `update` and `delete` run through its
+  private `removingTags`: `DELETE FROM tag … RETURNING tag.tag_name_id`,
+  the write, then `FORGET_TAG_NAMES`, which deletes those name rows no
+  `tag` references any more, skipped when no tag was removed (`IN ()`).
+  Forgetting after the write keeps a name sent again under another
+  spelling on its stored row. `SetTags` runs a removal's find and delete in
+  one `transactions` block, as a keep's write (T216).
 - The names a reader can see come from the query port `VisibleTagNames`,
   in `library.domain.tag`: `JdbcVisibleTagNames.findByReader` answers them
   from one statement, the reader's own wherever they put them and every
@@ -660,8 +674,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `BookshelfName.isSameAs`, over a private `folded` in `BookshelfName.kt`;
   `Contributions.kt` holds a second private folding of its own for the
   authors' names, the same without `œ`/`æ` and with the spaces at the ends
-  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab).
-  Both leave `Ø` whole where the index matches it (see the name-row item).
+  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab);
+  `TagNames.kt` a third, private to `TagNames.of`, `BookshelfName`'s
+  exactly, `TagName`'s `equals` staying exact (T216).
+  All three leave `Ø` whole where the index matches it (see the name-row item).
   `BookshelfName` is not
   `Comparable` and its `equals` stays exact. No Kotlin code sorts a list
   the screen shows. The folding: `Normalizer` NFD, the `\p{Mn}`
