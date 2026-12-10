@@ -225,6 +225,25 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     rowsOf("tag_name") shouldBe 0
   }
 
+  @Test
+  fun `a name another reader still carries stays after a delete`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    val samsTags = readerTagsOf(sam, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(samsTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    readerTagsRepository.findByReaderAndEdition(sam.id, edition.id) shouldBe samsTags
+    rowsOf("tag_name") shouldBe 1
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
