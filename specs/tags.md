@@ -414,6 +414,7 @@ leaves the card.
 - T214 — S3, S2 the name another reader put — backend
 - T215 — S6 — backend
 - T216 — S4, S5 — backend
+- T229 — no scenario, T216's vocabulary under concurrent writes — backend
 - T217 — S10 a tag alone, S9 — backend
 - T218 — S10 a tag and words at once — backend
 - T219 — S11 — backend

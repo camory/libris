@@ -26,8 +26,9 @@ with the household's tags, and the catalogue takes a `tag`. Operations,
 a response field and a query parameter are added, so the backend goes
 first: its pin moves in T212 with the thinnest answer, then T213 keeps
 the reader's tags, T214 answers the household's, T215 the names, T216
-keeps the house's one vocabulary, T217 and T218 narrow the catalogue to a
-tag and T219 lets the search find a tag's name. The frontend pin moves in
+keeps the house's one vocabulary and T229 keeps it when two readers write
+at once, T217 and T218 narrow the catalogue to a tag and T219 lets the
+search find a tag's name. The frontend pin moves in
 T220, once T219 is deployed: the piece of the ouvrage's page, its
 removal, the household's tags, the suggestions, the full row, the
 failure, the card of an ISBN, then the catalogue narrowed to a tag. No
@@ -73,11 +74,15 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       count as one, under the house's spelling or else the first of the
       list (PRD §3, D12). A name no reader puts on any edition any more is
       forgotten: no longer among the names, and spelled anew by the next
-      reader to put it. A reader removing a name's last use while another
-      puts it: neither write fails and the name stays among the names;
-      two readers putting the same names in another order at once: neither
-      write fails (D12). Realises S4, S5; un-skips their backend tests,
+      reader to put it. Realises S4, S5; un-skips their backend tests,
       S4's two cases.
+
+- [ ] T229 Backend: two readers writing the same names at once.
+      A reader removing a name's last use while another puts it: neither
+      write fails and the name stays among the names; two readers putting
+      the same names in another order at once: neither write fails (D12).
+      Realises no scenario: the house's vocabulary of T216 kept under
+      concurrent writes.
 
 - [ ] T217 Backend: the catalogue narrowed to a tag.
       The catalogue asked for a tag answers the ouvrages of the reader's
