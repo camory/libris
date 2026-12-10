@@ -75,7 +75,7 @@ private const val FIND_PAGE_OF_TAG =
           SELECT FROM reader_tags
           JOIN tag ON tag.reader_tags_id = reader_tags.id
           JOIN tag_name ON tag_name.id = tag.tag_name_id
-          WHERE reader_tags.edition_id = ranked.id AND tag_name.name = :tag
+          WHERE reader_tags.edition_id = ranked.id AND BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag
       )
       AND $HELD_BY_READER_AFTER
     $IN_CATALOGUE_ORDER
