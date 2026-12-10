@@ -167,6 +167,23 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     inserted shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
   }
 
+  @Test
+  fun `tags updated under another spelling than the house's are answered under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    val respelled = leasTags.copy(names = TagNames.of(listOf(TagName("Shonen"))).shouldNotBeNull())
+
+    // When
+    val updated = readerTagsRepository.update(respelled)
+
+    // Then
+    updated shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

@@ -97,8 +97,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .sql(DELETE_TAGS)
       .param("readerTagsId", readerTags.id.value)
       .update()
-    insertTags(readerTags)
-    return readerTags
+    return readerTags.copy(names = insertTags(readerTags))
   }
 
   private fun insertTags(readerTags: ReaderTags): TagNames =
