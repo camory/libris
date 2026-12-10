@@ -94,6 +94,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
 
   override fun insert(readerTags: ReaderTags): ReaderTags {
     jdbcClient
+      .sql(LOCK_TAG_NAMES)
+      .update()
+    jdbcClient
       .sql(INSERT_READER_TAGS)
       .param("id", readerTags.id.value)
       .param("readerId", readerTags.readerId.value)

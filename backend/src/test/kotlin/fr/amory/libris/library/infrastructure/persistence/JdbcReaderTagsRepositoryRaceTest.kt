@@ -19,10 +19,12 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.transaction.TransactionStatus
 import org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionOperations
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -58,6 +60,26 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
     readerTagsRepository.findByReaderAndEdition(sam.id, samsTags.editionId) shouldBe samsTags
   }
 
+  @Test
+  fun `two readers putting the same names in another order at once both put them`() {
+    // Given
+    stored(readerTagsOf(readerOf("max", "Max"), romanceDawn(), listOf(MANGA_TAG, PIRATES_TAG)))
+    val leasTags = readerTagsOf(readerOf("lea", "Léa"), romanceDawn(), listOf(MANGA_TAG, PIRATES_TAG))
+    val samsTags = readerTagsOf(readerOf("sam", "Sam"), romanceDawn(), listOf(PIRATES_TAG, MANGA_TAG))
+    val holder = underWay(::holdingManga)
+
+    // When
+    val leasInsert = started { readerTagsRepository.insert(leasTags) }
+    untilBlocked(1)
+    val samsInsert = started { readerTagsRepository.insert(samsTags) }
+    untilBlocked(2)
+    holder.commit()
+
+    // Then
+    shouldNotThrowAny { leasInsert.get(WAIT_AT_MOST, SECONDS) }
+    shouldNotThrowAny { samsInsert.get(WAIT_AT_MOST, SECONDS) }
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { reader ->
       transactions.executeWithoutResult {
@@ -90,11 +112,20 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
   private fun stored(readerTags: ReaderTags): ReaderTags =
     readerTags.also { transactions.executeWithoutResult { readerTagsRepository.insert(readerTags) } }
 
-  private fun underWay(write: () -> Unit): WriteUnderWay {
+  private fun holdingManga(status: TransactionStatus) {
+    jdbcClient
+      .sql("SELECT tag_name.id FROM tag_name WHERE tag_name.name = :name FOR UPDATE")
+      .param("name", MANGA_TAG.value)
+      .query(UUID::class.java)
+      .single()
+    status.setRollbackOnly()
+  }
+
+  private fun underWay(write: (TransactionStatus) -> Unit): WriteUnderWay {
     val written = CountDownLatch(1)
     val committing = CountDownLatch(1)
-    val done = started {
-      write()
+    val done = started { status ->
+      write(status)
       written.countDown()
       committing.await(WAIT_AT_MOST, SECONDS)
     }
@@ -102,8 +133,8 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
     return WriteUnderWay(committing, done)
   }
 
-  private fun started(write: () -> Unit): CompletableFuture<Unit> =
-    CompletableFuture.supplyAsync({ transactions.executeWithoutResult { write() } }, threads)
+  private fun started(write: (TransactionStatus) -> Unit): CompletableFuture<Unit> =
+    CompletableFuture.supplyAsync({ transactions.executeWithoutResult(write) }, threads)
 
   private fun untilBlocked(backends: Int) {
     val deadline = Instant.now().plusSeconds(WAIT_AT_MOST)
@@ -126,6 +157,8 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
 }
 
 private val MANGA_TAG = TagName("manga")
+
+private val PIRATES_TAG = TagName("pirates")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")
 
