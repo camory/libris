@@ -799,6 +799,19 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `a tag finds no edition on another reader's bookshelf alone`() {
+    // Given
+    val romanceDawn = heldOn(tomsBookshelf, edition("Romance dawn", "One piece", 1))
+    taggedBy(tom, romanceDawn, "manga")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
