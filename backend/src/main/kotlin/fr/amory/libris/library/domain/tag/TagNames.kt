@@ -25,5 +25,7 @@ private fun folded(name: String): String =
     .normalize(name, NFD)
     .replace(COMBINING_MARKS, "")
     .lowercase()
+    .replace("œ", "oe")
+    .replace("æ", "ae")
 
 private val COMBINING_MARKS = Regex("\\p{Mn}")

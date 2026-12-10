@@ -78,6 +78,17 @@ class TagNamesTest {
     // Then
     names.shouldNotBeNull().toList() shouldBe listOf(TagName("shōnen"))
   }
+
+  @Test
+  fun `names matching but for a ligature spelt out are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("coup de cœur"), TagName("Coup de coeur")))
+    val tied = TagNames.of(listOf(TagName("ex æquo"), TagName("ex aequo")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("coup de cœur"))
+    tied.shouldNotBeNull().toList() shouldBe listOf(TagName("ex æquo"))
+  }
 }
 
 private val MANGA = TagName("manga")
