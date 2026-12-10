@@ -18,6 +18,10 @@
 
 ## Tidy
 
+- Backend: `library`'s `BookshelfName.kt` and `tag/TagNames.kt` each hold
+  the same private `folded` (NFD, marks dropped, lower case, `œ`/`æ` spelt
+  out); share one inside `library/domain` (found on T216, 2026-12-10).
+
 ## Loop, CI and gate
 
 ## Promoted
