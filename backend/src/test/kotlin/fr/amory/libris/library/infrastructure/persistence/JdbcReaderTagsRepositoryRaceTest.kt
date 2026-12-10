@@ -16,6 +16,7 @@ import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.simple.JdbcClient
@@ -41,6 +42,11 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
   private val jdbcClient: JdbcClient,
   private val transactions: TransactionOperations) {
   private val threads = newVirtualThreadPerTaskExecutor()
+
+  @AfterEach
+  fun closeTheThreads() {
+    threads.close()
+  }
 
   @Test
   fun `a reader removing a name's last use while another puts it keeps the name among the names`() {
