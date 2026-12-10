@@ -100,7 +100,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S4 A tag lands on the name the house has, a name put under the spelling the house has`() {
     // Given
     val tom = libris.reader("tom", "Tom")
@@ -118,7 +117,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S4 A tag lands on the name the house has, a list carrying a name under two spellings`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
@@ -133,7 +131,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S5 A name nobody uses is forgotten`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
