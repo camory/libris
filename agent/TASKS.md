@@ -81,6 +81,12 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       A reader removing a name's last use while another puts it: neither
       write fails and the name stays among the names; two readers putting
       the same names in another order at once: neither write fails (D12).
+      Each write of `JdbcReaderTagsRepository` first takes
+      `LOCK TABLE tag_name IN SHARE ROW EXCLUSIVE MODE`: the house's tag
+      writes go one at a time and no read waits. Both races are proven in
+      `JdbcReaderTagsRepositoryRaceTest`, whose cases commit on connections
+      of their own (D07); the wait until a connection is blocked on a lock,
+      read from `pg_stat_activity`, stays private to that class.
       Realises no scenario: the house's vocabulary of T216 kept under
       concurrent writes.
 

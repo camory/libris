@@ -356,7 +356,10 @@ session, no BCrypt.
   first red, the controller their green. When the pin bump brings no red,
   the first red is in the test of the component that computes the value.
   `infrastructure.persistence` runs in the JDBC slice against the PostgreSQL of D08,
-  each test in a transaction rolled back at the end. Every class that
+  each test in a transaction rolled back at the end. A case that proves
+  two writes at once runs outside that transaction and commits on
+  connections of its own, in a class of its own beside the adapter's
+  test. Every class that
   touches the database, the JDBC slice and the scenario classes, starts
   each case from a schema cleaned and migrated by Flyway. One test boots
   the whole application and reads its health. Test classes do not run in
