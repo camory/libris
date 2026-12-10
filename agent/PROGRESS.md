@@ -356,3 +356,13 @@ Format:
   for the write it starts.
 - Deviations from the brief: none beyond the first run's.
 - Left over: nothing.
+
+## 2026-12-10 — T217 The catalogue narrowed to a tag — handoff
+- Done: steps 1 to 8, one commit each; next is step 9 (tidy, detekt, the gate, the gotchas of the brief, tick, entry, PR). Baseline on `main`: `ApiContractTest` tests=63.
+- Step 1 reds: `fifty-one ouvrages` `expected:<50> but was:<0>`; `anyone's tag` expected the two books `but was:<[]>`; S9 and `a tag nobody put` passed.
+- Step 3 mutation `AND reader_tags.reader_id = :readerId` in the tag's semi-join: red, `expected:<[EditionId(…)]> but was:<[]>`.
+- Step 4 mutation, the tag's `$HELD_BY_READER_AFTER` replaced by its keyset alone: red, `expected:<[]> but was:<[EditionId(…)]>`.
+- Step 6 deviation: the brief's join of the three tables in the `FROM` fails every tag case on `column reference … is ambiguous` (`IN_CATALOGUE_ORDER`'s bare `name`, `id` meet `tag_name`'s), so the mutation ran as `JOIN (SELECT reader_tags.edition_id FROM reader_tags JOIN tag … JOIN tag_name … WHERE …) AS tagged ON tagged.edition_id = ranked.id`: red, the edition answered twice.
+- Step 7 mutation `$HELD_BY_READER` for `$HELD_BY_READER_AFTER`: red, Roman 01 answered before 02 and 03.
+- Step 5 red on the exact comparison; green `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag`.
+- Step 8: `BrowseCatalogue` picks the page through a `when`, tag first; the case of T212's empty page removed as the brief says.
