@@ -727,16 +727,23 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   out before `GREATER_TWIN`), or it passes or fails by the draw of fresh
   ones (measured 2026-10-15).
 - `JdbcCatalogueEditions` builds the catalogue's `FIND_PAGE`, the tag's
-  `FIND_PAGE_OF_TAG` and the search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
-  and `FIND_PAGE_OF_WORDS` (any other), from five `const` parts (`RANKED`,
+  `FIND_PAGE_OF_TAG`, the search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
+  and `FIND_PAGE_OF_WORDS` (any other), and the search among a tag's two,
+  `FIND_PAGE_OF_ISBN_AMONG_TAG` and `FIND_PAGE_OF_WORDS_AMONG_TAG`, from six `const` parts (`RANKED`,
   which carries `isbn13`, `search_text` and `search_vector`,
   `HELD_BY_READER`, `HELD_BY_READER_AFTER`, which is it plus the keyset,
-  `FOUND_BY_WORDS`, the words' clause, `IN_CATALOGUE_ORDER`, whose names
+  `FOUND_BY_WORDS`, the words' clause, `CARRYING_TAG`, the tag's `EXISTS`,
+  `IN_CATALOGUE_ORDER`, whose names
   are unqualified so it orders the words' derived table too) and one
-  `pageOf`; `searchOf` picks the statement. Each statement selects `id`
+  `pageOf`; `searchOf` picks the search's statement, `searchAmongOf` the
+  search among a tag's. Both words' statements are `val`s built by the
+  private `wordsPageAmong(narrowing)`, `""` for the search and
+  `AND $CARRYING_TAG` among a tag, the narrowing in both branches and in
+  the near branch's `NOT EXISTS`, so near is decided among the tag's
+  editions (T218). Each statement selects `id`
   and `near`, which `pageOf` reads (the page is near when one of its rows
   is; the catalogue's, the tag's and the ISBN's say `FALSE`). The tag's
-  statement keeps the editions of `HELD_BY_READER_AFTER` with an `EXISTS`
+  statement keeps the editions of `HELD_BY_READER_AFTER` with `CARRYING_TAG`, an `EXISTS`
   over `reader_tags`, `tag` and `tag_name` whose `BTRIM(tag_name.name)
   COLLATE ignoring_case_and_accents = :tag`, the unique index's
   expression, so any reader's tag counts and an edition tagged twice comes
@@ -768,7 +775,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   declared below it (`Variable 'RANKED' must be initialized`), so the
   parts sit above their users. The fake
   `CatalogueEditionsAnswering` records a catalogue page as `asked`, a tag's
-  as `narrowed` (`TagAsked`) and a search as `searched` (`SearchAsked`), all
+  as `narrowed` (`TagAsked`), a search as `searched` (`SearchAsked`) and a
+  search among a tag as `searchedAmong` (`SearchAmongAsked`), all
   answering the one `answer`.
 - `edition.search_text` (`V016`, `NOT NULL`) is written by
   `JdbcEditionRepository`'s `INSERT_EDITION` and `UPDATE_EDITION`, through
