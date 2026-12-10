@@ -60,6 +60,15 @@ class TagNamesTest {
     // Given / When / Then
     TagNames.of(listOf(MANGA, A_PRETER)) shouldBe TagNames.of(listOf(A_PRETER, MANGA))
   }
+
+  @Test
+  fun `names matching but for their case are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("Manga"), MANGA))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("Manga"))
+  }
 }
 
 private val MANGA = TagName("manga")
