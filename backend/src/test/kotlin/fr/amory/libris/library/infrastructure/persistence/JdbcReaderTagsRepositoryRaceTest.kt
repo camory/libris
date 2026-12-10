@@ -100,6 +100,21 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
     shouldNotThrowAny { samsUpdate.get(WAIT_AT_MOST, SECONDS) }
   }
 
+  @Test
+  fun `an edition's tags are read while a reader puts tags`() {
+    // Given
+    val samsTags = readerTagsOf(readerOf("sam", "Sam"), romanceDawn(), listOf(MANGA_TAG))
+    val samsInsert = underWay { readerTagsRepository.insert(samsTags) }
+
+    // When
+    val read = CompletableFuture.supplyAsync({ readerTagsRepository.findByEditionId(samsTags.editionId) }, threads)
+    val found = read.get(READ_AT_MOST, SECONDS)
+    samsInsert.commit()
+
+    // Then
+    found shouldBe emptyList()
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { reader ->
       transactions.executeWithoutResult {
@@ -199,3 +214,5 @@ private class WriteUnderWay(private val committing: CountDownLatch, private val 
 }
 
 private const val POLLING_EVERY = 10L
+
+private const val READ_AT_MOST = 1L
