@@ -89,6 +89,15 @@ class TagNamesTest {
     names.shouldNotBeNull().toList() shouldBe listOf(TagName("coup de cœur"))
     tied.shouldNotBeNull().toList() shouldBe listOf(TagName("ex æquo"))
   }
+
+  @Test
+  fun `names apart by a hyphen are both held`() {
+    // When
+    val names = TagNames.of(listOf(A_PRETER, TagName("à-prêter")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldContainExactlyInAnyOrder listOf(A_PRETER, TagName("à-prêter"))
+  }
 }
 
 private val MANGA = TagName("manga")
