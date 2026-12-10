@@ -895,6 +895,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `a word misspelled among a tag finds the nearest editions carrying it, said near`() {
+    // Given
+    val lesGoths = heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    taggedBy(lea, lesGoths, "à lire")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("asterik"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(lesGoths.id), null, near = true)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
