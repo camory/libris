@@ -147,18 +147,6 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
   private fun stored(readerTags: ReaderTags): ReaderTags =
     readerTags.also { transactions.executeWithoutResult { readerTagsRepository.insert(readerTags) } }
 
-  private fun ReaderTags.named(names: List<TagName>): ReaderTags =
-    copy(names = TagNames.of(names).shouldNotBeNull())
-
-  private fun holdingManga(status: TransactionStatus) {
-    jdbcClient
-      .sql("SELECT tag_name.id FROM tag_name WHERE tag_name.name = :name FOR UPDATE")
-      .param("name", MANGA_TAG.value)
-      .query(UUID::class.java)
-      .single()
-    status.setRollbackOnly()
-  }
-
   private fun underWay(write: (TransactionStatus) -> Unit): WriteUnderWay {
     val written = CountDownLatch(1)
     val committing = CountDownLatch(1)
@@ -192,19 +180,33 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
       )
       .query(Int::class.java)
       .single()
+
+  private fun holdingManga(status: TransactionStatus) {
+    jdbcClient
+      .sql("SELECT tag_name.id FROM tag_name WHERE tag_name.name = :name FOR UPDATE")
+      .param("name", MANGA_TAG.value)
+      .query(UUID::class.java)
+      .single()
+    status.setRollbackOnly()
+  }
+
+  private fun ReaderTags.named(names: List<TagName>): ReaderTags =
+    copy(names = TagNames.of(names).shouldNotBeNull())
 }
 
 private val MANGA_TAG = TagName("manga")
 
-private val PIRATES_TAG = TagName("pirates")
+private const val WAIT_AT_MOST = 5L
 
-private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")
+private val PIRATES_TAG = TagName("pirates")
 
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val FAVOURITE_TAG = TagName("coup de cœur")
 
-private const val WAIT_AT_MOST = 5L
+private const val READ_AT_MOST = 1L
+
+private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")
 
 private class WriteUnderWay(private val committing: CountDownLatch, private val done: CompletableFuture<Unit>) {
   fun commit() {
@@ -214,5 +216,3 @@ private class WriteUnderWay(private val committing: CountDownLatch, private val 
 }
 
 private const val POLLING_EVERY = 10L
-
-private const val READ_AT_MOST = 1L
