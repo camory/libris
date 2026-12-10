@@ -26,6 +26,7 @@ import org.springframework.transaction.support.TransactionOperations
 import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletableFuture.supplyAsync
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor
 import java.util.concurrent.TimeUnit.SECONDS
@@ -107,7 +108,7 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
     val samsInsert = underWay { readerTagsRepository.insert(samsTags) }
 
     // When
-    val read = CompletableFuture.supplyAsync({ readerTagsRepository.findByEditionId(samsTags.editionId) }, threads)
+    val read = supplyAsync({ readerTagsRepository.findByEditionId(samsTags.editionId) }, threads)
     val found = read.get(READ_AT_MOST, SECONDS)
     samsInsert.commit()
 
@@ -160,7 +161,7 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
   }
 
   private fun started(write: (TransactionStatus) -> Unit): CompletableFuture<Unit> =
-    CompletableFuture.supplyAsync({ transactions.executeWithoutResult(write) }, threads)
+    supplyAsync({ transactions.executeWithoutResult(write) }, threads)
 
   private fun untilBlocked(backends: Int) {
     val deadline = Instant.now().plusSeconds(WAIT_AT_MOST)
