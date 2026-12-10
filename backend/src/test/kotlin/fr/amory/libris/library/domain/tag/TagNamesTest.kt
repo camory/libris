@@ -69,6 +69,15 @@ class TagNamesTest {
     // Then
     names.shouldNotBeNull().toList() shouldBe listOf(TagName("Manga"))
   }
+
+  @Test
+  fun `names matching but for their accents are held once, under the first of the list`() {
+    // When
+    val names = TagNames.of(listOf(TagName("shōnen"), TagName("Shonen")))
+
+    // Then
+    names.shouldNotBeNull().toList() shouldBe listOf(TagName("shōnen"))
+  }
 }
 
 private val MANGA = TagName("manga")

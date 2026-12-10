@@ -1,5 +1,8 @@
 package fr.amory.libris.library.domain.tag
 
+import java.text.Normalizer
+import java.text.Normalizer.Form.NFD
+
 @JvmInline
 value class TagNames private constructor(private val all: Set<TagName>) : Iterable<TagName> {
   override fun iterator(): Iterator<TagName> =
@@ -18,4 +21,9 @@ value class TagNames private constructor(private val all: Set<TagName>) : Iterab
 }
 
 private fun folded(name: String): String =
-  name.lowercase()
+  Normalizer
+    .normalize(name, NFD)
+    .replace(COMBINING_MARKS, "")
+    .lowercase()
+
+private val COMBINING_MARKS = Regex("\\p{Mn}")
