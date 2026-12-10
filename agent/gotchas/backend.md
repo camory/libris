@@ -726,8 +726,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   missing key to pick the wrong edition fixes the ids (`LESSER_TWIN` came
   out before `GREATER_TWIN`), or it passes or fails by the draw of fresh
   ones (measured 2026-10-15).
-- `JdbcCatalogueEditions` builds the catalogue's `FIND_PAGE` and the
-  search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
+- `JdbcCatalogueEditions` builds the catalogue's `FIND_PAGE`, the tag's
+  `FIND_PAGE_OF_TAG` and the search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
   and `FIND_PAGE_OF_WORDS` (any other), from five `const` parts (`RANKED`,
   which carries `isbn13`, `search_text` and `search_vector`,
   `HELD_BY_READER`, `HELD_BY_READER_AFTER`, which is it plus the keyset,
@@ -735,7 +735,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   are unqualified so it orders the words' derived table too) and one
   `pageOf`; `searchOf` picks the statement. Each statement selects `id`
   and `near`, which `pageOf` reads (the page is near when one of its rows
-  is; the catalogue's and the ISBN's say `FALSE`). The words' statement
+  is; the catalogue's, the tag's and the ISBN's say `FALSE`). The tag's
+  statement keeps the editions of `HELD_BY_READER_AFTER` with an `EXISTS`
+  over `reader_tags`, `tag` and `tag_name` whose `BTRIM(tag_name.name)
+  COLLATE ignoring_case_and_accents = :tag`, the unique index's
+  expression, so any reader's tag counts and an edition tagged twice comes
+  once; `tag_name` joined in the outer `FROM` makes `IN_CATALOGUE_ORDER`'s
+  bare `name` and `id` ambiguous (T217). The words' statement
   orders a `UNION ALL`, aliased `matched`, of two branches over `ranked`,
   each carrying `name`, `volume_number` and `title`: the editions
   `FOUND_BY_WORDS` finds through `HELD_BY_READER_AFTER`, then the near
@@ -761,8 +767,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   template cannot reference a `const`
   declared below it (`Variable 'RANKED' must be initialized`), so the
   parts sit above their users. The fake
-  `CatalogueEditionsAnswering` records a catalogue page as `asked` and a
-  search as `searched` (`SearchAsked`), both answering the one `answer`.
+  `CatalogueEditionsAnswering` records a catalogue page as `asked`, a tag's
+  as `narrowed` (`TagAsked`) and a search as `searched` (`SearchAsked`), all
+  answering the one `answer`.
 - `edition.search_text` (`V016`, `NOT NULL`) is written by
   `JdbcEditionRepository`'s `INSERT_EDITION` and `UPDATE_EDITION`, through
   the `const` part `SEARCH_TEXT` above them both, from the title, the
