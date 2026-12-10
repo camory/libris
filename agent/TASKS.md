@@ -90,7 +90,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       Realises no scenario: the house's vocabulary of T216 kept under
       concurrent writes.
 
-- [ ] T217 Backend: the catalogue narrowed to a tag.
+- [x] T217 Backend: the catalogue narrowed to a tag.
       The catalogue asked for a tag answers the ouvrages of the reader's
       catalogue carrying it, put by any reader, matched ignoring case and
       accents, in the catalogue's order and pages of fifty; none when no

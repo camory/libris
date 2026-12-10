@@ -356,3 +356,23 @@ Format:
   for the write it starts.
 - Deviations from the brief: none beyond the first run's.
 - Left over: nothing.
+
+## 2026-12-10 — T217 The catalogue narrowed to a tag — done
+- Did: `GET /api/v1/books?tag=…` answers the reader's catalogue narrowed to
+  the tag, anyone's, matched ignoring case and accents, by fifty, through a
+  third `findPage` of `CatalogueEditions` and its statement `FIND_PAGE_OF_TAG`.
+- Decided: the tag's row is matched by `BTRIM(tag_name.name) COLLATE
+  ignoring_case_and_accents = :tag` inside an `EXISTS` semi-join, so an
+  edition tagged twice comes once; `BrowseCatalogue` picks its page through
+  a `when`, the tag first, as the brief settles for a tag with words.
+- Deviations from the brief: step 6's mutation, the three tables joined in
+  the `FROM`, fails every tag case on an ambiguous column
+  (`IN_CATALOGUE_ORDER`'s bare `name` and `id` meet `tag_name`'s); it ran as
+  a join of a derived table of the tagged edition ids, which answered the
+  edition twice.
+- Deviations from the brief: one commit subject (step 7's) runs to 75
+  characters; history stays as it is.
+- The run handed off once, after step 8; a second run wrote the gotchas and
+  opened the pull request.
+- Left over: T218 searches words among the tagged editions; a tag with
+  words answers the tag's page until then.

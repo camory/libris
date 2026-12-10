@@ -21,24 +21,33 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
+import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.Instant
 import java.util.UUID
 
 @JdbcSliceTest
+@Suppress("LongParameterList")
 class JdbcCatalogueEditionsTest @Autowired constructor(
   private val catalogueEditions: JdbcCatalogueEditions,
   private val copies: JdbcCopyRepository,
   private val editions: JdbcEditionRepository,
   private val seriesRepository: JdbcSeriesRepository,
   private val bookshelves: JdbcBookshelfRepository,
-  private val readers: JdbcReaderRepository) {
+  private val readers: JdbcReaderRepository,
+  private val readerTagsRepository: JdbcReaderTagsRepository) {
   private val lea = readerNamed("lea", "Léa")
   private val tom = readerNamed("tom", "Tom")
   private val leasBookshelf = bookshelfOwnedBy(lea)
@@ -763,6 +772,86 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `a tag finds the reader's editions carrying it`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    taggedBy(lea, romanceDawn, "manga")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
+  }
+
+  @Test
+  fun `a tag put by another reader finds the reader's edition carrying it`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    taggedBy(tom, romanceDawn, "manga")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
+  }
+
+  @Test
+  fun `a tag finds no edition on another reader's bookshelf alone`() {
+    // Given
+    val romanceDawn = heldOn(tomsBookshelf, edition("Romance dawn", "One piece", 1))
+    taggedBy(tom, romanceDawn, "manga")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
+  fun `a tag is matched ignoring case and accents`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    taggedBy(lea, romanceDawn, "shōnen")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("Shonen"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
+  }
+
+  @Test
+  fun `an edition carrying a tag put by two readers comes once`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    taggedBy(lea, romanceDawn, "manga")
+    taggedBy(tom, romanceDawn, "manga")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
+  }
+
+  @Test
+  fun `the page of a tag after an edition starts just after it`() {
+    // Given
+    val romans = romansHeldOn(leasBookshelf, 1..3)
+    romans.values.forEach { taggedBy(lea, it, "roman") }
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("roman"), romans.getValue(1).id, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
@@ -880,6 +969,11 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     copies.insert(copyOn(bookshelf, edition.id))
     return edition
   }
+
+  private fun taggedBy(reader: Reader, edition: Edition, name: String) {
+    val names = TagNames.of(listOf(TagName(name))).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), reader.id, edition.id, names, CREATED_AT))
+  }
 }
 
 private fun editionTitled(title: String): Edition =
@@ -905,3 +999,4 @@ private const val LESSER_TWIN = "00000000-0000-7000-8000-000000000001"
 private const val GREATER_TWIN = "00000000-0000-7000-8000-000000000002"
 private const val LA_SERPE_D_OR = "9782012101340"
 private const val ASTERIX_ET_LES_GOTHS = "9782012101357"
+private val CREATED_AT = Instant.parse("2026-12-10T09:30:00Z")

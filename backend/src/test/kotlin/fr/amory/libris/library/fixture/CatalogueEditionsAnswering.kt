@@ -5,6 +5,7 @@ import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.tag.TagName
 
 class CatalogueEditionsAnswering(
   private val answer: EditionIdPage = EditionIdPage(emptyList(), null),
@@ -13,12 +14,21 @@ class CatalogueEditionsAnswering(
 
   private val searchesAsked = mutableListOf<SearchAsked>()
 
+  private val tagsAsked = mutableListOf<TagAsked>()
+
   val asked: List<Triple<ReaderId, EditionId?, Int>> get() = pagesAsked.toList()
 
   val searched: List<SearchAsked> get() = searchesAsked.toList()
 
+  val narrowed: List<TagAsked> get() = tagsAsked.toList()
+
   override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
     pagesAsked += Triple(readerId, after, size)
+    return answer
+  }
+
+  override fun findPage(readerId: ReaderId, tag: TagName, after: EditionId?, size: Int): EditionIdPage {
+    tagsAsked += TagAsked(readerId, tag, after, size)
     return answer
   }
 
@@ -33,5 +43,11 @@ class CatalogueEditionsAnswering(
 data class SearchAsked(
   val readerId: ReaderId,
   val query: CatalogueQuery,
+  val after: EditionId?,
+  val size: Int)
+
+data class TagAsked(
+  val readerId: ReaderId,
+  val tag: TagName,
   val after: EditionId?,
   val size: Int)

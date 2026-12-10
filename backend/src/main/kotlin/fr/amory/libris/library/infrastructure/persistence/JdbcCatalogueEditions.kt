@@ -5,6 +5,7 @@ import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.tag.TagName
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec
 import org.springframework.stereotype.Repository
@@ -62,6 +63,21 @@ private const val FIND_PAGE =
     SELECT ranked.id, FALSE AS near
     FROM ranked
     WHERE $HELD_BY_READER_AFTER
+    $IN_CATALOGUE_ORDER
+    """
+
+private const val FIND_PAGE_OF_TAG =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE EXISTS (
+          SELECT FROM reader_tags
+          JOIN tag ON tag.reader_tags_id = reader_tags.id
+          JOIN tag_name ON tag_name.id = tag.tag_name_id
+          WHERE reader_tags.edition_id = ranked.id AND BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag
+      )
+      AND $HELD_BY_READER_AFTER
     $IN_CATALOGUE_ORDER
     """
 
@@ -125,6 +141,9 @@ private const val FIND_FIRST_OF_EACH_SERIES =
 class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditions {
   override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage =
     pageOf(jdbcClient.sql(FIND_PAGE), readerId, after, size)
+
+  override fun findPage(readerId: ReaderId, tag: TagName, after: EditionId?, size: Int): EditionIdPage =
+    pageOf(jdbcClient.sql(FIND_PAGE_OF_TAG).param("tag", tag.value), readerId, after, size)
 
   override fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage =
     pageOf(searchOf(query), readerId, after, size)
