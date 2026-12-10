@@ -292,7 +292,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S10 The catalogue narrowed to a tag, a tag and words at once`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, LA_SERPE_D_OR, to = lea.defaultBookshelf)
