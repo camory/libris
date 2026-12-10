@@ -852,6 +852,22 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `words among a tag find the reader's editions carrying it that the words find`() {
+    // Given
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    val auxPrises = heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
+    val laSerpeDOr = heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    taggedBy(lea, auxPrises, "à prêter")
+    taggedBy(lea, laSerpeDOr, "à prêter")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery("one piece"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(auxPrises.id), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))

@@ -66,17 +66,22 @@ private const val FIND_PAGE =
     $IN_CATALOGUE_ORDER
     """
 
-private const val FIND_PAGE_OF_TAG =
+private const val CARRYING_TAG =
   """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE EXISTS (
+    EXISTS (
           SELECT FROM reader_tags
           JOIN tag ON tag.reader_tags_id = reader_tags.id
           JOIN tag_name ON tag_name.id = tag.tag_name_id
           WHERE reader_tags.edition_id = ranked.id AND BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag
       )
+    """
+
+private const val FIND_PAGE_OF_TAG =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE $CARRYING_TAG
       AND $HELD_BY_READER_AFTER
     $IN_CATALOGUE_ORDER
     """
@@ -124,6 +129,17 @@ private const val FIND_PAGE_OF_WORDS =
     $IN_CATALOGUE_ORDER
     """
 
+private const val FIND_PAGE_OF_WORDS_AMONG_TAG =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE $FOUND_BY_WORDS
+      AND $CARRYING_TAG
+      AND $HELD_BY_READER_AFTER
+    $IN_CATALOGUE_ORDER
+    """
+
 private const val FIND_FIRST_OF_EACH_SERIES =
   """
     SELECT DISTINCT ON (edition.series_id) edition.id
@@ -147,6 +163,19 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
 
   override fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage =
     pageOf(searchOf(query), readerId, after, size)
+
+  override fun findPage(
+    readerId: ReaderId,
+    tag: TagName,
+    query: CatalogueQuery,
+    after: EditionId?,
+    size: Int): EditionIdPage =
+    pageOf(
+      jdbcClient.sql(FIND_PAGE_OF_WORDS_AMONG_TAG).param("tag", tag.value).param("words", query.text),
+      readerId,
+      after,
+      size,
+    )
 
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
     jdbcClient
