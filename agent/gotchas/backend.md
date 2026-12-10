@@ -600,8 +600,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   committed reader needs their default bookshelf in the same transaction
   (`JdbcBookshelfRepository` in its constructor), since that reference is
   checked at commit. A write *under way* runs in a `transactions` block on
-  a virtual thread, signals once written and waits on a latch before it
-  commits; a second write is let go only once `pg_stat_activity` counts the
+  a virtual thread of the class's executor, which an `@AfterEach` closes
+  (`close()` waits for the case's threads), signals once written and
+  waits on a latch before it commits; a second write is let go only once `pg_stat_activity` counts the
   expected backends of `CURRENT_DATABASE()` with `wait_event_type =
   'Lock'`. Every wait is bounded, so a red case fails with a timeout
   instead of leaving a transaction open for the next clean. A row held

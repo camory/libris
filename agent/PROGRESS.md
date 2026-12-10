@@ -345,3 +345,14 @@ Format:
   checked at commit, so `readerOf` inserts both in one transaction.
 - Left over: nothing; T219 rewrites `edition.tag_text` inside these
   locked writes.
+
+## 2026-12-10 — T229 Two readers writing the same names at once — reworked
+- Did: the race class imports `newVirtualThreadPerTaskExecutor` and
+  `supplyAsync` bare, and closes its executor in an `@AfterEach`.
+- Decided: the reviewer's verdict of 2026-12-10 settled it: its blocking
+  finding (the qualified executor factory, which D10 already ruled out) and
+  both suggestions applied; the executor is closed in an `@AfterEach`
+  rather than built per call, since closing it inside `started` would wait
+  for the write it starts.
+- Deviations from the brief: none beyond the first run's.
+- Left over: nothing.
