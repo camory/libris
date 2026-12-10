@@ -152,6 +152,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     found.names.toList() shouldBe listOf(SHONEN_TAG)
   }
 
+  @Test
+  fun `tags inserted under another spelling than the house's are answered under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(TagName("Shonen")))
+
+    // When
+    val inserted = readerTagsRepository.insert(leasTags)
+
+    // Then
+    inserted shouldBe leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull())
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

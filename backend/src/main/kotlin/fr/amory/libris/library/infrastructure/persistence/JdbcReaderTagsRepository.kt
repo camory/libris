@@ -26,7 +26,7 @@ private const val FIND_OR_INSERT_TAG_NAME =
   """
     INSERT INTO tag_name (id, name) VALUES (:id, :name)
     ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO UPDATE SET name = tag_name.name
-    RETURNING id
+    RETURNING id, name
     """
 
 private const val INSERT_TAG =
@@ -75,6 +75,8 @@ private class ReaderTagsRow(
   val createdAt: Instant,
   val name: TagName)
 
+private class StoredTagName(val id: UUID, val name: TagName)
+
 @Repository
 class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsRepository {
   private val uuids = Generators.timeBasedEpochGenerator()
@@ -87,8 +89,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", readerTags.editionId.value)
       .param("createdAt", readerTags.createdAt.atOffset(UTC))
       .update()
-    insertTags(readerTags)
-    return readerTags
+    return readerTags.copy(names = insertTags(readerTags))
   }
 
   override fun update(readerTags: ReaderTags): ReaderTags {
@@ -100,22 +101,25 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     return readerTags
   }
 
-  private fun insertTags(readerTags: ReaderTags) {
-    readerTags.names.forEach { name ->
-      jdbcClient
-        .sql(INSERT_TAG)
-        .param("readerTagsId", readerTags.id.value)
-        .param("tagNameId", tagNameIdOf(name))
-        .update()
-    }
-  }
+  private fun insertTags(readerTags: ReaderTags): TagNames =
+    readerTags.names
+      .map { name ->
+        val stored = storedNameOf(name)
+        jdbcClient
+          .sql(INSERT_TAG)
+          .param("readerTagsId", readerTags.id.value)
+          .param("tagNameId", stored.id)
+          .update()
+        stored.name
+      }
+      .let { checkNotNull(TagNames.of(it)) }
 
-  private fun tagNameIdOf(name: TagName): UUID =
+  private fun storedNameOf(name: TagName): StoredTagName =
     jdbcClient
       .sql(FIND_OR_INSERT_TAG_NAME)
       .param("id", uuids.generate())
       .param("name", name.value)
-      .query(UUID::class.java)
+      .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
       .single()
 
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags? =
