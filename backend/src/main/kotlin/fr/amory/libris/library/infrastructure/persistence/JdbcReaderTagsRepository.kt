@@ -106,12 +106,8 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     return readerTags.copy(names = insertTags(readerTags))
   }
 
-  override fun update(readerTags: ReaderTags): ReaderTags {
-    jdbcClient
-      .sql(LOCK_TAG_NAMES)
-      .update()
-    return removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
-  }
+  override fun update(readerTags: ReaderTags): ReaderTags =
+    removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
 
   private fun insertTags(readerTags: ReaderTags): TagNames =
     readerTags.names
@@ -135,6 +131,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .single()
 
   private fun <T> removingTags(readerTagsId: ReaderTagsId, write: () -> T): T {
+    jdbcClient
+      .sql(LOCK_TAG_NAMES)
+      .update()
     val removed = jdbcClient
       .sql(DELETE_TAGS)
       .param("readerTagsId", readerTagsId.value)
@@ -171,9 +170,6 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
-    jdbcClient
-      .sql(LOCK_TAG_NAMES)
-      .update()
     removingTags(id) {
       jdbcClient
         .sql(DELETE_READER_TAGS)
