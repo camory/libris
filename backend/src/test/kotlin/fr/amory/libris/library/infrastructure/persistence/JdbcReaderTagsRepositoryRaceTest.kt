@@ -27,7 +27,7 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
+import java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor
 import java.util.concurrent.TimeUnit.SECONDS
 
 @JdbcSliceTest
@@ -39,7 +39,7 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
   private val editions: JdbcEditionRepository,
   private val jdbcClient: JdbcClient,
   private val transactions: TransactionOperations) {
-  private val threads = Executors.newVirtualThreadPerTaskExecutor()
+  private val threads = newVirtualThreadPerTaskExecutor()
 
   @Test
   fun `a reader removing a name's last use while another puts it keeps the name among the names`() {
