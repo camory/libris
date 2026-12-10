@@ -197,6 +197,20 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     inserted.names.toList() shouldBe listOf(TagName("Øre"))
   }
 
+  @Test
+  fun `a name an update leaves on no tag is forgotten`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.update(leasTags.copy(names = TagNames.of(listOf(FAVOURITE_TAG)).shouldNotBeNull()))
+
+    // Then
+    rowsOf("tag_name") shouldBe 1
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

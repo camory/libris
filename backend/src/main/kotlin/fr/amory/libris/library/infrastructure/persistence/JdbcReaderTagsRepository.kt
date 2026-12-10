@@ -40,6 +40,14 @@ private const val DELETE_TAGS =
   """
     DELETE FROM tag
     WHERE tag.reader_tags_id = :readerTagsId
+    RETURNING tag.tag_name_id
+    """
+
+private const val FORGET_TAG_NAMES =
+  """
+    DELETE FROM tag_name
+    WHERE tag_name.id IN (:ids)
+      AND NOT EXISTS (SELECT FROM tag WHERE tag.tag_name_id = tag_name.id)
     """
 
 private const val READER_TAGS_WITH_NAMES =
@@ -94,11 +102,14 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
   }
 
   override fun update(readerTags: ReaderTags): ReaderTags {
-    jdbcClient
+    val removed = jdbcClient
       .sql(DELETE_TAGS)
       .param("readerTagsId", readerTags.id.value)
-      .update()
-    return readerTags.copy(names = insertTags(readerTags))
+      .query { rs, _ -> rs.getObject("tag_name_id", UUID::class.java) }
+      .list()
+    val names = insertTags(readerTags)
+    forget(removed)
+    return readerTags.copy(names = names)
   }
 
   private fun insertTags(readerTags: ReaderTags): TagNames =
@@ -121,6 +132,13 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("name", name.value)
       .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
       .single()
+
+  private fun forget(tagNameIds: List<UUID>) {
+    jdbcClient
+      .sql(FORGET_TAG_NAMES)
+      .param("ids", tagNameIds)
+      .update()
+  }
 
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags? =
     jdbcClient
