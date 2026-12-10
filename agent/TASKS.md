@@ -99,7 +99,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       a copy is back (PRD §3). Realises S10 but its words, S9; un-skips
       S10's three backend tests of a tag alone and S9's.
 
-- [ ] T218 Backend: a tag and the search's words at once.
+- [x] T218 Backend: a tag and the search's words at once.
       Asked for a tag and for words, the catalogue searches the words
       among the ouvrages carrying the tag, by the search's rules, `near`
       saying what it says of any search; without words `near` is false

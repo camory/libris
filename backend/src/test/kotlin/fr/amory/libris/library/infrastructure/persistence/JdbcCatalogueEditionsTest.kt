@@ -852,6 +852,106 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `words among a tag find the reader's editions carrying it that the words find`() {
+    // Given
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    val auxPrises = heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
+    val laSerpeDOr = heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    taggedBy(lea, auxPrises, "à prêter")
+    taggedBy(lea, laSerpeDOr, "à prêter")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery("one piece"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(auxPrises.id), null)
+  }
+
+  @Test
+  fun `an ISBN among a tag finds the edition of that ISBN carrying it`() {
+    // Given
+    val laSerpeDOr = heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2, isbn = isbnOf(LA_SERPE_D_OR)))
+    taggedBy(lea, laSerpeDOr, "à prêter")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(laSerpeDOr.id), null)
+  }
+
+  @Test
+  fun `an ISBN among a tag finds no edition not carrying it`() {
+    // Given
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2, isbn = isbnOf(LA_SERPE_D_OR)))
+    val lesGoths = heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    taggedBy(lea, lesGoths, "à prêter")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
+  fun `a word misspelled among a tag finds the nearest editions carrying it, said near`() {
+    // Given
+    val lesGoths = heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    taggedBy(lea, lesGoths, "à lire")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("asterik"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(lesGoths.id), null, near = true)
+  }
+
+  @Test
+  fun `words found on an edition without the tag leave the near editions carrying it`() {
+    // Given
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    val goth = heldOn(leasBookshelf, edition("Goth"))
+    taggedBy(lea, goth, "à lire")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("goths"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
+  }
+
+  @Test
+  fun `words found among a tag leave no room for near editions`() {
+    // Given
+    val lesGoths = heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    val goth = heldOn(leasBookshelf, edition("Goth"))
+    taggedBy(lea, lesGoths, "à lire")
+    taggedBy(lea, goth, "à lire")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("goths"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(lesGoths.id), null, near = false)
+  }
+
+  @Test
+  fun `the page of a search among a tag after an edition starts just after it`() {
+    // Given
+    val romans = romansHeldOn(leasBookshelf, 1..3)
+    romans.values.forEach { taggedBy(lea, it, "roman") }
+    val after = romans.getValue(1).id
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("roman"), CatalogueQuery("roman"), after, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))

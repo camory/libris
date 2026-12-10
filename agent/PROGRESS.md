@@ -376,3 +376,24 @@ Format:
   opened the pull request.
 - Left over: T218 searches words among the tagged editions; a tag with
   words answers the tag's page until then.
+
+## 2026-12-10 — T218 A tag and the search's words at once — done
+- Did: `GET /api/v1/books?q=…&tag=…` searches the words among the reader's
+  editions carrying the tag, by the search's rules, `near` decided among
+  them, through a fourth `findPage` of `CatalogueEditions`.
+- Decided: the tag's `EXISTS` became the `const` part `CARRYING_TAG`,
+  shared by the tag's page and the search among a tag; the ISBN among a tag
+  is a statement of its own, `FIND_PAGE_OF_ISBN_AMONG_TAG`.
+- Decided: one private `wordsPageAmong(narrowing)` builds both words'
+  statements, now `val`s, the narrowing `""` for the search and
+  `AND $CARRYING_TAG` among a tag, rather than a copied statement;
+  `searchAmongOf` picks as `searchOf` does.
+- Decided: each guard's mutation was put on the among-tag statement alone,
+  the shared builder leaving no other place for it (see the PR body).
+- Deviations from the brief: step 9's case name drops `and found by its
+  query`, past detekt's 120 columns.
+- Deviations from the brief: two commit subjects (step 6's and the
+  refactor's) run to 73 characters; history kept.
+- The run handed off once, after step 9; a second run wrote the gotchas and
+  opened the pull request.
+- Left over: T219 lets the search find a tag's name (`edition.tag_text`).

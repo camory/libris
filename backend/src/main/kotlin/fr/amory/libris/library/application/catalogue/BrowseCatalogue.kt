@@ -22,9 +22,10 @@ class BrowseCatalogue(
   private val seriesRepository: SeriesRepository) {
   operator fun invoke(readerId: ReaderId, query: CatalogueQuery?, tag: TagName?, after: EditionId?): CataloguePage {
     val page = when {
-      tag != null   -> catalogueEditions.findPage(readerId, tag, after, PAGE_SIZE)
-      query != null -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE)
-      else          -> catalogueEditions.findPage(readerId, after, PAGE_SIZE)
+      tag != null && query != null -> catalogueEditions.findPage(readerId, tag, query, after, PAGE_SIZE)
+      tag != null                  -> catalogueEditions.findPage(readerId, tag, after, PAGE_SIZE)
+      query != null                -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE)
+      else                         -> catalogueEditions.findPage(readerId, after, PAGE_SIZE)
     }
     return CataloguePage(
       heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), page.editionIds),
