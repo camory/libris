@@ -938,6 +938,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `the page of a search among a tag after an edition starts just after it`() {
+    // Given
+    val romans = romansHeldOn(leasBookshelf, 1..3)
+    romans.values.forEach { taggedBy(lea, it, "roman") }
+    val after = romans.getValue(1).id
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("roman"), CatalogueQuery("roman"), after, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
