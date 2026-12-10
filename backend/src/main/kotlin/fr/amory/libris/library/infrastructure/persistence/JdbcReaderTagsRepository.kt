@@ -101,16 +101,8 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     return readerTags.copy(names = insertTags(readerTags))
   }
 
-  override fun update(readerTags: ReaderTags): ReaderTags {
-    val removed = jdbcClient
-      .sql(DELETE_TAGS)
-      .param("readerTagsId", readerTags.id.value)
-      .query { rs, _ -> rs.getObject("tag_name_id", UUID::class.java) }
-      .list()
-    val names = insertTags(readerTags)
-    forget(removed)
-    return readerTags.copy(names = names)
-  }
+  override fun update(readerTags: ReaderTags): ReaderTags =
+    removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
 
   private fun insertTags(readerTags: ReaderTags): TagNames =
     readerTags.names
@@ -133,11 +125,18 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
       .single()
 
-  private fun forget(tagNameIds: List<UUID>) {
+  private fun <T> removingTags(readerTagsId: ReaderTagsId, write: () -> T): T {
+    val removed = jdbcClient
+      .sql(DELETE_TAGS)
+      .param("readerTagsId", readerTagsId.value)
+      .query { rs, _ -> rs.getObject("tag_name_id", UUID::class.java) }
+      .list()
+    val written = write()
     jdbcClient
       .sql(FORGET_TAG_NAMES)
-      .param("ids", tagNameIds)
+      .param("ids", removed)
       .update()
+    return written
   }
 
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): ReaderTags? =
@@ -161,10 +160,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .mapNotNull { readerTagsOf(it) }
 
   override fun delete(id: ReaderTagsId) {
-    jdbcClient
-      .sql(DELETE_READER_TAGS)
-      .param("id", id.value)
-      .update()
+    removingTags(id) {
+      jdbcClient
+        .sql(DELETE_READER_TAGS)
+        .param("id", id.value)
+        .update()
+    }
   }
 
   private fun rowOf(rs: ResultSet): ReaderTagsRow =

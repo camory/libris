@@ -211,6 +211,20 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     rowsOf("tag_name") shouldBe 1
   }
 
+  @Test
+  fun `the names a delete leaves on no tag are forgotten`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val leasTags = readerTagsOf(lea, romanceDawn(), listOf(MANGA_TAG, TO_LEND_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    rowsOf("tag_name") shouldBe 0
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
