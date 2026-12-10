@@ -136,6 +136,22 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     found shouldBe emptyList()
   }
 
+  @Test
+  fun `a name put under another spelling than the house's is found under the house's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(sam, romanceDawn(), listOf(SHONEN_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(TagName("Shonen"))))
+
+    // Then
+    val found = readerTagsRepository.findByReaderAndEdition(lea.id, edition.id).shouldNotBeNull()
+    found.names.toList() shouldBe listOf(SHONEN_TAG)
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -169,5 +185,7 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val FAVOURITE_TAG = TagName("coup de cœur")
+
+private val SHONEN_TAG = TagName("shōnen")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")

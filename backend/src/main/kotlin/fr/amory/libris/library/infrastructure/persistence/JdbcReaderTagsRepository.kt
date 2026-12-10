@@ -25,7 +25,7 @@ private const val INSERT_READER_TAGS =
 private const val FIND_OR_INSERT_TAG_NAME =
   """
     INSERT INTO tag_name (id, name) VALUES (:id, :name)
-    ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+    ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO UPDATE SET name = tag_name.name
     RETURNING id
     """
 
