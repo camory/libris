@@ -218,7 +218,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S9 A tag kept out of the catalogue`() {
     // Given
     val copy = lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
@@ -239,7 +238,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S10 The catalogue narrowed to a tag, anyone's tag in the reader's catalogue`() {
     // Given
     val tom = libris.reader("tom", "Tom")
@@ -260,7 +258,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S10 The catalogue narrowed to a tag, fifty-one ouvrages in two pages`() {
     // Given
     (1..51).forEach { lea.hasAdded(roman(it), to = lea.defaultBookshelf) }
@@ -281,7 +278,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S10 The catalogue narrowed to a tag, a tag nobody put`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
