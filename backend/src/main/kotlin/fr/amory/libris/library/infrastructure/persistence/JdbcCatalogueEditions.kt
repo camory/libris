@@ -153,7 +153,7 @@ private const val FIND_PAGE_OF_WORDS_AMONG_TAG =
         UNION ALL
         SELECT ranked.id, TRUE AS near, ranked.name, ranked.volume_number, ranked.title
         FROM ranked
-        WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS AND $HELD_BY_READER)
+        WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS AND $CARRYING_TAG AND $HELD_BY_READER)
           AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text)
           AND $CARRYING_TAG
           AND $HELD_BY_READER_AFTER

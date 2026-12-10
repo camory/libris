@@ -909,6 +909,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `words found on an edition without the tag leave the near editions carrying it`() {
+    // Given
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    val goth = heldOn(leasBookshelf, edition("Goth"))
+    taggedBy(lea, goth, "à lire")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("goths"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
