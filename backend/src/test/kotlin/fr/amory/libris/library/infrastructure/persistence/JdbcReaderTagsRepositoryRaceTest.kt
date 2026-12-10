@@ -80,6 +80,26 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
     shouldNotThrowAny { samsInsert.get(WAIT_AT_MOST, SECONDS) }
   }
 
+  @Test
+  fun `two readers changing their tags to the same names in another order at once both change them`() {
+    // Given
+    stored(readerTagsOf(readerOf("max", "Max"), romanceDawn(), listOf(MANGA_TAG, PIRATES_TAG)))
+    val leasTags = stored(readerTagsOf(readerOf("lea", "Léa"), romanceDawn(), listOf(TO_LEND_TAG)))
+    val samsTags = stored(readerTagsOf(readerOf("sam", "Sam"), romanceDawn(), listOf(FAVOURITE_TAG)))
+    val holder = underWay(::holdingManga)
+
+    // When
+    val leasUpdate = started { readerTagsRepository.update(leasTags.named(listOf(MANGA_TAG, PIRATES_TAG))) }
+    untilBlocked(1)
+    val samsUpdate = started { readerTagsRepository.update(samsTags.named(listOf(PIRATES_TAG, MANGA_TAG))) }
+    untilBlocked(2)
+    holder.commit()
+
+    // Then
+    shouldNotThrowAny { leasUpdate.get(WAIT_AT_MOST, SECONDS) }
+    shouldNotThrowAny { samsUpdate.get(WAIT_AT_MOST, SECONDS) }
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { reader ->
       transactions.executeWithoutResult {
@@ -111,6 +131,9 @@ class JdbcReaderTagsRepositoryRaceTest @Autowired constructor(
 
   private fun stored(readerTags: ReaderTags): ReaderTags =
     readerTags.also { transactions.executeWithoutResult { readerTagsRepository.insert(readerTags) } }
+
+  private fun ReaderTags.named(names: List<TagName>): ReaderTags =
+    copy(names = TagNames.of(names).shouldNotBeNull())
 
   private fun holdingManga(status: TransactionStatus) {
     jdbcClient
@@ -161,6 +184,10 @@ private val MANGA_TAG = TagName("manga")
 private val PIRATES_TAG = TagName("pirates")
 
 private val CREATED_AT = Instant.parse("2026-12-09T09:30:00.123456Z")
+
+private val TO_LEND_TAG = TagName("à prêter")
+
+private val FAVOURITE_TAG = TagName("coup de cœur")
 
 private const val WAIT_AT_MOST = 5L
 

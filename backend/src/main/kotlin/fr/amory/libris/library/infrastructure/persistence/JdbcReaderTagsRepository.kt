@@ -106,8 +106,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     return readerTags.copy(names = insertTags(readerTags))
   }
 
-  override fun update(readerTags: ReaderTags): ReaderTags =
-    removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
+  override fun update(readerTags: ReaderTags): ReaderTags {
+    jdbcClient
+      .sql(LOCK_TAG_NAMES)
+      .update()
+    return removingTags(readerTags.id) { readerTags.copy(names = insertTags(readerTags)) }
+  }
 
   private fun insertTags(readerTags: ReaderTags): TagNames =
     readerTags.names
