@@ -27,6 +27,7 @@ import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.SearchAmongAsked
 import fr.amory.libris.library.fixture.SearchAsked
 import fr.amory.libris.library.fixture.TagAsked
 import fr.amory.libris.library.fixture.bookshelfOf
@@ -180,6 +181,24 @@ class BrowseCatalogueTest {
     catalogueEditions.narrowed shouldBe listOf(TagAsked(lea, TagName("manga"), after, 50))
     catalogueEditions.asked shouldBe emptyList()
     catalogueEditions.searched shouldBe emptyList()
+  }
+
+  @Test
+  fun `a search among a tag asks the port for fifty editions of the reader after the one given, carrying the tag`() {
+    // Given
+    val after = EditionId.new()
+    val query = CatalogueQuery("one piece")
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, query, TagName("manga"), after)
+
+    // Then
+    catalogueEditions.searchedAmong shouldBe listOf(SearchAmongAsked(lea, TagName("manga"), query, after, 50))
+    catalogueEditions.asked shouldBe emptyList()
+    catalogueEditions.searched shouldBe emptyList()
+    catalogueEditions.narrowed shouldBe emptyList()
   }
 
   private fun browsing(answer: EditionIdPage): BrowseCatalogue =
