@@ -110,24 +110,7 @@ private const val FOUND_BY_WORDS =
       )
     """
 
-private const val FIND_PAGE_OF_WORDS =
-  """
-    $RANKED
-    SELECT matched.id, matched.near
-    FROM (
-        SELECT ranked.id, FALSE AS near, ranked.name, ranked.volume_number, ranked.title
-        FROM ranked
-        WHERE $FOUND_BY_WORDS
-          AND $HELD_BY_READER_AFTER
-        UNION ALL
-        SELECT ranked.id, TRUE AS near, ranked.name, ranked.volume_number, ranked.title
-        FROM ranked
-        WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS AND $HELD_BY_READER)
-          AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text)
-          AND $HELD_BY_READER_AFTER
-    ) AS matched
-    $IN_CATALOGUE_ORDER
-    """
+private val FIND_PAGE_OF_WORDS = wordsPageAmong("")
 
 private const val FIND_PAGE_OF_ISBN_AMONG_TAG =
   """
@@ -140,26 +123,7 @@ private const val FIND_PAGE_OF_ISBN_AMONG_TAG =
     $IN_CATALOGUE_ORDER
     """
 
-private const val FIND_PAGE_OF_WORDS_AMONG_TAG =
-  """
-    $RANKED
-    SELECT matched.id, matched.near
-    FROM (
-        SELECT ranked.id, FALSE AS near, ranked.name, ranked.volume_number, ranked.title
-        FROM ranked
-        WHERE $FOUND_BY_WORDS
-          AND $CARRYING_TAG
-          AND $HELD_BY_READER_AFTER
-        UNION ALL
-        SELECT ranked.id, TRUE AS near, ranked.name, ranked.volume_number, ranked.title
-        FROM ranked
-        WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS AND $CARRYING_TAG AND $HELD_BY_READER)
-          AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text)
-          AND $CARRYING_TAG
-          AND $HELD_BY_READER_AFTER
-    ) AS matched
-    $IN_CATALOGUE_ORDER
-    """
+private val FIND_PAGE_OF_WORDS_AMONG_TAG = wordsPageAmong("AND $CARRYING_TAG")
 
 private const val FIND_FIRST_OF_EACH_SERIES =
   """
@@ -172,6 +136,27 @@ private const val FIND_FIRST_OF_EACH_SERIES =
           WHERE copy.edition_id = edition.id AND membership.reader_id = :readerId
       )
     ORDER BY edition.series_id, edition.volume_number, edition.title COLLATE ignoring_case_and_accents, edition.id
+    """
+
+private fun wordsPageAmong(narrowing: String): String =
+  """
+    $RANKED
+    SELECT matched.id, matched.near
+    FROM (
+        SELECT ranked.id, FALSE AS near, ranked.name, ranked.volume_number, ranked.title
+        FROM ranked
+        WHERE $FOUND_BY_WORDS
+          $narrowing
+          AND $HELD_BY_READER_AFTER
+        UNION ALL
+        SELECT ranked.id, TRUE AS near, ranked.name, ranked.volume_number, ranked.title
+        FROM ranked
+        WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS $narrowing AND $HELD_BY_READER)
+          AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text)
+          $narrowing
+          AND $HELD_BY_READER_AFTER
+    ) AS matched
+    $IN_CATALOGUE_ORDER
     """
 
 @Repository
