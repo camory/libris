@@ -881,6 +881,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `an ISBN among a tag finds no edition not carrying it`() {
+    // Given
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2, isbn = isbnOf(LA_SERPE_D_OR)))
+    val lesGoths = heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    taggedBy(lea, lesGoths, "à prêter")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
