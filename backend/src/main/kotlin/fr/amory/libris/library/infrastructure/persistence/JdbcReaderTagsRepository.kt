@@ -132,10 +132,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .query { rs, _ -> rs.getObject("tag_name_id", UUID::class.java) }
       .list()
     val written = write()
-    jdbcClient
-      .sql(FORGET_TAG_NAMES)
-      .param("ids", removed)
-      .update()
+    if (removed.isNotEmpty()) {
+      jdbcClient
+        .sql(FORGET_TAG_NAMES)
+        .param("ids", removed)
+        .update()
+    }
     return written
   }
 
