@@ -22,6 +22,12 @@ async function openField() {
   await nextTick();
   field.value?.focus();
 }
+
+function putTheName() {
+  const trimmed = name.value.trim();
+  if (trimmed === "") open.value = false;
+  else emit("put", trimmed);
+}
 </script>
 
 <template>
@@ -63,11 +69,7 @@ async function openField() {
         </span>
       </IconButton>
     </div>
-    <form
-      v-if="open"
-      class="relative mt-2"
-      @submit.prevent="emit('put', name.trim())"
-    >
+    <form v-if="open" class="relative mt-2" @submit.prevent="putTheName">
       <input
         ref="field"
         v-model="name"

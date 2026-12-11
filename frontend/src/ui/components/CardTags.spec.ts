@@ -141,6 +141,23 @@ describe("CardTags", () => {
     wrapper.unmount();
   });
 
+  it("closes the field put empty", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "   ");
+
+    // When
+    await pressTheKey(screen);
+
+    // Then
+    expect([
+      wrapper.emitted("put"),
+      screen.queryByRole("textbox"),
+      screen.getAllByRole("button", { name: "Ajouter un tag" }).length,
+    ]).toEqual([undefined, null, 1]);
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
