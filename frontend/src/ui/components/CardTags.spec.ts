@@ -362,6 +362,26 @@ describe("CardTags", () => {
     ).toBe(true);
   });
 
+  it("keeps the field as it was once a removal is answered", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+    await wrapper.setProps({ removing: "manga" });
+
+    // When
+    await wrapper.setProps({ removing: null });
+
+    // Then
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("po");
+  });
+
   async function show(
     tags: Tag[],
     {
