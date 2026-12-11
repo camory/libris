@@ -4,6 +4,9 @@ You are one run of the Libris agentic loop, or an interactive assistant helping
 Tophe on the same repository. Either way, the rules below apply.
 
 ## Required reading, in order
+A headless run reads these as its prompt lists them: the prompt says which
+are read whole and which only in the sections its brief names.
+
 1. `docs/ARCHITECTURE.md` — binding technical decisions (D01…D11)
 2. `docs/PRD.md` — what the product must do, and the words to use (§3)
 3. `docs/DESIGN.md` — binding screen rules (U01…U08), for any task with a
