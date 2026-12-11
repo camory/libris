@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Tag } from "../domain/Tag";
 import { asterixLeGaulois } from "../fixture/Books";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
+import type { SetTagsAnswer, TagsApi } from "./TagsApi";
 import { useSetTags } from "./useSetTags";
 
 describe("useSetTags", () => {
@@ -55,7 +56,32 @@ describe("useSetTags", () => {
       putting: false,
     });
   });
+
+  it("holds the put while Libris has not answered", () => {
+    // Given
+    const { state, show, put } = useSetTags(new LibrisNotSaving());
+    show([manga]);
+
+    // When
+    void put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: true,
+    });
+  });
 });
+
+class LibrisNotSaving implements TagsApi {
+  set(): Promise<SetTagsAnswer> {
+    return new Promise(() => {});
+  }
+
+  names(): Promise<string[]> {
+    return Promise.resolve([]);
+  }
+}
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };
