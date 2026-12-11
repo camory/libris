@@ -1,6 +1,7 @@
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import type { Tag } from "../../domain/Tag";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
@@ -51,6 +52,22 @@ describe("CardTags", () => {
     ).toEqual(["Retirer le tag manga"]);
   });
 
+  it("opens the field on the plus, the plus gone", async () => {
+    // Given
+    const { screen } = await show([]);
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect([
+      screen
+        .getByRole("textbox", { name: "Ajouter un tag" })
+        .getAttribute("placeholder"),
+      screen.queryByRole("button", { name: "Ajouter un tag" }),
+    ]).toEqual(["Ajouter un tag", null]);
+  });
+
   async function show(tags: Tag[], { putting = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/");
@@ -62,6 +79,11 @@ describe("CardTags", () => {
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
   }
 });
+
+async function tapThePlus(screen: ReturnType<typeof within>) {
+  fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
+  await nextTick();
+}
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };

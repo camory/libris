@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus, X } from "@lucide/vue";
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Tag } from "../../domain/Tag";
 import IconButton from "./IconButton.vue";
@@ -10,6 +11,7 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+const open = ref(false);
 </script>
 
 <template>
@@ -38,7 +40,12 @@ const { t } = useI18n();
           </IconButton>
         </li>
       </ul>
-      <IconButton :label="t('tags.add')" class="-m-1.5">
+      <IconButton
+        v-if="!open"
+        :label="t('tags.add')"
+        class="-m-1.5"
+        @click="open = true"
+      >
         <span
           class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-border"
         >
@@ -46,5 +53,13 @@ const { t } = useI18n();
         </span>
       </IconButton>
     </div>
+    <form v-if="open" class="relative mt-2">
+      <input
+        type="text"
+        :placeholder="t('tags.add')"
+        :aria-label="t('tags.add')"
+        class="h-[50px] w-full rounded-xl border-[1.5px] border-border bg-surface pr-13 pl-3.5 text-field outline-none placeholder:text-muted focus:border-accent"
+      />
+    </form>
   </div>
 </template>
