@@ -106,7 +106,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       (D03, D11). Realises S10, a tag and words at once; un-skips that
       backend test.
 
-- [ ] T219 Backend: the search finds a tag's name.
+- [x] T219 Backend: the search finds a tag's name.
       The names any reader put on an edition are one more field the
       search's words and near matches are found in, rewritten each time a
       tag is put or removed, apart from the edition's own names; the answer

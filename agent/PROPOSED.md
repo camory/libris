@@ -23,7 +23,7 @@
   out); share one inside `library/domain` (found on T216, 2026-12-10).
 - Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
   (600 lines) and carries `@Suppress("LargeClass")`; split it by the port's
-  pages, the search's cases in a class of their own (found on T219, 2026-12-11).
+  pages, the search's cases in a class of their own (T219, 2026-12-11).
 
 ## Loop, CI and gate
 

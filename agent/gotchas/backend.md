@@ -84,6 +84,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`), and
   `JdbcReaderTagsRepository` since T216, so a function either gains costs
   another its place.
+- detekt's `LargeClass` keeps its default `threshold: 600` lines of code,
+  blank lines and comments not counted, test classes included:
+  `JdbcCatalogueEditionsTest` passed it with T219's cases and carries
+  `@Suppress("LargeClass", "LongParameterList")`.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
@@ -501,7 +505,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `JdbcClient`'s `query(…)` has `single()`, `optional()`, `list()` and
   `set()` (`JdbcCarriedSeries`), no `singleOrNull()`: a finder of one row
   that may be missing answers `.optional().orElse(null)`; `single()` throws
-  `EmptyResultDataAccessException` on no row.
+  `EmptyResultDataAccessException` on no row, and
+  `TypeMismatchDataAccessException` on a row whose value is `NULL` (Spring
+  7.0.9), which `.optional().orElse(null)` answers as `null`.
   `query(String::class.java).list()` answers a `List<String?>`, which a
   port's `List<String>` refuses: a column read alone maps itself,
   `query { rs, _ -> rs.getString("name") }` (`JdbcAuthorNames`).
@@ -592,7 +598,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the write, then `FORGET_TAG_NAMES`, which deletes those name rows no
   `tag` references any more, skipped when no tag was removed (`IN ()`).
   Forgetting after the write keeps a name sent again under another
-  spelling on its stored row. `SetTags` runs a removal's find and delete in
+  spelling on its stored row. Every write then rewrites the edition's
+  `edition.tag_text` (`V023`) through `WRITE_TAG_TEXT`, every reader's
+  names on it, each once, `STRING_AGG(DISTINCT …, ' ')`, `NULL` when none:
+  `insertTags` (insert and update) for its edition, `delete` for the
+  edition `DELETE_READER_TAGS … RETURNING` answers, so a delete of tags no
+  longer stored rewrites nothing. The bibliography's adapter never names
+  the column (T219). `SetTags` runs a removal's find and delete in
   one `transactions` block, as a keep's write (T216).
 - `JdbcReaderTagsRepositoryRaceTest` is the JDBC slice class whose cases
   commit: `@Transactional(propagation = NOT_SUPPORTED)` on the class, which
@@ -730,7 +742,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `FIND_PAGE_OF_TAG`, the search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
   and `FIND_PAGE_OF_WORDS` (any other), and the search among a tag's two,
   `FIND_PAGE_OF_ISBN_AMONG_TAG` and `FIND_PAGE_OF_WORDS_AMONG_TAG`, from six `const` parts (`RANKED`,
-  which carries `isbn13`, `search_text` and `search_vector`,
+  which carries `isbn13`, `search_text`, `search_vector` and `tag_text`,
   `HELD_BY_READER`, `HELD_BY_READER_AFTER`, which is it plus the keyset,
   `FOUND_BY_WORDS`, the words' clause, `CARRYING_TAG`, the tag's `EXISTS`,
   `IN_CATALOGUE_ORDER`, whose names
@@ -754,7 +766,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `FOUND_BY_WORDS` finds through `HELD_BY_READER_AFTER`, then the near
   ones, asked `WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS
   AND $HELD_BY_READER) AND WITHOUT_ACCENTS(:words) <%
-  WITHOUT_ACCENTS(ranked.search_text) AND $HELD_BY_READER_AFTER`. The
+  WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text,
+  '')) AND $HELD_BY_READER_AFTER`, the trigram index's very expression. The
   `FROM ranked` inside the `NOT EXISTS` hides the outer one, so the check
   covers the reader's whole catalogue, whatever `after`, in one `InitPlan`
   (a one-time filter on the near branch). A CTE of the found ids joined
@@ -787,10 +800,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   its other editions' text: a respell changes only what the search
   configuration ignores. A raw `INSERT INTO edition` in a test must give
   it.
-- `edition.search_vector` is generated from `search_text` and, for an
-  edition with a tome, one lexeme `#` then the number (`'#2'`), through
+- `edition.search_vector` is generated from `search_text || ' ' ||
+  COALESCE(tag_text, '')` (`V023`) and, for an edition with a tome, one lexeme `#` then the number (`'#2'`), through
   `ARRAY_TO_TSVECTOR`, which refuses a `NULL` element, hence the `CASE`.
-  `V016` created it and `V017` changed it with `ALTER COLUMN … SET
+  `V016` created it, `V017` and `V023` changed it with `ALTER COLUMN … SET
   EXPRESSION`, which rewrites every row and rebuilds the GIN index. The
   parser drops a typed `#` (`#2` reads `'2'`), so only the words' clause
   reaches that token. Right after a bulk write, the GIN index's pending
@@ -850,9 +863,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   *asterik* to the *Astérix* texts is 0.75, 0.375 with the accents kept.
   The slice cases answering none nearest to the threshold are *one piece
   tome 2* (0.588) and *serpe loup* (0.545): a fixture or a threshold that
-  moves them past 0.6 turns them near. The plan names
-  `edition_search_trigrams` (`Index Cond: (without_accents(search_text) %>
-  …)`) with `SET enable_seqscan = off` (2026-11-12).
+  moves them past 0.6 turns them near. `V023` built
+  `edition_search_trigrams` again over `WITHOUT_ACCENTS(search_text || ' '
+  || COALESCE(tag_text, ''))`, and the plan names it (`Index Cond:
+  (without_accents(((search_text || ' '::text) || COALESCE(tag_text,
+  ''::text))) %> …)`) with `SET enable_seqscan = off` (2026-12-11).
 - The full text search never matches an ISBN typed with its hyphens. A
   query that reads as a whole ISBN, `Isbn.of` answering one (hyphens and
   spaces dropped, an ISBN-10 converted), is answered from `isbn13` alone,
