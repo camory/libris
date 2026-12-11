@@ -97,6 +97,22 @@ describe("CardTags", () => {
     ).toBe("30");
   });
 
+  it("offers the check once the field holds text", async () => {
+    // Given
+    const { screen } = await show([]);
+    await tapThePlus(screen);
+    const before = screen.queryByRole("button", { name: "Ajouter le tag" });
+
+    // When
+    await typeTheName(screen, "manga");
+
+    // Then
+    expect([
+      before,
+      screen.getAllByRole("button", { name: "Ajouter le tag" }).length,
+    ]).toEqual([null, 1]);
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
@@ -115,6 +131,13 @@ describe("CardTags", () => {
 
 async function tapThePlus(screen: ReturnType<typeof within>) {
   fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
+  await nextTick();
+}
+
+async function typeTheName(screen: ReturnType<typeof within>, name: string) {
+  fireEvent.input(screen.getByRole("textbox", { name: "Ajouter un tag" }), {
+    target: { value: name },
+  });
   await nextTick();
 }
 
