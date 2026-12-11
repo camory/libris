@@ -274,6 +274,27 @@ describe("EditionPageView", () => {
     ]).toEqual([[true], 1, ["manga"]]);
   });
 
+  it("removes the reader's tag tapped", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().readerHasPut(
+      ["manga", "à prêter"],
+      asterixLeGaulois,
+    );
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag à prêter" }),
+    );
+    await flushPromises();
+
+    // Then
+    expect([tagsApi.asked, tagLinks(screen)]).toEqual([
+      [{ bookId: asterixLeGaulois.id, names: ["manga"] }],
+      ["manga"],
+    ]);
+  });
+
   it("shows the stored cover as the house's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
