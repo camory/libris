@@ -10,6 +10,7 @@ export interface TagsShown {
 export function useSetTags(tagsApi: TagsApi): {
   state: Ref<TagsShown | null>;
   show: (tags: Tag[]) => void;
+  put: (bookId: string, name: string) => Promise<void>;
 } {
   const state = ref<TagsShown | null>(null);
 
@@ -17,5 +18,11 @@ export function useSetTags(tagsApi: TagsApi): {
     state.value = { tags, putting: false };
   }
 
-  return { state, show };
+  async function put(bookId: string, name: string) {
+    if (state.value === null) return;
+    const mine = state.value.tags.filter((tag) => tag.mine);
+    await tagsApi.set(bookId, [...mine.map((tag) => tag.name), name]);
+  }
+
+  return { state, show, put };
 }
