@@ -433,11 +433,10 @@ Format:
 - Left over: nothing new; T220 as before.
 
 ## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — handoff
-- Done: steps 1 to 13 (S1 un-skipped, red on `Unable to find an element with the text: Tags`; pin `v0.21.0`; `find` reads `tags`; `FetchTagsApi.set`, `names()`; `tagsApi` in `LibrisPorts`; the found state's `tags`; `useSetTags` `show`, `put`, `putting`).
-- Start with: step 14, *forgets an answer once other tags are shown*, in `useSetTags.spec.ts` (`LibrisNotSaving` is written there; add a port answering when the case resolves it, or `later()` of `fixture/later.ts`).
-- Decided: `aTag`, `someTags`, `someNames` are written in the specs, the fixture being out of the `--stat` criterion; `find` answers `body.tags` as is; `names()` rejects any answer but `200`, as `FetchSeriesApi.names()` does.
-- Deviation: step 9's found state gains `tags`, so the two cases of `useFindCatalogueEdition.spec.ts` comparing the whole state (*answers the ouvrage Libris found*, *shows the ouvrage it is given…*) gain `tags: []`.
-- Decided: `put` returns at once while nothing is shown, and shows only a `set` answer (no catch, T225's): both are the types' guards, untested.
-- Guard step 5: mutation `problemOf(response, new Map([[400, "/problems/validation"]]))`; red `expected "/problems/not-found", received "FRkx75Pg0U"`; reverted. Probe step 3: the body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set*, reverted.
-- Read: `prettier --check` warns on `CoversScenarios.spec.ts` and `ReadingScenarios.spec.ts` for lines `main` holds unformatted, not this task's.
-- Gate: `vue-tsc` and ESLint green; Vitest `1 failed | 1152 passed | 15 skipped`, S1 alone (a cited scenario not yet reached, green at step 29); not pushed.
+- Done: steps 1 to 30, S1 *a name typed* green; gate green, 1171 passed, 15 skipped. Left: the *Finish* alone (gotchas, tick, diary entry, PR); no code step remains.
+- Decided: `aTag`, `someTags`, `someNames` live in the specs (fixture out of the `--stat` criterion); `find` answers `body.tags` as is; `names()` rejects any answer but `200`; `put` returns at once while nothing is shown, no catch (T225's).
+- Deviations: step 9's two whole-state cases of `useFindCatalogueEdition.spec.ts` gain `tags: []`. Step 30 is a guard, not a red: step 29 closes the field only once `putting` goes true then false, so the view passes `putting` from step 29. The check puts through its own `@click` (`type="button"`), the form's `submit` serving the key: S1's host is detached, where jsdom submits no form from a button's click (probed). An extra case, *opens the field empty after a tag is put* (red `expected 'manga' to be ''`), `openField` clears the text.
+- Guard step 5: status map `new Map([[400, "/problems/validation"]])`, red `expected "/problems/not-found", received "FRkx75Pg0U"`. Probe step 3: body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set*.
+- Guard step 23: the check's `@click` removed, red `expected undefined to deeply equal [ [ 'à prêter' ] ]` and S1 `expected [] to deeply equal [ 'à prêter' ]`. Guard step 30: view `:putting="false"`, red `expected [ [], 1, [ 'manga' ] ] to deeply equal [ [ true ], 1, [ 'manga' ] ]`.
+- Untested on purpose: links take `pointer-events-none` while sent (no tap in jsdom). Mock probed, 30 tries: the set answers 1 or 2 tags, `[]` sent included, `tag-names` 1 or 2 names, `find`'s `tags` 1 or 2.
+- Gotchas to write: `v0.21.0` since T220 (every-run's `additionalProperties`, frontend's mock items); the tags item names `FetchTagsApi`, `tagsApi` port, `useSetTags`, `CardTags`, loses its `app.provide` and `[]` sentences; `TagsScenarios`' host is detached. Commit subject `test(frontend): guard the tags' problem…` is 74 characters, history kept.
