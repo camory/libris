@@ -22,29 +22,27 @@ export function useSetTags(tagsApi: TagsApi): {
 
   async function put(bookId: string, name: string) {
     if (state.value === null) return;
-    const mine = state.value.tags.filter((tag) => tag.mine);
-    state.value = { ...state.value, putting: true };
-    const sent = state.value;
-    const answer = await tagsApi.set(bookId, [
-      ...mine.map((tag) => tag.name),
-      name,
-    ]);
-    if (state.value !== sent) return;
-    if (answer.outcome === "set") show(answer.tags);
+    const names = [...namesOfMine(state.value), name];
+    await send(bookId, names, { ...state.value, putting: true });
   }
 
   async function remove(bookId: string, name: string) {
     if (state.value === null) return;
-    const mine = state.value.tags.filter((tag) => tag.mine);
-    state.value = { ...state.value, removing: name };
+    const names = namesOfMine(state.value).filter((kept) => kept !== name);
+    await send(bookId, names, { ...state.value, removing: name });
+  }
+
+  async function send(bookId: string, names: string[], sending: TagsShown) {
+    state.value = sending;
     const sent = state.value;
-    const answer = await tagsApi.set(
-      bookId,
-      mine.map((tag) => tag.name).filter((kept) => kept !== name),
-    );
+    const answer = await tagsApi.set(bookId, names);
     if (state.value !== sent) return;
     if (answer.outcome === "set") show(answer.tags);
   }
 
   return { state, show, put, remove };
+}
+
+function namesOfMine(shown: TagsShown): string[] {
+  return shown.tags.filter((tag) => tag.mine).map((tag) => tag.name);
 }
