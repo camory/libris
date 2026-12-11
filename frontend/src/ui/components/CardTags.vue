@@ -15,8 +15,8 @@ const props = defineProps<{
 const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
 
 const { t, locale } = useI18n();
-const sending = computed(() => props.putting || props.removing !== null);
 const tagsByName = computed(() => tagsInOrder(props.tags, locale.value));
+const sending = computed(() => props.putting || props.removing !== null);
 const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
