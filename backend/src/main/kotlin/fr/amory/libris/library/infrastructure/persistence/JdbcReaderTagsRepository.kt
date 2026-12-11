@@ -38,6 +38,13 @@ private const val INSERT_TAG =
     ON CONFLICT (reader_tags_id, tag_name_id) DO NOTHING
     """
 
+private const val WRITE_TAG_TEXT =
+  """
+    UPDATE edition
+    SET tag_text = :tagText
+    WHERE edition.id = :editionId
+    """
+
 private const val DELETE_TAGS =
   """
     DELETE FROM tag
@@ -103,7 +110,13 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", readerTags.editionId.value)
       .param("createdAt", readerTags.createdAt.atOffset(UTC))
       .update()
-    return readerTags.copy(names = insertTags(readerTags))
+    val inserted = readerTags.copy(names = insertTags(readerTags))
+    jdbcClient
+      .sql(WRITE_TAG_TEXT)
+      .param("tagText", inserted.names.joinToString(" ") { it.value })
+      .param("editionId", readerTags.editionId.value)
+      .update()
+    return inserted
   }
 
   override fun update(readerTags: ReaderTags): ReaderTags =

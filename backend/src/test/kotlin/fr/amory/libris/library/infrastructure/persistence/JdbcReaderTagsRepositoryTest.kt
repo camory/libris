@@ -274,6 +274,19 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     rowsOf("tag_name") shouldBe 0
   }
 
+  @Test
+  fun `an insert writes the edition's tag text with its names`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // Then
+    tagTextOf(edition) shouldBe "manga"
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -300,6 +313,14 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
 
   private fun rowsOf(table: String): Int =
     jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
+
+  private fun tagTextOf(edition: Edition): String? =
+    jdbcClient
+      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .query(String::class.java)
+      .optional()
+      .orElse(null)
 }
 
 private val MANGA_TAG = TagName("manga")
