@@ -14,8 +14,7 @@ the working tree must be clean. If the branch or the pull request is
 missing, report `blocked`.
 
 ## Read, in this order
-1. `CLAUDE.md` and `docs/ARCHITECTURE.md`; `docs/DESIGN.md` when the change
-   touches a screen
+1. `CLAUDE.md`
 2. The reviews above, then `agent/briefs/{{TASK_ID}}.md`. Tophe's reviews
    amend the brief: where they disagree, the review wins, and the newest
    review wins over an older one. The reviewer's verdict (`## Reviewer
@@ -23,13 +22,19 @@ missing, report `blocked`.
    already asks, unmet; its suggestions are applied unless a review of
    Tophe says otherwise. Everything the reviews leave alone still holds,
    acceptance criteria and *Rules in play* included.
-3. `gh pr view {{PR_NUMBER}} --json body` and `gh pr diff {{PR_NUMBER}}`:
+3. In `docs/ARCHITECTURE.md`, the *Overview* and each decision the reviews
+   or the brief's *Rules in play* name; in `docs/DESIGN.md`, each rule they
+   name. Each section whole, from its heading to the next
+   (`grep -n '^##'` gives the lines). Neither document is read whole.
+   Another section is read when the code or a test of the change leads to
+   it.
+4. `gh pr view {{PR_NUMBER}} --json body` and `gh pr diff {{PR_NUMBER}}`:
    what the first run built and claimed
-4. The last entries of `agent/PROGRESS.md`, including the one of this task
-5. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
+5. The last entries of `agent/PROGRESS.md`, including the one of this task
+6. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
    it for each side the change touches, each whole with the Read tool,
    before the first command
-6. The code and tests the reviews point at, before writing anything
+7. The code and tests the reviews point at, before writing anything
 
 ## How to work
 The *How to work* rules of `agent/prompts/implementer.md` apply as written:
