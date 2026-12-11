@@ -78,7 +78,7 @@ describe("Tags", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 A reader puts a tag on an ouvrage, a name typed", async () => {
+  it("S1 A reader puts a tag on an ouvrage, a name typed", async () => {
     // Given
     const tags = new FakeTagsApi();
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);
