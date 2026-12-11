@@ -433,11 +433,11 @@ Format:
 - Left over: nothing new; T220 as before.
 
 ## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — handoff
-- Done: steps 1 to 6 (S1 *a name typed* un-skipped, red on `Unable to find an element with the text: Tags`; pin `v0.21.0`; `find` reads `tags`; `FetchTagsApi.set`).
-- Start with: step 7, `names()` in `FetchTagsApi.spec.ts` (`names()` is still a stub answering `[]`).
-- Decided: `aTag` and `someTags` (an array of at least one `aTag`) are written in each spec, `FetchCatalogueApi.spec.ts` and `FetchTagsApi.spec.ts`, the fixture being out of the `--stat` criterion; `find` answers `body.tags` as is.
+- Done: steps 1 to 8 (S1 *a name typed* un-skipped, red on `Unable to find an element with the text: Tags`; pin `v0.21.0`; `find` reads `tags`; `FetchTagsApi.set` and `names()`; `tagsApi` in `LibrisPorts`).
+- Start with: step 9, *holds the ouvrage's tags once found* in `useFindCatalogueEdition.spec.ts` (`FakeCatalogueApi` already answers `tags` from its fourth argument).
+- Decided: `aTag`, `someTags` and `someNames` are written in the specs, the fixture being out of the `--stat` criterion; `find` answers `body.tags` as is; `names()` rejects any answer but `200`, as `FetchSeriesApi.names()` does.
 - Guard step 5: mutation `problemOf(response, new Map([[400, "/problems/validation"]]))`; red `expected "/problems/not-found", received "FRkx75Pg0U"`; reverted.
 - Probe step 3: the body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set* (the mock refuses it), reverted.
 - Read: before the status check, the mock's `400` body to a 31-character name (`{ errors: [...] }`) came back as `tags`: step 4's red.
+- Read: `prettier --check` warns on `CoversScenarios.spec.ts` and `ReadingScenarios.spec.ts` for lines `main` holds unformatted, not step 8's.
 - Gate: red on S1 alone (a cited scenario not yet reached, green at step 29); not pushed.
-
