@@ -273,6 +273,24 @@ describe("CardTags", () => {
     ).toBe("");
   });
 
+  it("removes a tag on its cross's tap", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    const cross = screen.getByRole("button", {
+      name: "Retirer le tag manga",
+    }) as HTMLButtonElement;
+
+    // When
+    fireEvent.click(cross);
+    await nextTick();
+
+    // Then
+    expect([wrapper.emitted("remove"), cross.disabled]).toEqual([
+      [["manga"]],
+      false,
+    ]);
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},

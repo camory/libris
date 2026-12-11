@@ -11,7 +11,7 @@ const props = defineProps<{
   putting: boolean;
 }>();
 
-const emit = defineEmits<{ put: [name: string] }>();
+const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
 
 const { t, locale } = useI18n();
 const tagsByName = computed(() => tagsInOrder(props.tags, locale.value));
@@ -70,6 +70,7 @@ function putTheName() {
             :label="t('tags.remove', { name: tag.name })"
             :disabled="putting"
             class="-m-1.5"
+            @click="emit('remove', tag.name)"
           >
             <X :size="16" class="text-muted" />
           </IconButton>
