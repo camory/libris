@@ -60,7 +60,9 @@ describe("useSetTags", () => {
 
   it("holds the put while Libris has not answered", () => {
     // Given
-    const { state, show, put } = useSetTags(new LibrisNotSaving());
+    const { state, show, put } = useSetTags(
+      new LibrisSavingLater(new Promise(() => {})),
+    );
     show([manga]);
 
     // When
@@ -94,16 +96,6 @@ describe("useSetTags", () => {
     });
   });
 });
-
-class LibrisNotSaving implements TagsApi {
-  set(): Promise<SetTagsAnswer> {
-    return new Promise(() => {});
-  }
-
-  names(): Promise<string[]> {
-    return Promise.resolve([]);
-  }
-}
 
 class LibrisSavingLater implements TagsApi {
   constructor(private readonly answer: Promise<SetTagsAnswer>) {}
