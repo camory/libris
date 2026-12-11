@@ -431,3 +431,12 @@ Format:
   declared in the PR, and this run ran detekt before its commit.
 - Deviations from the brief: none.
 - Left over: nothing new; T220 as before.
+
+## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — handoff
+- Done: no step of the test plan; this run read the documents and the code, then got the context signal before step 1.
+- Start with: step 1, un-skip *S1 …, a name typed* in `TagsScenarios.spec.ts`, its red (no text *Tags*) committed alone.
+- Decided: nothing; no deviation yet.
+- Guards: none run yet (steps 5 and 23 still to do).
+- Read, not in the brief: `FetchCatalogueApi.find` answers `tags: []` today and its spec's *…and its readings* expects `tags: []`;
+  `TagsScenarios`' `open()` calls `app.provide(tagsApiKey, world.tags)` after `createLibrisApp` (step 8 removes it);
+  `FetchReadingsApi.ts` and its spec are the model for `FetchTagsApi` (`problemOf(response, validationOrNotFound)`).
