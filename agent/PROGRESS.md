@@ -397,3 +397,13 @@ Format:
 - The run handed off once, after step 9; a second run wrote the gotchas and
   opened the pull request.
 - Left over: T219 lets the search find a tag's name (`edition.tag_text`).
+
+## 2026-12-11 — T219 The search finds a tag's name — handoff
+- Done: steps 1 to 8 (one commit each, plus `refactor(backend): T219 one writer of the edition's tag text`). Start at step 9.
+- `ApiContractTest` on `main` before step 1: `tests="63"`.
+- Step 1's red: both `S11 The search finds a tag's name` cases `expected:<[Book(… Émile et les détectives …)]> but was:<[]>`; `…, the tag removed` passed.
+- Decided: `WRITE_TAG_TEXT` rewrites `tag_text` with `STRING_AGG(DISTINCT tag_name.name, ' ')` over every reader's tags of the edition; `insertTags` calls it through a private `writeTagTextOf(editionId)` (covering insert and update), and `delete` calls it for the edition `DELETE_READER_TAGS … RETURNING reader_tags.edition_id` answers, so a delete of tags no longer stored rewrites nothing. `storedNameOf` was inlined into `insertTags` to stay at 10 functions.
+- Guard step 7: mutation `delete` setting `tag_text = NULL` for the returned edition instead of the rewrite; red `a delete keeps the names other readers still put`: `Expected "shōnen" but actual was null`. Reverted.
+- Guard step 8: mutation `, tag_text = NULL` added to `UPDATE_EDITION`; red `an update leaves the edition's tag text as it was`: `Expected "policier" but actual was null`. Reverted.
+- `V023` holds only `ALTER TABLE edition ADD COLUMN tag_text text;` so far; steps 9 and 10 grow it (vector, trigram index), and step 11 adds the fill from stored tags.
+- Gate at handoff: red only on the two cited S11 cases not yet reached.
