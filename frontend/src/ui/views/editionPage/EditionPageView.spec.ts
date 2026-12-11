@@ -295,6 +295,37 @@ describe("EditionPageView", () => {
     ]);
   });
 
+  it("keeps the tags until Libris answers, a spinner in the cross", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        tagsApi: new LibrisNotSavingTheTags().readerHasPut(
+          ["manga"],
+          asterixLeGaulois,
+        ),
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag manga" }),
+    );
+    await flushPromises();
+
+    // Then
+    const cross = screen.getByRole("button", { name: "Retirer le tag manga" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => cross.contains(spinner.element)),
+      tagLinks(screen),
+    ]).toEqual([[true], ["manga"]]);
+  });
+
   it("shows the stored cover as the house's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
