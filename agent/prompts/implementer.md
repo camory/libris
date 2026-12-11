@@ -15,17 +15,21 @@ is not redone and history is not rewritten: a flaw you find in one is a new
 commit, declared in the entry.
 
 ## Read, in this order
-1. `CLAUDE.md` and `docs/ARCHITECTURE.md`; `docs/DESIGN.md` when the brief
-   touches a screen
+1. `CLAUDE.md`
 2. `agent/briefs/{{TASK_ID}}.md` — the brief. Its acceptance criteria define
    done; its *Rules in play* are the decisions to keep at hand while coding.
-3. The {{TASK_ID}} line in `agent/TASKS.md` and the spec scenarios the brief
+3. In `docs/ARCHITECTURE.md`, the *Overview* and each decision the brief's
+   *Rules in play* names; in `docs/DESIGN.md`, each rule it names. Each
+   section whole, from its heading to the next (`grep -n '^##'` gives the
+   lines). Neither document is read whole. Another section is read when
+   the code or a test of the task leads to it.
+4. The {{TASK_ID}} line in `agent/TASKS.md` and the spec scenarios the brief
    cites
-4. The last entries of `agent/PROGRESS.md`
-5. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
+5. The last entries of `agent/PROGRESS.md`
+6. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
    it for each side the brief changes, each whole with the Read tool,
    before the first command
-6. The code and tests the brief points at, before writing anything; when
+7. The code and tests the brief points at, before writing anything; when
    you continue a handoff, those of the steps left to do
 
 ## How to work
