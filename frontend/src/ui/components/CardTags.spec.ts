@@ -39,6 +39,18 @@ describe("CardTags", () => {
     ]).toEqual([["manga", "à lire"], "/catalogue?tag=manga"]);
   });
 
+  it("puts a cross on the reader's tags alone", async () => {
+    // When
+    const { screen } = await show([manga, aLire]);
+
+    // Then
+    expect(
+      screen
+        .getAllByRole("button", { name: /^Retirer le tag / })
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Retirer le tag manga"]);
+  });
+
   async function show(tags: Tag[], { putting = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/");

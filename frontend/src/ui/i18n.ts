@@ -239,6 +239,7 @@ const fr = {
   tags: {
     label: "Tags",
     add: "Ajouter un tag",
+    remove: "Retirer le tag {name}",
   },
   role: {
     BOOK: {

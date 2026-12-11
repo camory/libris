@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { Plus, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import type { Tag } from "../../domain/Tag";
 import IconButton from "./IconButton.vue";
@@ -24,10 +24,18 @@ const { t } = useI18n();
         >
           <RouterLink
             :to="{ path: '/catalogue', query: { tag: tag.name } }"
-            class="px-3"
+            class="pl-3"
+            :class="{ 'pr-3': !tag.mine }"
           >
             {{ tag.name }}
           </RouterLink>
+          <IconButton
+            v-if="tag.mine"
+            :label="t('tags.remove', { name: tag.name })"
+            class="-m-1.5"
+          >
+            <X :size="16" class="text-muted" />
+          </IconButton>
         </li>
       </ul>
       <IconButton :label="t('tags.add')" class="-m-1.5">
