@@ -482,72 +482,23 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `srcObject` is implemented nowhere in jsdom, so assigning a plain object
   with `getTracks()` to it is an ordinary property assignment: no IDL
   conversion, no throw.
-- `SourceEditionCard` and `EditionForm` draw two parts in common, each a
-  component of `ui/components` with no spec of its own, and the card a
-  third, `AuthorLines`, the form's authors being `AuthorBox`es since T144:
-  `CoverChoice`
-  (props `covers`, `title`, `held`, and `disabled`, optional, which
-  disables its dots, and `shownSource`, optional, the source of the
-  candidate it shows first, read once at setup; emitting `coverSource`) keeps one `img`
-  per candidate of the lookup's `covers`, the shown one alone accessible,
-  and the stand-in `BookOpen` when none is left, the dots' row and the
-  source's name drawn only when `held` is false; `AuthorLines` (props
-  `authors`, `kind`) and `BookshelvesHolding` (prop `copies`), which draws
-  one row per bookshelf, the trash *Retirer un exemplaire* on an `OWNER`'s
-  alone and on none with the optional prop `withoutTrash`, which
-  `EditionForm` passes, *Dans* and the name (`isbn.card.bookshelf`) and, past one copy,
-  the count on a second line of its own (`isbn.card.count`, *2
-  exemplaires*), and holds `asking`, the id of the bookshelf whose trash
-  was tapped, whose row it draws as the question (`isbn.card.removal`),
-  the cross *Annuler*, which puts `asking` back to `null`, and the check
-  *Retirer*, which emits `remove` with one copy id of that row's
-  bookshelf; with the optional prop `removing` the check becomes a
-  disabled `BusySpinner` button *Retrait en cours…* and the cross and
-  every trash are disabled; new `copies` close the question. With the
-  optional prop `removalFailed` the asking row draws `FailureMessage` with
-  `isbn.card.removal.failed` under its question, inside its `bg` block,
-  its buttons enabled; the row keeps its own `failed`, set from the
-  prop's changes and cleared by the cross and every trash, so a question
-  opened after a failure shows no message while the prop stays true. `SourceEditionCard` passes `removing`, `removalFailed` and `remove` through;
-  `EditionForm` passes none of them, and `IsbnView` listens on both its cards;
-  the form draws the same rows. A row's text
-  reads its name and its count as two elements: `getByText("Dans
-  Bibliothèque de Léa")` and `getByText("2 exemplaires")`, never one
-  sentence. A copy counted twice on a bookshelf still draws one row,
-  with *2 exemplaires*: a case "one row" asserts that count is absent. The card's
-  props are `edition` (a `SourceEdition` or a `Book`, whose `isbn13` may be
-  `null`), `copies`, `covers` and `held`, required, `pageTitle`,
-  optional, which makes its heading the `h1` instead of the `h2`, and
-  `shownSource` and `disabled`, optional, passed to `CoverChoice`; the
-  heading is named after the title alone, the overline outside it. The
-  named slot `corner`, card and form alike, is drawn at the right of the
-  top part's text column, inside a `flex min-w-0 flex-1 gap-2` wrapper;
-  `IsbnView` fills it with the pencil *Modifier* on the card of an ISBN
-  the house lacks or holds with none of the reader's copies shown
-  (`!held || shownCopies.length === 0`) and the cross *Annuler les
-  modifications* on the form that pencil opens (`editing`), both disabled
-  while `adding`, as the
-  card's dots; `EditionPageView` fills it with the pencil on the card of
-  a book with an ISBN, whatever the reader's role, and with the cross on
-  the form that pencil opens (`editing`), disabled while the save runs,
-  drawing then the title as
-  answered in an `sr-only` `h1` above the form; the page's cross puts
-  `editing` back to false, so the form, in the page's `v-if` chain,
-  unmounts with its edits and the next pencil builds it afresh from the
-  answer the page holds, no request sent; each an `IconButton` (prop `label`, the icon in its
-  default slot, `class`, `disabled` and `@click` falling through to its
-  `button`), as the camera's toggle. The named slot `reading`, card alone,
-  is drawn under the bookshelves' rows, then the summary, then the fields
-  (since T198). The card's
-  callers are `IsbnView`, for every found answer, and
-  `EditionPageView`, which passes the stored cover as the one candidate
-  `{ source: "Libris", url }`, `held`, `page-title`. Its spec's `card()`,
-  `show()` and `screen()` default to no candidate and `held` false, so a
-  case counting the rows' `BookOpen`s passes a candidate, or the stand-in
-  adds one; `card()` and `screen()` take `pageTitle` fifth and
-  `{ corner, shownSource, disabled }` sixth, `card()`'s also `reading`.
-  `getAllByRole("img", { hidden: true })` reaches every candidate's image,
-  in the answer's order.
+- The card: `SourceEditionCard`, sharing `CoverChoice` and
+  `BookshelvesHolding` with `EditionForm`, and `AuthorLines`, its own
+  (`ui/components`, the three with no spec of their own); its slots are
+  `corner`, the form's too, and `reading`; drawn by `IsbnView` and
+  `EditionPageView`.
+- A bookshelf's row reads its name and its count as two elements:
+  `getByText("Dans Bibliothèque de Léa")` and `getByText("2 exemplaires")`,
+  never one sentence. A copy counted twice still draws one row: a case
+  "one row" asserts that the count is absent.
+- The card's heading is named after the title alone, the overline outside
+  it.
+- `CoverChoice` keeps one `img` per candidate, the shown one alone
+  accessible: `getAllByRole("img", { hidden: true })` reaches them all, in
+  the answer's order.
+- `SourceEditionCard.spec.ts`' `card()`, `show()` and `screen()` default
+  to no candidate and `held` false: a case counting the rows' `BookOpen`s
+  passes a candidate, or the stand-in adds one.
 - jsdom clears its computed-style cache only when the tree is attached to
   the document, and every component spec and scenario mounts detached: an
   element whose `hidden` attribute or `v-show` style changes keeps the
