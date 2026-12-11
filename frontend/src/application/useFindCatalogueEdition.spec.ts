@@ -3,6 +3,7 @@ import { asterixLeGaulois } from "../fixture/Books";
 import type { HouseholdReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
+import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { chloe } from "../fixture/Readers";
 import { useFindCatalogueEdition } from "./useFindCatalogueEdition";
 
@@ -21,6 +22,7 @@ describe("useFindCatalogueEdition", () => {
       status: "found",
       book: asterixLeGaulois,
       readings: { mine: null, household: [] },
+      tags: [],
     });
   });
 
@@ -48,6 +50,26 @@ describe("useFindCatalogueEdition", () => {
     // Then
     expect(state.value).toMatchObject({
       readings: { mine: reading, household: [chloes] },
+    });
+  });
+
+  it("holds the ouvrage's tags once found", async () => {
+    // Given
+    const { state, find } = useFindCatalogueEdition(
+      new FakeCatalogueApi(
+        [],
+        { outcome: "found", book: asterixLeGaulois },
+        new FakeReadingsApi(),
+        new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois),
+      ),
+    );
+
+    // When
+    await find(asterixLeGaulois.id);
+
+    // Then
+    expect(state.value).toMatchObject({
+      tags: [{ name: "manga", mine: true }],
     });
   });
 
@@ -165,6 +187,7 @@ describe("useFindCatalogueEdition", () => {
       status: "found",
       book: renamed,
       readings: { mine: reading, household: [] },
+      tags: [],
     });
   });
 

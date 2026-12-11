@@ -4,6 +4,7 @@ import type {
   FindBookAnswer,
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
+import type { Tag } from "../../domain/Tag";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadingsResponse } from "./readingsOf";
@@ -47,12 +48,13 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     );
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
-    const body = (await response.json()) as BookResponse & ReadingsResponse;
+    const body = (await response.json()) as BookResponse &
+      ReadingsResponse & { tags: Tag[] };
     return {
       outcome: "found",
       book: bookOf(body),
       readings: readingsOf(body),
-      tags: [],
+      tags: body.tags,
     };
   }
 

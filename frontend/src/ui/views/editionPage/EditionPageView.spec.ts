@@ -28,6 +28,7 @@ import {
   type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
+import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
 import {
@@ -46,6 +47,7 @@ import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { normalised } from "../../../fixture/normalised";
 import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
@@ -64,6 +66,7 @@ const mountEditionPageView = (
     authorsApi = new FakeAuthorsApi([]),
     editionsApi = new FakeEditionsApi(new Error("no save here")),
     readingsApi = new FakeReadingsApi(),
+    tagsApi = new FakeTagsApi(),
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -71,6 +74,7 @@ const mountEditionPageView = (
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
+    tagsApi?: FakeTagsApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -80,13 +84,14 @@ const mountEditionPageView = (
       provide: {
         [catalogueApiKey]:
           "outcome" in found
-            ? new FakeCatalogueApi([], found, readingsApi)
+            ? new FakeCatalogueApi([], found, readingsApi, tagsApi)
             : found,
         [copiesApiKey]: copiesApi,
         [seriesApiKey]: seriesApi,
         [authorsApiKey]: authorsApi,
         [editionsApiKey]: editionsApi,
         [readingsApiKey]: readingsApi,
+        [tagsApiKey]: tagsApi,
       },
     },
   });
@@ -197,6 +202,76 @@ describe("EditionPageView", () => {
     expect(screen.getAllByRole("heading")).toEqual([
       screen.getByRole("heading", { level: 1, name: "Astérix le Gaulois" }),
     ]);
+  });
+
+  it("shows the ouvrage's tags under the household's readings", async () => {
+    // Given
+    const readingsApi = new FakeReadingsApi().householdHasSet(
+      [{ reader: tom, state: "READING", rating: 4 }],
+      asterixLeGaulois,
+    );
+    const tagsApi = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { readingsApi, tagsApi });
+
+    // Then
+    const tags = screen.getByRole("list", { name: "Tags" });
+    expect(tagLinks(screen)).toEqual(["manga"]);
+    expect(
+      screen
+        .getByRole("list", { name: "Lectures de la maison" })
+        .compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("puts the name typed with the reader's names", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    expect([
+      tagsApi.asked,
+      tagLinks(screen),
+      screen.queryByRole("textbox", { name: "Ajouter un tag" }),
+    ]).toEqual([
+      [{ bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
+      ["manga", "à prêter"],
+      null,
+    ]);
+  });
+
+  it("keeps the row until Libris answers, a spinner in the check", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        tagsApi: new LibrisNotSavingTheTags().readerHasPut(
+          ["manga"],
+          asterixLeGaulois,
+        ),
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    const check = screen.getByRole("button", { name: "Ajouter le tag" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => check.contains(spinner.element)),
+      screen.getAllByRole("textbox", { name: "Ajouter un tag" }).length,
+      tagLinks(screen),
+    ]).toEqual([[true], 1, ["manga"]]);
   });
 
   it("shows the stored cover as the house's, with no button", async () => {
@@ -1122,7 +1197,15 @@ class LibrisNotSavingTheReading extends FakeReadingsApi {
   }
 }
 
+class LibrisNotSavingTheTags extends FakeTagsApi {
+  override set(): Promise<SetTagsAnswer> {
+    return new Promise(() => {});
+  }
+}
+
 const starName = /^Note\u00a0: /;
+
+const tagButtonName = /^(Ajouter un tag$|Retirer le tag )/;
 
 function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
   const states = screen.getByRole("group", { name: "État de lecture" });
@@ -1131,8 +1214,29 @@ function buttonsBesideTheReading(screen: ReturnType<typeof within>) {
     .filter(
       (button: HTMLElement) =>
         !states.contains(button) &&
-        !starName.test(button.getAttribute("aria-label") ?? ""),
+        !starName.test(button.getAttribute("aria-label") ?? "") &&
+        !tagButtonName.test(button.getAttribute("aria-label") ?? ""),
     );
+}
+
+function tagLinks(screen: ReturnType<typeof within>) {
+  return within(screen.getByRole("list", { name: "Tags" }))
+    .getAllByRole("link")
+    .map((link: HTMLElement) => link.textContent.trim());
+}
+
+async function putTheTag(screen: ReturnType<typeof within>, name: string) {
+  await fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
+  await flushPromises();
+  await fireEvent.input(
+    screen.getByRole("textbox", { name: "Ajouter un tag" }),
+    {
+      target: { value: name },
+    },
+  );
+  await flushPromises();
+  await fireEvent.click(screen.getByRole("button", { name: "Ajouter le tag" }));
+  await flushPromises();
 }
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
@@ -1193,6 +1297,7 @@ async function pageOf(
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
+    tagsApi?: FakeTagsApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(

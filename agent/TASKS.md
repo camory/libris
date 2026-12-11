@@ -113,7 +113,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       is unchanged and carries no tag (D03). Realises S11; un-skips its
       backend tests, the three cases.
 
-- [ ] T220 Frontend: a reader puts a tag on `v0.21.0`.
+- [x] T220 Frontend: a reader puts a tag on `v0.21.0`.
       Precondition (human): T219 deployed (D04).
       `vitest.global-setup.ts` pins `v0.21.0`; the ouvrage's client reads
       the tags, the set's answers every response of the mock (D05, D07).

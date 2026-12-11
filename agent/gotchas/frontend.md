@@ -27,7 +27,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v0.20.0` since T198); it starts in about four seconds
+  `camory/libris-api` (`v0.21.0` since T220); it starts in about four seconds
   and logs `Contracteer mock server started on port 9099` last, and the
   setup resolves on that line and kills the process in its teardown. The
   mock generates values, so an `infra/api` spec asserts shape and types,
@@ -37,7 +37,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the document declares: the client's `response.json()` then throws
   `SyntaxError: Unexpected token 'A', "Accept hea"...`. That header is what
   makes the three problem cases of `FetchIsbnApi.spec.ts` possible.
-- On `v0.20.0` the mock answers `PUT /api/v1/me/readings/{bookId}` only to
+- On `v0.21.0` the mock answers `PUT /api/v1/me/tags/{bookId}` a generated
+  `200` of one or two tags in 30 tries, never none, `[]` sent included;
+  `404` on `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7`, `400` to a name of 31
+  characters and to a body that is not an array of names (`{ names }`).
+  `GET /tag-names` answers one or two names, and `GET /books/{id}`'s
+  `tags` one or two tags, in 30 tries, never none (T220).
+- Since `v0.20.0` the mock answers `PUT /api/v1/me/readings/{bookId}` only to
   the keyed pairs of id and body: `3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f`
   with `{"state":"READING","rating":4}` gets a generated `200`, the same id
   with `{"state":null,"rating":null}` gets `204`, and
@@ -713,6 +719,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   a chosen role's check*, T147's rework). After the dispatch,
   `composedPath()` answers `[]`, so deferring the listener does not model
   the browser.
+- `pointer-events-none` and `aria-disabled` stop no `click` that `fireEvent`
+  dispatches, nor the one Enter dispatches on a focused link: a plain
+  `RouterLink` then navigates. A link that must accept nothing drops the
+  click itself (`CardTags`' tags, T220's rework). A component spec reads a
+  navigation as `router.currentRoute.value.fullPath` after `fireEvent.click`
+  on the link and `await flushPromises()`.
 - `aria-labelledby` does not resolve on a detached tree: a `getByRole(…, {
   name })` over it throws `root.getElementById is not a function`, and every
   component spec and scenario mounts detached. A list is named with
@@ -1257,12 +1269,36 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The tags' port is `TagsApi` (`application/TagsApi.ts`, `tagsApiKey`):
   `set(bookId, names)`, the reader's whole list, answering `{ outcome:
   "set", tags }` or a problem, and `names()`. A `Tag` is `{ name, mine }`
-  (`domain/Tag.ts`). It is no port of `LibrisPorts` yet, and no client
-  exists: `TagsScenarios`' `open()` provides it itself, `app.provide(
-  tagsApiKey, world.tags)`, after `createLibrisApp`. The found answer of
-  `CatalogueApi.find` carries `tags`, which `FetchCatalogueApi` answers
-  `[]`, and `browse(after, tag?)` takes the tag the catalogue is narrowed
-  to, which the client does not send.
+  (`domain/Tag.ts`). `tagsApi` is a port of `LibrisPorts` since T220,
+  `TagsScenarios`' `open()` giving `world.tags`, the other scenario files a
+  `FakeTagsApi()`. `FetchTagsApi` sends `set` as a `PUT` whose body is the
+  bare array of names, any answer but `200` to `problemOf`'s
+  `validationOrNotFound`, and rejects a `names()` answer but `200`. The
+  found answer of `CatalogueApi.find` carries `tags`, read as is by
+  `FetchCatalogueApi` and kept by `useFindCatalogueEdition`'s found state;
+  `browse(after, tag?)` takes the tag the catalogue is narrowed to, which
+  the client does not send. The `infra/api` specs check a tag with their
+  own `aTag` matcher, no fixture holding one.
+  `useSetTags(tagsApi)` holds `null`, then `{ tags, putting }`; `show(tags)`
+  holds them, `putting` `false`, and `put(bookId, name)` sends the `mine`
+  names shown then the new one, holds `putting` until the answer, then
+  shows the tags answered, unless another `show` came meanwhile; it does
+  nothing while `null` and catches nothing. `CardTags` (`ui/components`,
+  props `tags` and `putting`, emitting `put` with the name trimmed) draws
+  *Tags*, the list *Tags* of links to `/catalogue?tag=…`, each a
+  `RouterLink` `custom` slot whose `<a>` calls `navigate` on a click unless
+  `putting`, when it prevents the click and carries `aria-disabled`, the
+  cross *Retirer le tag …* on `mine` alone (its tap emits nothing yet), the
+  plus *Ajouter un tag*, and holds the open field and its text: a blank put
+  closes it, emitting nothing, and `putting` going `true` then `false`
+  closes it. The check puts through its own `@click` (`type="button"`),
+  the form's `submit` serving the keyboard's key: `TagsScenarios`' host is
+  detached, where jsdom submits no form from a button's click.
+  `EditionPageView` draws it in the card's `reading` slot after
+  `CardReading`, calling `show` each time a find answers; its spec's
+  options take a `tagsApi`, a `FakeTagsApi()` by default, given to the page
+  and to its `FakeCatalogueApi`, and `buttonsBesideTheReading` leaves out
+  *Ajouter un tag* and the crosses.
   `FakeTagsApi` keeps what is set: `readerHasPut(names, book)` and
   `householdHasPut(names, book)` are its Givens, `keptOf(bookId)`, read
   by `FakeCatalogueApi`, answers the household's names then the reader's

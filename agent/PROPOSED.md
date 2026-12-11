@@ -24,6 +24,9 @@
 - Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
   (600 lines) and carries `@Suppress("LargeClass")`; split it by the port's
   pages, the search's cases in a class of their own (T219, 2026-12-11).
+- Frontend tests: `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
+  each hold the same `aTag` and `someTags` matchers; move them to a
+  `fixture/TagShapes.ts` beside `ReadingShapes.ts` (T220's review, 2026-12-11).
 
 ## Loop, CI and gate
 

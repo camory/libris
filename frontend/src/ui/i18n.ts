@@ -236,6 +236,12 @@ const fr = {
       ABANDONED: "Abandonné",
     },
   },
+  tags: {
+    label: "Tags",
+    add: "Ajouter un tag",
+    put: "Ajouter le tag",
+    remove: "Retirer le tag {name}",
+  },
   role: {
     BOOK: {
       WRITER: "texte",

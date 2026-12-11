@@ -1,0 +1,113 @@
+<script setup lang="ts">
+import { Check, Plus, X } from "@lucide/vue";
+import { nextTick, ref, useTemplateRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import type { Tag } from "../../domain/Tag";
+import BusySpinner from "./BusySpinner.vue";
+import IconButton from "./IconButton.vue";
+
+const props = defineProps<{
+  tags: Tag[];
+  putting: boolean;
+}>();
+
+const emit = defineEmits<{ put: [name: string] }>();
+
+const { t } = useI18n();
+const open = ref(false);
+const name = ref("");
+const field = useTemplateRef("field");
+
+watch(
+  () => props.putting,
+  (putting, wasPutting) => {
+    if (wasPutting && !putting) open.value = false;
+  },
+);
+
+async function openField() {
+  name.value = "";
+  open.value = true;
+  await nextTick();
+  field.value?.focus();
+}
+
+function putTheName() {
+  const trimmed = name.value.trim();
+  if (trimmed === "") open.value = false;
+  else emit("put", trimmed);
+}
+</script>
+
+<template>
+  <div>
+    <p class="text-label text-muted">{{ t("tags.label") }}</p>
+    <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-3">
+      <ul v-if="tags.length > 0" :aria-label="t('tags.label')" class="contents">
+        <li
+          v-for="tag in tags"
+          :key="tag.name"
+          class="flex h-8 items-center rounded-2xl bg-border text-body text-text"
+        >
+          <RouterLink
+            v-slot="{ href, navigate }"
+            :to="{ path: '/catalogue', query: { tag: tag.name } }"
+            custom
+          >
+            <a
+              :href="href"
+              :aria-disabled="putting || undefined"
+              class="pl-3"
+              :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
+              @click="putting ? $event.preventDefault() : navigate($event)"
+            >
+              {{ tag.name }}
+            </a>
+          </RouterLink>
+          <IconButton
+            v-if="tag.mine"
+            :label="t('tags.remove', { name: tag.name })"
+            :disabled="putting"
+            class="-m-1.5"
+          >
+            <X :size="16" class="text-muted" />
+          </IconButton>
+        </li>
+      </ul>
+      <IconButton
+        v-if="!open"
+        :label="t('tags.add')"
+        class="-m-1.5"
+        @click="openField"
+      >
+        <span
+          class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-border"
+        >
+          <Plus :size="18" />
+        </span>
+      </IconButton>
+    </div>
+    <form v-if="open" class="relative mt-2" @submit.prevent="putTheName">
+      <input
+        ref="field"
+        v-model="name"
+        :disabled="putting"
+        type="text"
+        maxlength="30"
+        :placeholder="t('tags.add')"
+        :aria-label="t('tags.add')"
+        class="h-[50px] w-full rounded-xl border-[1.5px] border-border bg-surface pr-13 pl-3.5 text-field outline-none placeholder:text-muted focus:border-accent"
+      />
+      <IconButton
+        v-if="name !== ''"
+        :disabled="putting"
+        :label="t('tags.put')"
+        class="absolute top-0.75 right-0.75"
+        @click="putTheName"
+      >
+        <BusySpinner v-if="putting" class="size-5.5" />
+        <Check v-else :size="22" :stroke-width="3" />
+      </IconButton>
+    </form>
+  </div>
+</template>

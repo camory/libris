@@ -9,14 +9,17 @@ import { copiesApiKey } from "../../../application/CopiesApi";
 import { editionsApiKey } from "../../../application/EditionsApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
+import { tagsApiKey } from "../../../application/TagsApi";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
+import { useSetTags } from "../../../application/useSetTags";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import CardReading from "../../components/CardReading.vue";
+import CardTags from "../../components/CardTags.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
@@ -43,6 +46,11 @@ const {
   show: showReading,
   set: setReading,
 } = useSetReading(inject(readingsApiKey)!);
+const {
+  state: tags,
+  show: showTags,
+  put: putTag,
+} = useSetTags(inject(tagsApiKey)!);
 const editing = ref(false);
 const {
   state: saveState,
@@ -108,6 +116,13 @@ watch(
   },
 );
 
+watch(
+  () => (state.value.status === "found" ? state.value.tags : null),
+  (found) => {
+    if (found) showTags(found);
+  },
+);
+
 const covers = computed<CoverCandidate[]>(() => {
   const coverUrl = state.value.status === "found" && state.value.book.coverUrl;
   return coverUrl ? [{ source: "Libris", url: coverUrl }] : [];
@@ -170,6 +185,12 @@ const covers = computed<CoverCandidate[]>(() => {
           :household="state.readings.household"
           @choose="setReading(id, { state: $event })"
           @rate="setReading(id, { rating: $event })"
+        />
+        <CardTags
+          v-if="tags"
+          :tags="tags.tags"
+          :putting="tags.putting"
+          @put="putTag(id, $event)"
         />
       </template>
     </SourceEditionCard>

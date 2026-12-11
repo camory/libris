@@ -431,3 +431,46 @@ Format:
   declared in the PR, and this run ran detekt before its commit.
 - Deviations from the brief: none.
 - Left over: nothing new; T220 as before.
+
+## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — done
+- Did: the frontend pins `v0.21.0` and holds the tags' port; `FetchTagsApi`
+  sets and lists the names, `find` reads the tags; under the household's
+  readings `CardTags` draws the tags and puts a name typed (S1).
+- Decided: `aTag`, `someTags`, `someNames` live in the specs, the fixture
+  being out of the `--stat` criterion; `find` answers `body.tags` as is.
+- Decided: `names()` rejects any answer but `200`, as the series' and the
+  authors' names do; `put` returns at once while nothing is shown, and
+  catches nothing (T225's).
+- Decided: the check puts through its own `@click`, `type="button"`, the
+  form's `submit` serving the key: S1's host is detached, where jsdom
+  submits no form from a button's click (probed).
+- Deviations from the brief: step 9's two whole-state cases of
+  `useFindCatalogueEdition.spec.ts` gain `tags: []`.
+- Deviations from the brief: step 30 is a guard, not a red: step 29 closes
+  the field only once `putting` goes true then false, so the view passes
+  `putting` from step 29 on.
+- Deviations from the brief: one case more, *opens the field empty after a
+  tag is put*, found red at step 29 (`openField` clears the text).
+- Deviations from the brief: the subject `test(frontend): guard the tags'
+  problem…` runs to 74 characters; history kept.
+- The run handed off five times, before step 1, after steps 6, 8, 13 and
+  30; a sixth run wrote the gotchas and opened the pull request.
+- Left over: the cross's tap (T221), order (T222), suggestions (T223), a
+  put refused or not answered (T225); the piece against mockups 1, 3, 4 in
+  both schemes, and the deploy, are Tophe's.
+
+## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — reworked
+- Did: while a tag is sent, a click on a tag's link, the one Enter
+  dispatches included, no longer navigates: each link is a `RouterLink`
+  `custom` slot that prevents the click while `putting`; `useSetTags.spec.ts`
+  keeps one double, `LibrisSavingLater`.
+- Decided: the reviewer's verdict of 2026-12-11 amended nothing; its
+  blocking finding was criterion 4 unmet, DESIGN's "accept nothing" winning
+  over the brief's "take no tap". `pointer-events-none` stays beside the
+  dropped click.
+- Decided: the shared `aTag` and `someTags` went to `agent/PROPOSED.md`
+  under *Tidy*, as the review's remedy "for a later task" says: moving them
+  to `src/fixture` now would break the `--stat` criterion.
+- Deviations from the brief: none; two cases more in `CardTags.spec.ts`,
+  the review's case and its guard.
+- Left over: as before; the history findings stay declared, never rewritten.
