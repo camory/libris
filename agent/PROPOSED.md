@@ -21,6 +21,9 @@
 - Backend: `library`'s `BookshelfName.kt` and `tag/TagNames.kt` each hold
   the same private `folded` (NFD, marks dropped, lower case, `œ`/`æ` spelt
   out); share one inside `library/domain` (found on T216, 2026-12-10).
+- Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
+  (600 lines) and carries `@Suppress("LargeClass")`; split it by the port's
+  pages, the search's cases in a class of their own (found on T219, 2026-12-11).
 
 ## Loop, CI and gate
 
