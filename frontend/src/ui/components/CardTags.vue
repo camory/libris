@@ -64,6 +64,7 @@ async function openField() {
       <input
         ref="field"
         type="text"
+        maxlength="30"
         :placeholder="t('tags.add')"
         :aria-label="t('tags.add')"
         class="h-[50px] w-full rounded-xl border-[1.5px] border-border bg-surface pr-13 pl-3.5 text-field outline-none placeholder:text-muted focus:border-accent"

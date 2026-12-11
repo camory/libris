@@ -82,6 +82,21 @@ describe("CardTags", () => {
     wrapper.unmount();
   });
 
+  it("takes at most 30 characters", async () => {
+    // Given
+    const { screen } = await show([]);
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect(
+      screen
+        .getByRole("textbox", { name: "Ajouter un tag" })
+        .getAttribute("maxlength"),
+    ).toBe("30");
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
