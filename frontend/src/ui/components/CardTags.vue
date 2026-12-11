@@ -9,6 +9,7 @@ import IconButton from "./IconButton.vue";
 const props = defineProps<{
   tags: Tag[];
   putting: boolean;
+  removing: string | null;
 }>();
 
 const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
@@ -72,7 +73,8 @@ function putTheName() {
             class="-m-1.5"
             @click="emit('remove', tag.name)"
           >
-            <X :size="16" class="text-muted" />
+            <BusySpinner v-if="removing === tag.name" class="size-4" />
+            <X v-else :size="16" class="text-muted" />
           </IconButton>
         </li>
       </ul>

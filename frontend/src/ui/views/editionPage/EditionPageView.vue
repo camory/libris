@@ -190,6 +190,7 @@ const covers = computed<CoverCandidate[]>(() => {
           v-if="tags"
           :tags="tags.tags"
           :putting="tags.putting"
+          :removing="tags.removing"
           @put="putTag(id, $event)"
         />
       </template>

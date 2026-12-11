@@ -1,4 +1,5 @@
 import { fireEvent, within } from "@testing-library/dom";
+import { X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -291,15 +292,36 @@ describe("CardTags", () => {
     ]);
   });
 
+  it("turns a spinner in the cross's place while its tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    const cross = screen.getByRole("button", { name: "Retirer le tag manga" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => cross.contains(spinner.element)),
+      wrapper.findAllComponents(X).length,
+    ]).toEqual([[true], 0]);
+  });
+
   async function show(
     tags: Tag[],
-    { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
+    {
+      putting = false,
+      removing = null as string | null,
+      attachTo = undefined as HTMLElement | undefined,
+    } = {},
   ) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
-      props: { tags, putting },
+      props: { tags, putting, removing },
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
