@@ -113,6 +113,19 @@ describe("CardTags", () => {
     ]).toEqual([null, 1]);
   });
 
+  it("puts the name trimmed on the keyboard's key", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+    await tapThePlus(screen);
+    await typeTheName(screen, " à prêter ");
+
+    // When
+    await pressTheKey(screen);
+
+    // Then
+    expect(wrapper.emitted("put")).toEqual([["à prêter"]]);
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
@@ -138,6 +151,17 @@ async function typeTheName(screen: ReturnType<typeof within>, name: string) {
   fireEvent.input(screen.getByRole("textbox", { name: "Ajouter un tag" }), {
     target: { value: name },
   });
+  await nextTick();
+}
+
+async function pressTheKey(screen: ReturnType<typeof within>) {
+  fireEvent.submit(
+    (
+      screen.getByRole("textbox", {
+        name: "Ajouter un tag",
+      }) as HTMLInputElement
+    ).form!,
+  );
   await nextTick();
 }
 

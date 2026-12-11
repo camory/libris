@@ -10,6 +10,8 @@ defineProps<{
   putting: boolean;
 }>();
 
+const emit = defineEmits<{ put: [name: string] }>();
+
 const { t } = useI18n();
 const open = ref(false);
 const name = ref("");
@@ -61,7 +63,11 @@ async function openField() {
         </span>
       </IconButton>
     </div>
-    <form v-if="open" class="relative mt-2">
+    <form
+      v-if="open"
+      class="relative mt-2"
+      @submit.prevent="emit('put', name.trim())"
+    >
       <input
         ref="field"
         v-model="name"
