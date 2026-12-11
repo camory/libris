@@ -34,6 +34,19 @@ describe("FetchTagsApi", () => {
       type: "/problems/validation",
     });
   });
+
+  it("answers a problem when the ouvrage is not in the reader's catalogue", async () => {
+    // Given
+    const api = new FetchTagsApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.set("3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7", [
+      "manga",
+    ]);
+
+    // Then
+    expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
 });
 
 const aTag = expect.toSatisfy(
