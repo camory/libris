@@ -82,6 +82,7 @@ function putTheName() {
       <IconButton
         v-if="!open"
         :label="t('tags.add')"
+        :disabled="sending"
         class="-m-1.5"
         @click="openField"
       >

@@ -348,6 +348,20 @@ describe("CardTags", () => {
     ]);
   });
 
+  it("accepts nothing on the plus while a tag is removed", async () => {
+    // When
+    const { screen } = await show([manga, aLire], { removing: "manga" });
+
+    // Then
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Ajouter un tag",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
   async function show(
     tags: Tag[],
     {
