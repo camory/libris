@@ -145,7 +145,7 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
-  it("finds the ouvrage with its copies and its readings", async () => {
+  it("finds the ouvrage with its copies, its readings and its tags", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 
@@ -156,7 +156,7 @@ describe("FetchCatalogueApi", () => {
     expect(answer).toEqual({
       outcome: "found",
       book: aBook,
-      tags: [],
+      tags: someTags,
       readings: { mine: aReadingOrNull, household: householdReadings },
     });
   });
@@ -200,3 +200,21 @@ describe("FetchCatalogueApi", () => {
     });
   });
 });
+
+const aTag = expect.toSatisfy(
+  (value: unknown) =>
+    value !== null &&
+    typeof value === "object" &&
+    Object.keys(value).sort().join() === "mine,name" &&
+    typeof (value as { name: unknown }).name === "string" &&
+    typeof (value as { mine: unknown }).mine === "boolean",
+  "a tag",
+);
+
+const someTags = expect.toSatisfy(
+  (value: unknown) =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((tag) => aTag.asymmetricMatch(tag)),
+  "at least one tag",
+);
