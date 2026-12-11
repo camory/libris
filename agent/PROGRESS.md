@@ -432,11 +432,29 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing new; T220 as before.
 
-## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — handoff
-- Done: steps 1 to 30, S1 *a name typed* green; gate green, 1171 passed, 15 skipped. Left: the *Finish* alone (gotchas, tick, diary entry, PR); no code step remains.
-- Decided: `aTag`, `someTags`, `someNames` live in the specs (fixture out of the `--stat` criterion); `find` answers `body.tags` as is; `names()` rejects any answer but `200`; `put` returns at once while nothing is shown, no catch (T225's).
-- Deviations: step 9's two whole-state cases of `useFindCatalogueEdition.spec.ts` gain `tags: []`. Step 30 is a guard, not a red: step 29 closes the field only once `putting` goes true then false, so the view passes `putting` from step 29. The check puts through its own `@click` (`type="button"`), the form's `submit` serving the key: S1's host is detached, where jsdom submits no form from a button's click (probed). An extra case, *opens the field empty after a tag is put* (red `expected 'manga' to be ''`), `openField` clears the text.
-- Guard step 5: status map `new Map([[400, "/problems/validation"]])`, red `expected "/problems/not-found", received "FRkx75Pg0U"`. Probe step 3: body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set*.
-- Guard step 23: the check's `@click` removed, red `expected undefined to deeply equal [ [ 'à prêter' ] ]` and S1 `expected [] to deeply equal [ 'à prêter' ]`. Guard step 30: view `:putting="false"`, red `expected [ [], 1, [ 'manga' ] ] to deeply equal [ [ true ], 1, [ 'manga' ] ]`.
-- Untested on purpose: links take `pointer-events-none` while sent (no tap in jsdom). Mock probed, 30 tries: the set answers 1 or 2 tags, `[]` sent included, `tag-names` 1 or 2 names, `find`'s `tags` 1 or 2.
-- Gotchas to write: `v0.21.0` since T220 (every-run's `additionalProperties`, frontend's mock items); the tags item names `FetchTagsApi`, `tagsApi` port, `useSetTags`, `CardTags`, loses its `app.provide` and `[]` sentences; `TagsScenarios`' host is detached. Commit subject `test(frontend): guard the tags' problem…` is 74 characters, history kept.
+## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — done
+- Did: the frontend pins `v0.21.0` and holds the tags' port; `FetchTagsApi`
+  sets and lists the names, `find` reads the tags; under the household's
+  readings `CardTags` draws the tags and puts a name typed (S1).
+- Decided: `aTag`, `someTags`, `someNames` live in the specs, the fixture
+  being out of the `--stat` criterion; `find` answers `body.tags` as is.
+- Decided: `names()` rejects any answer but `200`, as the series' and the
+  authors' names do; `put` returns at once while nothing is shown, and
+  catches nothing (T225's).
+- Decided: the check puts through its own `@click`, `type="button"`, the
+  form's `submit` serving the key: S1's host is detached, where jsdom
+  submits no form from a button's click (probed).
+- Deviations from the brief: step 9's two whole-state cases of
+  `useFindCatalogueEdition.spec.ts` gain `tags: []`.
+- Deviations from the brief: step 30 is a guard, not a red: step 29 closes
+  the field only once `putting` goes true then false, so the view passes
+  `putting` from step 29 on.
+- Deviations from the brief: one case more, *opens the field empty after a
+  tag is put*, found red at step 29 (`openField` clears the text).
+- Deviations from the brief: the subject `test(frontend): guard the tags'
+  problem…` runs to 74 characters; history kept.
+- The run handed off five times, before step 1, after steps 6, 8, 13 and
+  30; a sixth run wrote the gotchas and opened the pull request.
+- Left over: the cross's tap (T221), order (T222), suggestions (T223), a
+  put refused or not answered (T225); the piece against mockups 1, 3, 4 in
+  both schemes, and the deploy, are Tophe's.
