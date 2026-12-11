@@ -126,7 +126,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
   private fun insertTags(readerTags: ReaderTags): TagNames =
     readerTags.names
       .map { name ->
-        val stored = storedNameOf(name)
+        val stored = jdbcClient
+          .sql(FIND_OR_INSERT_TAG_NAME)
+          .param("id", uuids.generate())
+          .param("name", name.value)
+          .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
+          .single()
         jdbcClient
           .sql(INSERT_TAG)
           .param("readerTagsId", readerTags.id.value)
@@ -135,20 +140,14 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
         stored.name
       }
       .let { checkNotNull(TagNames.of(it)) }
-      .also {
-        jdbcClient
-          .sql(WRITE_TAG_TEXT)
-          .param("editionId", readerTags.editionId.value)
-          .update()
-      }
+      .also { writeTagTextOf(readerTags.editionId) }
 
-  private fun storedNameOf(name: TagName): StoredTagName =
+  private fun writeTagTextOf(editionId: EditionId) {
     jdbcClient
-      .sql(FIND_OR_INSERT_TAG_NAME)
-      .param("id", uuids.generate())
-      .param("name", name.value)
-      .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
-      .single()
+      .sql(WRITE_TAG_TEXT)
+      .param("editionId", editionId.value)
+      .update()
+  }
 
   private fun <T> removingTags(readerTagsId: ReaderTagsId, write: () -> T): T {
     jdbcClient
@@ -194,14 +193,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       jdbcClient
         .sql(DELETE_READER_TAGS)
         .param("id", id.value)
-        .query { rs, _ -> rs.getObject("edition_id", UUID::class.java) }
+        .query { rs, _ -> EditionId(rs.getObject("edition_id", UUID::class.java)) }
         .list()
-        .forEach { editionId ->
-          jdbcClient
-            .sql(WRITE_TAG_TEXT)
-            .param("editionId", editionId)
-            .update()
-        }
+        .forEach { writeTagTextOf(it) }
     }
   }
 
