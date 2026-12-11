@@ -93,10 +93,10 @@ function putTheName() {
       />
       <IconButton
         v-if="name !== ''"
-        type="submit"
         :disabled="putting"
         :label="t('tags.put')"
         class="absolute top-0.75 right-0.75"
+        @click="putTheName"
       >
         <BusySpinner v-if="putting" class="size-5.5" />
         <Check v-else :size="22" :stroke-width="3" />

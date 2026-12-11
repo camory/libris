@@ -129,7 +129,7 @@ describe("CardTags", () => {
 
   it("puts the name trimmed on the check", async () => {
     // Given
-    const { wrapper, screen } = await show([], { attachTo: document.body });
+    const { wrapper, screen } = await show([]);
     await tapThePlus(screen);
     await typeTheName(screen, " à prêter ");
 
@@ -139,7 +139,6 @@ describe("CardTags", () => {
 
     // Then
     expect(wrapper.emitted("put")).toEqual([["à prêter"]]);
-    wrapper.unmount();
   });
 
   it("closes the field put empty", async () => {

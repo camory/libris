@@ -67,7 +67,6 @@ const mountEditionPageView = (
     editionsApi = new FakeEditionsApi(new Error("no save here")),
     readingsApi = new FakeReadingsApi(),
     tagsApi = new FakeTagsApi(),
-    attachTo = undefined,
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -76,12 +75,10 @@ const mountEditionPageView = (
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
-    attachTo?: HTMLElement;
   } = {},
 ) =>
   mount(EditionPageView, {
     props: { id },
-    attachTo,
     global: {
       plugins: [createLibrisI18n(), router],
       provide: {
@@ -145,7 +142,6 @@ class LibrisRecordingAsks implements CatalogueApi {
 describe("EditionPageView", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
-    document.body.replaceChildren();
   });
 
   it("shows the card's skeleton while the ouvrage comes, no title", async () => {
@@ -232,10 +228,7 @@ describe("EditionPageView", () => {
   it("puts the name typed with the reader's names", async () => {
     // Given
     const tagsApi = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
-    const screen = await pageOf(asterixLeGaulois, {
-      tagsApi,
-      attachTo: document.body,
-    });
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
 
     // When
     await putTheTag(screen, "à prêter");
@@ -262,7 +255,6 @@ describe("EditionPageView", () => {
           ["manga"],
           asterixLeGaulois,
         ),
-        attachTo: document.body,
       },
     );
     await flushPromises();
@@ -1300,19 +1292,18 @@ async function routerOn(...paths: string[]) {
 
 async function pageOf(
   book: Book,
-  options: {
+  ports: {
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
-    attachTo?: HTMLElement;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
     { outcome: "found", book },
     book.id,
-    options,
+    ports,
   );
   await flushPromises();
   return within(wrapper.element as HTMLElement);
