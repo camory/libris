@@ -157,6 +157,28 @@ describe("useSetTags", () => {
       removing: null,
     });
   });
+
+  it("forgets a removal's answer once other tags are shown", async () => {
+    // Given
+    const answered = later<SetTagsAnswer>();
+    const { state, show, remove } = useSetTags(
+      new LibrisSavingLater(answered.answer),
+    );
+    show([manga, aPreter]);
+    const removing = remove(asterixLeGaulois.id, "à prêter");
+    show([aLire]);
+
+    // When
+    answered.arrives({ outcome: "set", tags: [manga] });
+    await removing;
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "à lire", mine: false }],
+      putting: false,
+      removing: null,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {
