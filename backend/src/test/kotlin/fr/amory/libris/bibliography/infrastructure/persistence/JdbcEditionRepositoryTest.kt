@@ -361,14 +361,6 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   private fun rowsOf(table: String): Int =
     jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
 
-  private fun tagTextOf(edition: Edition): String? =
-    jdbcClient
-      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
-      .param("id", edition.id.value)
-      .query(String::class.java)
-      .optional()
-      .orElse(null)
-
   private fun bare(edition: Edition): Edition =
     edition.copy(
       subtitle = null,
@@ -402,6 +394,14 @@ class JdbcEditionRepositoryTest @Autowired constructor(
       summary = "Luffy prend la mer pour devenir le roi des pirates.",
       coverName = CoverName("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"),
     )
+
+  private fun tagTextOf(edition: Edition): String? =
+    jdbcClient
+      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .query(String::class.java)
+      .optional()
+      .orElse(null)
 }
 
 private val ONE_PIECE_SERIES = Series(SeriesId.new(), "One piece")
