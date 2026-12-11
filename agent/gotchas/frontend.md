@@ -171,69 +171,21 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   which it clears after each test; S2 fakes
   `Date`, `performance`, `setTimeout` and `clearTimeout` for its taps only,
   and jsdom stamps `event.timeStamp` with `Date.now()`.
-- The removal of a copy is `CopiesApi.remove(copyId)` (`removed`, or a
-  problem), `copiesApi` of `LibrisPorts` since T134, provided under
-  `copiesApiKey`; `FetchCopiesApi` sends the `DELETE`, the id unencoded, and
-  hands any answer but `204` to `problemOf`.
-  `useRemoveCopy(copiesApi, afterRemoval)` exposes `state` (`ready`,
-  `removing`, `removed`, `unavailable`) and `remove(copyId)`, which never
-  rejects as long as its `afterRemoval` does not, hands that `copyId` to
-  `afterRemoval(copyId)`, and stays `removing` until it is done. The
-  `/problems/not-found` answer is taken as `removed`, `afterRemoval` run;
-  a rejection, `/problems/validation` and any other type are
-  `unavailable`, `afterRemoval` not run. `EditionPageView` passes
-  `removing` and `removal-failed` (`unavailable`) to the card; its
-  `@remove` reaches the composable's `remove`, and its `afterRemoval`
-  calls `refresh` while the ouvrage holds a copy other than the one given
-  (on any bookshelf, whatever the role), and otherwise leaves the page
-  without asking: `router.back()` when
-  `openedFromAnotherScreen()` (`router.options.history.state.back` set)
-  answers true, awaited through a one-shot
-  `router.afterEach` so the spinner turns until the page is left, and
-  `router.replace("/catalogue")` when it is `null`.
-  `IsbnView` (T137) passes `removing` and `removal-failed` to both its
-  `SourceEditionCard`s, the lookup's and the added one, and holds its
-  `useRemoveCopy` in a `shallowRef` rebuilt by `copyRemoval()` on each
-  lookup, whose `afterRemoval` acts only while that removal is still the
-  current one, so a late answer leaves the next card alone; both cards'
-  `@remove` call `removeCopyFromCard.remove`, read at the event. It never
-  asks Libris again: `dropRemovedCopy(copyId)` keeps the shown copies (the
-  lookup's and the added one) less the id `afterRemoval` gave and,
-  unless an add is being sent, rebuilds `addBookToBookshelf`, which ends
-  the *Added* state and brings the dock back; after an add it also makes
-  `edition` the sent one, `covers` the sent candidate, `held` true and
-  `editing` false, so the card is the house's: no dots, and the pencil
-  once none of the reader's copies is left on it.
-  `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
-  step, the card staying mounted, while `find(id)` shows the skeleton
-  first; `found` holds the `book` and its `readings`, `{ mine, household }`,
-  and `show(book)` changes the book of a `found` state, keeping its
-  readings and asking nothing, and does nothing in another state;
-  its spec's `mountEditionPageView(found, id, { copiesApi, router,
-  seriesApi, authorsApi, editionsApi })` takes the ports and the router in
-  an options object third, each optional: a `FakeCopiesApi` rejecting, a
-  fresh `createLibrisRouter()`, `new FakeSeriesApi([])`, `new
-  FakeAuthorsApi([])` and a `FakeEditionsApi` rejecting by default;
-  `pageOf(book, { seriesApi, authorsApi, editionsApi })` mounts the found
-  book, `tapPencil(screen)` opens its form, `typeTitle(screen, title)`
-  types in its *Titre*, `tapSave(screen)` taps *Enregistrer* and
-  `tapCross(screen)` taps its cross.
-  `Copy.bookshelf` is a `ReaderBookshelf` (`src/domain/Copy.ts`),
-  a `Bookshelf` with a required `role`, as in the contract: a test builds
-  a copy's bookshelf by spreading a fixture with a role, `{ ...salon,
-  role: "OWNER" }`, and the card draws the trash on an `OWNER` row only.
-  Every client maps a copy with `copyOf` (`infra/api/copyOf.ts`, beside
-  its `CopyResponse`), and its spec checks one with
-  `copiesWithIdAndReaderBookshelf` from `fixture/EditionShapes.ts`.
-  `FakeCatalogueApi`'s browse answers its pages in order, the last one
-  repeating, and its find takes a single answer, given at every find, or
-  a list answered in order, whose last answer then repeats: the page
-  before a removal, then after it. A find is given as a `FindGiven`
-  (`fixture/FakeCatalogueApi.ts`), `{ outcome: "found", book }` or a
-  problem, and the fake answers the found one with the `readings` its
-  third argument keeps, a `FakeReadingsApi`, empty by default; a double
-  written by hand over `CatalogueApi` answers a `FindBookAnswer`, its
-  `readings` included.
+- The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case
+  `useRemoveCopy(copiesApi, afterRemoval)`, fake `FakeCopiesApi`; every
+  client maps a copy with `copyOf` (`infra/api/copyOf.ts`), checked with
+  `copiesWithIdAndReaderBookshelf` of `fixture/EditionShapes.ts`.
+- `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
+  step, the card staying mounted; `find(id)` shows the skeleton first.
+- `Copy.bookshelf` is a `ReaderBookshelf`, a `Bookshelf` with a required
+  `role`: a test builds it by spreading a fixture with a role,
+  `{ ...salon, role: "OWNER" }`.
+- `FakeCatalogueApi`'s browse answers its pages in order, the last one
+  repeating; its find takes one answer, given at every find, or a list
+  answered in order, whose last then repeats. A find is given as a
+  `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
+  readings; a double written by hand over `CatalogueApi` answers a whole
+  `FindBookAnswer`.
 - The search: port `SearchApi` (`searchApiKey`, served by
   `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
   `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
