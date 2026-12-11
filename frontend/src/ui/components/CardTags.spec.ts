@@ -126,6 +126,21 @@ describe("CardTags", () => {
     expect(wrapper.emitted("put")).toEqual([["à prêter"]]);
   });
 
+  it("puts the name trimmed on the check", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { attachTo: document.body });
+    await tapThePlus(screen);
+    await typeTheName(screen, " à prêter ");
+
+    // When
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter le tag" }));
+    await nextTick();
+
+    // Then
+    expect(wrapper.emitted("put")).toEqual([["à prêter"]]);
+    wrapper.unmount();
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
