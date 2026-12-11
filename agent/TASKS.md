@@ -122,7 +122,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       trimmed, a spinner until Libris answers, then closes, as it does
       empty (U04). Walking skeleton; realises S1, a name typed; un-skips it.
 
-- [ ] T221 Frontend: a reader removes their tag.
+- [x] T221 Frontend: a reader removes their tag.
       A tap on the cross of one of the reader's tags sends their list
       without it at once, with no question, a spinner in the cross's place
       and the tags, the plus and the field accepting nothing until Libris
