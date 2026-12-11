@@ -43,14 +43,16 @@ function putTheName() {
         >
           <RouterLink
             :to="{ path: '/catalogue', query: { tag: tag.name } }"
+            :aria-disabled="putting || undefined"
             class="pl-3"
-            :class="{ 'pr-3': !tag.mine }"
+            :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
           >
             {{ tag.name }}
           </RouterLink>
           <IconButton
             v-if="tag.mine"
             :label="t('tags.remove', { name: tag.name })"
+            :disabled="putting"
             class="-m-1.5"
           >
             <X :size="16" class="text-muted" />
@@ -74,6 +76,7 @@ function putTheName() {
       <input
         ref="field"
         v-model="name"
+        :disabled="putting"
         type="text"
         maxlength="30"
         :placeholder="t('tags.add')"
@@ -83,6 +86,7 @@ function putTheName() {
       <IconButton
         v-if="name !== ''"
         type="submit"
+        :disabled="putting"
         :label="t('tags.put')"
         class="absolute top-0.75 right-0.75"
       >
