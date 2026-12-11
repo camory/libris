@@ -287,6 +287,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     tagTextOf(edition) shouldBe "manga"
   }
 
+  @Test
+  fun `an insert keeps the names other readers put on the edition`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(SHONEN_TAG)))
+
+    // Then
+    tagTextOf(edition).shouldNotBeNull().split(" ") shouldContainExactlyInAnyOrder listOf("manga", "shōnen")
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

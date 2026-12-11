@@ -41,7 +41,13 @@ private const val INSERT_TAG =
 private const val WRITE_TAG_TEXT =
   """
     UPDATE edition
-    SET tag_text = :tagText
+    SET tag_text = (
+        SELECT STRING_AGG(tag_name.name, ' ')
+        FROM reader_tags
+        JOIN tag ON tag.reader_tags_id = reader_tags.id
+        JOIN tag_name ON tag_name.id = tag.tag_name_id
+        WHERE reader_tags.edition_id = edition.id
+    )
     WHERE edition.id = :editionId
     """
 
@@ -113,7 +119,6 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
     val inserted = readerTags.copy(names = insertTags(readerTags))
     jdbcClient
       .sql(WRITE_TAG_TEXT)
-      .param("tagText", inserted.names.joinToString(" ") { it.value })
       .param("editionId", readerTags.editionId.value)
       .update()
     return inserted
