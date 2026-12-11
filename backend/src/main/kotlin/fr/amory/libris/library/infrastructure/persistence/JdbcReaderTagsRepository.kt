@@ -42,7 +42,7 @@ private const val WRITE_TAG_TEXT =
   """
     UPDATE edition
     SET tag_text = (
-        SELECT STRING_AGG(tag_name.name, ' ')
+        SELECT STRING_AGG(DISTINCT tag_name.name, ' ')
         FROM reader_tags
         JOIN tag ON tag.reader_tags_id = reader_tags.id
         JOIN tag_name ON tag_name.id = tag.tag_name_id
