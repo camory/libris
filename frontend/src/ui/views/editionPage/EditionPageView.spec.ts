@@ -28,7 +28,7 @@ import {
   type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
-import { tagsApiKey } from "../../../application/TagsApi";
+import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
 import {
@@ -250,6 +250,36 @@ describe("EditionPageView", () => {
       ["manga", "à prêter"],
       null,
     ]);
+  });
+
+  it("keeps the row until Libris answers, a spinner in the check", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        tagsApi: new LibrisNotSavingTheTags().readerHasPut(
+          ["manga"],
+          asterixLeGaulois,
+        ),
+        attachTo: document.body,
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    const check = screen.getByRole("button", { name: "Ajouter le tag" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => check.contains(spinner.element)),
+      screen.getAllByRole("textbox", { name: "Ajouter un tag" }).length,
+      tagLinks(screen),
+    ]).toEqual([[true], 1, ["manga"]]);
   });
 
   it("shows the stored cover as the house's, with no button", async () => {
@@ -1171,6 +1201,12 @@ describe("EditionPageView", () => {
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
   override set(): Promise<SetReadingAnswer> {
+    return new Promise(() => {});
+  }
+}
+
+class LibrisNotSavingTheTags extends FakeTagsApi {
+  override set(): Promise<SetTagsAnswer> {
     return new Promise(() => {});
   }
 }
