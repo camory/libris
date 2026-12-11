@@ -97,41 +97,20 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - A fixture may import `domain` and `application` only, so a shared
   app-over-fakes builder cannot live in `src/fixture`: each scenario file
   keeps its own `open()`, naming the ports its spec varies.
-- The scan beep's port is `Beeper` (`application/Beeper.ts`), `beeper` of
-  `LibrisPorts` since T138, provided under `beeperKey`: `beep()` sounds,
-  `ready()` readies the browser's audio on a tap; `FakeBeeper` counts
-  `beeps` and `readies`. `WebAudioBeeper` (`infra/audio`) takes a
-  `() => AudioContext` from `bootstrap`, builds the context on its first
-  `ready()` or `beep()` (jsdom has no `AudioContext`: one built earlier
-  reds the smoke case on `ReferenceError`); `ready()` calls `resume()`
-  whatever the state, and `beep()` calls it first only on a `suspended`
-  context, the one a cold load on `/isbn` builds before any tap (T138's
-  rework); its spec runs over a stand-in context written in it
-  (`browserAudio()`), which records the oscillators and counts `resumes`.
-  `IsbnView` calls `ready()` first in `openCamera`, holds
-  `useBeepAtEachRead(beeper, beepSetting)`, which exposes `beep()`, its verb, and
-  `tap(at)` (`tap($event.timeStamp)` on the `h1`'s click, the instant in
-  milliseconds, a tap 500 ms or more after the one before starting a new
-  row of which it is the first, the third of a row turning the beep on,
-  sounding it, or off, in silence, and the tap after it starting a new
-  row however soon it comes, so six quick taps turn it on, then off;
-  `beep()` on a non-`null` camera read before `search`, sounding only
-  while the trick left it on), so the composable reads no clock, its
-  spec writes each tap's instant. The state is the port `BeepSetting`
-  (`application/BeepSetting.ts`), `beepSetting` of `LibrisPorts` since
-  T141, provided under `beepSettingKey`: `isOn()` read once at the
-  composable's setup, `keep(on)` at each trick. `WebStorageBeepSetting`
-  (`infra/storage`) takes a `Storage`, `localStorage` from `bootstrap`,
-  and keeps the one entry `beep` set to `on`, off being no entry;
-  `FakeBeepSetting(on = false)` exposes `on`. `IsbnView.spec.ts`'
-  `mountView` takes the beeper sixth and provides a `FakeBeepSetting`
-  itself. `ScanBeepScenarios` gives the fake beeper and the real
-  `WebStorageBeepSetting(localStorage)` through the ports, the other
-  scenario files a `FakeBeepSetting`, does the trick through three clicks
-  on the `h1`, and mounts S6's second app over the same `localStorage`,
-  which it clears after each test; S2 fakes
-  `Date`, `performance`, `setTimeout` and `clearTimeout` for its taps only,
-  and jsdom stamps `event.timeStamp` with `Date.now()`.
+- The scan beep: ports `Beeper` (`beeperKey`, `WebAudioBeeper`,
+  `FakeBeeper`) and `BeepSetting` (`beepSettingKey`,
+  `WebStorageBeepSetting`, `FakeBeepSetting`), use case
+  `useBeepAtEachRead`, held by `IsbnView`.
+- jsdom has no `AudioContext`: `WebAudioBeeper` builds its context on its
+  first `ready()` or `beep()`, one built earlier reds the smoke case on
+  `ReferenceError`; its spec runs over the stand-in `browserAudio()`.
+- A cold load on `/isbn` builds a `suspended` context before any tap:
+  `beep()` resumes it first.
+- `useBeepAtEachRead` reads no clock, `tap(at)` takes `$event.timeStamp`;
+  jsdom stamps it with `Date.now()`, so S2 fakes `Date`, `performance`,
+  `setTimeout` and `clearTimeout` for its taps only.
+- `ScanBeepScenarios` runs over the real `WebStorageBeepSetting` on
+  `localStorage`, which it clears after each test.
 - The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case
   `useRemoveCopy(copiesApi, afterRemoval)`, fake `FakeCopiesApi`; every
   client maps a copy with `copyOf` (`infra/api/copyOf.ts`), checked with
@@ -476,30 +455,19 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   version or a package name answers pages of changelogs. `git grep -n <text>
   -- frontend` searches the tracked tree alone, which is what a criterion
   about this repository means.
-- A word `SourceEditionCard` displays is asserted in several files, not
-  one: the card's own spec, `IsbnView.spec.ts` (*shows the card of an ISBN
-  the house holds*, over the `held` answer) and `FastEntryScenarios.spec.ts`
+- A word `SourceEditionCard` displays is asserted in several files: the
+  card's own spec, `IsbnView.spec.ts` and `FastEntryScenarios.spec.ts`
   (`showsTheOnePieceCard`); a word of `CoverChoice` or
-  `BookshelvesHolding` is asserted in `EditionForm.spec.ts` too. Taking a word off the card reds them all; grep the word over `src/`
-  before calling the change done. An ISBN the house lacks (`id: null`)
-  shows the card first, its pencil *Modifier* opening the form, whose
-  fields hold their text as values: a `getByText` for the title finds it
-  on the card and no longer once the pencil is pressed. The form is
-  remounted on each pencil, and the view keeps `coverSource` across the
-  switch, handing it to each as `shownSource`; a lookup forgets both.
-  `IsbnView` draws the answer, the added card, the form or the card, as a
-  `v-if` chain on `answerShown` (`null` while `scanning`) inside
-  `<KeepAlive :max="1">`: the camera leaves no component there, so the one
-  shown is deactivated and comes back as left (edits, tapped cover,
-  unfolded summary), while any switch between branches mounts the new one
-  and prunes the old, built afresh on the pencil, the cross and the add; a
-  lookup unmounts the whole block through the skeleton. A `:max` above 1,
-  or an `include`/`exclude` that keeps the card out of the cache, lets the
-  cross's form come back on the next pencil with its edits (S13 reds) and
-  builds the card afresh when the camera closes; one that keeps the form
-  out builds the form afresh then (S14 reds). The block wrapping it stays
-  mounted while the camera is open and drops its `mt-5` then, so nothing
-  of it draws under the camera.
+  `BookshelvesHolding` in `EditionForm.spec.ts` too. Taking a word off the
+  card reds them all: grep the word over `src/` before calling the change
+  done.
+- The form's fields hold their text as values: a `getByText` for the
+  title finds it on the card and no longer once the pencil is pressed.
+- `IsbnView` draws its answer as a `v-if` chain inside
+  `<KeepAlive :max="1">`: the camera deactivates the one shown, which
+  comes back as left, and any switch between branches builds the new one
+  afresh. A `:max` above 1, or an `include`/`exclude` keeping the card
+  out of the cache, reds S13; one keeping the form out reds S14.
 - The backend denies every non-GET without `X-Requested-With`, and the
   contract does not state the header, so `contracteer mock` answers the same
   without it: a frontend client that sends a `POST`, `PUT` or `DELETE` sets
@@ -660,29 +628,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   The list is never built from two-letter pairs: the browser has words for
   withdrawn codes (`iw`, `mo`, `in`). The catalogue holds no `language`
   block.
-- The form's primary button is docked: `DockedButton` (props `action`,
-  required, `"add"` reading `isbn.add` and `"save"` `isbn.save`
-  *Enregistrer*, `busy`, `failed`, emitting `press`) draws the button,
-  while `busy` *Ajout en cours…* (`isbn.adding`) for `"add"` and
-  *Enregistrement en cours…* (`isbn.saving`) for `"save"`, and
-  the message under it when `failed`, `isbn.addError` for `"add"` and
-  `isbn.saveError` for `"save"`, the three words of each from one `words`
-  record. It is drawn in two places: inside
-  `EditionForm`'s root block, after the `<form>`, and in `IsbnView` after
-  the card of every found answer, the two sharing the view's `flex flex-col`
-  block, so that each dock sticks over the block it closes; the view's dock
-  sits after the `KeepAlive`, which caches one component and no fragment,
-  and is not drawn while the camera is open. Its root is `sticky
-  bottom-0 -mx-5` with `[container-type:scroll-state]`; its inner
-  `div` draws the hairline under the arbitrary variant
-  `[@container_scroll-state(stuck:_bottom)]:border-t`, which Tailwind
-  emits as `@container scroll-state(stuck:bottom)` (read in `dist/assets`
-  after `npm run build`). A container query styles the container's
-  descendants, never the container itself. jsdom lays nothing out: the dock
-  is checked by hand. Once added, `IsbnView` draws `SourceEditionCard` of
-  the edition it sent, with the one candidate whose source it sent, both
-  kept by `send` on the tap (`sent`, `sentCoverSource`); the form's dots
-  are disabled while the add runs.
+- The form's primary button is `DockedButton`, drawn in `EditionForm`'s
+  root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
+  caches one component and no fragment.
+- The dock's hairline comes from a `scroll-state(stuck: bottom)` container
+  query: it styles the container's descendants, never the container
+  itself, and its proof is the rule in `dist/assets` after `npm run
+  build`. jsdom lays nothing out: the dock is checked by hand.
 - Icons come from `@lucide/vue` (`1.56.0`), imported by name from the
   package root (`import { Check } from "@lucide/vue"`); it has no sub-path
   exports. An icon given no `aria-label`, `title` or `aria-*` prop renders
