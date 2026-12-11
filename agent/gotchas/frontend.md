@@ -234,118 +234,30 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   third argument keeps, a `FakeReadingsApi`, empty by default; a double
   written by hand over `CatalogueApi` answers a `FindBookAnswer`, its
   `readings` included.
-- The search is `SearchApi.search(query, after)` (`application/SearchApi.ts`,
-  `searchApiKey`), answering a `SearchPage`, a `BookPage` with `near`.
-  `FakeSearchApi` answers by query, `{ goscinny: [page, …] }`, each query
-  its answers in order, a query with none left rejecting; an answer may be
-  an `Error` or a promise the test settles later; `asked` holds each
-  `{ query, after }`. `FetchCatalogueApi` serves it too (`q`, then `after`
-  when given, any answer but `200` rejected), `searchApi` of `LibrisPorts`
-  since T169, `bootstrap` giving one instance to both ports;
-  `SearchScenarios`' `open()` gives `world.search`, a `FakeSearchApi()` by
-  default, the other scenario files a `FakeSearchApi()`.
-  `useSearchCatalogue(searchApi)` holds `state` (`ready`, then, from the
-  first page, `nothing` with the `query` asked for a page of no book,
-  whatever its `near`, `near` with the `query` and the books for one said
-  near, `found` with the books otherwise; `found` and `near` carry
-  `loadingMore`, `true` from the ask of a next page to its answer;
-  `unavailable` with the `query`, the `books` still listed and `near`
-  when a page does not come: none and `near: false` for a first page,
-  the rows shown and their `near` for a next page),
-  `searchMore()`, which over `found` or `near` asks the query kept with
-  `after` the last page's `next` and holds both pages' books, `near` kept
-  from the state shown (a page of no book is `near: false`), and asks
-  nothing once a page named no next, while `loadingMore` nor over
-  `unavailable`, and `search(text)`, which reads
-  `searchQueryOf(text)` (`src/domain/SearchQuery.ts`: the text trimmed,
-  `null` under two characters): on `null` it asks nothing and holds
-  `ready` again, otherwise it asks the query with `after` `null` and keeps
-  the books it holds until the answer. Neither verb ever rejects: a
-  rejection of the port is read as `null` (`pageOf`). Every
-  `search(text)` call, one under two characters and the same query again
-  included, is a later search: the composable drops the answer of a search
-  asked before the latest call, whenever it arrives, and a next page
-  whose rows are no longer the latest search's, asked before it or while
-  it comes, so a dropped answer, a failure included, changes neither
-  `state`, nor the query kept, nor the cursor (T174, T175); its spec
-  settles its pages through `later<SearchPage>()` of `src/fixture/later.ts`
-  (`{ answer, arrives, fails }`), whose `answer` it hands `FakeSearchApi`
-  to settle or reject by hand. `SearchField`
-  (`ui/components`, a `defineModel<string>` of the text as typed, a
-  `type="search"` input, so a `searchbox`, inside a `<form>` with no name,
-  so no `form` role) emits `search` with its text 300 ms after the last
-  keystroke, each `input` clearing the pending `setTimeout` and calling
-  the global one again, and at once on its form's `submit` (prevented),
-  which drops the pending pause and blurs the box; a `<button>` inside
-  that form submits it unless it says `type="button"`, so its press emits
-  the text and blurs the box. While its text is not `""`, spaces included,
-  it draws the cross *Effacer la recherche* (`catalogue.search.clear`, an
-  `IconButton` drawing `X` at the box's right, the box at `pr-13`), whose
-  tap drops the pending pause, emits the model `""` and `search` with the
-  literal `""` at once, and focuses the box; the browser's own clear
-  button is hidden by `[&::-webkit-search-cancel-button]:appearance-none`
-  on the box, which jsdom never draws: the proof is the rule in
-  `dist/assets/*.css` after `npm run build`. It is drawn by
-  `CatalogueView` unless the catalogue is `empty`. The view takes the
-  prop `query` (`""` by default), which `router.ts` computes for the
-  catalogue's `""` child from the address's `q` when it is one string,
-  `""` otherwise (since T176); the box and a search start from it at
-  setup. Its `searchFor`, on the field's `@search`, writes
-  `router.replace({ path: "/catalogue", query })`, `?q=` the
-  `searchQueryOf` of the text or no query under two characters, keeps that
-  query as `lastAsked`, then calls `search`; no `watch` on `searchText`. A
-  `watch` on the prop follows a navigation while the view is shown (the
-  tab or *Ouvrages* gives `""`): a value other than `lastAsked` fills the
-  box and searches, so the view's own `replace` asks nothing more and
-  leaves the text typed since. `arriving`, true at setup when the prop
-  reads as a query, cleared by any change of the search state, draws the
-  five loading rows alone; they also stand while the catalogue is
-  `loading` and no search answer is held. `rowsShown()`
-  puts the `found`, `near` or `unavailable` books in place of the
-  catalogue's, and none for `nothing`, the catalogue's own `loading`
-  included, read from `answer`, the one `computed`
-  over the search state, which also gives the sentence, the label and
-  `loadingMore` (the search's for `found` and `near`); the two skeleton
-  rows read the catalogue's `loadingMore` while `answer.books` is
-  `undefined`, `answer.loadingMore` otherwise, as `message` and
-  `growTheList()` tell the list shown; one message
-  paragraph says `message`, the search's `catalogue.search.error` (*Erreur
-  lors de la recherche, veuillez réessayer plus tard.*) while a search is
-  shown (`answer.books` defined), the catalogue's `catalogue.error`
-  otherwise, with `mt-5` while rows are drawn above it; the observer's
-  callback calls `growTheList()`, `browse()` while `answer.books` is
-  `undefined` and `searchMore()` otherwise, and its `watch` follows `[state,
-  searchState]`, so it watches the last row of whichever list is drawn.
-  `answer`'s sentence and label: over `nothing`, `near` and an `unavailable`
-  said near the sentence `catalogue.search.nothing` (*Aucun ouvrage ne
-  correspond à « gaston ».*, the query asked, U+00A0 inside the guillemets,
-  `lead` `muted`) comes first, and over `near`, or `unavailable` said near,
-  the `h2` label `catalogue.search.near` (*Les plus proches :*, `mt-5 pb-2`)
-  between the sentence and the rows, whose `ul` takes it as `aria-label`.
-  `CatalogueView.spec.ts`' `open()` takes the search port second,
-  `new FakeSearchApi()` by default, and `{ router, query }` third, a fresh
-  `createLibrisRouter()` and no prop by default; a case reading the
-  address passes `routerAt("/catalogue")` and reads `address()`, and the
-  file's `afterEach` puts jsdom's history back on `/`. The view is mounted
-  alone, not under a `RouterView`, so its own `replace` never changes the
-  prop: a navigation is `wrapper.setProps({ query })`, and a case of the
-  address losing its query first sets it to the query asked, or the
-  prop, `""` from the start, never changes; a case types with
-  `fireEvent.input(getByRole("searchbox"), { target: { value } })`, then
-  asks with `fireEvent.submit(box.form!)`: an input alone asks nothing
-  before 300 ms, and a pause left pending on a still-mounted view asks the
-  port in a later case. `SearchField.spec.ts`' `pressTheSearchKey` submits
-  the box's `form`, as the scenario's does. A mutation that emits from the
-  `@input` handler itself emits the previous text, though `v-model`'s own
-  listener runs first (Vue 3.5 calls the directive's `created`, which adds
-  it, before patching the `onInput` prop): when the parent binds `v-model`,
-  as the view and S6 do, a `defineModel` ref reads the parent's prop, which
-  changes only when the parent re-renders. `searchQueryOf` counts
-  characters with `Array.from`, as `foldsOf` does, so `" 𠮷 "` asks nothing.
-  S6 fakes `setTimeout`
-  and `clearTimeout` alone and goes back to real timers before it waits,
-  which drops a timer still pending: the search key and the cross act
-  with no timer.
+- The search: port `SearchApi` (`searchApiKey`, served by
+  `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
+  `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
+  `FakeSearchApi` (answers by query, in order), `later<T>()` of
+  `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
+  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
+- A `<button>` inside `SearchField`'s form submits it unless it says
+  `type="button"`.
+- The browser's own clear button of a `type="search"` input is hidden by
+  a CSS rule, which jsdom never draws: its proof is the rule in
+  `dist/assets/*.css` after `npm run build`.
+- `CatalogueView.spec.ts` mounts the view alone, not under a `RouterView`,
+  so the view's own `replace` never changes its `query` prop: a
+  navigation is `wrapper.setProps({ query })`, and the file's `afterEach`
+  puts jsdom's history back on `/`.
+- A case types with `fireEvent.input` on the searchbox, then asks with
+  `fireEvent.submit(box.form!)`: an input alone asks nothing before
+  300 ms, and a pause left pending on a still-mounted view asks the port
+  in a later case.
+- An `@input` handler that emits a `defineModel` text emits the previous
+  one when the parent binds `v-model`: the ref reads the parent's prop,
+  which changes only when the parent re-renders (Vue 3.5).
+- S6 fakes `setTimeout` and `clearTimeout` alone and goes back to real
+  timers before it waits, which drops a timer still pending.
 - The series' names are `SeriesApi.names()`, and `FakeSeriesApi` takes them
   third, `string[] | Error`, `[]` by default; a scenario that varies them
   passes `undefined` second to keep the find's default.
