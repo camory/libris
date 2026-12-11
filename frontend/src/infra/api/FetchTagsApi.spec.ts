@@ -47,6 +47,27 @@ describe("FetchTagsApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
   });
+
+  it("says the save comes from the application", async () => {
+    // Given
+    const api = new FetchTagsApi("http://libris.invalid");
+    const sent: RequestInit[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      sent.push(init);
+      return Promise.resolve(
+        Response.json([{ name: "manga", mine: true }], { status: 200 }),
+      );
+    });
+
+    // When
+    await api.set("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", ["manga"]);
+
+    // Then
+    expect(sent[0]).toMatchObject({
+      method: "PUT",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+  });
 });
 
 const aTag = expect.toSatisfy(
