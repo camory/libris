@@ -59,9 +59,9 @@ function putTheName() {
           >
             <a
               :href="href"
-              :aria-disabled="putting || undefined"
+              :aria-disabled="sending || undefined"
               class="pl-3"
-              :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
+              :class="{ 'pr-3': !tag.mine, 'pointer-events-none': sending }"
               @click="sending ? $event.preventDefault() : navigate($event)"
             >
               {{ tag.name }}
@@ -70,7 +70,7 @@ function putTheName() {
           <IconButton
             v-if="tag.mine"
             :label="t('tags.remove', { name: tag.name })"
-            :disabled="putting"
+            :disabled="sending"
             class="-m-1.5"
             @click="emit('remove', tag.name)"
           >
@@ -96,7 +96,7 @@ function putTheName() {
       <input
         ref="field"
         v-model="name"
-        :disabled="putting"
+        :disabled="sending"
         type="text"
         maxlength="30"
         :placeholder="t('tags.add')"
@@ -105,7 +105,7 @@ function putTheName() {
       />
       <IconButton
         v-if="name !== ''"
-        :disabled="putting"
+        :disabled="sending"
         :label="t('tags.put')"
         class="absolute top-0.75 right-0.75"
         @click="putTheName"

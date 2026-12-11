@@ -323,6 +323,31 @@ describe("CardTags", () => {
     expect(router.currentRoute.value.fullPath).toBe("/");
   });
 
+  it("accepts nothing while a tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    expect([
+      [
+        screen.getByRole("textbox", { name: "Ajouter un tag" }),
+        screen.getByRole("button", { name: "Ajouter le tag" }),
+        ...screen.getAllByRole("button", { name: /^Retirer le tag / }),
+      ].map((control) => (control as HTMLButtonElement).disabled),
+      screen
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("aria-disabled")),
+    ]).toEqual([
+      [true, true, true],
+      ["true", "true"],
+    ]);
+  });
+
   async function show(
     tags: Tag[],
     {
