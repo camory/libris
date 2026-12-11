@@ -22,10 +22,12 @@ export function useSetTags(tagsApi: TagsApi): {
     if (state.value === null) return;
     const mine = state.value.tags.filter((tag) => tag.mine);
     state.value = { ...state.value, putting: true };
+    const sent = state.value;
     const answer = await tagsApi.set(bookId, [
       ...mine.map((tag) => tag.name),
       name,
     ]);
+    if (state.value !== sent) return;
     if (answer.outcome === "set") show(answer.tags);
   }
 
