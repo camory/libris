@@ -18,6 +18,7 @@ private const val RANKED =
                edition.isbn13,
                edition.search_text,
                edition.search_vector,
+               edition.tag_text,
                COALESCE(series.name, edition.title) COLLATE ignoring_case_and_accents AS name,
                edition.volume_number,
                edition.title COLLATE ignoring_case_and_accents AS title
@@ -152,7 +153,7 @@ private fun wordsPageAmong(narrowing: String): String =
         SELECT ranked.id, TRUE AS near, ranked.name, ranked.volume_number, ranked.title
         FROM ranked
         WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS $narrowing AND $HELD_BY_READER)
-          AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text)
+          AND WITHOUT_ACCENTS(:words) <% WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text, ''))
           $narrowing
           AND $HELD_BY_READER_AFTER
     ) AS matched
