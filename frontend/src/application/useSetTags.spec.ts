@@ -134,6 +134,29 @@ describe("useSetTags", () => {
       removing: "à prêter",
     });
   });
+
+  it("shows the tags Libris answers once a tag is removed", async () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new FakeTagsApi()
+        .readerHasPut(["manga", "à prêter"], asterixLeGaulois)
+        .householdHasPut(["à lire"], asterixLeGaulois),
+    );
+    show([manga, aPreter, aLire]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "à lire", mine: false },
+        { name: "manga", mine: true },
+      ],
+      putting: false,
+      removing: null,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {

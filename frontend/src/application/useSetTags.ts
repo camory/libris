@@ -37,10 +37,11 @@ export function useSetTags(tagsApi: TagsApi): {
     if (state.value === null) return;
     const mine = state.value.tags.filter((tag) => tag.mine);
     state.value = { ...state.value, removing: name };
-    await tagsApi.set(
+    const answer = await tagsApi.set(
       bookId,
       mine.map((tag) => tag.name).filter((kept) => kept !== name),
     );
+    if (answer.outcome === "set") show(answer.tags);
   }
 
   return { state, show, put, remove };
