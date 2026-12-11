@@ -433,11 +433,11 @@ Format:
 - Left over: nothing new; T220 as before.
 
 ## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — handoff
-- Done: steps 1 to 8 (S1 *a name typed* un-skipped, red on `Unable to find an element with the text: Tags`; pin `v0.21.0`; `find` reads `tags`; `FetchTagsApi.set` and `names()`; `tagsApi` in `LibrisPorts`).
-- Start with: step 9, *holds the ouvrage's tags once found* in `useFindCatalogueEdition.spec.ts` (`FakeCatalogueApi` already answers `tags` from its fourth argument).
-- Decided: `aTag`, `someTags` and `someNames` are written in the specs, the fixture being out of the `--stat` criterion; `find` answers `body.tags` as is; `names()` rejects any answer but `200`, as `FetchSeriesApi.names()` does.
-- Guard step 5: mutation `problemOf(response, new Map([[400, "/problems/validation"]]))`; red `expected "/problems/not-found", received "FRkx75Pg0U"`; reverted.
-- Probe step 3: the body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set* (the mock refuses it), reverted.
-- Read: before the status check, the mock's `400` body to a 31-character name (`{ errors: [...] }`) came back as `tags`: step 4's red.
-- Read: `prettier --check` warns on `CoversScenarios.spec.ts` and `ReadingScenarios.spec.ts` for lines `main` holds unformatted, not step 8's.
-- Gate: red on S1 alone (a cited scenario not yet reached, green at step 29); not pushed.
+- Done: steps 1 to 13 (S1 un-skipped, red on `Unable to find an element with the text: Tags`; pin `v0.21.0`; `find` reads `tags`; `FetchTagsApi.set`, `names()`; `tagsApi` in `LibrisPorts`; the found state's `tags`; `useSetTags` `show`, `put`, `putting`).
+- Start with: step 14, *forgets an answer once other tags are shown*, in `useSetTags.spec.ts` (`LibrisNotSaving` is written there; add a port answering when the case resolves it, or `later()` of `fixture/later.ts`).
+- Decided: `aTag`, `someTags`, `someNames` are written in the specs, the fixture being out of the `--stat` criterion; `find` answers `body.tags` as is; `names()` rejects any answer but `200`, as `FetchSeriesApi.names()` does.
+- Deviation: step 9's found state gains `tags`, so the two cases of `useFindCatalogueEdition.spec.ts` comparing the whole state (*answers the ouvrage Libris found*, *shows the ouvrage it is given…*) gain `tags: []`.
+- Decided: `put` returns at once while nothing is shown, and shows only a `set` answer (no catch, T225's): both are the types' guards, untested.
+- Guard step 5: mutation `problemOf(response, new Map([[400, "/problems/validation"]]))`; red `expected "/problems/not-found", received "FRkx75Pg0U"`; reverted. Probe step 3: the body `JSON.stringify({ names })` reds *answers the ouvrage's tags once set*, reverted.
+- Read: `prettier --check` warns on `CoversScenarios.spec.ts` and `ReadingScenarios.spec.ts` for lines `main` holds unformatted, not this task's.
+- Gate: `vue-tsc` and ESLint green; Vitest `1 failed | 1152 passed | 15 skipped`, S1 alone (a cited scenario not yet reached, green at step 29); not pushed.
