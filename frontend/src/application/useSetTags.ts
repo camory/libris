@@ -21,7 +21,11 @@ export function useSetTags(tagsApi: TagsApi): {
   async function put(bookId: string, name: string) {
     if (state.value === null) return;
     const mine = state.value.tags.filter((tag) => tag.mine);
-    await tagsApi.set(bookId, [...mine.map((tag) => tag.name), name]);
+    const answer = await tagsApi.set(bookId, [
+      ...mine.map((tag) => tag.name),
+      name,
+    ]);
+    if (answer.outcome === "set") show(answer.tags);
   }
 
   return { state, show, put };

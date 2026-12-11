@@ -34,6 +34,27 @@ describe("useSetTags", () => {
       { bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] },
     ]);
   });
+
+  it("shows the tags Libris answers", async () => {
+    // Given
+    const { state, show, put } = useSetTags(
+      new FakeTagsApi().householdHasPut(["à lire"], asterixLeGaulois),
+    );
+    show([manga]);
+
+    // When
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "à lire", mine: false },
+        { name: "manga", mine: true },
+        { name: "à prêter", mine: true },
+      ],
+      putting: false,
+    });
+  });
 });
 
 const manga: Tag = { name: "manga", mine: true };
