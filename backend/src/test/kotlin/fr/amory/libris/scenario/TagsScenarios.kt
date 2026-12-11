@@ -24,7 +24,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.argumentSet
@@ -308,7 +307,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
 
   @ParameterizedTest(name = "S11 The search finds a tag's name, {argumentSetName}")
   @FieldSource("TAG_WORDS")
-  @Disabled("tags")
   fun `S11 The search finds a tag's name`(words: String, near: Boolean) {
     // Given
     val tom = libris.reader("tom", "Tom")
@@ -325,7 +323,6 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  @Disabled("tags")
   fun `S11 The search finds a tag's name, the tag removed`() {
     // Given
     lea.hasAdded(EMILE, ONE_PIECE_1, to = lea.defaultBookshelf)
