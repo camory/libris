@@ -347,6 +347,23 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     tagTextOf(edition) shouldBe null
   }
 
+  @Test
+  fun `a delete keeps the names other readers still put`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(SHONEN_TAG)))
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    tagTextOf(edition) shouldBe "shōnen"
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
