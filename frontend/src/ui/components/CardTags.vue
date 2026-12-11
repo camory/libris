@@ -26,6 +26,7 @@ watch(
 );
 
 async function openField() {
+  name.value = "";
   open.value = true;
   await nextTick();
   field.value?.focus();

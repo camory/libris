@@ -219,6 +219,27 @@ describe("CardTags", () => {
     ]).toEqual([null, 1]);
   });
 
+  it("opens the field empty after a tag is put", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "manga");
+    await wrapper.setProps({ putting: true });
+    await wrapper.setProps({ putting: false });
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("");
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
