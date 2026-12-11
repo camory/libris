@@ -330,6 +330,23 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `an update leaves the edition's tag text as it was`() {
+    // Given
+    val edition = onePieceTomeOne()
+    editions.insert(edition)
+    jdbcClient
+      .sql("UPDATE edition SET tag_text = 'policier' WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .update()
+
+    // When
+    editions.update(edition.copy(title = "Le début de l'aventure"))
+
+    // Then
+    tagTextOf(edition) shouldBe "policier"
+  }
+
+  @Test
   fun `no id finds no edition`() {
     // Given
     editions.insert(onePieceTomeOne())
@@ -343,6 +360,14 @@ class JdbcEditionRepositoryTest @Autowired constructor(
 
   private fun rowsOf(table: String): Int =
     jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
+
+  private fun tagTextOf(edition: Edition): String? =
+    jdbcClient
+      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .query(String::class.java)
+      .optional()
+      .orElse(null)
 
   private fun bare(edition: Edition): Edition =
     edition.copy(
