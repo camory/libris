@@ -61,65 +61,26 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   rating of 6 or an unknown state gets `400` on any id. `GET
   /me/readings` answers `400` without `state` or with `FINISHED`, and a
   generated `200` of one or two books in 30 tries, never none (T198).
-- The mock picks its response from the request's path parameter: a value the
-  document gives as a named example of that parameter gets that example's
-  response, so `9782723488525` answers 200 and `9782000000013` answers 404
-  (`9782000000006` before `v0.9.0`, a generated 200 since).
-  A value that matches no example gets a generated 200. A `POST` is matched
-  on the path parameter and the body together, so one bookshelf id answers
-  201 to the body `NewOnePiece1` and 400 to `NewOnePiece1WrongDigit`, and
-  the 404 id answers 404 to `NewOnePiece1`. Since `v0.9.0` those bodies carry
-  `coverSource: "inventaire.io"`: the same body with `coverSource: null`
-  matches no example and gets a generated 201 on either id, and a body
-  without the field is refused. A scenario whose key sits on
-  the request alone got its status from the mock with no body and no
-  `Content-Type` until Contracteer 4.1.1, which generates the body from the
-  schema. The error responses of `v0.7.0` still hold examples; from
-  `v0.8.0` none does, and the mock answers the right status and
-  `application/problem+json` with a random `type`, `title` and `status` in
-  the body, so an adapter spec asserts the outcome of the HTTP status,
-  never the body's `type`. The generated `200` of `GET
-  /bookshelves/{id}` held one or two members in 20 tries, never none
-  (T082). The add of a member answers `400` for bookshelf
-  `0b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e`, reader
-  `00000000-0000-4000-8000-000000000000`, `VIEWER`; `404` for bookshelf
-  `9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b`, reader
-  `7f8091a2-b3c4-4d5e-8f6a-7b8c9d0e1f2a`, `VIEWER`; `409` for bookshelf
-  `0b1e2d3c-…`, reader `6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e1f`, `OWNER`
-  (`v0.11.0`). The choice of the default, `PUT /me/default-bookshelf`,
-  answers `404` for the body `{ id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b" }`,
-  `400` for `{ id: "not-a-uuid" }` and a `204` for any other uuid.
-  `DELETE /copies/{id}` answers `404` for
-  `8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e`, `400` for `not-a-uuid` and a
-  `204` for any other uuid (T134). The generated `200` of `GET /series` held one or two series in 30 tries,
-  never none (T096). `GET /series/{id}` answers `404` for
-  `5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e`, `400` for `not-a-uuid` and
-  `a%2Fb`, and a generated `200` of one or two books in 30 tries, never none
-  (T103). `GET /books/{id}` answers `404` for
-  `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7`, `400` for `not-a-uuid` and
-  `a%2Fb`, and a generated `200` of one or two copies in 30 tries, never
-  none (T113). `GET /books` with `q` answers a generated `200` of one or
-  two books in 30 tries, never none, `near` either way, and `400` to an
-  `after` that is not an id (T169). `GET /series-names` answers a
-  generated `200` of one or two names of one character in 30 tries,
-  never none (T121); `GET /author-names` the same in 30 tries (T144).
-  `PUT /books/{id}` answers a
-  `200` with a generated book to a valid body on any uuid, `404` to
-  `2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d` with exactly the `EditOnePiece2`
-  body (a `200` to another body), and `400` to `not-a-uuid` or a mistyped
-  field (T159). `FetchIsbnApi`, `FetchBookshelfApi`, `FetchBookshelvesApi`,
-  `FetchSeriesApi`'s find, `FetchCatalogueApi`'s find, `FetchCopiesApi`
-  and `FetchEditionsApi` hand a non-2xx answer to `infra/api/problemOf`,
-  which maps the statuses the contract names (400, 404, 409 for the
-  creation and the add of a member, 400 and 404 for the choice of the
-  default, the finds of a series and of an ouvrage, the removal of a copy
-  and the save of an edition, and 503 for the lookup) to the `/problems/…`
-  slugs only when the `Content-Type` is `application/problem+json`, and
-  reads the body's `type` otherwise: a proxy's `text/plain` 404 or 503 then
-  rejects on `response.json()`, as it did before the mapping, and is never
-  taken for an answer of Libris. A client whose contract names 400 and 404
-  alone passes `problemOf`'s `validationOrNotFound`; one naming another
-  status (409, 503) writes its own map.
+- The mock picks its response from the request's path parameter: a value
+  the document gives as a named example of that parameter gets that
+  example's response, any other value a generated 200. A `POST` or a `PUT`
+  with a body is matched on the path parameter and the body together: the
+  same id answers its example's status to that example's body alone. The
+  ids and bodies that answer each status are the document's named
+  examples; each `Fetch…Api.spec.ts` holds the ones it uses.
+- No error response holds an example since `v0.8.0`: the mock answers the
+  right status and `application/problem+json` with a random `type`,
+  `title` and `status`, so an adapter spec asserts the outcome of the
+  HTTP status, never the body's `type`.
+- A generated list held one or two items in 30 tries, never none
+  (measured from T082 to T169 on seven endpoints): a case of an empty
+  list cannot be had from the mock.
+- A client hands a non-2xx answer to `infra/api/problemOf`, which maps
+  the statuses its contract names only when the `Content-Type` is
+  `application/problem+json`: a proxy's `text/plain` 404 rejects and is
+  never taken for an answer of Libris. A client whose contract names 400
+  and 404 alone passes `validationOrNotFound`; one naming another status
+  (409, 503) writes its own map.
 - A `401` is outside the contract: `FetchMeApi` and `FetchIsbnApi` (since
   T177) take `onUnauthenticated: () => void` second, required, call it on a
   `401` and reject; `bootstrap` builds the one callback, the navigation to
