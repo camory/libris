@@ -67,6 +67,7 @@ const mountEditionPageView = (
     editionsApi = new FakeEditionsApi(new Error("no save here")),
     readingsApi = new FakeReadingsApi(),
     tagsApi = new FakeTagsApi(),
+    attachTo = undefined,
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -75,10 +76,12 @@ const mountEditionPageView = (
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    attachTo?: HTMLElement;
   } = {},
 ) =>
   mount(EditionPageView, {
     props: { id },
+    attachTo,
     global: {
       plugins: [createLibrisI18n(), router],
       provide: {
@@ -142,6 +145,7 @@ class LibrisRecordingAsks implements CatalogueApi {
 describe("EditionPageView", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
+    document.body.replaceChildren();
   });
 
   it("shows the card's skeleton while the ouvrage comes, no title", async () => {
@@ -223,6 +227,29 @@ describe("EditionPageView", () => {
         .getByRole("list", { name: "Lectures de la maison" })
         .compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("puts the name typed with the reader's names", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, {
+      tagsApi,
+      attachTo: document.body,
+    });
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    expect([
+      tagsApi.asked,
+      tagLinks(screen),
+      screen.queryByRole("textbox", { name: "Ajouter un tag" }),
+    ]).toEqual([
+      [{ bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
+      ["manga", "à prêter"],
+      null,
+    ]);
   });
 
   it("shows the stored cover as the house's, with no button", async () => {
@@ -1170,6 +1197,20 @@ function tagLinks(screen: ReturnType<typeof within>) {
     .map((link: HTMLElement) => link.textContent.trim());
 }
 
+async function putTheTag(screen: ReturnType<typeof within>, name: string) {
+  await fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
+  await flushPromises();
+  await fireEvent.input(
+    screen.getByRole("textbox", { name: "Ajouter un tag" }),
+    {
+      target: { value: name },
+    },
+  );
+  await flushPromises();
+  await fireEvent.click(screen.getByRole("button", { name: "Ajouter le tag" }));
+  await flushPromises();
+}
+
 async function tapState(screen: ReturnType<typeof within>, state: string) {
   await fireEvent.click(
     readingStates(screen).getByRole("button", { name: state }),
@@ -1223,18 +1264,19 @@ async function routerOn(...paths: string[]) {
 
 async function pageOf(
   book: Book,
-  ports: {
+  options: {
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    attachTo?: HTMLElement;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
     { outcome: "found", book },
     book.id,
-    ports,
+    options,
   );
   await flushPromises();
   return within(wrapper.element as HTMLElement);

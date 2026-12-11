@@ -46,7 +46,11 @@ const {
   show: showReading,
   set: setReading,
 } = useSetReading(inject(readingsApiKey)!);
-const { state: tags, show: showTags } = useSetTags(inject(tagsApiKey)!);
+const {
+  state: tags,
+  show: showTags,
+  put: putTag,
+} = useSetTags(inject(tagsApiKey)!);
 const editing = ref(false);
 const {
   state: saveState,
@@ -182,7 +186,12 @@ const covers = computed<CoverCandidate[]>(() => {
           @choose="setReading(id, { state: $event })"
           @rate="setReading(id, { rating: $event })"
         />
-        <CardTags v-if="tags" :tags="tags.tags" :putting="false" />
+        <CardTags
+          v-if="tags"
+          :tags="tags.tags"
+          :putting="tags.putting"
+          @put="putTag(id, $event)"
+        />
       </template>
     </SourceEditionCard>
     <FindFailureMessage
