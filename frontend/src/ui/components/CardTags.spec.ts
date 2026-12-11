@@ -41,6 +41,18 @@ describe("CardTags", () => {
     ]).toEqual([["manga", "à lire"], "/catalogue?tag=manga"]);
   });
 
+  it("follows a tag to the catalogue narrowed to it", async () => {
+    // Given
+    const { router, screen } = await show([manga, aLire]);
+
+    // When
+    fireEvent.click(screen.getByRole("link", { name: "manga" }));
+    await flushPromises();
+
+    // Then
+    expect(router.currentRoute.value.fullPath).toBe("/catalogue?tag=manga");
+  });
+
   it("puts a cross on the reader's tags alone", async () => {
     // When
     const { screen } = await show([manga, aLire]);
