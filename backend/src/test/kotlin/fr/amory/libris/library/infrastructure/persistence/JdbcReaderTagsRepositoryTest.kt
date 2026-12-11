@@ -317,6 +317,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     tagTextOf(edition) shouldBe "manga"
   }
 
+  @Test
+  fun `an update rewrites the tag text with the names now stored`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.update(leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull()))
+
+    // Then
+    tagTextOf(edition) shouldBe "shōnen"
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 

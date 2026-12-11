@@ -116,12 +116,7 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       .param("editionId", readerTags.editionId.value)
       .param("createdAt", readerTags.createdAt.atOffset(UTC))
       .update()
-    val inserted = readerTags.copy(names = insertTags(readerTags))
-    jdbcClient
-      .sql(WRITE_TAG_TEXT)
-      .param("editionId", readerTags.editionId.value)
-      .update()
-    return inserted
+    return readerTags.copy(names = insertTags(readerTags))
   }
 
   override fun update(readerTags: ReaderTags): ReaderTags =
@@ -139,6 +134,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
         stored.name
       }
       .let { checkNotNull(TagNames.of(it)) }
+      .also {
+        jdbcClient
+          .sql(WRITE_TAG_TEXT)
+          .param("editionId", readerTags.editionId.value)
+          .update()
+      }
 
   private fun storedNameOf(name: TagName): StoredTagName =
     jdbcClient
