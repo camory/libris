@@ -309,6 +309,20 @@ describe("CardTags", () => {
     ]).toEqual([[true], 0]);
   });
 
+  it("follows no tag while a tag is removed", async () => {
+    // Given
+    const { router, screen } = await show([manga, aLire], {
+      removing: "manga",
+    });
+
+    // When
+    fireEvent.click(screen.getByRole("link", { name: "à lire" }));
+    await flushPromises();
+
+    // Then
+    expect(router.currentRoute.value.fullPath).toBe("/");
+  });
+
   async function show(
     tags: Tag[],
     {

@@ -15,6 +15,7 @@ const props = defineProps<{
 const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
 
 const { t, locale } = useI18n();
+const sending = computed(() => props.putting || props.removing !== null);
 const tagsByName = computed(() => tagsInOrder(props.tags, locale.value));
 const open = ref(false);
 const name = ref("");
@@ -61,7 +62,7 @@ function putTheName() {
               :aria-disabled="putting || undefined"
               class="pl-3"
               :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
-              @click="putting ? $event.preventDefault() : navigate($event)"
+              @click="sending ? $event.preventDefault() : navigate($event)"
             >
               {{ tag.name }}
             </a>
