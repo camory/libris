@@ -202,6 +202,23 @@ describe("CardTags", () => {
     ]);
   });
 
+  it("closes the field once Libris answers", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "manga");
+    await wrapper.setProps({ putting: true });
+
+    // When
+    await wrapper.setProps({ putting: false });
+
+    // Then
+    expect([
+      screen.queryByRole("textbox"),
+      screen.getAllByRole("button", { name: "Ajouter un tag" }).length,
+    ]).toEqual([null, 1]);
+  });
+
   async function show(
     tags: Tag[],
     { putting = false, attachTo = undefined as HTMLElement | undefined } = {},

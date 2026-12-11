@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Check, Plus, X } from "@lucide/vue";
-import { nextTick, ref, useTemplateRef } from "vue";
+import { nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Tag } from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 
-defineProps<{
+const props = defineProps<{
   tags: Tag[];
   putting: boolean;
 }>();
@@ -17,6 +17,13 @@ const { t } = useI18n();
 const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
+
+watch(
+  () => props.putting,
+  (putting, wasPutting) => {
+    if (wasPutting && !putting) open.value = false;
+  },
+);
 
 async function openField() {
   open.value = true;
