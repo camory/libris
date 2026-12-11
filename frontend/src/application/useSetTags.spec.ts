@@ -95,6 +95,21 @@ describe("useSetTags", () => {
       putting: false,
     });
   });
+
+  it("sends the reader's names without the one removed", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi();
+    const { show, remove } = useSetTags(tagsApi);
+    show([manga, aPreter, aLire]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(tagsApi.asked).toEqual([
+      { bookId: asterixLeGaulois.id, names: ["manga"] },
+    ]);
+  });
 });
 
 class LibrisSavingLater implements TagsApi {
