@@ -68,6 +68,17 @@ describe("FetchTagsApi", () => {
       headers: { "X-Requested-With": "XMLHttpRequest" },
     });
   });
+
+  it("answers the household's tag names", async () => {
+    // Given
+    const api = new FetchTagsApi(inject("mockBaseUrl"));
+
+    // When
+    const names = await api.names();
+
+    // Then
+    expect(names).toEqual(someNames);
+  });
 });
 
 const aTag = expect.toSatisfy(
@@ -86,4 +97,12 @@ const someTags = expect.toSatisfy(
     value.length > 0 &&
     value.every((tag) => aTag.asymmetricMatch(tag)),
   "at least one tag",
+);
+
+const someNames = expect.toSatisfy(
+  (value: unknown) =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((name) => typeof name === "string"),
+  "at least one name",
 );

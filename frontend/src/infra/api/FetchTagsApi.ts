@@ -23,7 +23,13 @@ export class FetchTagsApi implements TagsApi {
     return { outcome: "set", tags: (await response.json()) as Tag[] };
   }
 
-  names(): Promise<string[]> {
-    return Promise.resolve([]);
+  async names(): Promise<string[]> {
+    const response = await fetch(`${this.baseUrl}/api/v1/tag-names`, {
+      headers: { Accept: "application/json, application/problem+json" },
+    });
+    if (response.status !== 200) {
+      throw Error(`The tag names answered ${response.status}`);
+    }
+    return (await response.json()) as string[];
   }
 }
