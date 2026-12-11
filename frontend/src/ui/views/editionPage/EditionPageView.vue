@@ -50,6 +50,7 @@ const {
   state: tags,
   show: showTags,
   put: putTag,
+  remove: removeTag,
 } = useSetTags(inject(tagsApiKey)!);
 const editing = ref(false);
 const {
@@ -190,7 +191,9 @@ const covers = computed<CoverCandidate[]>(() => {
           v-if="tags"
           :tags="tags.tags"
           :putting="tags.putting"
+          :removing="tags.removing"
           @put="putTag(id, $event)"
+          @remove="removeTag(id, $event)"
         />
       </template>
     </SourceEditionCard>

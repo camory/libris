@@ -18,7 +18,7 @@ describe("useSetTags", () => {
     // Then
     expect([before, state.value]).toEqual([
       null,
-      { tags: [{ name: "manga", mine: true }], putting: false },
+      { tags: [{ name: "manga", mine: true }], putting: false, removing: null },
     ]);
   });
 
@@ -55,6 +55,7 @@ describe("useSetTags", () => {
         { name: "à prêter", mine: true },
       ],
       putting: false,
+      removing: null,
     });
   });
 
@@ -72,6 +73,7 @@ describe("useSetTags", () => {
     expect(state.value).toEqual({
       tags: [{ name: "manga", mine: true }],
       putting: true,
+      removing: null,
     });
   });
 
@@ -93,6 +95,88 @@ describe("useSetTags", () => {
     expect(state.value).toEqual({
       tags: [{ name: "à lire", mine: false }],
       putting: false,
+      removing: null,
+    });
+  });
+
+  it("sends the reader's names without the one removed", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi();
+    const { show, remove } = useSetTags(tagsApi);
+    show([manga, aPreter, aLire]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(tagsApi.asked).toEqual([
+      { bookId: asterixLeGaulois.id, names: ["manga"] },
+    ]);
+  });
+
+  it("holds the removal while Libris has not answered", () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new LibrisSavingLater(new Promise(() => {})),
+    );
+    show([manga, aPreter]);
+
+    // When
+    void remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "manga", mine: true },
+        { name: "à prêter", mine: true },
+      ],
+      putting: false,
+      removing: "à prêter",
+    });
+  });
+
+  it("shows the tags Libris answers once a tag is removed", async () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new FakeTagsApi()
+        .readerHasPut(["manga", "à prêter"], asterixLeGaulois)
+        .householdHasPut(["à lire"], asterixLeGaulois),
+    );
+    show([manga, aPreter, aLire]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "à lire", mine: false },
+        { name: "manga", mine: true },
+      ],
+      putting: false,
+      removing: null,
+    });
+  });
+
+  it("forgets a removal's answer once other tags are shown", async () => {
+    // Given
+    const answered = later<SetTagsAnswer>();
+    const { state, show, remove } = useSetTags(
+      new LibrisSavingLater(answered.answer),
+    );
+    show([manga, aPreter]);
+    const removing = remove(asterixLeGaulois.id, "à prêter");
+    show([aLire]);
+
+    // When
+    answered.arrives({ outcome: "set", tags: [manga] });
+    await removing;
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "à lire", mine: false }],
+      putting: false,
+      removing: null,
     });
   });
 });

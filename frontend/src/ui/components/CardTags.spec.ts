@@ -1,4 +1,5 @@
 import { fireEvent, within } from "@testing-library/dom";
+import { X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -29,7 +30,7 @@ describe("CardTags", () => {
 
   it("shows each tag as a link to the catalogue narrowed to it", async () => {
     // When
-    const { screen } = await show([manga, aLire]);
+    const { screen } = await show([aLire, manga]);
 
     // Then
     const links = within(
@@ -37,8 +38,18 @@ describe("CardTags", () => {
     ).getAllByRole("link");
     expect([
       links.map((link) => link.textContent.trim()),
-      links[0]!.getAttribute("href"),
-    ]).toEqual([["manga", "à lire"], "/catalogue?tag=manga"]);
+      screen.getByRole("link", { name: "manga" }).getAttribute("href"),
+    ]).toEqual([["à lire", "manga"], "/catalogue?tag=manga"]);
+  });
+
+  it("draws the tags in the order of their names", async () => {
+    // When
+    const { screen } = await show([manga, aLire]);
+
+    // Then
+    expect(
+      screen.getAllByRole("link").map((link) => link.textContent.trim()),
+    ).toEqual(["à lire", "manga"]);
   });
 
   it("follows a tag to the catalogue narrowed to it", async () => {
@@ -263,15 +274,127 @@ describe("CardTags", () => {
     ).toBe("");
   });
 
+  it("removes a tag on its cross's tap", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    const cross = screen.getByRole("button", {
+      name: "Retirer le tag manga",
+    }) as HTMLButtonElement;
+
+    // When
+    fireEvent.click(cross);
+    await nextTick();
+
+    // Then
+    expect([wrapper.emitted("remove"), cross.disabled]).toEqual([
+      [["manga"]],
+      false,
+    ]);
+  });
+
+  it("turns a spinner in the cross's place while its tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    const cross = screen.getByRole("button", { name: "Retirer le tag manga" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => cross.contains(spinner.element)),
+      wrapper.findAllComponents(X).length,
+    ]).toEqual([[true], 0]);
+  });
+
+  it("follows no tag while a tag is removed", async () => {
+    // Given
+    const { router, screen } = await show([manga, aLire], {
+      removing: "manga",
+    });
+
+    // When
+    fireEvent.click(screen.getByRole("link", { name: "à lire" }));
+    await flushPromises();
+
+    // Then
+    expect(router.currentRoute.value.fullPath).toBe("/");
+  });
+
+  it("accepts nothing while a tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    expect([
+      [
+        screen.getByRole("textbox", { name: "Ajouter un tag" }),
+        screen.getByRole("button", { name: "Ajouter le tag" }),
+        ...screen.getAllByRole("button", { name: /^Retirer le tag / }),
+      ].map((control) => (control as HTMLButtonElement).disabled),
+      screen
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("aria-disabled")),
+    ]).toEqual([
+      [true, true, true],
+      ["true", "true"],
+    ]);
+  });
+
+  it("accepts nothing on the plus while a tag is removed", async () => {
+    // When
+    const { screen } = await show([manga, aLire], { removing: "manga" });
+
+    // Then
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Ajouter un tag",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
+  it("keeps the field as it was once a removal is answered", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga, aLire]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+    await wrapper.setProps({ removing: "manga" });
+
+    // When
+    await wrapper.setProps({ removing: null });
+
+    // Then
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("po");
+  });
+
   async function show(
     tags: Tag[],
-    { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
+    {
+      putting = false,
+      removing = null as string | null,
+      attachTo = undefined as HTMLElement | undefined,
+    } = {},
   ) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
-      props: { tags, putting },
+      props: { tags, putting, removing },
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });

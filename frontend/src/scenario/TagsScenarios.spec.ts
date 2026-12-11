@@ -126,7 +126,7 @@ describe("Tags", () => {
     plus(screen);
   });
 
-  it.skip("S2 A reader removes their tag", async () => {
+  it("S2 A reader removes their tag", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(
       ["manga", "à prêter"],

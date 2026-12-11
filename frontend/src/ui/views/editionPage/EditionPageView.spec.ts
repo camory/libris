@@ -240,7 +240,7 @@ describe("EditionPageView", () => {
       screen.queryByRole("textbox", { name: "Ajouter un tag" }),
     ]).toEqual([
       [{ bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
-      ["manga", "à prêter"],
+      ["à prêter", "manga"],
       null,
     ]);
   });
@@ -272,6 +272,58 @@ describe("EditionPageView", () => {
       screen.getAllByRole("textbox", { name: "Ajouter un tag" }).length,
       tagLinks(screen),
     ]).toEqual([[true], 1, ["manga"]]);
+  });
+
+  it("removes the reader's tag tapped", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().readerHasPut(
+      ["manga", "à prêter"],
+      asterixLeGaulois,
+    );
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag à prêter" }),
+    );
+    await flushPromises();
+
+    // Then
+    expect([tagsApi.asked, tagLinks(screen)]).toEqual([
+      [{ bookId: asterixLeGaulois.id, names: ["manga"] }],
+      ["manga"],
+    ]);
+  });
+
+  it("keeps the tags until Libris answers, a spinner in the cross", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", book: asterixLeGaulois },
+      asterixLeGaulois.id,
+      {
+        tagsApi: new LibrisNotSavingTheTags().readerHasPut(
+          ["manga"],
+          asterixLeGaulois,
+        ),
+      },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag manga" }),
+    );
+    await flushPromises();
+
+    // Then
+    const cross = screen.getByRole("button", { name: "Retirer le tag manga" });
+    expect([
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => cross.contains(spinner.element)),
+      tagLinks(screen),
+    ]).toEqual([[true], ["manga"]]);
   });
 
   it("shows the stored cover as the house's, with no button", async () => {

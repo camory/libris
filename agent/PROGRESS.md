@@ -474,3 +474,20 @@ Format:
 - Deviations from the brief: none; two cases more in `CardTags.spec.ts`,
   the review's case and its guard.
 - Left over: as before; the history findings stay declared, never rewritten.
+
+## 2026-12-11 — T221 A reader removes their tag — done
+- Did: a tap on the cross of one of the reader's tags sends their names
+  without it (`useSetTags.remove`), a spinner in the cross until Libris
+  answers; `CardTags` draws the tags by name through `tagsInOrder` (S2).
+- Decided: `put` and `remove` share one `send` step in `useSetTags`, a
+  refactor commit of its own; `CardTags` holds one `sending` computed,
+  `putting` or `removing`, for every control the two disable alike.
+- Decided: the spinner in the cross is `BusySpinner` at `size-4`, the
+  cross's 16, in the icon button's `accent`.
+- Deviations from the brief: `show()` of `CardTags.spec.ts` gains
+  `removing` at step 10, with the prop, not at step 9, where `vue-tsc`
+  would refuse a prop the component does not declare yet.
+- Found: S3's two tests are green already with this order (probed, then
+  reverted); T222's planner may find its un-skip green.
+- Left over: T222 to T228 as the backlog says; the piece against mockup 5
+  in both schemes is Tophe's.
