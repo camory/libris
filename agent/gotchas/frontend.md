@@ -257,8 +257,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   lookup's: the camera's button is not disabled while `searching`, so a
   scan starts a second search while the first waits. Take the holders
   into locals before the await.
-- Chips and stars are on every found page: a case counting the page's
-  buttons reads `buttonsBesideTheReading(screen)`.
+- Chips, stars, *Ajouter un tag* and the tags' crosses are on every found
+  page: a case counting the page's buttons reads
+  `buttonsBesideTheReading(screen)`.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
   in order, whose last answer then repeats: the lookup before an add, then
   after it.
@@ -827,46 +828,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   live on `Element.prototype`), as `SourceEditionCard.spec.ts` does. The
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
-- The tags' port is `TagsApi` (`application/TagsApi.ts`, `tagsApiKey`):
-  `set(bookId, names)`, the reader's whole list, answering `{ outcome:
-  "set", tags }` or a problem, and `names()`. A `Tag` is `{ name, mine }`
-  (`domain/Tag.ts`). `tagsApi` is a port of `LibrisPorts` since T220,
-  `TagsScenarios`' `open()` giving `world.tags`, the other scenario files a
-  `FakeTagsApi()`. `FetchTagsApi` sends `set` as a `PUT` whose body is the
-  bare array of names, any answer but `200` to `problemOf`'s
-  `validationOrNotFound`, and rejects a `names()` answer but `200`. The
-  found answer of `CatalogueApi.find` carries `tags`, read as is by
-  `FetchCatalogueApi` and kept by `useFindCatalogueEdition`'s found state;
-  `browse(after, tag?)` takes the tag the catalogue is narrowed to, which
-  the client does not send. The `infra/api` specs check a tag with their
-  own `aTag` matcher, no fixture holding one.
-  `useSetTags(tagsApi)` holds `null`, then `{ tags, putting }`; `show(tags)`
-  holds them, `putting` `false`, and `put(bookId, name)` sends the `mine`
-  names shown then the new one, holds `putting` until the answer, then
-  shows the tags answered, unless another `show` came meanwhile; it does
-  nothing while `null` and catches nothing. `CardTags` (`ui/components`,
-  props `tags` and `putting`, emitting `put` with the name trimmed) draws
-  *Tags*, the list *Tags* of links to `/catalogue?tag=…`, each a
-  `RouterLink` `custom` slot whose `<a>` calls `navigate` on a click unless
-  `putting`, when it prevents the click and carries `aria-disabled`, the
-  cross *Retirer le tag …* on `mine` alone (its tap emits nothing yet), the
-  plus *Ajouter un tag*, and holds the open field and its text: a blank put
-  closes it, emitting nothing, and `putting` going `true` then `false`
-  closes it. The check puts through its own `@click` (`type="button"`),
-  the form's `submit` serving the keyboard's key: `TagsScenarios`' host is
+- The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
+  sends the reader's whole list, domain `domain/Tag.ts`, use case
+  `useSetTags`, fake `FakeTagsApi` (Givens `readerHasPut`,
+  `householdHasPut`, `seesTheNames`), given fourth to `FakeCatalogueApi`;
+  drawn by `CardTags` on `EditionPageView`.
+- `CardTags`' check puts through its own `@click` (`type="button"`), the
+  form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.
-  `EditionPageView` draws it in the card's `reading` slot after
-  `CardReading`, calling `show` each time a find answers; its spec's
-  options take a `tagsApi`, a `FakeTagsApi()` by default, given to the page
-  and to its `FakeCatalogueApi`, and `buttonsBesideTheReading` leaves out
-  *Ajouter un tag* and the crosses.
-  `FakeTagsApi` keeps what is set: `readerHasPut(names, book)` and
-  `householdHasPut(names, book)` are its Givens, `keptOf(bookId)`, read
-  by `FakeCatalogueApi`, answers the household's names then the reader's
-  other ones, unsorted, `mine` on the reader's, `asked` holds each
-  `{ bookId, names }`, from `doesNotAnswer()` on `set` rejects,
-  `seesTheNames(...names)` gives what `names()` answers, `[]` by default,
-  and from `doesNotAnswerTheNames()` on it rejects. `FakeCatalogueApi`
-  takes the tags fake fourth, a `FakeTagsApi()` by default, and its
-  `browse` with a tag answers, in one page, the books of its pages that
-  carry that exact name.
