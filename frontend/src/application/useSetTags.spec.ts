@@ -18,7 +18,7 @@ describe("useSetTags", () => {
     // Then
     expect([before, state.value]).toEqual([
       null,
-      { tags: [{ name: "manga", mine: true }], putting: false },
+      { tags: [{ name: "manga", mine: true }], putting: false, removing: null },
     ]);
   });
 
@@ -55,6 +55,7 @@ describe("useSetTags", () => {
         { name: "à prêter", mine: true },
       ],
       putting: false,
+      removing: null,
     });
   });
 
@@ -72,6 +73,7 @@ describe("useSetTags", () => {
     expect(state.value).toEqual({
       tags: [{ name: "manga", mine: true }],
       putting: true,
+      removing: null,
     });
   });
 
@@ -93,6 +95,7 @@ describe("useSetTags", () => {
     expect(state.value).toEqual({
       tags: [{ name: "à lire", mine: false }],
       putting: false,
+      removing: null,
     });
   });
 
@@ -109,6 +112,27 @@ describe("useSetTags", () => {
     expect(tagsApi.asked).toEqual([
       { bookId: asterixLeGaulois.id, names: ["manga"] },
     ]);
+  });
+
+  it("holds the removal while Libris has not answered", () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new LibrisSavingLater(new Promise(() => {})),
+    );
+    show([manga, aPreter]);
+
+    // When
+    void remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "manga", mine: true },
+        { name: "à prêter", mine: true },
+      ],
+      putting: false,
+      removing: "à prêter",
+    });
   });
 });
 

@@ -5,6 +5,7 @@ import type { TagsApi } from "./TagsApi";
 export interface TagsShown {
   tags: Tag[];
   putting: boolean;
+  removing: string | null;
 }
 
 export function useSetTags(tagsApi: TagsApi): {
@@ -16,7 +17,7 @@ export function useSetTags(tagsApi: TagsApi): {
   const state = ref<TagsShown | null>(null);
 
   function show(tags: Tag[]) {
-    state.value = { tags, putting: false };
+    state.value = { tags, putting: false, removing: null };
   }
 
   async function put(bookId: string, name: string) {
@@ -35,6 +36,7 @@ export function useSetTags(tagsApi: TagsApi): {
   async function remove(bookId: string, name: string) {
     if (state.value === null) return;
     const mine = state.value.tags.filter((tag) => tag.mine);
+    state.value = { ...state.value, removing: name };
     await tagsApi.set(
       bookId,
       mine.map((tag) => tag.name).filter((kept) => kept !== name),
