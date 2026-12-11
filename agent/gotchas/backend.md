@@ -141,7 +141,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   order puts it, below the declarations reached before it, never on top of
   its siblings: T213's `readersTagsOf`, reached last by `invoke`, was sent
   back for sitting above `householdReadingsOf`, and a slice test's helper
-  for sitting below one only its last case reaches.
+  for sitting below one only its last case reaches. A helper reached only
+  by a late case goes after every helper reached before it, never beside a
+  helper of its kind: T219's `tagTextOf`, a `jdbcClient` query like
+  `rowsOf`, was sent back for sitting between `rowsOf` and `bare`.
 - A variable holding a repository's fake is named as the production code
   names the port's field. When the aggregate's name is already plural
   (`ReaderTags`), the plural that names `readings` or `copies` reads as the

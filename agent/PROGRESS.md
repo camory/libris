@@ -419,3 +419,15 @@ Format:
   red; the suppression is the commit after it, history kept.
 - The run handed off once, after step 8; a second run did steps 9 to 11.
 - Left over: T220 moves the frontend's pin once T219 is deployed.
+
+## 2026-12-11 — T219 The search finds a tag's name — reworked
+- Did: `JdbcEditionRepositoryTest`'s `tagTextOf` moved below
+  `onePieceTomeOne`, the last helper, where the stepdown order puts it; no
+  test or production code changed otherwise.
+- Decided: the reviewer's verdict of 2026-12-11 amended nothing; its
+  blocking finding was the brief's own D10 stepdown rule, unmet. Its
+  suggestion, `a602e795` committed with detekt red, cannot be applied
+  without rewriting pushed history, which the rework forbids: it stays
+  declared in the PR, and this run ran detekt before its commit.
+- Deviations from the brief: none.
+- Left over: nothing new; T220 as before.
