@@ -45,22 +45,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the document declares: the client's `response.json()` then throws
   `SyntaxError: Unexpected token 'A', "Accept hea"...`. That header is what
   makes the three problem cases of `FetchIsbnApi.spec.ts` possible.
-- On `v0.21.0` the mock answers `PUT /api/v1/me/tags/{bookId}` a generated
-  `200` of one or two tags in 30 tries, never none, `[]` sent included;
-  `404` on `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7`, `400` to a name of 31
-  characters and to a body that is not an array of names (`{ names }`).
-  `GET /tag-names` answers one or two names, and `GET /books/{id}`'s
-  `tags` one or two tags, in 30 tries, never none (T220).
-- Since `v0.20.0` the mock answers `PUT /api/v1/me/readings/{bookId}` only to
-  the keyed pairs of id and body: `3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f`
-  with `{"state":"READING","rating":4}` gets a generated `200`, the same id
-  with `{"state":null,"rating":null}` gets `204`, and
-  `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7` with the first body gets `404`.
-  Any other valid request gets `418` and the plain text `matches no
-  scenario and has no primary response: 200 and 204 both qualify`. A
-  rating of 6 or an unknown state gets `400` on any id. `GET
-  /me/readings` answers `400` without `state` or with `FINISHED`, and a
-  generated `200` of one or two books in 30 tries, never none (T198).
+- An operation with two success responses, `PUT /me/readings/{bookId}`'s
+  `200` and `204`, is answered only for the keyed pairs of id and body its
+  spec holds: any other valid request gets `418` and the plain text
+  `matches no scenario and has no primary response: 200 and 204 both
+  qualify` (`v0.20.0`).
 - The mock picks its response from the request's path parameter: a value
   the document gives as a named example of that parameter gets that
   example's response, any other value a generated 200. A `POST` or a `PUT`
@@ -150,57 +139,18 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   which changes only when the parent re-renders (Vue 3.5).
 - S6 fakes `setTimeout` and `clearTimeout` alone and goes back to real
   timers before it waits, which drops a timer still pending.
-- The series' names are `SeriesApi.names()`, and `FakeSeriesApi` takes them
-  third, `string[] | Error`, `[]` by default; a scenario that varies them
-  passes `undefined` second to keep the find's default.
-  `EditionFormScenarios`' `open()` gives `world.names` as its `seriesApi`.
-  `FetchSeriesApi.names()` rejects any answer but `200`. `IsbnView` holds
-  them through `useListNames(() => seriesApi.names())` (`names`, `null` until
-  answered and when Libris does not answer, never `[]` then, so the form
-  tells "the house holds none" from "unknown"; `list()` never rejects, and
-  only the answer to the latest `list()` call counts, a rejection included:
-  an earlier one, landing before or after it, writes nothing, since T178),
-  calls `list()` unawaited on each accepted lookup and passes `names` to
-  the form as `seriesNames`. `IsbnView.spec.ts`' `mountView` and `open` take a
-  `seriesApi` fourth, `new FakeSeriesApi([])` by default, and a
-  `copiesApi` fifth, a `FakeCopiesApi` rejecting by default; its
-  `removeCopy(screen, row?)` taps the trash of the row whose text is `row`
-  (the first by default), then *Retirer*. While a row asks, its *Dans …*
-  text is gone, so "no *Dans Chambre*" holds before the removal answers:
-  count the trashes too.
-- The authors' names are `AuthorsApi.names()` (`application/AuthorsApi.ts`,
-  `authorsApiKey`), and `FakeAuthorsApi` takes them, `string[] | Error`.
-  `FetchAuthorsApi.names()` rejects any answer but `200`;
-  `authorsApi` is a port of `LibrisPorts` since T144, provided by
-  `createLibrisApp`. `AuthorsEditScenarios`' `open()` gives `world.authors`,
-  the other scenario files a `FakeAuthorsApi([])`. `IsbnView` holds them
-  through `useListNames(() => authorsApi.names())` (`names`, `null` until answered
-  and when Libris does not answer; `list()` never rejects, and only the
-  latest call's answer counts, a rejection included, as for the series'
-  names), calls `list()` unawaited on each accepted lookup beside the
-  series' names and passes `names` to the form as `authorNames`. `IsbnView.spec.ts`' `mountView`
-  takes an `authorsApi` seventh, `new FakeAuthorsApi([])` by default, and
-  `open` sixth.
-- The save of a held edition is `EditionsApi.save(id, edition)`
-  (`application/EditionsApi.ts`, `editionsApiKey`), `edition` an
-  `EditionDetails` (a `SourceEdition` without `isbn13`), answering `saved`
-  with the `Book` or a problem; `FakeEditionsApi` takes its answer,
-  `SaveAnswer | Error`, and records `asked`. `editionsApi` is a port of
-  `LibrisPorts` since T159, provided by `createLibrisApp`; `FetchEditionsApi`
-  sends the `PUT /books/{id}`, the id through `encodeURIComponent`, and
-  hands any answer but `200` to `problemOf`. `HeldEditionEditScenarios`'
-  `open()` gives `world.save`, the other scenario files a
-  `FakeEditionsApi(new Error("no save in this scenario"))`.
-  `EditionPageView` reads the port through `useSaveEdition(editionsApi)`,
-  which exposes `state` (`ready`, `saving`, `saved` with the `Book`
-  answered, `notSaved` for any problem answer and for a rejection) and
-  `save(id, edition)`, which never rejects, takes the form's
-  `SourceEdition` and hands the port a copy without `isbn13`; the page's
-  `saveEdits` awaits it and, once `saved`, hands the book to
-  `useFindCatalogueEdition`'s `show` and puts `editing` back to false;
-  the page passes `notSaved` to the form as `failed`, and its pencil's
-  `edit()` calls the composable's `reset` (`forgetSave`), back to `ready`,
-  so a form opened after a failed save and the cross shows no message.
+- The names offered in the form: `SeriesApi.names()` and
+  `AuthorsApi.names()` (`authorsApiKey`), fakes `FakeSeriesApi` (names
+  third) and `FakeAuthorsApi`, both held by `IsbnView` through
+  `useListNames`, whose `names` is `null` until answered and when Libris
+  does not answer, never `[]` then: the form tells "the house holds none"
+  from "unknown".
+- While a bookshelf's row asks its removal, its *Dans …* text is gone, so
+  "no *Dans Chambre*" holds before the removal answers: count the trashes
+  too.
+- The save of a held edition: port `EditionsApi` (`editionsApiKey`), use
+  case `useSaveEdition`, fake `FakeEditionsApi` (its answer or an `Error`,
+  `asked`); drawn by `EditionPageView`.
 - The edition form: `EditionForm` with `AuthorBox`, `SuggestionList` and
   `NameStatusWord` (`ui/components`); `editionOf`, `refusalsOf` and
   `authorRefusalsOf` in `domain/EditionDraft.ts`, `suggestionsFor` in
@@ -615,19 +565,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   count, so *À lire* sorts before *Albums*, and *Øre* equals *Ore*, unlike
   the backend's `BookshelfName` folding. The sandbox's default locale is
   `en-US`: a collator built with no locale is not the screen's.
-- A language is shown as `languageWord(code, locale)`
-  (`src/domain/Language.ts`, `Intl.DisplayNames` of `type: "language"`),
-  the component passing `useI18n().locale.value`: `ja` reads *japonais*,
-  and a code the browser has no word for (`qq`) reads as itself.
-  `languageCode(word, locale)` reads a word back: the first code of the
-  module's private `CODES`, the 183 codes of ISO 639-1 written out in their
-  order, whose word equals it under `nameOrder(locale)`, `null` for none;
-  `refusalsOf` reads the form's *Langue* through it, `null` refused as
-  `unknownLanguage`. `languageWords(locale)` answers the words of `CODES`,
-  each once: the browser names `ak` and `tw` both *akan*.
-  The list is never built from two-letter pairs: the browser has words for
-  withdrawn codes (`iw`, `mo`, `in`). The catalogue holds no `language`
-  block.
+- A language: `languageWord`, `languageCode` and `languageWords`
+  (`domain/Language.ts`, `Intl.DisplayNames`) over the 183 codes of ISO
+  639-1 written out, never built from two-letter pairs: the browser has
+  words for withdrawn codes (`iw`, `mo`, `in`), names `ak` and `tw` both
+  *akan*, and reads a code it has no word for (`qq`) as itself.
 - The form's primary button is `DockedButton`, drawn in `EditionForm`'s
   root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
   caches one component and no fragment.
@@ -647,41 +589,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `:size` (`:size="22"`), which writes the `svg`'s own `width` and
   `height`, and carries no `shrink-0` of its own: one beside a sentence
   in a flex row says `class="shrink-0"`.
-- The message of a failure is `FailureMessage` (`ui/components`, one
-  required prop `sentence`, translated by the caller): the alert at 22 and
-  the sentence in `danger`, its root a `<p>` holding the flex row and
-  nothing else. A caller's condition and spacing sit on the tag (`v-if`,
-  `class="pt-5"`, a bound `:class`), falling through to the root; no
-  component or view writes `CircleAlert` or `text-danger` for a message.
-  A spec still reaches the icon with `findAllComponents(CircleAlert)`.
-- Every icon button is `IconButton` (`ui/components`, one required prop
-  `label`, its `aria-label`; the icon in its default slot, at
-  `:size="22"` like every icon of the tree but the empty state's): `class`,
-  `disabled`, `aria-pressed` and `@click` fall through to its `button`,
-  which sets `type="button"`, the 44 box, `shrink-0` and `text-accent`. A
-  colour other than `accent` goes on the icon (`<X class="text-muted" />`,
-  `ReaderChoice`'s *Fermer*, `BookshelvesHolding`'s *Annuler*), never on
-  the tag, where it would sit beside `text-accent`; no component or view
-  writes `rounded-[10px] text-accent` but `IconButton.vue` (since T183).
-- A row's cover is `RowCover` (`ui/components`, required props `url`,
-  `string | null`, and `alt`, translated by the caller): the 48 × 74 box,
-  the picture, which gives way to `BookOpen` once it fails to load, and
-  `BookOpen` for a `null` `url`. `CatalogueRow` and `SeriesRow` draw it
-  (since T184); the skeletons and `GapRow` draw their own empty box.
-- A find's failure is `FindFailure` (`application/FindFailure.ts`,
-  `{ status: "notFound" } | { status: "unavailable" }`), and
-  `findFailureOf(type)` reads a problem's type as `notFound` for
-  `/problems/not-found` and `/problems/validation`, `unavailable` for any
-  other: `useFindBookshelf`, `useFindCatalogueSeries` and
-  `useFindCatalogueEdition` read through it, their state types ending on
-  `| FindFailure`, and each keeps its own `catch` as `unavailable`.
-  `FindFailureMessage` (`ui/components`, required props `status`,
-  `notFound` and `unavailable`, the two sentences translated by the
-  caller) draws `FailureMessage` with the one of the status;
-  `SeriesPageView` and `EditionPageView` draw it in their last `v-else`
-  (since T185), `BookshelfView` first, its `v-if` naming the two failure
-  statuses so that `vue-tsc` narrows `state`, before the `v-else` of its
-  header and members (since T209).
+- Shared pieces no component or view rewrites: `IconButton` for every icon
+  button, `FailureMessage` for every failure's message, `RowCover` for a
+  row's cover (`ui/components`); `class`, `v-if` and listeners on the tag
+  fall through to the root. A colour other than `accent` on an
+  `IconButton` goes on the icon (`<X class="text-muted" />`), never on the
+  tag, where it would sit beside `text-accent`.
+- A find's failure: `FindFailure` and `findFailureOf(type)`
+  (`application/FindFailure.ts`), drawn by `FindFailureMessage`; a view's
+  `v-if` names the two failure statuses so that `vue-tsc` narrows `state`
+  (`BookshelfView`).
 - `findComponent(SomeIcon)` over a tree that draws none answers an empty
   wrapper whose `.element` throws `Cannot call element on an empty
   VueWrapper`: that is the red of a case asserting an icon before the icon is
