@@ -5,6 +5,7 @@ import { nextTick } from "vue";
 import type { Tag } from "../../domain/Tag";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
+import BusySpinner from "./BusySpinner.vue";
 import CardTags from "./CardTags.vue";
 
 describe("CardTags", () => {
@@ -156,6 +157,24 @@ describe("CardTags", () => {
       screen.queryByRole("textbox"),
       screen.getAllByRole("button", { name: "Ajouter un tag" }).length,
     ]).toEqual([undefined, null, 1]);
+  });
+
+  it("turns a spinner in the check's place while a tag is sent", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "manga");
+
+    // When
+    await wrapper.setProps({ putting: true });
+
+    // Then
+    const check = screen.getByRole("button", { name: "Ajouter le tag" });
+    expect(
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => check.contains(spinner.element)),
+    ).toEqual([true]);
   });
 
   async function show(

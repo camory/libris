@@ -3,6 +3,7 @@ import { Check, Plus, X } from "@lucide/vue";
 import { nextTick, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Tag } from "../../domain/Tag";
+import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 
 defineProps<{
@@ -85,7 +86,8 @@ function putTheName() {
         :label="t('tags.put')"
         class="absolute top-0.75 right-0.75"
       >
-        <Check :size="22" :stroke-width="3" />
+        <BusySpinner v-if="putting" class="size-5.5" />
+        <Check v-else :size="22" :stroke-width="3" />
       </IconButton>
     </form>
   </div>
