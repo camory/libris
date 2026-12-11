@@ -43,8 +43,8 @@ much of the code base the implementer must understand first.
   than instruct against the decision.
 - Fill **Rules in play**: the decisions and rules this task touches, one
   line each with what it requires here. The implementer works from these
-  lines, not from the documents; a rule missing here is a rule the
-  implementer will not apply.
+  lines and reads, of the two documents, only the sections they name; a
+  rule missing here is a rule the implementer will not read.
 - **Name what a test can see, and stop there.** The brief names files and
   public names, the shapes of tables and API answers, the cases and what
   each proves. It does not write the inside of a class — its private
