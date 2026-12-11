@@ -9,6 +9,17 @@ describe("tagsInOrder", () => {
     // Then
     expect(namesOf(tags)).toEqual(["À prêter", "manga", "pirates"]);
   });
+
+  it("leaves the tags it is given as they were", () => {
+    // Given
+    const given = [pirates, manga, aPreter];
+
+    // When
+    tagsInOrder(given, "fr");
+
+    // Then
+    expect(namesOf(given)).toEqual(["pirates", "manga", "À prêter"]);
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {
