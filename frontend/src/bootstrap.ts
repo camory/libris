@@ -11,6 +11,7 @@ import { FetchMeApi } from "./infra/api/FetchMeApi";
 import { FetchReadersApi } from "./infra/api/FetchReadersApi";
 import { FetchReadingsApi } from "./infra/api/FetchReadingsApi";
 import { FetchSeriesApi } from "./infra/api/FetchSeriesApi";
+import { FetchTagsApi } from "./infra/api/FetchTagsApi";
 import { WebAudioBeeper } from "./infra/audio/WebAudioBeeper";
 import { CameraBarcodeScanner } from "./infra/camera/CameraBarcodeScanner";
 import { ServiceWorkerAppUpdate } from "./infra/pwa/ServiceWorkerAppUpdate";
@@ -37,6 +38,7 @@ export function bootstrap(origin: string, revision: string): App {
       editionsApi: new FetchEditionsApi(origin),
       searchApi: catalogueApi,
       readingsApi: new FetchReadingsApi(origin),
+      tagsApi: new FetchTagsApi(origin),
     },
     revision,
   );

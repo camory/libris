@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
-import { tagsApiKey } from "../application/TagsApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
 import {
@@ -564,10 +563,10 @@ describe("Tags", () => {
         editionsApi: new FakeEditionsApi(new Error("no save in this scenario")),
         searchApi: new FakeSearchApi(),
         readingsApi: readings,
+        tagsApi: world.tags,
       },
       "sha-abc1234",
     );
-    app.provide(tagsApiKey, world.tags);
     app.mount(host);
     return within(host);
   }

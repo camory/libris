@@ -34,6 +34,7 @@ import { FakeReadersApi } from "../fixture/FakeReadersApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
+import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
 import { onePiece1 } from "../fixture/SourceEditions";
 
@@ -520,6 +521,7 @@ describe("Bookshelves", () => {
         editionsApi: new FakeEditionsApi(new Error("no save in this scenario")),
         searchApi: new FakeSearchApi(),
         readingsApi: new FakeReadingsApi(),
+        tagsApi: new FakeTagsApi(),
       },
       "sha-abc1234",
     );
