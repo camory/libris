@@ -29,7 +29,7 @@ describe("CardTags", () => {
 
   it("shows each tag as a link to the catalogue narrowed to it", async () => {
     // When
-    const { screen } = await show([manga, aLire]);
+    const { screen } = await show([aLire, manga]);
 
     // Then
     const links = within(
@@ -37,8 +37,18 @@ describe("CardTags", () => {
     ).getAllByRole("link");
     expect([
       links.map((link) => link.textContent.trim()),
-      links[0]!.getAttribute("href"),
-    ]).toEqual([["manga", "à lire"], "/catalogue?tag=manga"]);
+      screen.getByRole("link", { name: "manga" }).getAttribute("href"),
+    ]).toEqual([["à lire", "manga"], "/catalogue?tag=manga"]);
+  });
+
+  it("draws the tags in the order of their names", async () => {
+    // When
+    const { screen } = await show([manga, aLire]);
+
+    // Then
+    expect(
+      screen.getAllByRole("link").map((link) => link.textContent.trim()),
+    ).toEqual(["à lire", "manga"]);
   });
 
   it("follows a tag to the catalogue narrowed to it", async () => {

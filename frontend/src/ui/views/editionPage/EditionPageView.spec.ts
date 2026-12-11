@@ -240,7 +240,7 @@ describe("EditionPageView", () => {
       screen.queryByRole("textbox", { name: "Ajouter un tag" }),
     ]).toEqual([
       [{ bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
-      ["manga", "à prêter"],
+      ["à prêter", "manga"],
       null,
     ]);
   });
