@@ -2,6 +2,14 @@
 
 Read whole by a run that changes `frontend/`, after `every-run.md`.
 
+> An item is a trap: what a run cannot learn by reading the file it is
+> about to change, and that cost a cycle. One bullet each, the tool or the
+> file named, with the date when it was measured. A feature has at most
+> one bullet of pointers, its port, use cases, fake and fixtures by name.
+> Nothing else goes here: what a component draws, what a composable holds
+> and what a spec's helper takes are read in their files, and the story of
+> a task goes to `agent/PROGRESS.md`.
+
 ## Frontend build and tests
 - `npm test` runs past the Bash tool's 120 s default timeout: give the
   call a 600 s timeout.
@@ -37,81 +45,31 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the document declares: the client's `response.json()` then throws
   `SyntaxError: Unexpected token 'A', "Accept hea"...`. That header is what
   makes the three problem cases of `FetchIsbnApi.spec.ts` possible.
-- On `v0.21.0` the mock answers `PUT /api/v1/me/tags/{bookId}` a generated
-  `200` of one or two tags in 30 tries, never none, `[]` sent included;
-  `404` on `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7`, `400` to a name of 31
-  characters and to a body that is not an array of names (`{ names }`).
-  `GET /tag-names` answers one or two names, and `GET /books/{id}`'s
-  `tags` one or two tags, in 30 tries, never none (T220).
-- Since `v0.20.0` the mock answers `PUT /api/v1/me/readings/{bookId}` only to
-  the keyed pairs of id and body: `3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f`
-  with `{"state":"READING","rating":4}` gets a generated `200`, the same id
-  with `{"state":null,"rating":null}` gets `204`, and
-  `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7` with the first body gets `404`.
-  Any other valid request gets `418` and the plain text `matches no
-  scenario and has no primary response: 200 and 204 both qualify`. A
-  rating of 6 or an unknown state gets `400` on any id. `GET
-  /me/readings` answers `400` without `state` or with `FINISHED`, and a
-  generated `200` of one or two books in 30 tries, never none (T198).
-- The mock picks its response from the request's path parameter: a value the
-  document gives as a named example of that parameter gets that example's
-  response, so `9782723488525` answers 200 and `9782000000013` answers 404
-  (`9782000000006` before `v0.9.0`, a generated 200 since).
-  A value that matches no example gets a generated 200. A `POST` is matched
-  on the path parameter and the body together, so one bookshelf id answers
-  201 to the body `NewOnePiece1` and 400 to `NewOnePiece1WrongDigit`, and
-  the 404 id answers 404 to `NewOnePiece1`. Since `v0.9.0` those bodies carry
-  `coverSource: "inventaire.io"`: the same body with `coverSource: null`
-  matches no example and gets a generated 201 on either id, and a body
-  without the field is refused. A scenario whose key sits on
-  the request alone got its status from the mock with no body and no
-  `Content-Type` until Contracteer 4.1.1, which generates the body from the
-  schema. The error responses of `v0.7.0` still hold examples; from
-  `v0.8.0` none does, and the mock answers the right status and
-  `application/problem+json` with a random `type`, `title` and `status` in
-  the body, so an adapter spec asserts the outcome of the HTTP status,
-  never the body's `type`. The generated `200` of `GET
-  /bookshelves/{id}` held one or two members in 20 tries, never none
-  (T082). The add of a member answers `400` for bookshelf
-  `0b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e`, reader
-  `00000000-0000-4000-8000-000000000000`, `VIEWER`; `404` for bookshelf
-  `9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b`, reader
-  `7f8091a2-b3c4-4d5e-8f6a-7b8c9d0e1f2a`, `VIEWER`; `409` for bookshelf
-  `0b1e2d3c-…`, reader `6e7f8091-a2b3-4c4d-9e5f-6a7b8c9d0e1f`, `OWNER`
-  (`v0.11.0`). The choice of the default, `PUT /me/default-bookshelf`,
-  answers `404` for the body `{ id: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b" }`,
-  `400` for `{ id: "not-a-uuid" }` and a `204` for any other uuid.
-  `DELETE /copies/{id}` answers `404` for
-  `8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e`, `400` for `not-a-uuid` and a
-  `204` for any other uuid (T134). The generated `200` of `GET /series` held one or two series in 30 tries,
-  never none (T096). `GET /series/{id}` answers `404` for
-  `5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e`, `400` for `not-a-uuid` and
-  `a%2Fb`, and a generated `200` of one or two books in 30 tries, never none
-  (T103). `GET /books/{id}` answers `404` for
-  `3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7`, `400` for `not-a-uuid` and
-  `a%2Fb`, and a generated `200` of one or two copies in 30 tries, never
-  none (T113). `GET /books` with `q` answers a generated `200` of one or
-  two books in 30 tries, never none, `near` either way, and `400` to an
-  `after` that is not an id (T169). `GET /series-names` answers a
-  generated `200` of one or two names of one character in 30 tries,
-  never none (T121); `GET /author-names` the same in 30 tries (T144).
-  `PUT /books/{id}` answers a
-  `200` with a generated book to a valid body on any uuid, `404` to
-  `2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d` with exactly the `EditOnePiece2`
-  body (a `200` to another body), and `400` to `not-a-uuid` or a mistyped
-  field (T159). `FetchIsbnApi`, `FetchBookshelfApi`, `FetchBookshelvesApi`,
-  `FetchSeriesApi`'s find, `FetchCatalogueApi`'s find, `FetchCopiesApi`
-  and `FetchEditionsApi` hand a non-2xx answer to `infra/api/problemOf`,
-  which maps the statuses the contract names (400, 404, 409 for the
-  creation and the add of a member, 400 and 404 for the choice of the
-  default, the finds of a series and of an ouvrage, the removal of a copy
-  and the save of an edition, and 503 for the lookup) to the `/problems/…`
-  slugs only when the `Content-Type` is `application/problem+json`, and
-  reads the body's `type` otherwise: a proxy's `text/plain` 404 or 503 then
-  rejects on `response.json()`, as it did before the mapping, and is never
-  taken for an answer of Libris. A client whose contract names 400 and 404
-  alone passes `problemOf`'s `validationOrNotFound`; one naming another
-  status (409, 503) writes its own map.
+- An operation with two success responses, `PUT /me/readings/{bookId}`'s
+  `200` and `204`, is answered only for the keyed pairs of id and body its
+  spec holds: any other valid request gets `418` and the plain text
+  `matches no scenario and has no primary response: 200 and 204 both
+  qualify` (`v0.20.0`).
+- The mock picks its response from the request's path parameter: a value
+  the document gives as a named example of that parameter gets that
+  example's response, any other value a generated 200. A `POST` or a `PUT`
+  with a body is matched on the path parameter and the body together: the
+  same id answers its example's status to that example's body alone. The
+  ids and bodies that answer each status are the document's named
+  examples; each `Fetch…Api.spec.ts` holds the ones it uses.
+- No error response holds an example since `v0.8.0`: the mock answers the
+  right status and `application/problem+json` with a random `type`,
+  `title` and `status`, so an adapter spec asserts the outcome of the
+  HTTP status, never the body's `type`.
+- A generated list held one or two items in 30 tries, never none
+  (measured from T082 to T169 on seven endpoints): a case of an empty
+  list cannot be had from the mock.
+- A client hands a non-2xx answer to `infra/api/problemOf`, which maps
+  the statuses its contract names only when the `Content-Type` is
+  `application/problem+json`: a proxy's `text/plain` 404 rejects and is
+  never taken for an answer of Libris. A client whose contract names 400
+  and 404 alone passes `validationOrNotFound`; one naming another status
+  (409, 503) writes its own map.
 - A `401` is outside the contract: `FetchMeApi` and `FetchIsbnApi` (since
   T177) take `onUnauthenticated: () => void` second, required, call it on a
   `401` and reject; `bootstrap` builds the one callback, the navigation to
@@ -128,392 +86,88 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - A fixture may import `domain` and `application` only, so a shared
   app-over-fakes builder cannot live in `src/fixture`: each scenario file
   keeps its own `open()`, naming the ports its spec varies.
-- The scan beep's port is `Beeper` (`application/Beeper.ts`), `beeper` of
-  `LibrisPorts` since T138, provided under `beeperKey`: `beep()` sounds,
-  `ready()` readies the browser's audio on a tap; `FakeBeeper` counts
-  `beeps` and `readies`. `WebAudioBeeper` (`infra/audio`) takes a
-  `() => AudioContext` from `bootstrap`, builds the context on its first
-  `ready()` or `beep()` (jsdom has no `AudioContext`: one built earlier
-  reds the smoke case on `ReferenceError`); `ready()` calls `resume()`
-  whatever the state, and `beep()` calls it first only on a `suspended`
-  context, the one a cold load on `/isbn` builds before any tap (T138's
-  rework); its spec runs over a stand-in context written in it
-  (`browserAudio()`), which records the oscillators and counts `resumes`.
-  `IsbnView` calls `ready()` first in `openCamera`, holds
-  `useBeepAtEachRead(beeper, beepSetting)`, which exposes `beep()`, its verb, and
-  `tap(at)` (`tap($event.timeStamp)` on the `h1`'s click, the instant in
-  milliseconds, a tap 500 ms or more after the one before starting a new
-  row of which it is the first, the third of a row turning the beep on,
-  sounding it, or off, in silence, and the tap after it starting a new
-  row however soon it comes, so six quick taps turn it on, then off;
-  `beep()` on a non-`null` camera read before `search`, sounding only
-  while the trick left it on), so the composable reads no clock, its
-  spec writes each tap's instant. The state is the port `BeepSetting`
-  (`application/BeepSetting.ts`), `beepSetting` of `LibrisPorts` since
-  T141, provided under `beepSettingKey`: `isOn()` read once at the
-  composable's setup, `keep(on)` at each trick. `WebStorageBeepSetting`
-  (`infra/storage`) takes a `Storage`, `localStorage` from `bootstrap`,
-  and keeps the one entry `beep` set to `on`, off being no entry;
-  `FakeBeepSetting(on = false)` exposes `on`. `IsbnView.spec.ts`'
-  `mountView` takes the beeper sixth and provides a `FakeBeepSetting`
-  itself. `ScanBeepScenarios` gives the fake beeper and the real
-  `WebStorageBeepSetting(localStorage)` through the ports, the other
-  scenario files a `FakeBeepSetting`, does the trick through three clicks
-  on the `h1`, and mounts S6's second app over the same `localStorage`,
-  which it clears after each test; S2 fakes
-  `Date`, `performance`, `setTimeout` and `clearTimeout` for its taps only,
-  and jsdom stamps `event.timeStamp` with `Date.now()`.
-- The removal of a copy is `CopiesApi.remove(copyId)` (`removed`, or a
-  problem), `copiesApi` of `LibrisPorts` since T134, provided under
-  `copiesApiKey`; `FetchCopiesApi` sends the `DELETE`, the id unencoded, and
-  hands any answer but `204` to `problemOf`.
-  `useRemoveCopy(copiesApi, afterRemoval)` exposes `state` (`ready`,
-  `removing`, `removed`, `unavailable`) and `remove(copyId)`, which never
-  rejects as long as its `afterRemoval` does not, hands that `copyId` to
-  `afterRemoval(copyId)`, and stays `removing` until it is done. The
-  `/problems/not-found` answer is taken as `removed`, `afterRemoval` run;
-  a rejection, `/problems/validation` and any other type are
-  `unavailable`, `afterRemoval` not run. `EditionPageView` passes
-  `removing` and `removal-failed` (`unavailable`) to the card; its
-  `@remove` reaches the composable's `remove`, and its `afterRemoval`
-  calls `refresh` while the ouvrage holds a copy other than the one given
-  (on any bookshelf, whatever the role), and otherwise leaves the page
-  without asking: `router.back()` when
-  `openedFromAnotherScreen()` (`router.options.history.state.back` set)
-  answers true, awaited through a one-shot
-  `router.afterEach` so the spinner turns until the page is left, and
-  `router.replace("/catalogue")` when it is `null`.
-  `IsbnView` (T137) passes `removing` and `removal-failed` to both its
-  `SourceEditionCard`s, the lookup's and the added one, and holds its
-  `useRemoveCopy` in a `shallowRef` rebuilt by `copyRemoval()` on each
-  lookup, whose `afterRemoval` acts only while that removal is still the
-  current one, so a late answer leaves the next card alone; both cards'
-  `@remove` call `removeCopyFromCard.remove`, read at the event. It never
-  asks Libris again: `dropRemovedCopy(copyId)` keeps the shown copies (the
-  lookup's and the added one) less the id `afterRemoval` gave and,
-  unless an add is being sent, rebuilds `addBookToBookshelf`, which ends
-  the *Added* state and brings the dock back; after an add it also makes
-  `edition` the sent one, `covers` the sent candidate, `held` true and
-  `editing` false, so the card is the house's: no dots, and the pencil
-  once none of the reader's copies is left on it.
-  `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
-  step, the card staying mounted, while `find(id)` shows the skeleton
-  first; `found` holds the `book` and its `readings`, `{ mine, household }`,
-  and `show(book)` changes the book of a `found` state, keeping its
-  readings and asking nothing, and does nothing in another state;
-  its spec's `mountEditionPageView(found, id, { copiesApi, router,
-  seriesApi, authorsApi, editionsApi })` takes the ports and the router in
-  an options object third, each optional: a `FakeCopiesApi` rejecting, a
-  fresh `createLibrisRouter()`, `new FakeSeriesApi([])`, `new
-  FakeAuthorsApi([])` and a `FakeEditionsApi` rejecting by default;
-  `pageOf(book, { seriesApi, authorsApi, editionsApi })` mounts the found
-  book, `tapPencil(screen)` opens its form, `typeTitle(screen, title)`
-  types in its *Titre*, `tapSave(screen)` taps *Enregistrer* and
-  `tapCross(screen)` taps its cross.
-  `Copy.bookshelf` is a `ReaderBookshelf` (`src/domain/Copy.ts`),
-  a `Bookshelf` with a required `role`, as in the contract: a test builds
-  a copy's bookshelf by spreading a fixture with a role, `{ ...salon,
-  role: "OWNER" }`, and the card draws the trash on an `OWNER` row only.
-  Every client maps a copy with `copyOf` (`infra/api/copyOf.ts`, beside
-  its `CopyResponse`), and its spec checks one with
-  `copiesWithIdAndReaderBookshelf` from `fixture/EditionShapes.ts`.
-  `FakeCatalogueApi`'s browse answers its pages in order, the last one
-  repeating, and its find takes a single answer, given at every find, or
-  a list answered in order, whose last answer then repeats: the page
-  before a removal, then after it. A find is given as a `FindGiven`
-  (`fixture/FakeCatalogueApi.ts`), `{ outcome: "found", book }` or a
-  problem, and the fake answers the found one with the `readings` its
-  third argument keeps, a `FakeReadingsApi`, empty by default; a double
-  written by hand over `CatalogueApi` answers a `FindBookAnswer`, its
-  `readings` included.
-- The search is `SearchApi.search(query, after)` (`application/SearchApi.ts`,
-  `searchApiKey`), answering a `SearchPage`, a `BookPage` with `near`.
-  `FakeSearchApi` answers by query, `{ goscinny: [page, …] }`, each query
-  its answers in order, a query with none left rejecting; an answer may be
-  an `Error` or a promise the test settles later; `asked` holds each
-  `{ query, after }`. `FetchCatalogueApi` serves it too (`q`, then `after`
-  when given, any answer but `200` rejected), `searchApi` of `LibrisPorts`
-  since T169, `bootstrap` giving one instance to both ports;
-  `SearchScenarios`' `open()` gives `world.search`, a `FakeSearchApi()` by
-  default, the other scenario files a `FakeSearchApi()`.
-  `useSearchCatalogue(searchApi)` holds `state` (`ready`, then, from the
-  first page, `nothing` with the `query` asked for a page of no book,
-  whatever its `near`, `near` with the `query` and the books for one said
-  near, `found` with the books otherwise; `found` and `near` carry
-  `loadingMore`, `true` from the ask of a next page to its answer;
-  `unavailable` with the `query`, the `books` still listed and `near`
-  when a page does not come: none and `near: false` for a first page,
-  the rows shown and their `near` for a next page),
-  `searchMore()`, which over `found` or `near` asks the query kept with
-  `after` the last page's `next` and holds both pages' books, `near` kept
-  from the state shown (a page of no book is `near: false`), and asks
-  nothing once a page named no next, while `loadingMore` nor over
-  `unavailable`, and `search(text)`, which reads
-  `searchQueryOf(text)` (`src/domain/SearchQuery.ts`: the text trimmed,
-  `null` under two characters): on `null` it asks nothing and holds
-  `ready` again, otherwise it asks the query with `after` `null` and keeps
-  the books it holds until the answer. Neither verb ever rejects: a
-  rejection of the port is read as `null` (`pageOf`). Every
-  `search(text)` call, one under two characters and the same query again
-  included, is a later search: the composable drops the answer of a search
-  asked before the latest call, whenever it arrives, and a next page
-  whose rows are no longer the latest search's, asked before it or while
-  it comes, so a dropped answer, a failure included, changes neither
-  `state`, nor the query kept, nor the cursor (T174, T175); its spec
-  settles its pages through `later<SearchPage>()` of `src/fixture/later.ts`
-  (`{ answer, arrives, fails }`), whose `answer` it hands `FakeSearchApi`
-  to settle or reject by hand. `SearchField`
-  (`ui/components`, a `defineModel<string>` of the text as typed, a
-  `type="search"` input, so a `searchbox`, inside a `<form>` with no name,
-  so no `form` role) emits `search` with its text 300 ms after the last
-  keystroke, each `input` clearing the pending `setTimeout` and calling
-  the global one again, and at once on its form's `submit` (prevented),
-  which drops the pending pause and blurs the box; a `<button>` inside
-  that form submits it unless it says `type="button"`, so its press emits
-  the text and blurs the box. While its text is not `""`, spaces included,
-  it draws the cross *Effacer la recherche* (`catalogue.search.clear`, an
-  `IconButton` drawing `X` at the box's right, the box at `pr-13`), whose
-  tap drops the pending pause, emits the model `""` and `search` with the
-  literal `""` at once, and focuses the box; the browser's own clear
-  button is hidden by `[&::-webkit-search-cancel-button]:appearance-none`
-  on the box, which jsdom never draws: the proof is the rule in
-  `dist/assets/*.css` after `npm run build`. It is drawn by
-  `CatalogueView` unless the catalogue is `empty`. The view takes the
-  prop `query` (`""` by default), which `router.ts` computes for the
-  catalogue's `""` child from the address's `q` when it is one string,
-  `""` otherwise (since T176); the box and a search start from it at
-  setup. Its `searchFor`, on the field's `@search`, writes
-  `router.replace({ path: "/catalogue", query })`, `?q=` the
-  `searchQueryOf` of the text or no query under two characters, keeps that
-  query as `lastAsked`, then calls `search`; no `watch` on `searchText`. A
-  `watch` on the prop follows a navigation while the view is shown (the
-  tab or *Ouvrages* gives `""`): a value other than `lastAsked` fills the
-  box and searches, so the view's own `replace` asks nothing more and
-  leaves the text typed since. `arriving`, true at setup when the prop
-  reads as a query, cleared by any change of the search state, draws the
-  five loading rows alone; they also stand while the catalogue is
-  `loading` and no search answer is held. `rowsShown()`
-  puts the `found`, `near` or `unavailable` books in place of the
-  catalogue's, and none for `nothing`, the catalogue's own `loading`
-  included, read from `answer`, the one `computed`
-  over the search state, which also gives the sentence, the label and
-  `loadingMore` (the search's for `found` and `near`); the two skeleton
-  rows read the catalogue's `loadingMore` while `answer.books` is
-  `undefined`, `answer.loadingMore` otherwise, as `message` and
-  `growTheList()` tell the list shown; one message
-  paragraph says `message`, the search's `catalogue.search.error` (*Erreur
-  lors de la recherche, veuillez réessayer plus tard.*) while a search is
-  shown (`answer.books` defined), the catalogue's `catalogue.error`
-  otherwise, with `mt-5` while rows are drawn above it; the observer's
-  callback calls `growTheList()`, `browse()` while `answer.books` is
-  `undefined` and `searchMore()` otherwise, and its `watch` follows `[state,
-  searchState]`, so it watches the last row of whichever list is drawn.
-  `answer`'s sentence and label: over `nothing`, `near` and an `unavailable`
-  said near the sentence `catalogue.search.nothing` (*Aucun ouvrage ne
-  correspond à « gaston ».*, the query asked, U+00A0 inside the guillemets,
-  `lead` `muted`) comes first, and over `near`, or `unavailable` said near,
-  the `h2` label `catalogue.search.near` (*Les plus proches :*, `mt-5 pb-2`)
-  between the sentence and the rows, whose `ul` takes it as `aria-label`.
-  `CatalogueView.spec.ts`' `open()` takes the search port second,
-  `new FakeSearchApi()` by default, and `{ router, query }` third, a fresh
-  `createLibrisRouter()` and no prop by default; a case reading the
-  address passes `routerAt("/catalogue")` and reads `address()`, and the
-  file's `afterEach` puts jsdom's history back on `/`. The view is mounted
-  alone, not under a `RouterView`, so its own `replace` never changes the
-  prop: a navigation is `wrapper.setProps({ query })`, and a case of the
-  address losing its query first sets it to the query asked, or the
-  prop, `""` from the start, never changes; a case types with
-  `fireEvent.input(getByRole("searchbox"), { target: { value } })`, then
-  asks with `fireEvent.submit(box.form!)`: an input alone asks nothing
-  before 300 ms, and a pause left pending on a still-mounted view asks the
-  port in a later case. `SearchField.spec.ts`' `pressTheSearchKey` submits
-  the box's `form`, as the scenario's does. A mutation that emits from the
-  `@input` handler itself emits the previous text, though `v-model`'s own
-  listener runs first (Vue 3.5 calls the directive's `created`, which adds
-  it, before patching the `onInput` prop): when the parent binds `v-model`,
-  as the view and S6 do, a `defineModel` ref reads the parent's prop, which
-  changes only when the parent re-renders. `searchQueryOf` counts
-  characters with `Array.from`, as `foldsOf` does, so `" 𠮷 "` asks nothing.
-  S6 fakes `setTimeout`
-  and `clearTimeout` alone and goes back to real timers before it waits,
-  which drops a timer still pending: the search key and the cross act
-  with no timer.
-- The series' names are `SeriesApi.names()`, and `FakeSeriesApi` takes them
-  third, `string[] | Error`, `[]` by default; a scenario that varies them
-  passes `undefined` second to keep the find's default.
-  `EditionFormScenarios`' `open()` gives `world.names` as its `seriesApi`.
-  `FetchSeriesApi.names()` rejects any answer but `200`. `IsbnView` holds
-  them through `useListNames(() => seriesApi.names())` (`names`, `null` until
-  answered and when Libris does not answer, never `[]` then, so the form
-  tells "the house holds none" from "unknown"; `list()` never rejects, and
-  only the answer to the latest `list()` call counts, a rejection included:
-  an earlier one, landing before or after it, writes nothing, since T178),
-  calls `list()` unawaited on each accepted lookup and passes `names` to
-  the form as `seriesNames`. `IsbnView.spec.ts`' `mountView` and `open` take a
-  `seriesApi` fourth, `new FakeSeriesApi([])` by default, and a
-  `copiesApi` fifth, a `FakeCopiesApi` rejecting by default; its
-  `removeCopy(screen, row?)` taps the trash of the row whose text is `row`
-  (the first by default), then *Retirer*. While a row asks, its *Dans …*
-  text is gone, so "no *Dans Chambre*" holds before the removal answers:
-  count the trashes too.
-- The authors' names are `AuthorsApi.names()` (`application/AuthorsApi.ts`,
-  `authorsApiKey`), and `FakeAuthorsApi` takes them, `string[] | Error`.
-  `FetchAuthorsApi.names()` rejects any answer but `200`;
-  `authorsApi` is a port of `LibrisPorts` since T144, provided by
-  `createLibrisApp`. `AuthorsEditScenarios`' `open()` gives `world.authors`,
-  the other scenario files a `FakeAuthorsApi([])`. `IsbnView` holds them
-  through `useListNames(() => authorsApi.names())` (`names`, `null` until answered
-  and when Libris does not answer; `list()` never rejects, and only the
-  latest call's answer counts, a rejection included, as for the series'
-  names), calls `list()` unawaited on each accepted lookup beside the
-  series' names and passes `names` to the form as `authorNames`. `IsbnView.spec.ts`' `mountView`
-  takes an `authorsApi` seventh, `new FakeAuthorsApi([])` by default, and
-  `open` sixth.
-- The save of a held edition is `EditionsApi.save(id, edition)`
-  (`application/EditionsApi.ts`, `editionsApiKey`), `edition` an
-  `EditionDetails` (a `SourceEdition` without `isbn13`), answering `saved`
-  with the `Book` or a problem; `FakeEditionsApi` takes its answer,
-  `SaveAnswer | Error`, and records `asked`. `editionsApi` is a port of
-  `LibrisPorts` since T159, provided by `createLibrisApp`; `FetchEditionsApi`
-  sends the `PUT /books/{id}`, the id through `encodeURIComponent`, and
-  hands any answer but `200` to `problemOf`. `HeldEditionEditScenarios`'
-  `open()` gives `world.save`, the other scenario files a
-  `FakeEditionsApi(new Error("no save in this scenario"))`.
-  `EditionPageView` reads the port through `useSaveEdition(editionsApi)`,
-  which exposes `state` (`ready`, `saving`, `saved` with the `Book`
-  answered, `notSaved` for any problem answer and for a rejection) and
-  `save(id, edition)`, which never rejects, takes the form's
-  `SourceEdition` and hands the port a copy without `isbn13`; the page's
-  `saveEdits` awaits it and, once `saved`, hands the book to
-  `useFindCatalogueEdition`'s `show` and puts `editing` back to false;
-  the page passes `notSaved` to the form as `failed`, and its pencil's
-  `edit()` calls the composable's `reset` (`forgetSave`), back to `ready`,
-  so a form opened after a failed save and the cross shows no message.
-- `EditionForm` takes `isbn13`, `edition` (a `SourceEdition` or a `Book`,
-  absent for an unknown ISBN), `copies`, `covers`, `held` (handed to
-  `CoverChoice`, `IsbnView` passing its own), `action` (`"add"` from
-  `IsbnView`, `"save"` from `EditionPageView`, handed to `DockedButton`),
-  `busy`, `failed` and
-  `seriesNames` and `authorNames`, required,
-  `shownSource`, optional, as the card's, and the named slot `corner` as
-  the card's, emits `coverSource` as the card does, and `send` with the edition its
-  fields read as, `editionOf(isbn13, draft, locale)`
-  (`src/domain/EditionDraft.ts`), whose `draft.authors` are the boxes
-  (`Author[]`), sent as one `SourceAuthor` per name and role, in order,
-  each name trimmed, a box whose trimmed name is empty sending nothing
-  whatever its roles. Its root is a plain block holding the
-  card-shaped `<form>` then `DockedButton`. While `busy` its textboxes,
-  radios, author names, trashes and roles' lines and *Ajouter un auteur*
-  are `disabled`. It fills its text once, at setup: `kind`
-  from `edition.kind`, a `values` record for the nine `input`s drawn by one
-  `v-for` over `fields` (`isbn.form.<field>`), numbers as their digits,
-  `null` as `""`, the language through `languageWord`, and `summary`, a
-  `textarea` of its own after them; the camera keeps it, edits included,
-  and a new lookup remounts it through the skeleton. *Auteurs* is drawn
-  after *Tome* inside that `v-for`, also with no author, then one
-  `AuthorBox` per box of `authors`, a `ref` list built once at setup from
-  `authorsInOrder(answer's authors, locale)`, each `{ key, name, roles }`
-  keyed by a counter (`keyed`), never by its name, bound `v-model:name`
-  and `v-model:roles`, given the chosen `kind`, not the answer's; then the text button
-  *Ajouter un auteur*, which pushes `{ name: "", roles: ["WRITER"] }` and,
-  after `nextTick`, calls `focusName()` on it, reached through a function
-  `:ref` into `authorBoxes`, a `Map` by the box's `key`, never by its
-  position, which a box removed from the middle shifts (a focus case
-  awaits `flushPromises()` after the tap). On a box's `remove` the form
-  filters that key out of `authors` and focuses *Ajouter un auteur*,
-  reached through a function `:ref` into `addAuthorButton`.
-  `AuthorBox` (props `kind`, `authorNames`, required, and `disabled`,
-  optional, on the name, the trash and the roles' line, models `name` and
-  `roles`, emitting `remove` with no payload, exposing
-  `focusName()` and `focusRoles()`, which focuses the roles' line and
-  `scrollIntoView({ block: "center" })`s the bordered box, through
-  `defineExpose`; prop `refusal`, optional, an `AuthorRefusal`: while set
-  the box takes `border-danger` and neither `accent` class, and a line
-  under the box, 4 under it plus the root's `gap-1`, draws `FailureMessage`
-  with `isbn.form.authors.refusal.<code>` (*Rôle manquant*, *Auteur en
-  double*)) draws the name's line, the
-  textbox *Nom de l'auteur* then the trash, an `IconButton` drawing
-  `Trash2` at 22, named `isbn.form.authors.remove` (*Retirer {name}*) or
-  `removeUnnamed` (*Retirer l'auteur*) while the name is `""`; then a
-  hairline, and the roles line, a button
-  with `aria-expanded`, `aria-label` *Rôles* then its words, and
-  `ChevronDown`; the words are `isbn.form.authors.{label,name,roles,add}`.
-  Its root is a block holding the box then, 4 under it while the line is
-  open, the group *Rôles* (`aria-label`) of four `aria-pressed` rows from
-  `roleChoicesOf(roles)` (`SourceEdition.ts`, the card's order), a row's
-  tap writing `rolesToggled(roles, role)` to the model; a `click` on
-  `document` whose `composedPath()` holds neither its line nor its list
-  closes it, the listener added on mount and removed on unmount. Under
-  the box, 4 under it (the root's `gap-1`), before the roles' group,
-  `SuggestionList` draws `suggestionsFor(name, authorNames ?? [], locale)`
-  while the name has the focus and no row was tapped since the last
-  keystroke or focus; a tap writes the name to the model. In the name's
-  line, between the textbox and the trash, 8 before the trash,
-  `NameStatusWord` draws `nameStatus(name, authorNames, locale)` as
-  `isbn.form.authors.nameStatus.<status>` (*Existant*, *Nouveau*), none
-  while `authorNames` is `null`. The name's
-  `focus` calls `scrollIntoView({ block: "start" })` on the bordered box
-  (name and roles' line, `scroll-mt-28`). Its spec's `box()` and
-  `screen()` take `authorNames` fifth and fourth, `null` by default, then
-  `refusal`, optional.
-  Its spec's `valuesOf` leaves out the name boxes, `suggestions` the roles
-  lines (`aria-expanded`), the trashes (`trashes()`, buttons named from
-  *Retirer*) and *Ajouter un auteur*; `disabledOf` reads the fields, the
-  kinds, the dots, the names, the trashes, the roles' lines and *Ajouter
-  un auteur*, 19 over `onePiece1`. The volume's
-  label is `isbn.form.volume.<kind>` (*Album* for a BD), built with the
-  chosen kind, as `withoutSeries`' words are. Each label points at its
-  box through `for` and an id built on `useId()`; the kinds are three
-  `sr-only` radios inside their labels. The form's *ISBN* is a `<p>`, so
-  `IsbnView.spec.ts`'s `field()` still finds the one `ISBN` textbox. A
-  case that types in a field the mutation makes a `number` input finds
-  it with `getByLabelText`: a role query reds on the `spinbutton` before
-  the value is read. On the dock's press it asks `refusalsOf(draft, locale)`
-  (beside `editionOf`, a `Refusals` record from a text field to
-  `missing`, `invalidNumber`, `unknownLanguage` or `withoutSeries`, a
-  volume number with a blank series, `invalidNumber` winning over it)
-  and `authorRefusalsOf(draft.authors, locale)` (one `"twice"`,
-  `"missingRole"` or `null` per box, in order, a box whose trimmed name is
-  empty never refused, `"twice"` for one whose trimmed name equals under
-  `nameOrder(locale)` that of a box before it, whatever the roles, and
-  winning over `"missingRole"`) and
-  emits `send` only when both answer none; otherwise it keeps those
-  answers until the next tap, the authors' in `authorRefusals`, a `Map` by
-  the box's `key` given to each box as `refusal` (an author box takes no
-  `aria-invalid`), marks each refused field's box `aria-invalid="true"`
-  (outlined through `aria-invalid:border-danger`), draws
-  `isbn.form.refusal.<code>` under it (`withoutSeries.<kind>`, in the
-  kind chosen now, not at the tap), and `focusFirstRefused` focuses then
-  `scrollIntoView({ block: "center" })`s the first refused in the form's
-  order (title … volume, the authors, collection … pages), reaching a
-  field through a function `:ref` into `boxes`, a `"twice"` author through
-  its box's `focusName()` (whose own `block: "start"` scroll is the only
-  one), any other through `focusRoles()`. Under
-  the field of `offered` (*Série*, `seriesNames ?? []`, and *Langue*,
-  `languageWords(locale)`) that has the focus (`suggesting`, set on
-  `focus` and cleared on `blur`), while no row has been tapped since the
-  last keystroke or focus (`chosen`), `SuggestionList` (prop
-  `suggestions`, emitting `choose` with the name, no spec of its own,
-  `AuthorBox` its other caller, given `class="-mt-1"` here) draws
-  `suggestionsFor(values[field], offered[field], locale)`
-  (`src/domain/Suggestion.ts`, with `nameOf`, the three parts joined) as
-  `type="button"` rows of three spans, `before`, `matched` in
-  `font-semibold`, `after`; a row's `mousedown` is prevented so the box
-  keeps the focus, and *Série*'s `focus` alone calls
-  `scrollIntoView({ block: "start" })` on it. *Série*'s box, in a
-  `relative` wrapper, draws at its right `nameStatus(values.series,
-  seriesNames, locale)` (`src/domain/NameStatus.ts`, `existing` or `new`,
-  `null` for a blank text or unknown names) through `NameStatusWord`
-  (props `status` and `word`, the caller translating the word and placing
-  it through a falling-through `class`; `Check` at 22 and `text-accent`
-  for `existing`, `text-muted` alone for `new`, no spec of its own,
-  `AuthorBox` its other caller) as `isbn.form.seriesNameStatus.<status>`,
-  and takes `pr-32` while it does. Its spec's `form()` takes `{ busy, failed, corner, shownSource,
-  attachTo, seriesNames, authorNames, held, action }` fourth, `false` and
-  none by default (`seriesNames` and `authorNames` `null`, so no word,
-  `action` `"add"`), and gives the edition's own `isbn13`
-  when there is one; the focus case passes `attachTo: document.body` and
-  unmounts at its end.
+- The scan beep: ports `Beeper` (`beeperKey`, `WebAudioBeeper`,
+  `FakeBeeper`) and `BeepSetting` (`beepSettingKey`,
+  `WebStorageBeepSetting`, `FakeBeepSetting`), use case
+  `useBeepAtEachRead`, held by `IsbnView`.
+- jsdom has no `AudioContext`: `WebAudioBeeper` builds its context on its
+  first `ready()` or `beep()`, one built earlier reds the smoke case on
+  `ReferenceError`; its spec runs over the stand-in `browserAudio()`.
+- A cold load on `/isbn` builds a `suspended` context before any tap:
+  `beep()` resumes it first.
+- `useBeepAtEachRead` reads no clock, `tap(at)` takes `$event.timeStamp`;
+  jsdom stamps it with `Date.now()`, so S2 fakes `Date`, `performance`,
+  `setTimeout` and `clearTimeout` for its taps only.
+- `ScanBeepScenarios` runs over the real `WebStorageBeepSetting` on
+  `localStorage`, which it clears after each test.
+- The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case
+  `useRemoveCopy(copiesApi, afterRemoval)`, fake `FakeCopiesApi`; every
+  client maps a copy with `copyOf` (`infra/api/copyOf.ts`), checked with
+  `copiesWithIdAndReaderBookshelf` of `fixture/EditionShapes.ts`.
+- `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
+  step, the card staying mounted; `find(id)` shows the skeleton first.
+- `Copy.bookshelf` is a `ReaderBookshelf`, a `Bookshelf` with a required
+  `role`: a test builds it by spreading a fixture with a role,
+  `{ ...salon, role: "OWNER" }`.
+- `FakeCatalogueApi`'s browse answers its pages in order, the last one
+  repeating; its find takes one answer, given at every find, or a list
+  answered in order, whose last then repeats. A find is given as a
+  `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
+  readings; a double written by hand over `CatalogueApi` answers a whole
+  `FindBookAnswer`.
+- The search: port `SearchApi` (`searchApiKey`, served by
+  `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
+  `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
+  `FakeSearchApi` (answers by query, in order), `later<T>()` of
+  `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
+  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
+- A `<button>` inside `SearchField`'s form submits it unless it says
+  `type="button"`.
+- The browser's own clear button of a `type="search"` input is hidden by
+  a CSS rule, which jsdom never draws: its proof is the rule in
+  `dist/assets/*.css` after `npm run build`.
+- `CatalogueView.spec.ts` mounts the view alone, not under a `RouterView`,
+  so the view's own `replace` never changes its `query` prop: a
+  navigation is `wrapper.setProps({ query })`, and the file's `afterEach`
+  puts jsdom's history back on `/`.
+- A case types with `fireEvent.input` on the searchbox, then asks with
+  `fireEvent.submit(box.form!)`: an input alone asks nothing before
+  300 ms, and a pause left pending on a still-mounted view asks the port
+  in a later case.
+- An `@input` handler that emits a `defineModel` text emits the previous
+  one when the parent binds `v-model`: the ref reads the parent's prop,
+  which changes only when the parent re-renders (Vue 3.5).
+- S6 fakes `setTimeout` and `clearTimeout` alone and goes back to real
+  timers before it waits, which drops a timer still pending.
+- The names offered in the form: `SeriesApi.names()` and
+  `AuthorsApi.names()` (`authorsApiKey`), fakes `FakeSeriesApi` (names
+  third) and `FakeAuthorsApi`, both held by `IsbnView` through
+  `useListNames`, whose `names` is `null` until answered and when Libris
+  does not answer, never `[]` then: the form tells "the house holds none"
+  from "unknown".
+- While a bookshelf's row asks its removal, its *Dans …* text is gone, so
+  "no *Dans Chambre*" holds before the removal answers: count the trashes
+  too.
+- The save of a held edition: port `EditionsApi` (`editionsApiKey`), use
+  case `useSaveEdition`, fake `FakeEditionsApi` (its answer or an `Error`,
+  `asked`); drawn by `EditionPageView`.
+- The edition form: `EditionForm` with `AuthorBox`, `SuggestionList` and
+  `NameStatusWord` (`ui/components`); `editionOf`, `refusalsOf` and
+  `authorRefusalsOf` in `domain/EditionDraft.ts`, `suggestionsFor` in
+  `domain/Suggestion.ts`, `nameStatus` in `domain/NameStatus.ts`.
+- `EditionForm` fills its fields once, at setup: a new `edition` prop
+  changes nothing, a new lookup remounts it through the skeleton.
+- An author box is keyed by a counter and reached through a `Map` by that
+  key, never by its name or its position, which a box removed from the
+  middle shifts. A focus case awaits `flushPromises()` after the tap,
+  mounts with `attachTo: document.body` and unmounts at its end.
+- The form's *ISBN* is a `<p>`: `IsbnView.spec.ts`'s `field()` relies on
+  one `ISBN` textbox on the screen.
+- A case whose mutation makes a field a `number` input finds it with
+  `getByLabelText`: a role query reds on the `spinbutton` before the
+  value is read.
+- `EditionForm.spec.ts`' `disabledOf` counts 19 controls over `onePiece1`:
+  a control added to the form moves the count.
 - On a detached tree a `fireEvent.click` on a radio checks nothing and fires
   no `change`, so `v-model` keeps the kind: a component spec chooses a kind
   with `fireEvent.change(radio, { target: { checked: true } })`. The
@@ -523,132 +177,18 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `CatalogueApi` by hand, so `find` reached it when the port gained it
   (T113). `npx vue-tsc --build` from `frontend/` lists them in seconds,
   before the gate.
-- The readings are `ReadingsApi` (`application/ReadingsApi.ts`,
-  `readingsApiKey`): `set(bookId, reading)` answers
-  `{ outcome: "set", reading }`, `reading` `null` once forgotten, or a
-  problem, `list(state)` the books *En cours* or *À lire*; `Reading`,
-  `HouseholdReading`, `BookReadings`, `{ mine, household }`, and
-  `ReadingChange` (`{ state }` or `{ rating }`) are in `domain/Reading.ts`,
-  with `readingToggled(reading, change)`, which clears the value held when
-  the change asks it again and sets any other over it, the other kept. The
-  readings of an ouvrage come with it:
-  `CatalogueApi.find` answers `{ outcome: "found", book, readings }`,
-  `FetchCatalogueApi` reading `myReading` and `readings` on
-  `GET /books/{id}` through `readingsOf` (`infra/api/readingsOf.ts`), whose
-  `readingOf` maps the answer of a `set` too; a spec checks them with
-  `aReading`, `aReadingOrNull` and `householdReadings` from
-  `fixture/ReadingShapes.ts`. `FetchReadingsApi` sends `set` as a `PUT`
-  (`204` is `reading` `null`, any answer but `200` to `problemOf`'s
-  `validationOrNotFound`) and rejects a `list` answer but `200`;
-  `readingsApi` is a port of `LibrisPorts` since T198, `ReadingScenarios`'
-  `open()` giving `world.readings` to the port and to its
-  `FakeCatalogueApi`, the other scenario files a `FakeReadingsApi()`.
-  `useSetReading(readingsApi)` holds `null`, or the `reading`, `choosing`,
-  the state sent, `giving`, the star sent, and `failed`; `show(mine)` holds
-  the reading given, `null` held as `{ state: null, rating: null }`, both
-  sent values `null`, `failed` `false`, and `set(bookId, change)`, its one
-  verb, never rejects, sends `readingToggled(held, change)` and does
-  nothing while `null`; `choosing` and `giving` take the change's value,
-  not the reading sent's, so the spinner turns in the chip or star tapped
-  while it is cleared, and `failed` turns `false` from the tap on. On a
-  `200` `set` holds the answer as `show` does, a `reading` `null` as no
-  reading, `choosing` and `giving` back to `null`; any problem answer and a
-  rejection hold the reading as it was, both sent values `null` and
-  `failed` `true` (T202); an answer that comes after another `show`
-  changes nothing.
-  `ReadingStateChips` (props `chosen`, `sending`, `disabled`, optional,
-  emitting `choose`) draws the group *État de lecture*, its word kept
-  `text-transparent` under the spinner so the chip keeps its name;
-  `RatingStars` (props `rating`, `sending`, `disabled`, optional, emitting
-  `rate`) draws five `IconButton`s named `reading.rating` (*Note : 1
-  étoile* to *Note : 5 étoiles*, U+00A0 before the colon), in no group,
-  `Star` filled up to the rating, the rating's alone `aria-pressed`,
-  `BusySpinner` in the star sent, all five disabled while `sending` or
-  `disabled`. `CardReading` (`ui/components`, props `reading`,
-  `choosing`, `giving`, `failed`, `household`, emitting `choose` and
-  `rate`, no spec of its own) fills a card's `reading` slot with one plain
-  `div` (the card's gap would fall between them otherwise) of the chips,
-  `disabled` while `giving`, then the stars, `disabled` while `choosing`,
-  at `-ml-2.75`, then, while `failed`, `FailureMessage` with
-  `reading.error`, then `HouseholdReadings`; `EditionPageView` and
-  `IsbnView` draw it (since T203). `EditionPageView` asks the ouvrage
-  alone, shows `readings.mine` each time a find answers, and draws
-  `CardReading` once a reading is held: the reading a `set` answered is
-  held by `useSetReading` alone, the found state keeping the one found.
-  `IsbnView` injects `catalogueApiKey` and `readingsApiKey` and holds a
-  `useFindCatalogueEdition` and a `useSetReading` in `shallowRef`s
-  (`findReadings`, `setReading`) rebuilt in `search()`, which takes both
-  into locals before the lookup's await; on a found answer with an `id`
-  and copies it awaits `find(id)` then `show(readings.mine)` through
-  `showReadingsOf(id, finding, setting)`, which writes to the holders it
-  is given. A lookup whose `finding` is no longer `findReadings.value`
-  after its await returns at once: a later search began, and its answer
-  writes nothing, neither edition, copies, `searching` nor a find. A
-  holder read through `.value` after an await is the next lookup's: the
-  search button is disabled while `searching`, but the camera's is not,
-  so a scan starts a second search while the first lookup waits (T203's
-  rework). After an `added` add, `send` looks the ISBN up again
-  (`isbnApi.asked` holds it twice) and keeps only the answer's `id` for
-  that find, never its copies, and asks no find once `shownCopies` is
-  empty, the added copy removed meanwhile; the spec's
-  `FindsAnsweredByHand` holds the ids asked in `asked`. Both its `SourceEditionCard`s, the
-  lookup's and the added one, draw `CardReading` while `ouvrage` (the
-  found state, `null` once `shownCopies` is empty) and the reading are
-  held, and send to `ouvrage.book.id` through `chooseOnCard(change)`;
-  otherwise, while `readingsFailed` (the find `unavailable` or `notFound`
-  and `shownCopies` not empty), the slot draws `FailureMessage` with
-  `isbn.readingsError` (*Erreur lors du chargement, veuillez réessayer
-  plus tard.*), on both cards (since T211). An add whose look-up again
-  does not answer asks no find, so the added card draws what the
-  lookup's find left: nothing when none was asked, the message after a
-  failed one, `CardReading` after a found one.
-  `IsbnView.spec.ts`' `mountView` takes `{ catalogueApi, readingsApi }`
-  last, a `FakeCatalogueApi([])`, whose find rejects, and a
-  `FakeReadingsApi()` by default; `openCard(isbnApi, { readings,
-  catalogueApi, bookshelfApi, copiesApi, scanner })` mounts with a find of
-  `heldBook`, `held`'s id, over those readings; a case holding a lookup
-  hands `FakeIsbnApi` a promise it resolves by hand, and a scan read late
-  a `FakeBarcodeScanner` built over a promise of the code. `EditionPageView.spec.ts`' options take a `readingsApi`, a
-  `FakeReadingsApi()` by default, given to the page and to its
-  `FakeCatalogueApi`; chips and stars are on every found page, so a case
-  counting the page's buttons reads `buttonsBesideTheReading(screen)`,
-  which leaves out the chips and the buttons named from *Note*.
-  `householdInOrder(household, locale)` (`domain/Reading.ts`) answers a
-  sorted copy by the reader's display name under `nameOrder(locale)`;
-  `HouseholdReadings` (prop `readings`, no event) draws it as the list
-  *Lectures de la maison* (`reading.household`, `aria-label`), absent when
-  `readings` is empty, one line per reading: the name, the state word when
-  there is a state, and a rating as one `span` `role="img"` named
-  `reading.rating`, five `Star`s at 16 inside it. `EditionPageView` draws
-  it in the `reading` slot's `div` after the stars and the message, from
-  `state.readings.household`, which an edit's `show(book)` keeps; its
-  spec's `householdLines(screen)` reads the list's items, `[]` without it.
-  `FakeReadingsApi(catalogue)` keeps what is set: `readerHasSet(reading,
-  book)` and `householdHasSet(readings, book)` are its Givens, a `set`
-  changes what `keptOf(bookId)`, read by `FakeCatalogueApi`, and `list`
-  answer, `list` answers the catalogue's books with that state, the last
-  state set first, a rating alone moving none, `asked` holds each
-  `{ bookId, reading }`, and from `doesNotAnswer()` on `set` and `list`
-  reject, `keptOf` answering still.
-  `useListCurrentReadings(readingsApi)` holds `loading`, then `listed`
-  with `books: { READING, TO_READ }` as the port answered them, asked
-  together, or `unavailable` when either list rejects, no list kept, and
-  `list()`, its one verb, which never rejects.
-  `HomeView` calls it at setup beside the bookshelves; while `unavailable`
-  it draws `FailureMessage` with `home.readings.error` as the first block
-  of the `gap-5` parent, no block of readings, and, once `listed`, draws one `section` per state that holds a book, its `h2` and its `ul`'s
-  `aria-label` the catalogue's `reading.state.<state>` (*En cours*, *À
-  lire*), one `CatalogueRow` per book, in a `flex flex-col gap-5` parent
-  with *Mes bibliothèques*. *En cours* is drawn whole; of *À lire*
-  `booksShown` draws the first three answered (`firstToRead`) until
-  `allToRead`, a `ref` of the view's setup, so a new mount shows three
-  again, and `hidesSome` draws the text button *Voir tout*
-  (`home.readings.seeAll`) under the block's box while rows are left out;
-  its tap sets `allToRead`. `HomeView.spec.ts`' `mountHomeView` takes a
-  `readingsApi` fifth, `new FakeReadingsApi()` by default, its
-  `titlesIn(screen, label)` reads a block's titles among `ouvrages` (four
-  books, *Le Petit Prince* included), and `offersSeeAll(screen)` whether
-  *Voir tout* is drawn.
+- The readings: port `ReadingsApi` (`readingsApiKey`), domain
+  `domain/Reading.ts`, use cases `useSetReading` and
+  `useListCurrentReadings`, fake `FakeReadingsApi` (Givens `readerHasSet`,
+  `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
+  `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
+- In `IsbnView` a holder read through `.value` after an await is the next
+  lookup's: the camera's button is not disabled while `searching`, so a
+  scan starts a second search while the first waits. Take the holders
+  into locals before the await.
+- Chips, stars, *Ajouter un tag* and the tags' crosses are on every found
+  page: a case counting the page's buttons reads
+  `buttonsBesideTheReading(screen)`.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
   in order, whose last answer then repeats: the lookup before an add, then
   after it.
@@ -785,72 +325,23 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `srcObject` is implemented nowhere in jsdom, so assigning a plain object
   with `getTracks()` to it is an ordinary property assignment: no IDL
   conversion, no throw.
-- `SourceEditionCard` and `EditionForm` draw two parts in common, each a
-  component of `ui/components` with no spec of its own, and the card a
-  third, `AuthorLines`, the form's authors being `AuthorBox`es since T144:
-  `CoverChoice`
-  (props `covers`, `title`, `held`, and `disabled`, optional, which
-  disables its dots, and `shownSource`, optional, the source of the
-  candidate it shows first, read once at setup; emitting `coverSource`) keeps one `img`
-  per candidate of the lookup's `covers`, the shown one alone accessible,
-  and the stand-in `BookOpen` when none is left, the dots' row and the
-  source's name drawn only when `held` is false; `AuthorLines` (props
-  `authors`, `kind`) and `BookshelvesHolding` (prop `copies`), which draws
-  one row per bookshelf, the trash *Retirer un exemplaire* on an `OWNER`'s
-  alone and on none with the optional prop `withoutTrash`, which
-  `EditionForm` passes, *Dans* and the name (`isbn.card.bookshelf`) and, past one copy,
-  the count on a second line of its own (`isbn.card.count`, *2
-  exemplaires*), and holds `asking`, the id of the bookshelf whose trash
-  was tapped, whose row it draws as the question (`isbn.card.removal`),
-  the cross *Annuler*, which puts `asking` back to `null`, and the check
-  *Retirer*, which emits `remove` with one copy id of that row's
-  bookshelf; with the optional prop `removing` the check becomes a
-  disabled `BusySpinner` button *Retrait en cours…* and the cross and
-  every trash are disabled; new `copies` close the question. With the
-  optional prop `removalFailed` the asking row draws `FailureMessage` with
-  `isbn.card.removal.failed` under its question, inside its `bg` block,
-  its buttons enabled; the row keeps its own `failed`, set from the
-  prop's changes and cleared by the cross and every trash, so a question
-  opened after a failure shows no message while the prop stays true. `SourceEditionCard` passes `removing`, `removalFailed` and `remove` through;
-  `EditionForm` passes none of them, and `IsbnView` listens on both its cards;
-  the form draws the same rows. A row's text
-  reads its name and its count as two elements: `getByText("Dans
-  Bibliothèque de Léa")` and `getByText("2 exemplaires")`, never one
-  sentence. A copy counted twice on a bookshelf still draws one row,
-  with *2 exemplaires*: a case "one row" asserts that count is absent. The card's
-  props are `edition` (a `SourceEdition` or a `Book`, whose `isbn13` may be
-  `null`), `copies`, `covers` and `held`, required, `pageTitle`,
-  optional, which makes its heading the `h1` instead of the `h2`, and
-  `shownSource` and `disabled`, optional, passed to `CoverChoice`; the
-  heading is named after the title alone, the overline outside it. The
-  named slot `corner`, card and form alike, is drawn at the right of the
-  top part's text column, inside a `flex min-w-0 flex-1 gap-2` wrapper;
-  `IsbnView` fills it with the pencil *Modifier* on the card of an ISBN
-  the house lacks or holds with none of the reader's copies shown
-  (`!held || shownCopies.length === 0`) and the cross *Annuler les
-  modifications* on the form that pencil opens (`editing`), both disabled
-  while `adding`, as the
-  card's dots; `EditionPageView` fills it with the pencil on the card of
-  a book with an ISBN, whatever the reader's role, and with the cross on
-  the form that pencil opens (`editing`), disabled while the save runs,
-  drawing then the title as
-  answered in an `sr-only` `h1` above the form; the page's cross puts
-  `editing` back to false, so the form, in the page's `v-if` chain,
-  unmounts with its edits and the next pencil builds it afresh from the
-  answer the page holds, no request sent; each an `IconButton` (prop `label`, the icon in its
-  default slot, `class`, `disabled` and `@click` falling through to its
-  `button`), as the camera's toggle. The named slot `reading`, card alone,
-  is drawn under the bookshelves' rows, then the summary, then the fields
-  (since T198). The card's
-  callers are `IsbnView`, for every found answer, and
-  `EditionPageView`, which passes the stored cover as the one candidate
-  `{ source: "Libris", url }`, `held`, `page-title`. Its spec's `card()`,
-  `show()` and `screen()` default to no candidate and `held` false, so a
-  case counting the rows' `BookOpen`s passes a candidate, or the stand-in
-  adds one; `card()` and `screen()` take `pageTitle` fifth and
-  `{ corner, shownSource, disabled }` sixth, `card()`'s also `reading`.
-  `getAllByRole("img", { hidden: true })` reaches every candidate's image,
-  in the answer's order.
+- The card: `SourceEditionCard`, sharing `CoverChoice` and
+  `BookshelvesHolding` with `EditionForm`, and `AuthorLines`, its own
+  (`ui/components`, the three with no spec of their own); its slots are
+  `corner`, the form's too, and `reading`; drawn by `IsbnView` and
+  `EditionPageView`.
+- A bookshelf's row reads its name and its count as two elements:
+  `getByText("Dans Bibliothèque de Léa")` and `getByText("2 exemplaires")`,
+  never one sentence. A copy counted twice still draws one row: a case
+  "one row" asserts that the count is absent.
+- The card's heading is named after the title alone, the overline outside
+  it.
+- `CoverChoice` keeps one `img` per candidate, the shown one alone
+  accessible: `getAllByRole("img", { hidden: true })` reaches them all, in
+  the answer's order.
+- `SourceEditionCard.spec.ts`' `card()`, `show()` and `screen()` default
+  to no candidate and `held` false: a case counting the rows' `BookOpen`s
+  passes a candidate, or the stand-in adds one.
 - jsdom clears its computed-style cache only when the tree is attached to
   the document, and every component spec and scenario mounts detached: an
   element whose `hidden` attribute or `v-show` style changes keeps the
@@ -914,30 +405,19 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   version or a package name answers pages of changelogs. `git grep -n <text>
   -- frontend` searches the tracked tree alone, which is what a criterion
   about this repository means.
-- A word `SourceEditionCard` displays is asserted in several files, not
-  one: the card's own spec, `IsbnView.spec.ts` (*shows the card of an ISBN
-  the house holds*, over the `held` answer) and `FastEntryScenarios.spec.ts`
+- A word `SourceEditionCard` displays is asserted in several files: the
+  card's own spec, `IsbnView.spec.ts` and `FastEntryScenarios.spec.ts`
   (`showsTheOnePieceCard`); a word of `CoverChoice` or
-  `BookshelvesHolding` is asserted in `EditionForm.spec.ts` too. Taking a word off the card reds them all; grep the word over `src/`
-  before calling the change done. An ISBN the house lacks (`id: null`)
-  shows the card first, its pencil *Modifier* opening the form, whose
-  fields hold their text as values: a `getByText` for the title finds it
-  on the card and no longer once the pencil is pressed. The form is
-  remounted on each pencil, and the view keeps `coverSource` across the
-  switch, handing it to each as `shownSource`; a lookup forgets both.
-  `IsbnView` draws the answer, the added card, the form or the card, as a
-  `v-if` chain on `answerShown` (`null` while `scanning`) inside
-  `<KeepAlive :max="1">`: the camera leaves no component there, so the one
-  shown is deactivated and comes back as left (edits, tapped cover,
-  unfolded summary), while any switch between branches mounts the new one
-  and prunes the old, built afresh on the pencil, the cross and the add; a
-  lookup unmounts the whole block through the skeleton. A `:max` above 1,
-  or an `include`/`exclude` that keeps the card out of the cache, lets the
-  cross's form come back on the next pencil with its edits (S13 reds) and
-  builds the card afresh when the camera closes; one that keeps the form
-  out builds the form afresh then (S14 reds). The block wrapping it stays
-  mounted while the camera is open and drops its `mt-5` then, so nothing
-  of it draws under the camera.
+  `BookshelvesHolding` in `EditionForm.spec.ts` too. Taking a word off the
+  card reds them all: grep the word over `src/` before calling the change
+  done.
+- The form's fields hold their text as values: a `getByText` for the
+  title finds it on the card and no longer once the pencil is pressed.
+- `IsbnView` draws its answer as a `v-if` chain inside
+  `<KeepAlive :max="1">`: the camera deactivates the one shown, which
+  comes back as left, and any switch between branches builds the new one
+  afresh. A `:max` above 1, or an `include`/`exclude` keeping the card
+  out of the cache, reds S13; one keeping the form out reds S14.
 - The backend denies every non-GET without `X-Requested-With`, and the
   contract does not state the header, so `contracteer mock` answers the same
   without it: a frontend client that sends a `POST`, `PUT` or `DELETE` sets
@@ -1085,42 +565,18 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   count, so *À lire* sorts before *Albums*, and *Øre* equals *Ore*, unlike
   the backend's `BookshelfName` folding. The sandbox's default locale is
   `en-US`: a collator built with no locale is not the screen's.
-- A language is shown as `languageWord(code, locale)`
-  (`src/domain/Language.ts`, `Intl.DisplayNames` of `type: "language"`),
-  the component passing `useI18n().locale.value`: `ja` reads *japonais*,
-  and a code the browser has no word for (`qq`) reads as itself.
-  `languageCode(word, locale)` reads a word back: the first code of the
-  module's private `CODES`, the 183 codes of ISO 639-1 written out in their
-  order, whose word equals it under `nameOrder(locale)`, `null` for none;
-  `refusalsOf` reads the form's *Langue* through it, `null` refused as
-  `unknownLanguage`. `languageWords(locale)` answers the words of `CODES`,
-  each once: the browser names `ak` and `tw` both *akan*.
-  The list is never built from two-letter pairs: the browser has words for
-  withdrawn codes (`iw`, `mo`, `in`). The catalogue holds no `language`
-  block.
-- The form's primary button is docked: `DockedButton` (props `action`,
-  required, `"add"` reading `isbn.add` and `"save"` `isbn.save`
-  *Enregistrer*, `busy`, `failed`, emitting `press`) draws the button,
-  while `busy` *Ajout en cours…* (`isbn.adding`) for `"add"` and
-  *Enregistrement en cours…* (`isbn.saving`) for `"save"`, and
-  the message under it when `failed`, `isbn.addError` for `"add"` and
-  `isbn.saveError` for `"save"`, the three words of each from one `words`
-  record. It is drawn in two places: inside
-  `EditionForm`'s root block, after the `<form>`, and in `IsbnView` after
-  the card of every found answer, the two sharing the view's `flex flex-col`
-  block, so that each dock sticks over the block it closes; the view's dock
-  sits after the `KeepAlive`, which caches one component and no fragment,
-  and is not drawn while the camera is open. Its root is `sticky
-  bottom-0 -mx-5` with `[container-type:scroll-state]`; its inner
-  `div` draws the hairline under the arbitrary variant
-  `[@container_scroll-state(stuck:_bottom)]:border-t`, which Tailwind
-  emits as `@container scroll-state(stuck:bottom)` (read in `dist/assets`
-  after `npm run build`). A container query styles the container's
-  descendants, never the container itself. jsdom lays nothing out: the dock
-  is checked by hand. Once added, `IsbnView` draws `SourceEditionCard` of
-  the edition it sent, with the one candidate whose source it sent, both
-  kept by `send` on the tap (`sent`, `sentCoverSource`); the form's dots
-  are disabled while the add runs.
+- A language: `languageWord`, `languageCode` and `languageWords`
+  (`domain/Language.ts`, `Intl.DisplayNames`) over the 183 codes of ISO
+  639-1 written out, never built from two-letter pairs: the browser has
+  words for withdrawn codes (`iw`, `mo`, `in`), names `ak` and `tw` both
+  *akan*, and reads a code it has no word for (`qq`) as itself.
+- The form's primary button is `DockedButton`, drawn in `EditionForm`'s
+  root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
+  caches one component and no fragment.
+- The dock's hairline comes from a `scroll-state(stuck: bottom)` container
+  query: it styles the container's descendants, never the container
+  itself, and its proof is the rule in `dist/assets` after `npm run
+  build`. jsdom lays nothing out: the dock is checked by hand.
 - Icons come from `@lucide/vue` (`1.56.0`), imported by name from the
   package root (`import { Check } from "@lucide/vue"`); it has no sub-path
   exports. An icon given no `aria-label`, `title` or `aria-*` prop renders
@@ -1133,41 +589,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `:size` (`:size="22"`), which writes the `svg`'s own `width` and
   `height`, and carries no `shrink-0` of its own: one beside a sentence
   in a flex row says `class="shrink-0"`.
-- The message of a failure is `FailureMessage` (`ui/components`, one
-  required prop `sentence`, translated by the caller): the alert at 22 and
-  the sentence in `danger`, its root a `<p>` holding the flex row and
-  nothing else. A caller's condition and spacing sit on the tag (`v-if`,
-  `class="pt-5"`, a bound `:class`), falling through to the root; no
-  component or view writes `CircleAlert` or `text-danger` for a message.
-  A spec still reaches the icon with `findAllComponents(CircleAlert)`.
-- Every icon button is `IconButton` (`ui/components`, one required prop
-  `label`, its `aria-label`; the icon in its default slot, at
-  `:size="22"` like every icon of the tree but the empty state's): `class`,
-  `disabled`, `aria-pressed` and `@click` fall through to its `button`,
-  which sets `type="button"`, the 44 box, `shrink-0` and `text-accent`. A
-  colour other than `accent` goes on the icon (`<X class="text-muted" />`,
-  `ReaderChoice`'s *Fermer*, `BookshelvesHolding`'s *Annuler*), never on
-  the tag, where it would sit beside `text-accent`; no component or view
-  writes `rounded-[10px] text-accent` but `IconButton.vue` (since T183).
-- A row's cover is `RowCover` (`ui/components`, required props `url`,
-  `string | null`, and `alt`, translated by the caller): the 48 × 74 box,
-  the picture, which gives way to `BookOpen` once it fails to load, and
-  `BookOpen` for a `null` `url`. `CatalogueRow` and `SeriesRow` draw it
-  (since T184); the skeletons and `GapRow` draw their own empty box.
-- A find's failure is `FindFailure` (`application/FindFailure.ts`,
-  `{ status: "notFound" } | { status: "unavailable" }`), and
-  `findFailureOf(type)` reads a problem's type as `notFound` for
-  `/problems/not-found` and `/problems/validation`, `unavailable` for any
-  other: `useFindBookshelf`, `useFindCatalogueSeries` and
-  `useFindCatalogueEdition` read through it, their state types ending on
-  `| FindFailure`, and each keeps its own `catch` as `unavailable`.
-  `FindFailureMessage` (`ui/components`, required props `status`,
-  `notFound` and `unavailable`, the two sentences translated by the
-  caller) draws `FailureMessage` with the one of the status;
-  `SeriesPageView` and `EditionPageView` draw it in their last `v-else`
-  (since T185), `BookshelfView` first, its `v-if` naming the two failure
-  statuses so that `vue-tsc` narrows `state`, before the `v-else` of its
-  header and members (since T209).
+- Shared pieces no component or view rewrites: `IconButton` for every icon
+  button, `FailureMessage` for every failure's message, `RowCover` for a
+  row's cover (`ui/components`); `class`, `v-if` and listeners on the tag
+  fall through to the root. A colour other than `accent` on an
+  `IconButton` goes on the icon (`<X class="text-muted" />`), never on the
+  tag, where it would sit beside `text-accent`.
+- A find's failure: `FindFailure` and `findFailureOf(type)`
+  (`application/FindFailure.ts`), drawn by `FindFailureMessage`; a view's
+  `v-if` names the two failure statuses so that `vue-tsc` narrows `state`
+  (`BookshelfView`).
 - `findComponent(SomeIcon)` over a tree that draws none answers an empty
   wrapper whose `.element` throws `Cannot call element on an empty
   VueWrapper`: that is the red of a case asserting an icon before the icon is
@@ -1266,46 +697,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   live on `Element.prototype`), as `SourceEditionCard.spec.ts` does. The
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
-- The tags' port is `TagsApi` (`application/TagsApi.ts`, `tagsApiKey`):
-  `set(bookId, names)`, the reader's whole list, answering `{ outcome:
-  "set", tags }` or a problem, and `names()`. A `Tag` is `{ name, mine }`
-  (`domain/Tag.ts`). `tagsApi` is a port of `LibrisPorts` since T220,
-  `TagsScenarios`' `open()` giving `world.tags`, the other scenario files a
-  `FakeTagsApi()`. `FetchTagsApi` sends `set` as a `PUT` whose body is the
-  bare array of names, any answer but `200` to `problemOf`'s
-  `validationOrNotFound`, and rejects a `names()` answer but `200`. The
-  found answer of `CatalogueApi.find` carries `tags`, read as is by
-  `FetchCatalogueApi` and kept by `useFindCatalogueEdition`'s found state;
-  `browse(after, tag?)` takes the tag the catalogue is narrowed to, which
-  the client does not send. The `infra/api` specs check a tag with their
-  own `aTag` matcher, no fixture holding one.
-  `useSetTags(tagsApi)` holds `null`, then `{ tags, putting }`; `show(tags)`
-  holds them, `putting` `false`, and `put(bookId, name)` sends the `mine`
-  names shown then the new one, holds `putting` until the answer, then
-  shows the tags answered, unless another `show` came meanwhile; it does
-  nothing while `null` and catches nothing. `CardTags` (`ui/components`,
-  props `tags` and `putting`, emitting `put` with the name trimmed) draws
-  *Tags*, the list *Tags* of links to `/catalogue?tag=…`, each a
-  `RouterLink` `custom` slot whose `<a>` calls `navigate` on a click unless
-  `putting`, when it prevents the click and carries `aria-disabled`, the
-  cross *Retirer le tag …* on `mine` alone (its tap emits nothing yet), the
-  plus *Ajouter un tag*, and holds the open field and its text: a blank put
-  closes it, emitting nothing, and `putting` going `true` then `false`
-  closes it. The check puts through its own `@click` (`type="button"`),
-  the form's `submit` serving the keyboard's key: `TagsScenarios`' host is
+- The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
+  sends the reader's whole list, domain `domain/Tag.ts`, use case
+  `useSetTags`, fake `FakeTagsApi` (Givens `readerHasPut`,
+  `householdHasPut`, `seesTheNames`), given fourth to `FakeCatalogueApi`;
+  drawn by `CardTags` on `EditionPageView`.
+- `CardTags`' check puts through its own `@click` (`type="button"`), the
+  form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.
-  `EditionPageView` draws it in the card's `reading` slot after
-  `CardReading`, calling `show` each time a find answers; its spec's
-  options take a `tagsApi`, a `FakeTagsApi()` by default, given to the page
-  and to its `FakeCatalogueApi`, and `buttonsBesideTheReading` leaves out
-  *Ajouter un tag* and the crosses.
-  `FakeTagsApi` keeps what is set: `readerHasPut(names, book)` and
-  `householdHasPut(names, book)` are its Givens, `keptOf(bookId)`, read
-  by `FakeCatalogueApi`, answers the household's names then the reader's
-  other ones, unsorted, `mine` on the reader's, `asked` holds each
-  `{ bookId, names }`, from `doesNotAnswer()` on `set` rejects,
-  `seesTheNames(...names)` gives what `names()` answers, `[]` by default,
-  and from `doesNotAnswerTheNames()` on it rejects. `FakeCatalogueApi`
-  takes the tags fake fourth, a `FakeTagsApi()` by default, and its
-  `browse` with a tag answers, in one page, the books of its pages that
-  carry that exact name.

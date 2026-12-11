@@ -2,6 +2,14 @@
 
 Read whole by a run that changes `backend/`, after `every-run.md`.
 
+> An item is a trap: what a run cannot learn by reading the file it is
+> about to change, and that cost a cycle. One bullet each, the tool or the
+> file named, with the date when it was measured. A feature has at most
+> one bullet of pointers, its aggregate, ports, use cases and fakes by
+> name. Nothing else goes here: what a class holds, what a use case does
+> and what a test's helper takes are read in their files, and the story of
+> a task goes to `agent/PROGRESS.md`.
+
 ## Backend build and detekt
 - `org.testcontainers:testcontainers-postgresql`, on the test runtime
   classpath, serves developers' machines only: `backend/.env.test.example`
