@@ -18,6 +18,22 @@ describe("FetchTagsApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "set", tags: someTags });
   });
+
+  it("answers a problem when a name is refused", async () => {
+    // Given
+    const api = new FetchTagsApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.set("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", [
+      "a".repeat(31),
+    ]);
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  });
 });
 
 const aTag = expect.toSatisfy(

@@ -1,5 +1,6 @@
 import type { SetTagsAnswer, TagsApi } from "../../application/TagsApi";
 import type { Tag } from "../../domain/Tag";
+import { problemOf, validationOrNotFound } from "./problemOf";
 
 export class FetchTagsApi implements TagsApi {
   constructor(private readonly baseUrl: string) {}
@@ -16,6 +17,8 @@ export class FetchTagsApi implements TagsApi {
         body: JSON.stringify(names),
       },
     );
+    if (response.status !== 200)
+      return problemOf(response, validationOrNotFound);
     return { outcome: "set", tags: (await response.json()) as Tag[] };
   }
 
