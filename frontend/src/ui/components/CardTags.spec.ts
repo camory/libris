@@ -25,6 +25,20 @@ describe("CardTags", () => {
     ]).toEqual([1, null, ["Ajouter un tag"]]);
   });
 
+  it("shows each tag as a link to the catalogue narrowed to it", async () => {
+    // When
+    const { screen } = await show([manga, aLire]);
+
+    // Then
+    const links = within(
+      screen.getByRole("list", { name: "Tags" }),
+    ).getAllByRole("link");
+    expect([
+      links.map((link) => link.textContent.trim()),
+      links[0]!.getAttribute("href"),
+    ]).toEqual([["manga", "à lire"], "/catalogue?tag=manga"]);
+  });
+
   async function show(tags: Tag[], { putting = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/");
@@ -36,3 +50,6 @@ describe("CardTags", () => {
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
   }
 });
+
+const manga: Tag = { name: "manga", mine: true };
+const aLire: Tag = { name: "à lire", mine: false };
