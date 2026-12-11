@@ -458,3 +458,19 @@ Format:
 - Left over: the cross's tap (T221), order (T222), suggestions (T223), a
   put refused or not answered (T225); the piece against mockups 1, 3, 4 in
   both schemes, and the deploy, are Tophe's.
+
+## 2026-12-11 — T220 A reader puts a tag on v0.21.0 — reworked
+- Did: while a tag is sent, a click on a tag's link, the one Enter
+  dispatches included, no longer navigates: each link is a `RouterLink`
+  `custom` slot that prevents the click while `putting`; `useSetTags.spec.ts`
+  keeps one double, `LibrisSavingLater`.
+- Decided: the reviewer's verdict of 2026-12-11 amended nothing; its
+  blocking finding was criterion 4 unmet, DESIGN's "accept nothing" winning
+  over the brief's "take no tap". `pointer-events-none` stays beside the
+  dropped click.
+- Decided: the shared `aTag` and `someTags` went to `agent/PROPOSED.md`
+  under *Tidy*, as the review's remedy "for a later task" says: moving them
+  to `src/fixture` now would break the `--stat` criterion.
+- Deviations from the brief: none; two cases more in `CardTags.spec.ts`,
+  the review's case and its guard.
+- Left over: as before; the history findings stay declared, never rewritten.

@@ -719,6 +719,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   a chosen role's check*, T147's rework). After the dispatch,
   `composedPath()` answers `[]`, so deferring the listener does not model
   the browser.
+- `pointer-events-none` and `aria-disabled` stop no `click` that `fireEvent`
+  dispatches, nor the one Enter dispatches on a focused link: a plain
+  `RouterLink` then navigates. A link that must accept nothing drops the
+  click itself (`CardTags`' tags, T220's rework). A component spec reads a
+  navigation as `router.currentRoute.value.fullPath` after `fireEvent.click`
+  on the link and `await flushPromises()`.
 - `aria-labelledby` does not resolve on a detached tree: a `getByRole(…, {
   name })` over it throws `root.getElementById is not a function`, and every
   component spec and scenario mounts detached. A list is named with
@@ -1279,7 +1285,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   shows the tags answered, unless another `show` came meanwhile; it does
   nothing while `null` and catches nothing. `CardTags` (`ui/components`,
   props `tags` and `putting`, emitting `put` with the name trimmed) draws
-  *Tags*, the list *Tags* of `RouterLink`s to `/catalogue?tag=…`, the
+  *Tags*, the list *Tags* of links to `/catalogue?tag=…`, each a
+  `RouterLink` `custom` slot whose `<a>` calls `navigate` on a click unless
+  `putting`, when it prevents the click and carries `aria-disabled`, the
   cross *Retirer le tag …* on `mine` alone (its tap emits nothing yet), the
   plus *Ajouter un tag*, and holds the open field and its text: a blank put
   closes it, emitting nothing, and `putting` going `true` then `false`
