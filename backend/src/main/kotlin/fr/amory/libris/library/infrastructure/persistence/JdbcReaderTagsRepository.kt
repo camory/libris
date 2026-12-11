@@ -90,6 +90,7 @@ private const val DELETE_READER_TAGS =
   """
     DELETE FROM reader_tags
     WHERE reader_tags.id = :id
+    RETURNING reader_tags.edition_id
     """
 
 private class ReaderTagsRow(
@@ -193,7 +194,14 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       jdbcClient
         .sql(DELETE_READER_TAGS)
         .param("id", id.value)
-        .update()
+        .query { rs, _ -> rs.getObject("edition_id", UUID::class.java) }
+        .list()
+        .forEach { editionId ->
+          jdbcClient
+            .sql(WRITE_TAG_TEXT)
+            .param("editionId", editionId)
+            .update()
+        }
     }
   }
 

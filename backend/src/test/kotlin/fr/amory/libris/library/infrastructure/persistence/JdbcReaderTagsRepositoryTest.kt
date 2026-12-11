@@ -332,6 +332,21 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     tagTextOf(edition) shouldBe "shōnen"
   }
 
+  @Test
+  fun `a delete of the edition's last tags leaves no tag text`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    tagTextOf(edition) shouldBe null
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
