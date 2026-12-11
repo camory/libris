@@ -50,12 +50,19 @@ function putTheName() {
           class="flex h-8 items-center rounded-2xl bg-border text-body text-text"
         >
           <RouterLink
+            v-slot="{ href, navigate }"
             :to="{ path: '/catalogue', query: { tag: tag.name } }"
-            :aria-disabled="putting || undefined"
-            class="pl-3"
-            :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
+            custom
           >
-            {{ tag.name }}
+            <a
+              :href="href"
+              :aria-disabled="putting || undefined"
+              class="pl-3"
+              :class="{ 'pr-3': !tag.mine, 'pointer-events-none': putting }"
+              @click="putting ? $event.preventDefault() : navigate($event)"
+            >
+              {{ tag.name }}
+            </a>
           </RouterLink>
           <IconButton
             v-if="tag.mine"

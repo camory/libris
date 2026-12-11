@@ -1,5 +1,5 @@
 import { fireEvent, within } from "@testing-library/dom";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import type { Tag } from "../../domain/Tag";
@@ -201,6 +201,18 @@ describe("CardTags", () => {
     ]);
   });
 
+  it("follows no tag while a tag is sent", async () => {
+    // Given
+    const { router, screen } = await show([manga, aLire], { putting: true });
+
+    // When
+    fireEvent.click(screen.getByRole("link", { name: "manga" }));
+    await flushPromises();
+
+    // Then
+    expect(router.currentRoute.value.fullPath).toBe("/");
+  });
+
   it("closes the field once Libris answers", async () => {
     // Given
     const { wrapper, screen } = await show([]);
@@ -251,7 +263,7 @@ describe("CardTags", () => {
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
-    return { wrapper, screen: within(wrapper.element as HTMLElement) };
+    return { wrapper, router, screen: within(wrapper.element as HTMLElement) };
   }
 });
 
