@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus, X } from "@lucide/vue";
-import { ref } from "vue";
+import { nextTick, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Tag } from "../../domain/Tag";
 import IconButton from "./IconButton.vue";
@@ -12,6 +12,13 @@ defineProps<{
 
 const { t } = useI18n();
 const open = ref(false);
+const field = useTemplateRef("field");
+
+async function openField() {
+  open.value = true;
+  await nextTick();
+  field.value?.focus();
+}
 </script>
 
 <template>
@@ -44,7 +51,7 @@ const open = ref(false);
         v-if="!open"
         :label="t('tags.add')"
         class="-m-1.5"
-        @click="open = true"
+        @click="openField"
       >
         <span
           class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-border"
@@ -55,6 +62,7 @@ const open = ref(false);
     </div>
     <form v-if="open" class="relative mt-2">
       <input
+        ref="field"
         type="text"
         :placeholder="t('tags.add')"
         :aria-label="t('tags.add')"

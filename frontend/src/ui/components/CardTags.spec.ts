@@ -68,12 +68,30 @@ describe("CardTags", () => {
     ]).toEqual(["Ajouter un tag", null]);
   });
 
-  async function show(tags: Tag[], { putting = false } = {}) {
+  it("gives the field the focus as it opens", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { attachTo: document.body });
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "Ajouter un tag" }),
+    );
+    wrapper.unmount();
+  });
+
+  async function show(
+    tags: Tag[],
+    { putting = false, attachTo = undefined as HTMLElement | undefined } = {},
+  ) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
       props: { tags, putting },
+      attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
