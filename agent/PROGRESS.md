@@ -397,3 +397,37 @@ Format:
 - The run handed off once, after step 9; a second run wrote the gotchas and
   opened the pull request.
 - Left over: T219 lets the search find a tag's name (`edition.tag_text`).
+
+## 2026-12-11 — T219 The search finds a tag's name — done
+- Did: the names any reader put on an edition live in `edition.tag_text`
+  (`V023`), which `JdbcReaderTagsRepository` rewrites inside each insert,
+  update and delete; the search's vector and trigram index read it too.
+- Decided: `WRITE_TAG_TEXT` rewrites the column with `STRING_AGG(DISTINCT
+  tag_name.name, ' ')` over every reader's tags of the edition; `insertTags`
+  calls it for insert and update, `delete` for the edition `DELETE_READER_TAGS
+  … RETURNING` answers, so a delete of tags no longer stored rewrites nothing.
+- Decided: `storedNameOf` was inlined into `insertTags` for the new
+  `writeTagTextOf`, keeping the class at 10 functions.
+- Decided: `search_vector` and `edition_search_trigrams` read `search_text ||
+  ' ' || COALESCE(tag_text, '')`, one expression, the near clause the same;
+  `V023`'s fill of the stored editions repeats `WRITE_TAG_TEXT`'s subquery
+  and stays untested, as the brief settles.
+- Deviations from the brief: step 9's case took `JdbcCatalogueEditionsTest`
+  past detekt's `LargeClass` (603 lines of code against 600); the class now
+  carries `@Suppress("LargeClass", …)`, its split proposed under *Tidy*.
+- Deviations from the brief: step 9's commit was made before detekt answered
+  red; the suppression is the commit after it, history kept.
+- The run handed off once, after step 8; a second run did steps 9 to 11.
+- Left over: T220 moves the frontend's pin once T219 is deployed.
+
+## 2026-12-11 — T219 The search finds a tag's name — reworked
+- Did: `JdbcEditionRepositoryTest`'s `tagTextOf` moved below
+  `onePieceTomeOne`, the last helper, where the stepdown order puts it; no
+  test or production code changed otherwise.
+- Decided: the reviewer's verdict of 2026-12-11 amended nothing; its
+  blocking finding was the brief's own D10 stepdown rule, unmet. Its
+  suggestion, `a602e795` committed with detekt red, cannot be applied
+  without rewriting pushed history, which the rework forbids: it stays
+  declared in the PR, and this run ran detekt before its commit.
+- Deviations from the brief: none.
+- Left over: nothing new; T220 as before.

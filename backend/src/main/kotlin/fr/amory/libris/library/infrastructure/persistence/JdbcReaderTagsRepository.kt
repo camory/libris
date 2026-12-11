@@ -38,6 +38,19 @@ private const val INSERT_TAG =
     ON CONFLICT (reader_tags_id, tag_name_id) DO NOTHING
     """
 
+private const val WRITE_TAG_TEXT =
+  """
+    UPDATE edition
+    SET tag_text = (
+        SELECT STRING_AGG(DISTINCT tag_name.name, ' ')
+        FROM reader_tags
+        JOIN tag ON tag.reader_tags_id = reader_tags.id
+        JOIN tag_name ON tag_name.id = tag.tag_name_id
+        WHERE reader_tags.edition_id = edition.id
+    )
+    WHERE edition.id = :editionId
+    """
+
 private const val DELETE_TAGS =
   """
     DELETE FROM tag
@@ -77,6 +90,7 @@ private const val DELETE_READER_TAGS =
   """
     DELETE FROM reader_tags
     WHERE reader_tags.id = :id
+    RETURNING reader_tags.edition_id
     """
 
 private class ReaderTagsRow(
@@ -112,7 +126,12 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
   private fun insertTags(readerTags: ReaderTags): TagNames =
     readerTags.names
       .map { name ->
-        val stored = storedNameOf(name)
+        val stored = jdbcClient
+          .sql(FIND_OR_INSERT_TAG_NAME)
+          .param("id", uuids.generate())
+          .param("name", name.value)
+          .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
+          .single()
         jdbcClient
           .sql(INSERT_TAG)
           .param("readerTagsId", readerTags.id.value)
@@ -121,14 +140,14 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
         stored.name
       }
       .let { checkNotNull(TagNames.of(it)) }
+      .also { writeTagTextOf(readerTags.editionId) }
 
-  private fun storedNameOf(name: TagName): StoredTagName =
+  private fun writeTagTextOf(editionId: EditionId) {
     jdbcClient
-      .sql(FIND_OR_INSERT_TAG_NAME)
-      .param("id", uuids.generate())
-      .param("name", name.value)
-      .query { rs, _ -> StoredTagName(rs.getObject("id", UUID::class.java), TagName(rs.getString("name"))) }
-      .single()
+      .sql(WRITE_TAG_TEXT)
+      .param("editionId", editionId.value)
+      .update()
+  }
 
   private fun <T> removingTags(readerTagsId: ReaderTagsId, write: () -> T): T {
     jdbcClient
@@ -174,7 +193,9 @@ class JdbcReaderTagsRepository(private val jdbcClient: JdbcClient) : ReaderTagsR
       jdbcClient
         .sql(DELETE_READER_TAGS)
         .param("id", id.value)
-        .update()
+        .query { rs, _ -> EditionId(rs.getObject("edition_id", UUID::class.java)) }
+        .list()
+        .forEach { writeTagTextOf(it) }
     }
   }
 

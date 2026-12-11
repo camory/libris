@@ -274,6 +274,96 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
     rowsOf("tag_name") shouldBe 0
   }
 
+  @Test
+  fun `an insert writes the edition's tag text with its names`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // Then
+    tagTextOf(edition) shouldBe "manga"
+  }
+
+  @Test
+  fun `an insert keeps the names other readers put on the edition`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(SHONEN_TAG)))
+
+    // Then
+    tagTextOf(edition).shouldNotBeNull().split(" ") shouldContainExactlyInAnyOrder listOf("manga", "shōnen")
+  }
+
+  @Test
+  fun `a name two readers put is in the tag text once`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    readerTagsRepository.insert(readerTagsOf(lea, edition, listOf(MANGA_TAG)))
+
+    // When
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(MANGA_TAG)))
+
+    // Then
+    tagTextOf(edition) shouldBe "manga"
+  }
+
+  @Test
+  fun `an update rewrites the tag text with the names now stored`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.update(leasTags.copy(names = TagNames.of(listOf(SHONEN_TAG)).shouldNotBeNull()))
+
+    // Then
+    tagTextOf(edition) shouldBe "shōnen"
+  }
+
+  @Test
+  fun `a delete of the edition's last tags leaves no tag text`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    tagTextOf(edition) shouldBe null
+  }
+
+  @Test
+  fun `a delete keeps the names other readers still put`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leasTags = readerTagsOf(lea, edition, listOf(MANGA_TAG))
+    readerTagsRepository.insert(leasTags)
+    readerTagsRepository.insert(readerTagsOf(sam, edition, listOf(SHONEN_TAG)))
+
+    // When
+    readerTagsRepository.delete(leasTags.id)
+
+    // Then
+    tagTextOf(edition) shouldBe "shōnen"
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
@@ -300,6 +390,14 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
 
   private fun rowsOf(table: String): Int =
     jdbcClient.sql("SELECT COUNT(*) FROM $table").query(Int::class.java).single()
+
+  private fun tagTextOf(edition: Edition): String? =
+    jdbcClient
+      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .query(String::class.java)
+      .optional()
+      .orElse(null)
 }
 
 private val MANGA_TAG = TagName("manga")

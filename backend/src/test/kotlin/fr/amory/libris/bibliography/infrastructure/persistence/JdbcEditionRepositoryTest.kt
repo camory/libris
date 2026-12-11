@@ -330,6 +330,23 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `an update leaves the edition's tag text as it was`() {
+    // Given
+    val edition = onePieceTomeOne()
+    editions.insert(edition)
+    jdbcClient
+      .sql("UPDATE edition SET tag_text = 'policier' WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .update()
+
+    // When
+    editions.update(edition.copy(title = "Le début de l'aventure"))
+
+    // Then
+    tagTextOf(edition) shouldBe "policier"
+  }
+
+  @Test
   fun `no id finds no edition`() {
     // Given
     editions.insert(onePieceTomeOne())
@@ -377,6 +394,14 @@ class JdbcEditionRepositoryTest @Autowired constructor(
       summary = "Luffy prend la mer pour devenir le roi des pirates.",
       coverName = CoverName("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"),
     )
+
+  private fun tagTextOf(edition: Edition): String? =
+    jdbcClient
+      .sql("SELECT edition.tag_text FROM edition WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .query(String::class.java)
+      .optional()
+      .orElse(null)
 }
 
 private val ONE_PIECE_SERIES = Series(SeriesId.new(), "One piece")

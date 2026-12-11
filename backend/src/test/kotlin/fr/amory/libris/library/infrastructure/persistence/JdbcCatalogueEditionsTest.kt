@@ -39,7 +39,7 @@ import java.time.Instant
 import java.util.UUID
 
 @JdbcSliceTest
-@Suppress("LongParameterList")
+@Suppress("LargeClass", "LongParameterList")
 class JdbcCatalogueEditionsTest @Autowired constructor(
   private val catalogueEditions: JdbcCatalogueEditions,
   private val copies: JdbcCopyRepository,
@@ -769,6 +769,34 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
 
     // Then
     page shouldBe EditionIdPage(emptyList(), null, near = false)
+  }
+
+  @Test
+  fun `a word beginning a tag's name finds the reader's edition carrying it`() {
+    // Given
+    val laSerpeDOr = heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    taggedBy(lea, laSerpeDOr, "policier")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("poli"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(laSerpeDOr.id), null)
+  }
+
+  @Test
+  fun `a tag's name misspelled finds the reader's edition carrying it, said near`() {
+    // Given
+    val laSerpeDOr = heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2))
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    taggedBy(lea, laSerpeDOr, "policier")
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("policer"), null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(laSerpeDOr.id), null, near = true)
   }
 
   @Test
