@@ -720,7 +720,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   household's names first, then the reader's alone, never sorted), given
   fourth to `FakeCatalogueApi`, steps `typeInTheTagField` and
   `putTheTag` (`fixture/typeInTheTagField.ts`, `fixture/putTheTag.ts`),
-  which the view specs tap through; drawn by `CardTags`, which sorts them
+  which the view specs tap through, shapes `fixture/TagShapes.ts`; drawn by `CardTags`, which sorts them
   with `tagsInOrder`, on `EditionPageView` and on `IsbnView`'s two cards
   (since T226, a `useSetTags` rebuilt per lookup beside `setReading`);
   each view lists the names through `useListNames` on `CardTags`' `open`,
