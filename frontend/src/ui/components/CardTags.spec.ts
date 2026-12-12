@@ -219,6 +219,23 @@ describe("CardTags", () => {
     expect(suggestions(screen)).toEqual([]);
   });
 
+  it("suggests again as the field takes the focus anew", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+    const field = screen.getByRole("textbox", { name: "Ajouter un tag" });
+    fireEvent.blur(field);
+    await nextTick();
+
+    // When
+    fireEvent.focus(field);
+    await nextTick();
+
+    // Then
+    expect(suggestions(screen)).toEqual(["Pôle Nord", "policier", "politique"]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
