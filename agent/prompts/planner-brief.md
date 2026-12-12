@@ -70,7 +70,13 @@ much of the code base the implementer must understand first.
   with two cases is two steps, and guards are steps of their own, so that
   one step is one cycle is one commit. Step 1 is the un-skip of the
   scenario tests the line cites, red, before any unit step; a scenario
-  test is never a guard at the plan's end. A task of the phase *Tidy*
+  test is never a guard at the plan's end. Before the plan is written, read
+  each of those scenario tests to its last line and check that every
+  matcher in it can match what the task will put on the screen or in the
+  answer: run it un-skipped on `main` and read where it goes red. A
+  matcher that cannot match whatever the implementation, a text the
+  query's normaliser rewrites, a name no element can bear, is Tophe's to
+  correct: report `status: blocked` naming the file and the line. A task of the phase *Tidy*
   cites no scenario: a bug's step 1 is a test of what its line says goes
   red, and a refactor's criterion is the existing tests green, moved with
   what they test at most, its steps the moves of the refactor. Each step names the component
