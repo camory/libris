@@ -48,7 +48,7 @@ One scale, in pixels, each step with its one job:
 | page title | 22 / semibold | the `h1` of a screen, tight letter-spacing                    |
 | card title | 20 / bold     | the title of an ouvrage, line-height 1.2                      |
 | field      | 18 / regular  | what the reader types                                         |
-| row title  | 16 / semibold | the title of an ouvrage in a list, line-height 1.2            |
+| row title  | 16 / semibold | the title of an ouvrage in a list, a list's filter, line 1.2  |
 | button     | 16 / semibold | the primary action                                            |
 | lead       | 15 / regular  | a subtitle, an empty-state sentence                           |
 | body       | 14 / regular  | hints, messages, label/value rows, line 1.4                   |
