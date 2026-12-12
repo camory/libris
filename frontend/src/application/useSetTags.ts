@@ -6,6 +6,7 @@ export interface TagsShown {
   tags: Tag[];
   putting: boolean;
   removing: string | null;
+  failed: boolean;
 }
 
 export function useSetTags(tagsApi: TagsApi): {
@@ -17,7 +18,7 @@ export function useSetTags(tagsApi: TagsApi): {
   const state = ref<TagsShown | null>(null);
 
   function show(tags: Tag[]) {
-    state.value = { tags, putting: false, removing: null };
+    state.value = { tags, putting: false, removing: null, failed: false };
   }
 
   async function put(bookId: string, name: string) {
@@ -38,6 +39,13 @@ export function useSetTags(tagsApi: TagsApi): {
     const answer = await tagsApi.set(bookId, names);
     if (state.value !== sent) return;
     if (answer.outcome === "set") show(answer.tags);
+    else
+      state.value = {
+        tags: sending.tags,
+        putting: false,
+        removing: null,
+        failed: true,
+      };
   }
 
   return { state, show, put, remove };
