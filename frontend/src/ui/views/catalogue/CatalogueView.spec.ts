@@ -1097,6 +1097,18 @@ describe("CatalogueView", () => {
     expect(under(named, screen.getByRole("list"))).toBe(true);
   });
 
+  it("draws neither the switch nor the search box for a tag", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.queryByRole("navigation", { name: "Vue du catalogue" }),
+    ).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],

@@ -154,13 +154,15 @@ void search(props.query);
         {{ t("catalogue.tag.shown", { name: tag }) }}
       </p>
     </div>
-    <CatalogueSwitch class="mb-5" />
-    <SearchField
-      v-if="state.status !== 'empty'"
-      v-model="searchText"
-      class="mb-5"
-      @search="searchFor"
-    />
+    <template v-else>
+      <CatalogueSwitch class="mb-5" />
+      <SearchField
+        v-if="state.status !== 'empty'"
+        v-model="searchText"
+        class="mb-5"
+        @search="searchFor"
+      />
+    </template>
 
     <div
       v-if="
