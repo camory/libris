@@ -102,6 +102,14 @@ describe("tagNameOf", () => {
     // Then
     expect(name).toBeNull();
   });
+
+  it("counts a character written in two code units once", () => {
+    // When
+    const name = tagNameOf("📚".repeat(30));
+
+    // Then
+    expect(name).toBe("📚".repeat(30));
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {
