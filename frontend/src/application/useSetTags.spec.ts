@@ -250,6 +250,24 @@ describe("useSetTags", () => {
       failed: true,
     });
   });
+
+  it("forgets the failure from the next put on", async () => {
+    // Given
+    const { state, show, put } = useSetTags(new FakeTagsApi().doesNotAnswer());
+    show([manga]);
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // When
+    void put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: true,
+      removing: null,
+      failed: false,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {
