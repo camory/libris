@@ -203,7 +203,7 @@ stays green and guards each task.
       own (D07). Behaviour stays as it is: `npm test` green, as many cases
       as before, no scenario test edited.
 
-- [ ] T234 Frontend tests: a tag's shape matched from the fixtures.
+- [x] T234 Frontend tests: a tag's shape matched from the fixtures.
       Refactor of tests, its entry T234: the tests of the tags' and of the
       catalogue's clients over the mock match a tag and a list of tags
       through one pair of matchers of the test fixtures, beside the

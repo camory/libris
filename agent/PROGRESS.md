@@ -236,3 +236,12 @@ Format:
   `normalised` in the page's, where each file's fixture imports run.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-12 — T234 A tag's shape matched from the fixtures — done
+- Did: `fixture/TagShapes.ts` holds `someTags`, exported, and `aTag`
+  below it, private; `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
+  import `someTags` in place of their own copies.
+- Decided: nothing the brief left open; two moves, two commits, the tags'
+  spec first.
+- Deviations from the brief: none.
+- Left over: nothing.
