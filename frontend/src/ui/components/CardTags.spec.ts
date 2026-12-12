@@ -103,6 +103,35 @@ describe("CardTags", () => {
     expect(wrapper.emitted("open")).toEqual([[]]);
   });
 
+  it("suggests the names that contain the text, five at most, by name", async () => {
+    // Given
+    const { screen } = await show([], {
+      names: [
+        "sport",
+        "politique",
+        "manga",
+        "Pôle Nord",
+        "policier",
+        "Épopée",
+        "pop",
+        "Apocalypse",
+      ],
+    });
+    await tapThePlus(screen);
+
+    // When
+    await typeTheName(screen, "po");
+
+    // Then
+    expect(suggestions(screen)).toEqual([
+      "Apocalypse",
+      "Épopée",
+      "Pôle Nord",
+      "policier",
+      "politique",
+    ]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
@@ -398,6 +427,7 @@ describe("CardTags", () => {
     {
       putting = false,
       removing = null as string | null,
+      names = null as string[] | null,
       attachTo = undefined as HTMLElement | undefined,
     } = {},
   ) {
@@ -405,7 +435,7 @@ describe("CardTags", () => {
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
-      props: { tags, putting, removing },
+      props: { tags, putting, removing, names },
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
@@ -423,6 +453,13 @@ async function typeTheName(screen: ReturnType<typeof within>, name: string) {
     target: { value: name },
   });
   await nextTick();
+}
+
+function suggestions(screen: ReturnType<typeof within>) {
+  return screen
+    .queryAllByRole("button")
+    .map((button: HTMLElement) => button.textContent.trim())
+    .filter((text: string) => text !== "");
 }
 
 async function pressTheKey(screen: ReturnType<typeof within>) {

@@ -2,14 +2,17 @@
 import { Check, Plus, X } from "@lucide/vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { suggestionsFor } from "../../domain/Suggestion";
 import { tagsInOrder, type Tag } from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
+import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
   tags: Tag[];
   putting: boolean;
   removing: string | null;
+  names: string[] | null;
 }>();
 
 const emit = defineEmits<{
@@ -24,6 +27,9 @@ const sending = computed(() => props.putting || props.removing !== null);
 const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
+const suggestions = computed(() =>
+  suggestionsFor(name.value, props.names ?? [], locale.value),
+);
 
 watch(
   () => props.putting,
@@ -119,6 +125,11 @@ function putTheName() {
         <BusySpinner v-if="putting" class="size-5.5" />
         <Check v-else :size="22" :stroke-width="3" />
       </IconButton>
+      <SuggestionList
+        v-if="suggestions.length"
+        :suggestions="suggestions"
+        class="mt-1"
+      />
     </form>
   </div>
 </template>
