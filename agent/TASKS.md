@@ -129,7 +129,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       answers; the card then shows the tags Libris answers (U04).
       Realises S2; un-skips its frontend test.
 
-- [ ] T222 Frontend: the household's tags on the card.
+- [x] T222 Frontend: the household's tags on the card.
       The card shows every tag Libris answers, the reader's and the
       household's alike, in the order of their names ignoring case and
       accents, a cross on the reader's alone (U04, D11); an ouvrage with

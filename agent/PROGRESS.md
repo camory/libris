@@ -491,3 +491,14 @@ Format:
   reverted); T222's planner may find its un-skip green.
 - Left over: T222 to T228 as the backlog says; the piece against mockup 5
   in both schemes is Tophe's.
+
+## 2026-12-12 — T222 The household's tags on the card — done
+- Did: S3's two frontend scenario tests run, un-skipped alone; they pin
+  what T220 and T221 already draw, the household's tags beside the
+  reader's by name, a cross on the reader's alone, the label and the plus
+  alone with none. No production code changed.
+- Decided: nothing; the four mutations of the brief's step 1 were run on
+  the committed un-skip, each red on the case the brief names, and reverted.
+- Deviations from the brief: none.
+- Left over: T223 to T228 as the backlog says; mockups 1 and 2 on the
+  running app in both schemes are Tophe's.
