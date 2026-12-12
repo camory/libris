@@ -210,7 +210,7 @@ stays green and guards each task.
       readings' (D07). Behaviour stays as it is: `npm test` green, as many
       cases as before.
 
-- [ ] T235 Backend: the library's names folded once.
+- [x] T235 Backend: the library's names folded once.
       Refactor, its entry T235: a bookshelf's name and a tag's name are
       matched, as PRD §3 matches names, through one folding of the
       library's domain, no longer each its own (D02, D12). Behaviour stays

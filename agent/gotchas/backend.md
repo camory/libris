@@ -675,14 +675,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   in its select list (`for SELECT DISTINCT, ORDER BY expressions must
   appear in select list`), collation or not; a semi-join (`EXISTS`) keeps
   an edition once without widening the answer.
-- In Kotlin, a bookshelf name's sameness ignoring case and accents is
-  `BookshelfName.isSameAs`, over a private `folded` in `BookshelfName.kt`;
+- In Kotlin, the library folds a name through one `internal` `folded`, in
+  `library/domain/NameFolding.kt`, used by `BookshelfName.isSameAs` and by
+  `TagNames.of`, `TagName`'s `equals` staying exact (T216, T235);
   `Contributions.kt` holds a second private folding of its own for the
   authors' names, the same without `œ`/`æ` and with the spaces at the ends
-  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab);
-  `TagNames.kt` a third, private to `TagNames.of`, `BookshelfName`'s
-  exactly, `TagName`'s `equals` staying exact (T216).
-  All three leave `Ø` whole where the index matches it (see the name-row item).
+  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab).
+  Both leave `Ø` whole where the index matches it (see the name-row item).
   `BookshelfName` is not
   `Comparable` and its `equals` stays exact. No Kotlin code sorts a list
   the screen shows. The folding: `Normalizer` NFD, the `\p{Mn}`

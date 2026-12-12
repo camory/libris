@@ -245,3 +245,12 @@ Format:
   spec first.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-12 — T235 The library's names folded once — done
+- Did: `library/domain/NameFolding.kt` holds the one `internal` `folded`
+  and its private `COMBINING_MARKS`; `BookshelfName.kt` and `TagNames.kt`
+  import it in place of their own copies.
+- Decided: nothing the brief left open; two moves, two commits, the
+  bookshelf's name first.
+- Deviations from the brief: none.
+- Left over: nothing.
