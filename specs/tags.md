@@ -6,7 +6,7 @@ household, taps one to read the ouvrages of their catalogue that carry
 it, and finds an ouvrage by a tag's name from the search.
 Now, because the house's ouvrages are found only by what their cover
 says, and nothing lets the family sort them its own way.
-**Status:** draft
+**Status:** done 2026-12-12
 
 ## Scenarios
 
@@ -406,6 +406,7 @@ with no cross; put *Manga* on it. Back on the first account, read
 narrowed to it; tap the cross, search the catalogue for *prê* and read
 the two ouvrages. Then open one, tap the cross of *à prêter*: the tag
 leaves the card.
+Checked by Tophe on staging, recorded on 2026-12-12.
 
 ## Tasks
 

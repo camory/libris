@@ -17,178 +17,6 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
-## Tags — specs/tags.md
-
-Contract: release `v0.21.0` of `camory/libris-api`, after `v0.20.0`: the
-set of the reader's tags on an ouvrage and the names they can see are
-added, the ouvrage answers `BookDetails`, the `BookWithReadings` renamed,
-with the household's tags, and the catalogue takes a `tag`. Operations,
-a response field and a query parameter are added, so the backend goes
-first: its pin moves in T212 with the thinnest answer, then T213 keeps
-the reader's tags, T214 answers the household's, T215 the names, T216
-keeps the house's one vocabulary and T229 keeps it when two readers write
-at once, T217 and T218 narrow the catalogue to a tag and T219 lets the
-search find a tag's name. The frontend pin moves in
-T220, once T219 is deployed: the piece of the ouvrage's page, its
-removal, the household's tags, the suggestions, the full row, the
-failure, the card of an ISBN, then the catalogue narrowed to a tag. No
-other task touches the contract (D04). A tag is a reader's on an edition,
-never on a copy, referring to the edition by its id (PRD §3, D12).
-
-- [x] T212 Backend: tags on `v0.21.0`, the thinnest answer.
-      `ApiContractTest` pins `v0.21.0` (D04). The ouvrage answers no tag,
-      the set no such ouvrage whatever the edition, the names none, a
-      `tag` on the catalogue an empty page; a text that is not a name,
-      eleven names, such a `tag`, are refused `400` naming the field
-      (D11), every case verified by Contracteer; another spec's scenario
-      comparing the ouvrage whole gains `tags`, declared in the PR (D07).
-      Walking skeleton; realises S8; un-skips its two backend tests.
-
-- [x] T213 Backend: a reader puts and removes their tags.
-      A reader sets their whole list on an ouvrage of their catalogue, at
-      most ten names; Libris answers its tags, theirs `mine`, and answers
-      them with the ouvrage from then on. The library keeps them, a
-      reader's on an edition by its id, apart from the edition (PRD §3,
-      D12). A refused list keeps the stored one; an edition outside the
-      catalogue stays not found (S8). Realises S1, S2 the tag gone, S7;
-      un-skips those backend tests, S7's four cases.
-
-- [x] T214 Backend: the household's tags on an ouvrage.
-      The ouvrage and the set answer, beside the reader's own, the names
-      every other reader put on it, each name once, `mine` when the reader
-      put it too, in no promised order (D11). The viewer's catalogue
-      decides: another reader's tag shows even when the ouvrage has left
-      that reader's catalogue (PRD §3). Realises S3, S2 the name another
-      reader put; un-skips those backend tests.
-
-- [x] T215 Backend: the names a reader can see.
-      Libris answers the tag names the reader can see, each once, in no
-      promised order: theirs, wherever they put them, and those on the
-      ouvrages of their catalogue; a name only on an ouvrage outside it,
-      put by another reader, is not among them (PRD §3, D11). Realises
-      S6; un-skips its backend test.
-
-- [x] T216 Backend: the house's one vocabulary of tags.
-      A name is matched to the house's ignoring case and accents and
-      answered under its first spelling; names of one list that match
-      count as one, under the house's spelling or else the first of the
-      list (PRD §3, D12). A name no reader puts on any edition any more is
-      forgotten: no longer among the names, and spelled anew by the next
-      reader to put it. Realises S4, S5; un-skips their backend tests,
-      S4's two cases.
-
-- [x] T229 Backend: two readers writing the same names at once.
-      A reader removing a name's last use while another puts it: neither
-      write fails and the name stays among the names; two readers putting
-      the same names in another order at once: neither write fails (D12).
-      Each write of `JdbcReaderTagsRepository` first takes
-      `LOCK TABLE tag_name IN SHARE ROW EXCLUSIVE MODE`: the house's tag
-      writes go one at a time and no read waits. Both races are proven in
-      `JdbcReaderTagsRepositoryRaceTest`, whose cases commit on connections
-      of their own (D07); the wait until a connection is blocked on a lock,
-      read from `pg_stat_activity`, stays private to that class.
-      Realises no scenario: the house's vocabulary of T216 kept under
-      concurrent writes.
-
-- [x] T217 Backend: the catalogue narrowed to a tag.
-      The catalogue asked for a tag answers the ouvrages of the reader's
-      catalogue carrying it, put by any reader, matched ignoring case and
-      accents, in the catalogue's order and pages of fifty; none when no
-      ouvrage carries it (D11). An ouvrage whose last copy left the
-      reader's bookshelves leaves it, and answers the tag as it was once
-      a copy is back (PRD §3). Realises S10 but its words, S9; un-skips
-      S10's three backend tests of a tag alone and S9's.
-
-- [x] T218 Backend: a tag and the search's words at once.
-      Asked for a tag and for words, the catalogue searches the words
-      among the ouvrages carrying the tag, by the search's rules, `near`
-      saying what it says of any search; without words `near` is false
-      (D03, D11). Realises S10, a tag and words at once; un-skips that
-      backend test.
-
-- [x] T219 Backend: the search finds a tag's name.
-      The names any reader put on an edition are one more field the
-      search's words and near matches are found in, rewritten each time a
-      tag is put or removed, apart from the edition's own names; the answer
-      is unchanged and carries no tag (D03). Realises S11; un-skips its
-      backend tests, the three cases.
-
-- [x] T220 Frontend: a reader puts a tag on `v0.21.0`.
-      Precondition (human): T219 deployed (D04).
-      `vitest.global-setup.ts` pins `v0.21.0`; the ouvrage's client reads
-      the tags, the set's answers every response of the mock (D05, D07).
-      Under the household's readings, *Tags*, the reader's tags with their
-      cross, the plus opening the field whose check or key puts the name
-      trimmed, a spinner until Libris answers, then closes, as it does
-      empty (U04). Walking skeleton; realises S1, a name typed; un-skips it.
-
-- [x] T221 Frontend: a reader removes their tag.
-      A tap on the cross of one of the reader's tags sends their list
-      without it at once, with no question, a spinner in the cross's place
-      and the tags, the plus and the field accepting nothing until Libris
-      answers; the card then shows the tags Libris answers (U04).
-      Realises S2; un-skips its frontend test.
-
-- [x] T222 Frontend: the household's tags on the card.
-      The card shows every tag Libris answers, the reader's and the
-      household's alike, in the order of their names ignoring case and
-      accents, a cross on the reader's alone (U04, D11); an ouvrage with
-      none shows the label and the plus alone. Realises S3; un-skips its
-      two frontend tests.
-
-- [x] T223 Frontend: the names suggested in the field.
-      Under the field, up to five names Libris answers that contain the
-      text, ignoring case and accents, in the order of their names,
-      without those the reader has on this ouvrage; a tap on one puts it
-      as the check does. Names Libris does not answer suggest nothing and
-      say nothing (U04). The names' client answers every response the mock
-      declares (D07). Realises S6, S1 a suggested name tapped; un-skips
-      S6's three frontend tests and that one of S1.
-
-- [x] T224 Frontend: ten tags on an ouvrage.
-      With ten tags of the reader's on the ouvrage the row ends with no
-      plus, and shows it again once one is removed; the household's tags
-      do not count (U04). Realises S13; un-skips its frontend test.
-
-- [x] T225 Frontend: a tag Libris does not answer.
-      A put or a removal Libris does not answer, or refuses, says *Erreur
-      lors de l'enregistrement, veuillez réessayer plus tard.* last in the
-      piece, the tags shown as they were and the field keeping its text
-      (U05). Realises S14; un-skips its two frontend tests.
-
-- [x] T226 Frontend: tags from the card of an ISBN.
-      The card of an ISBN carries the tags' piece as the ouvrage's page
-      does, put, removed and failing as there, once it shows a copy of the
-      reader's catalogue, one already there or the one just added, asking
-      Libris for the ouvrage's tags; the card with no such copy carries
-      none (U06). Realises S12; un-skips its two frontend tests of a copy
-      there or added; the card with no copy, green already, stays so.
-
-- [x] T227 Frontend: the catalogue narrowed to a tag.
-      A tap on a tag opens the catalogue with it in `?tag=`: its header,
-      *Tag : <nom>* with the cross *Tous les ouvrages*, the catalogue's
-      rows, order and pages for the tag, no switch to the series nor
-      search box; the cross shows the whole catalogue again (U03, U04). A
-      `?tag=` not a name once trimmed, empty or over 30 characters, shows
-      the whole catalogue, Libris not asked. The client sends the tag
-      (D07). Realises S10 a tag tapped, the cross, a `?tag=` that is not a
-      name; un-skips the first two, the third's two rows staying green.
-
-- [x] T228 Frontend: a tag no ouvrage carries.
-      A tag no ouvrage of the reader's catalogue carries reads *Aucun
-      ouvrage ne correspond à « manga ».* in the rows' place, as a search
-      that finds nothing, under *Tag : manga* and its cross (U05).
-      Realises S10, none carrying it; un-skips that frontend test.
-
-*Done (Tophe, on the Pixel, from the installed app on staging): scan a
-book the house lacks, add it, and on its card put the tag à prêter; open
-One Piece tome 1, type prê and tap à prêter among the names suggested. On
-the second account of the family, open the same ouvrage and read à prêter
-with no cross; put Manga on it. Back on the first account, read Manga on
-the card, tap it and read the ouvrage in the catalogue narrowed to it;
-tap the cross, search the catalogue for prê and read the two ouvrages.
-Then open one, tap the cross of à prêter: the tag leaves the card.*
-
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -328,6 +156,13 @@ Then open one, tap the cross of à prêter: the tag leaves the card.*
   Tophe promoted on 2026-12-02, one bug then four refactors; the card of
   an ISBN whose readings Libris does not answer says so; the refactors
   left behaviour as it was.
+- Tags, T212 to T229, done 2026-12-12, `specs/tags.md`: a reader puts
+  tags on an ouvrage, from its page or from the card of an ISBN they hold,
+  typed or tapped among the names the household already uses, ten at
+  most, and removes their own; the card shows the household's tags; a tag
+  tapped narrows the catalogue to the ouvrages that carry it, and the
+  search finds an ouvrage by a tag's name; a tag Libris does not answer
+  says so; checked on the Pixel from the installed app on staging.
 
 ## Questions for the human
 
