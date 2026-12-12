@@ -60,28 +60,22 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   code only, a test keeps its chains as they read best; the arrows of a
   `when` are aligned in a column, one column per `when`, and a branch whose
   body would span several lines calls a method instead.
-- `./gradlew detekt` reports on the test sources as well as the main ones.
-  Run `./gradlew detekt` before each commit: `ImportOrdering` fails an
-  import added by hand out of its order, lexicographic but for `java.`,
-  `javax.` and `kotlin.`, which come last in that order
-  (`kotlin.text.Charsets.UTF_8` after `org.…`), `VariableNaming` refuses a backticked property
-  (`@ArchTest fun \`name\`(classes: JavaClasses)` instead of a `val`),
-  `ReturnCount` allows two returns, `LongParameterList` refuses a function of
-  six parameters or more and a constructor of seven or more
-  (`functionThreshold: 6`, read as `count >= threshold`) but exempts data
-  classes (a shared fixture is a
-  value plus `copy(...)`, not a builder), `SpreadOperator` trips on
-  `runApplication(*args)`, `UnusedPrivateProperty` fails a constructor
-  argument no test uses yet and `UnusedParameter` a function parameter no
-  case reads yet (write the case that motivates it first: a use case reaches
-  the signature its brief names one cycle at a time; a stub answering a
-  constant, `= true`, fails it and `FunctionOnlyReturningConstant` too, so a
-  question's first green reads every parameter, T194),
-  `SwallowedException`, `TooGenericExceptionCaught` and `UnusedParameter`
-  stay quiet when the parameter is named `ignored`. An elvis over a
-  platform type Kotlin reads as non-null is unreachable code, and so, in a
-  test source, is every line after `val x = list.find { … } ?: return …`
-  (`UnreachableCode`, T156): write the branch with an `if` instead.
+- `./gradlew detekt` reports on the test sources as well as the main ones;
+  run it before each commit. What it refuses here: `ImportOrdering`, an
+  import out of its order, lexicographic but for `java.`, `javax.` and
+  `kotlin.`, which come last (`kotlin.text.Charsets.UTF_8` after `org.…`);
+  `VariableNaming`, a backticked property (an `@ArchTest fun` instead of a
+  `val`); `ReturnCount`, a third return; `LongParameterList`, a function of
+  six parameters and a constructor of seven, data classes exempt (a shared
+  fixture is a value plus `copy(...)`, not a builder); `SpreadOperator`,
+  `runApplication(*args)`; `UnusedPrivateProperty`, `UnusedParameter` and
+  `FunctionOnlyReturningConstant`, a constructor argument or a parameter no
+  case reads yet and a stub answering a constant, so the case that reads it
+  comes first (T194); `UnreachableCode`, an elvis over a platform type
+  Kotlin reads as non-null and, in a test source, every line after `val x =
+  list.find { … } ?: return …` (T156): write the branch with an `if`. A
+  parameter named `ignored` quiets `SwallowedException`,
+  `TooGenericExceptionCaught` and `UnusedParameter`.
 - A gradle command piped into `tail` or `grep` answers the pipe's exit
   status, not Gradle's: a red `detekt` read through `| tail -5` looks green
   unless `BUILD FAILED` is in the lines kept. Read for `BUILD SUCCESSFUL`,
@@ -467,45 +461,26 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   cannot read stays as written or is left out. An exception that leaves a
   source fails the whole lookup, the other sources' answers included, and
   a migration reading through the same mapping would refuse the start.
-- A name row shared by many parents is inserted or matched in one statement:
-  `INSERT INTO author (id, name) VALUES (:id, :name) ON CONFLICT
-  ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO UPDATE SET name = …
-  RETURNING id`. The conflict target is the expression the unique index
-  carries, not the column; and `DO UPDATE` is what makes `RETURNING`
-  answer the row that already exists, where `DO NOTHING` answers no row at
-  all and costs a second statement. `JdbcEditionRepository`'s author
-  statement, `RESPELL_OR_INSERT_AUTHOR`, sets `name = CASE WHEN EXISTS
-  (SELECT 1 FROM contribution WHERE contribution.edition_id = :editionId
-  AND contribution.author_id = author.id) THEN EXCLUDED.name ELSE
-  author.name END`: an author the edition does not reference yet keeps the
-  spelling that created the row, so an edition naming it otherwise reads
-  back with that stored spelling; in `update` it respells an author the
-  edition already references, whatever the role, so `update` resolves its
-  author ids before it deletes the edition's contributions; `insert` runs
-  the same statement and never respells, since an edition not yet stored
-  has no contribution rows. Authors (since `V015`), series (since
-  `V014`) and tag names (since `V022`) are unique on `((BTRIM(name)) COLLATE ignoring_case_and_accents)`,
-  so case, accents and the spaces at the ends do not count.
-  `JdbcSeriesRepository.respellOrFindOrInsert` is that statement with
-  `SET name = CASE WHEN series.id = :ownSeriesId THEN EXCLUDED.name ELSE
-  series.name END RETURNING id, name`, answering the stored series whole,
-  and `findOrInsert` calls it with `ownSeriesId = null` (a null parameter
-  there is typed by the comparison, PostgreSQL accepts it). With the
-  collation inside the inner parentheses,
-  `ON CONFLICT (((BTRIM(name)) COLLATE …))` or, for an index on the bare
-  column, `ON CONFLICT ((name COLLATE …))`, PostgreSQL infers no index
-  (`there is no unique or exclusion constraint matching the
-  ON CONFLICT specification`); the collation goes after the expression.
-  Two names of one edition and role that the index matches but
-  `Contributions.of` does not (`Jo Nesbø`, `Jo Nesbo`) meet one author id:
-  the contribution insert's `ON CONFLICT (edition_id, author_id, role) DO
-  NOTHING` keeps the first link.
-  `JdbcReaderTagsRepository`'s `FIND_OR_INSERT_TAG_NAME` never respells,
-  `DO UPDATE SET name = tag_name.name RETURNING id, name`, so a tag name
-  reads back under the spelling that created the row; two names of one list
-  the index matches but `TagNames.of` does not (`Øre`, `Ore`) meet one name
-  id, and the `tag` insert's `ON CONFLICT (reader_tags_id, tag_name_id) DO
-  NOTHING` keeps the first (T216).
+- A name row shared by many parents (author since `V015`, series since
+  `V014`, tag name since `V022`) is unique on `((BTRIM(name)) COLLATE
+  ignoring_case_and_accents)` and inserted or matched in one statement,
+  `INSERT … ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO
+  UPDATE SET name = … RETURNING id`: `RESPELL_OR_INSERT_AUTHOR` in
+  `JdbcEditionRepository`, `JdbcSeriesRepository.respellOrFindOrInsert`,
+  `FIND_OR_INSERT_TAG_NAME` in `JdbcReaderTagsRepository`. The conflict
+  target is the index's expression, the collation after it: with the
+  collation inside the inner parentheses, `(((BTRIM(name)) COLLATE …))`,
+  PostgreSQL infers no index (`there is no unique or exclusion constraint
+  matching the ON CONFLICT specification`). `DO NOTHING` makes `RETURNING`
+  answer no row for a name already stored; `DO UPDATE` answers it, even when
+  it sets the name to itself. A name already stored reads back under its
+  stored spelling unless the statement respells it: the author's does only
+  for an author the edition already references, so `update` resolves its
+  author ids before it deletes the edition's contributions; the tag name's
+  never does. Two names of one edition and role, or of one tag list, that
+  the index matches but the domain does not (`Jo Nesbø` and `Jo Nesbo`,
+  `Øre` and `Ore`) meet one id: the link's insert carries `ON CONFLICT … DO
+  NOTHING` and keeps the first (T216).
 - An edition writes only its `series_id`, which references `series`: a slice
   case inserting an edition with a `seriesVolume` stores its series first,
   hence `JdbcSeriesRepository` in the constructor of
@@ -655,31 +630,18 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `image/webp` by default, and `knowsWithEntityServedAs(isbn, mediaType)`
   the recorded entity under one.
 - The cover worker, `ExecutorCoverWorker` built by `WorkerConfig`, runs
-  `FetchAwaitedCovers` on one virtual thread of its own, at every start of
-  a context of the whole application (the scenario classes,
-  `LibrisApplicationTest`; never a web or JDBC slice), every
-  `libris.worker.every` (`LIBRIS_WORKER_PERIOD`, `P1D` by default) and
-  after each add answering a copy. Runs queue, never overlap:
-  a run that outlives its case (S3's waits a second on a picture that never
-  comes, *S10 …, not yet stored* gives up on Open Library's one-second
-  timeout) delays the next case's run by up to that second. An add of an
-  edition the house already holds inserts no wait, so its run asks nothing
-  unless another wait exists. A run dates each awaited cover it takes with
-  the clock's instant before asking its source, and passes by one attempted
-  within the day of the clock (`AwaitedCover.isDueAt`). A throw in one
-  edition's fetch, normalisation or storing ends that edition's take, its
-  attempt dated, and the run goes on to the next; it logs `Fetching the
-  awaited cover of <isbn> failed` at WARN with the exception. Each run logs
-  `Fetching the awaited covers` at INFO. A class logs through kotlin-logging,
-  `private val logger = KotlinLogging.logger {}` and `logger.warn(e) { … }`,
-  never SLF4J's `getLogger`. `LibrisApplicationTest` imports
-  `CleanSchema`, which cleans before the start migration, since its run at
-  start would ask the real sources for whatever a scenario left awaiting.
-  With no chosen source the run asks inventaire.io, Open Library, then the
-  BnF's SRU and covers address, so a scenario counting a source's requests
-  resets them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
-  `CoverWorkerObserving`, in `bibliography.fixture`, records what its
-  `observe` answers at each waking.
+  `FetchAwaitedCovers` at every start of a context of the whole application
+  (the scenario classes, `LibrisApplicationTest`; never a web or JDBC slice)
+  and after each add answering a copy. Runs queue, never overlap: a run that
+  outlives its case (S3's waits a second on a picture that never comes, *S10
+  …, not yet stored* gives up on Open Library's one-second timeout) delays
+  the next case's run by up to that second. `LibrisApplicationTest` imports
+  `CleanSchema`, which cleans before the start migration: without it the run
+  at start asks the real sources for whatever a scenario left awaiting. With
+  no chosen source the run asks inventaire.io, Open Library, then the BnF's
+  SRU and covers address, so a scenario counting a source's requests resets
+  them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
+  `CoverWorkerObserving`, in `bibliography.fixture`, observes each waking.
 - The BnF's fetch asks `libris.sources.bnf-covers-url`
   (`LIBRIS_BNF_COVERS_URL`, the stub's `/couverture` in the scenarios) with
   the record's ark, read from the same SRU search the lookup sends; the BnF
@@ -749,59 +711,29 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   missing key to pick the wrong edition fixes the ids (`LESSER_TWIN` came
   out before `GREATER_TWIN`), or it passes or fails by the draw of fresh
   ones (measured 2026-10-15).
-- `JdbcCatalogueEditions` builds the catalogue's `FIND_PAGE`, the tag's
-  `FIND_PAGE_OF_TAG`, the search's two statements, `FIND_PAGE_OF_ISBN` (a query `Isbn.of` reads)
-  and `FIND_PAGE_OF_WORDS` (any other), and the search among a tag's two,
-  `FIND_PAGE_OF_ISBN_AMONG_TAG` and `FIND_PAGE_OF_WORDS_AMONG_TAG`, from six `const` parts (`RANKED`,
-  which carries `isbn13`, `search_text`, `search_vector` and `tag_text`,
-  `HELD_BY_READER`, `HELD_BY_READER_AFTER`, which is it plus the keyset,
-  `FOUND_BY_WORDS`, the words' clause, `CARRYING_TAG`, the tag's `EXISTS`,
-  `IN_CATALOGUE_ORDER`, whose names
-  are unqualified so it orders the words' derived table too) and one
-  `pageOf`; `searchOf` picks the search's statement, `searchAmongOf` the
-  search among a tag's. Both words' statements are `val`s built by the
-  private `wordsPageAmong(narrowing)`, `""` for the search and
-  `AND $CARRYING_TAG` among a tag, the narrowing in both branches and in
-  the near branch's `NOT EXISTS`, so near is decided among the tag's
-  editions (T218). Each statement selects `id`
-  and `near`, which `pageOf` reads (the page is near when one of its rows
-  is; the catalogue's, the tag's and the ISBN's say `FALSE`). The tag's
-  statement keeps the editions of `HELD_BY_READER_AFTER` with `CARRYING_TAG`, an `EXISTS`
-  over `reader_tags`, `tag` and `tag_name` whose `BTRIM(tag_name.name)
-  COLLATE ignoring_case_and_accents = :tag`, the unique index's
-  expression, so any reader's tag counts and an edition tagged twice comes
-  once; `tag_name` joined in the outer `FROM` makes `IN_CATALOGUE_ORDER`'s
-  bare `name` and `id` ambiguous (T217). The words' statement
-  orders a `UNION ALL`, aliased `matched`, of two branches over `ranked`,
-  each carrying `name`, `volume_number` and `title`: the editions
-  `FOUND_BY_WORDS` finds through `HELD_BY_READER_AFTER`, then the near
-  ones, asked `WHERE NOT EXISTS (SELECT FROM ranked WHERE $FOUND_BY_WORDS
-  AND $HELD_BY_READER) AND WITHOUT_ACCENTS(:words) <%
-  WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text,
-  '')) AND $HELD_BY_READER_AFTER`, the trigram index's very expression. The
-  `FROM ranked` inside the `NOT EXISTS` hides the outer one, so the check
-  covers the reader's whole catalogue, whatever `after`, in one `InitPlan`
-  (a one-time filter on the near branch). A CTE of the found ids joined
-  back to `ranked` answers the same but re-scans every edition and copy:
-  11–22 ms against 7–10 on 10 000 editions (measured 2026-11-12).
-  The words' clause hands the query's text to `TO_TSVECTOR` through
-  `words_ignoring_case_and_accents` and builds one `tsquery` of its
-  lexemes, `STRING_AGG` over `UNNEST` joined by ` & `, each lexeme a
-  prefix, `QUOTE_LITERAL(lexeme) || ':*'`, and a lexeme of digits alone
-  (`~ '^[0-9]+$'`, inside a `CASE` so no other lexeme is cast) that prefix
-  or the tome's token, `('02':* | '#2')`, cast to `numeric` and back to
-  `text` so `02` is tome 2 (`integer` overflows on twelve digits, `bigint`
-  on 24, a `500`). Never the text to `TO_TSQUERY`, whose syntax `&`, `!`,
-  `:` and parentheses break (`syntax error in tsquery`). A query of no
-  word gives `STRING_AGG` no row, `NULL`, which matches nothing. The
-  `tsquery` is an `InitPlan` the GIN index serves. A `const` string
-  template cannot reference a `const`
-  declared below it (`Variable 'RANKED' must be initialized`), so the
-  parts sit above their users. The fake
-  `CatalogueEditionsAnswering` records a catalogue page as `asked`, a tag's
-  as `narrowed` (`TagAsked`), a search as `searched` (`SearchAsked`) and a
-  search among a tag as `searchedAmong` (`SearchAmongAsked`), all
-  answering the one `answer`.
+- `JdbcCatalogueEditions` builds its six page statements from `const`
+  parts and one `pageOf`; the fake is `CatalogueEditionsAnswering`. A
+  `const` string template cannot reference a `const` declared below it
+  (`Variable 'RANKED' must be initialized`): the parts sit above their
+  users. `IN_CATALOGUE_ORDER` names its columns unqualified, so it orders
+  the words' derived table too; `tag_name` joined in the outer `FROM` makes
+  its bare `name` and `id` ambiguous, so the tag narrows with an `EXISTS`
+  (`CARRYING_TAG`, T217), which compares with the unique index's expression,
+  `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag`. The near
+  branch compares with the trigram index's very expression,
+  `WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text,
+  ''))`, and its `NOT EXISTS (SELECT FROM ranked …)` hides the outer
+  `ranked` on purpose: near is decided on the reader's whole catalogue,
+  whatever `after`, in one `InitPlan`; a CTE of the found ids joined back
+  re-scans every edition and copy, 11–22 ms against 7–10 on 10 000 editions
+  (measured 2026-11-12). Among a tag the narrowing goes in both branches and
+  in that `NOT EXISTS` (T218). The query's text never goes to `TO_TSQUERY`,
+  whose syntax `&`, `!`, `:` and parentheses break (`syntax error in
+  tsquery`): the `tsquery` is built from the lexemes of `TO_TSVECTOR`, each
+  `QUOTE_LITERAL(lexeme) || ':*'`. A lexeme of digits alone is cast to
+  `numeric`, inside a `CASE` so no other lexeme is cast: `integer` overflows
+  on twelve digits, `bigint` on 24, a `500`. A query of no word gives
+  `NULL`, which matches nothing.
 - `edition.search_text` (`V016`, `NOT NULL`) is written by
   `JdbcEditionRepository`'s `INSERT_EDITION` and `UPDATE_EDITION`, through
   the `const` part `SEARCH_TEXT` above them both, from the title, the
