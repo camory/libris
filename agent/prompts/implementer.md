@@ -101,7 +101,10 @@ follows. Without that signal a run never hands off. With it:
 
 ## Before the pull request: self-review
 Once tests pass, read the whole diff once (`git diff main...HEAD`) against the
-brief's acceptance criteria and `CLAUDE.md`. Fix what you find. Note in the PR
+brief's acceptance criteria and `CLAUDE.md`. Then, for each declaration the
+diff adds to a file, a test's helper or fixture above all, open the file and
+check that it sits below its first user, in the order the file reaches it,
+among the declarations already there. Fix what you find. Note in the PR
 body what the self-review changed, or "nothing".
 
 ## Finish
