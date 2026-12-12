@@ -15,10 +15,16 @@ import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import SearchField from "../../components/SearchField.vue";
 
-const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
+  query: "",
+  tag: "",
+});
 
 const { t } = useI18n();
-const { state, browse } = useBrowseCatalogue(inject(catalogueApiKey)!);
+const { state, browse } = useBrowseCatalogue(
+  inject(catalogueApiKey)!,
+  props.tag === "" ? undefined : props.tag,
+);
 const {
   state: searchState,
   search,

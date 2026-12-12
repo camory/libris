@@ -25,6 +25,7 @@ import {
 } from "../../../fixture/Books";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
+import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -33,6 +34,7 @@ import CatalogueView from "./CatalogueView.vue";
 interface OpenOptions {
   router?: Router;
   query?: string;
+  tag?: string;
 }
 
 describe("CatalogueView", () => {
@@ -1066,6 +1068,17 @@ describe("CatalogueView", () => {
     wrapper.unmount();
   });
 
+  it("lists the ouvrages carrying the tag the address names", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],
@@ -1088,10 +1101,10 @@ describe("CatalogueView", () => {
   function open(
     catalogueApi: CatalogueApi,
     searchApi: SearchApi = new FakeSearchApi(),
-    { router = createLibrisRouter(), query }: OpenOptions = {},
+    { router = createLibrisRouter(), query, tag }: OpenOptions = {},
   ) {
     const wrapper = mount(CatalogueView, {
-      props: query === undefined ? {} : { query },
+      props: { query, tag },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
@@ -1145,5 +1158,14 @@ describe("CatalogueView", () => {
 
   function watchedTargets() {
     return watched.flatMap((observer) => observer.targets);
+  }
+
+  function mangaCatalogue() {
+    return new FakeCatalogueApi(
+      [firstPage()],
+      undefined,
+      undefined,
+      new FakeTagsApi().readerHasPut(["manga"], asterixEtSesAmis),
+    );
   }
 });
