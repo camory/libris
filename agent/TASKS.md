@@ -196,7 +196,7 @@ stays green and guards each task.
       (D05). Behaviour stays as it is: the lookup screen's tests and the
       reading and tags scenario tests green unchanged.
 
-- [ ] T233 Frontend tests: the steps that put a tag written once.
+- [x] T233 Frontend tests: the steps that put a tag written once.
       Refactor of tests, its entry T233: the tests of the ouvrage's page
       and of the lookup screen put a tag and type in the tag's field
       through one pair of steps of the test fixtures, no longer each its
