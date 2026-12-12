@@ -1144,7 +1144,9 @@ describe("CatalogueView", () => {
     // Then
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
     screen.getByRole("searchbox");
-    expect(screen.queryByText(/^Tag\u00a0: manga$/)).toBeNull();
+    expect(
+      screen.queryByText(/^Tag\u00a0: manga$/, { normalizer: (text) => text }),
+    ).toBeNull();
   });
 
   it("asks no search for a tag, the address naming words too", async () => {
@@ -1172,7 +1174,9 @@ describe("CatalogueView", () => {
 
     // Then
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.queryByText(/^Tag\u00a0:/)).toBeNull();
+    expect(
+      screen.queryByText(/^Tag\u00a0:/, { normalizer: (text) => text }),
+    ).toBeNull();
     screen.getByRole("searchbox");
   });
 
