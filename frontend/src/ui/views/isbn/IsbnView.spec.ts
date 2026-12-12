@@ -2394,6 +2394,12 @@ describe("IsbnView", () => {
           .map((tag: HTMLElement) => tag.textContent.trim());
   }
 
+  function removableTags(screen: Screen) {
+    return screen
+      .queryAllByRole("button", { name: /^Retirer le tag / })
+      .map((cross: HTMLElement) => cross.getAttribute("aria-label"));
+  }
+
   async function putTheTag(screen: Screen, name: string) {
     await typeInTheTagField(screen, name);
     await press(screen, "Ajouter le tag");
@@ -2406,12 +2412,6 @@ describe("IsbnView", () => {
       { target: { value: text } },
     );
     await flushPromises();
-  }
-
-  function removableTags(screen: Screen) {
-    return screen
-      .queryAllByRole("button", { name: /^Retirer le tag / })
-      .map((cross: HTMLElement) => cross.getAttribute("aria-label"));
   }
 });
 
