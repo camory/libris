@@ -62,6 +62,14 @@ describe("hasRoomForATag", () => {
     // Then
     expect(room).toBe(true);
   });
+
+  it("does not count the household's tags", () => {
+    // When
+    const room = hasRoomForATag([...tagsOfTheReader(9), pirates, aPreter]);
+
+    // Then
+    expect(room).toBe(true);
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {

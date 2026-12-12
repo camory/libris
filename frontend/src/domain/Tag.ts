@@ -16,7 +16,7 @@ export function namesToSuggest(names: string[], tags: Tag[]): string[] {
 }
 
 export function hasRoomForATag(tags: Tag[]): boolean {
-  return tags.length < mostTags;
+  return tags.filter((tag) => tag.mine).length < mostTags;
 }
 
 const mostTags = 10;
