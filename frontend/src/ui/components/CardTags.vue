@@ -3,7 +3,7 @@ import { Check, Plus, X } from "@lucide/vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { suggestionsFor } from "../../domain/Suggestion";
-import { tagsInOrder, type Tag } from "../../domain/Tag";
+import { namesToSuggest, tagsInOrder, type Tag } from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 import SuggestionList from "./SuggestionList.vue";
@@ -28,7 +28,11 @@ const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
 const suggestions = computed(() =>
-  suggestionsFor(name.value, props.names ?? [], locale.value),
+  suggestionsFor(
+    name.value,
+    namesToSuggest(props.names ?? [], props.tags),
+    locale.value,
+  ),
 );
 
 watch(

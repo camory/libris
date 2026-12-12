@@ -132,6 +132,20 @@ describe("CardTags", () => {
     ]);
   });
 
+  it("suggests none of the reader's tags on the ouvrage", async () => {
+    // Given
+    const { screen } = await show([policier, poleNord], {
+      names: ["policier", "politique", "Pôle Nord"],
+    });
+    await tapThePlus(screen);
+
+    // When
+    await typeTheName(screen, "pol");
+
+    // Then
+    expect(suggestions(screen)).toEqual(["Pôle Nord", "politique"]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
@@ -475,3 +489,5 @@ async function pressTheKey(screen: ReturnType<typeof within>) {
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };
+const policier: Tag = { name: "policier", mine: true };
+const poleNord: Tag = { name: "Pôle Nord", mine: false };
