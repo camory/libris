@@ -2058,6 +2058,23 @@ describe("IsbnView", () => {
     expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
   });
 
+  it("removes the reader's tag from the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer le tag manga");
+
+    // Then
+    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: [] }]);
+    expect(shownTags(screen)).toEqual([]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);

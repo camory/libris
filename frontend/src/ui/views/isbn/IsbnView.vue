@@ -234,6 +234,10 @@ function putOnCard(name: string) {
   setTags.value.put(ouvrage.value!.book.id, name);
 }
 
+function removeFromCard(name: string) {
+  setTags.value.remove(ouvrage.value!.book.id, name);
+}
+
 function copyRemoval() {
   const removal = useRemoveCopy(copiesApi, async (copyId) => {
     if (removeCopyFromCard.value === removal) dropRemovedCopy(copyId);
@@ -449,6 +453,7 @@ async function send(edition: SourceEdition) {
               :failed="tags.failed"
               :names="null"
               @put="putOnCard"
+              @remove="removeFromCard"
             />
           </template>
           <template v-else-if="readingsFailed" #reading>
