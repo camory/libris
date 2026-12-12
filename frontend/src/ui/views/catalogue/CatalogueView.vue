@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { BookOpen, X } from "@lucide/vue";
-import { computed, inject, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  inject,
+  onUnmounted,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
@@ -22,10 +30,9 @@ const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
 });
 
 const { t } = useI18n();
-const { state, browse } = useBrowseCatalogue(
-  inject(catalogueApiKey)!,
-  props.tag === "" ? undefined : props.tag,
-);
+const catalogueApi = inject(catalogueApiKey)!;
+const catalogue = shallowRef(browseOf(props.tag));
+const state = computed(() => catalogue.value.state.value);
 const {
   state: searchState,
   search,
@@ -36,6 +43,18 @@ const searchText = ref(props.query);
 let lastAsked = props.query;
 const arriving = ref(searchQueryOf(props.query) !== null);
 watch(searchState, () => (arriving.value = false));
+
+watch(
+  () => props.tag,
+  (tag) => {
+    catalogue.value = browseOf(tag);
+    void catalogue.value.browse();
+  },
+);
+
+function browseOf(tag: string) {
+  return useBrowseCatalogue(catalogueApi, tag === "" ? undefined : tag);
+}
 
 watch(
   () => props.query,
@@ -128,7 +147,9 @@ const observer = new IntersectionObserver((entries) => {
 let lastRow: Element | null = null;
 
 function growTheList() {
-  return answer.value.books === undefined ? browse() : searchMore();
+  return answer.value.books === undefined
+    ? catalogue.value.browse()
+    : searchMore();
 }
 
 watch(
@@ -144,7 +165,7 @@ watch(
 );
 onUnmounted(() => observer.disconnect());
 
-void browse();
+void catalogue.value.browse();
 void search(props.query);
 </script>
 

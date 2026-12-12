@@ -1130,6 +1130,23 @@ describe("CatalogueView", () => {
     expect(window.history.length).toBe(entries);
   });
 
+  it("shows the whole catalogue when the address loses its tag", async () => {
+    // Given
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      tag: "manga",
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "" });
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    screen.getByRole("searchbox");
+    expect(screen.queryByText(/^Tag\u00a0: manga$/)).toBeNull();
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],
