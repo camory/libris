@@ -523,3 +523,13 @@ Format:
   (`aria-expanded`) and toggles (`aria-pressed`).
 - Left over: T224 to T228 as the backlog says; the piece against mockups
   3 and 4, in both schemes, is Tophe's.
+
+## 2026-12-12 — T223 The names suggested in the field — reworked
+- Did: `CardTags.spec.ts` reads in the order its cases reach things:
+  `suggestions` above `tapTheSuggestion`, `policeNames` below `policier`
+  and `poleNord`. Two `refactor` commits, no case changed.
+- Decided: the reviewer's verdict of 2026-12-12 amended nothing; its two
+  blocking findings were the brief's D10 stepdown rule, unmet.
+- Deviations from the brief: none.
+- Left over: as before; the piece against mockups 3 and 4, in both
+  schemes, is Tophe's.
