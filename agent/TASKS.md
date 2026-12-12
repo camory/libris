@@ -156,7 +156,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       piece, the tags shown as they were and the field keeping its text
       (U05). Realises S14; un-skips its two frontend tests.
 
-- [ ] T226 Frontend: tags from the card of an ISBN.
+- [x] T226 Frontend: tags from the card of an ISBN.
       The card of an ISBN carries the tags' piece as the ouvrage's page
       does, put, removed and failing as there, once it shows a copy of the
       reader's catalogue, one already there or the one just added, asking

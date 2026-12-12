@@ -40,6 +40,7 @@ import {
   type ReadingsApi,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
+import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../../../fixture/FakeBeepSetting";
@@ -51,15 +52,18 @@ import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
 import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
 import type { Reading } from "../../../domain/Reading";
+import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
+import { createLibrisRouter } from "../../router";
 import IsbnView from "./IsbnView.vue";
 
 type Screen = BoundFunctions<typeof queries>;
@@ -174,12 +178,12 @@ class FindsAnsweredByHand implements CatalogueApi {
     return new Promise((resolve) => this.finds.set(id, resolve));
   }
 
-  async answer(book: Book, mine: Reading) {
+  async answer(book: Book, mine: Reading, tags: Tag[] = []) {
     this.finds.get(book.id)!({
       outcome: "found",
       book,
       readings: { mine, household: [] },
-      tags: [],
+      tags,
     });
     await flushPromises();
   }
@@ -2020,6 +2024,162 @@ describe("IsbnView", () => {
     expect(catalogueApi.asked).toEqual([]);
   });
 
+  it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga"], heldBook)
+      .householdHasPut(["pirates"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(shownTags(screen)).toEqual(["manga", "pirates"]);
+    expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
+  });
+
+  it("puts the tag typed on the card for the ouvrage the lookup named", async () => {
+    // Given
+    const tags = new FakeTagsApi();
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: ["à prêter"] }]);
+    expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
+  });
+
+  it("removes the reader's tag from the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer le tag manga");
+
+    // Then
+    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: [] }]);
+    expect(shownTags(screen)).toEqual([]);
+  });
+
+  it("shows the tags on the card of the copy just added", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      tags,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(shownTags(screen)).toEqual(["manga"]);
+  });
+
+  it("suggests the names Libris answers in the field of the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().seesTheNames("pirates", "policier");
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await typeInTheTagField(screen, "pi");
+
+    // Then
+    expect(
+      ["pirates", "policier"].map(
+        (name) => screen.queryAllByRole("button", { name }).length,
+      ),
+    ).toEqual([1, 0]);
+  });
+
+  it("says the tag was not saved on the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+    tags.doesNotAnswer();
+
+    // When
+    await press(screen, "Retirer le tag manga");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
+  });
+
+  it("never shows the tags of an earlier ISBN", async () => {
+    // Given
+    const catalogueApi = new FindsAnsweredByHand();
+    const isbnApi = new FakeIsbnApi([
+      heldOnChambre,
+      { ...heldOnChambre, id: romanceDawn.id },
+    ]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+    });
+    await ask(screen, "9782723488525");
+    await ask(screen, "9782723488532");
+
+    // When
+    await catalogueApi.answer(romanceDawn, { state: null, rating: null }, [
+      { name: "pirates", mine: false },
+    ]);
+    await catalogueApi.answer(heldBook, { state: null, rating: null }, [
+      { name: "manga", mine: true },
+    ]);
+
+    // Then
+    expect(shownTags(screen)).toEqual(["pirates"]);
+  });
+
+  it("takes the tags away with the last copy removed from the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByText("Tags")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ajouter un tag" })).toBeNull();
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -2058,16 +2218,19 @@ describe("IsbnView", () => {
     isbnApi: IsbnApi,
     {
       readings,
+      tags = new FakeTagsApi(),
       catalogueApi = new FakeCatalogueApi(
         [],
         { outcome: "found", book: heldBook },
         readings,
+        tags,
       ),
       bookshelfApi,
       copiesApi,
       scanner,
     }: {
       readings: FakeReadingsApi;
+      tags?: FakeTagsApi;
       catalogueApi?: CatalogueApi;
       bookshelfApi?: FakeBookshelfApi;
       copiesApi?: CopiesApi;
@@ -2083,7 +2246,7 @@ describe("IsbnView", () => {
         copiesApi,
         undefined,
         undefined,
-        { catalogueApi, readingsApi: readings },
+        { catalogueApi, readingsApi: readings, tagsApi: tags },
       ).element as HTMLElement,
     );
   }
@@ -2109,11 +2272,16 @@ describe("IsbnView", () => {
     {
       catalogueApi = new FakeCatalogueApi([]),
       readingsApi = new FakeReadingsApi(),
-    }: { catalogueApi?: CatalogueApi; readingsApi?: ReadingsApi } = {},
+      tagsApi = new FakeTagsApi(),
+    }: {
+      catalogueApi?: CatalogueApi;
+      readingsApi?: ReadingsApi;
+      tagsApi?: TagsApi;
+    } = {},
   ) {
     return mount(IsbnView, {
       global: {
-        plugins: [createLibrisI18n()],
+        plugins: [createLibrisI18n(), createLibrisRouter()],
         provide: {
           [isbnApiKey]: api,
           [barcodeScannerKey]: scanner,
@@ -2126,6 +2294,7 @@ describe("IsbnView", () => {
           [authorsApiKey]: authorsApi,
           [catalogueApiKey]: catalogueApi,
           [readingsApiKey]: readingsApi,
+          [tagsApiKey]: tagsApi,
         },
       },
     });
@@ -2214,6 +2383,35 @@ describe("IsbnView", () => {
 
   function field(screen: Screen) {
     return screen.getByRole<HTMLInputElement>("textbox", { name: "ISBN" });
+  }
+
+  function shownTags(screen: Screen) {
+    const list = screen.queryByRole("list", { name: "Tags" });
+    return list === null
+      ? []
+      : within(list)
+          .getAllByRole("link")
+          .map((tag: HTMLElement) => tag.textContent.trim());
+  }
+
+  function removableTags(screen: Screen) {
+    return screen
+      .queryAllByRole("button", { name: /^Retirer le tag / })
+      .map((cross: HTMLElement) => cross.getAttribute("aria-label"));
+  }
+
+  async function putTheTag(screen: Screen, name: string) {
+    await typeInTheTagField(screen, name);
+    await press(screen, "Ajouter le tag");
+  }
+
+  async function typeInTheTagField(screen: Screen, text: string) {
+    await press(screen, "Ajouter un tag");
+    await fireEvent.input(
+      screen.getByRole("textbox", { name: "Ajouter un tag" }),
+      { target: { value: text } },
+    );
+    await flushPromises();
   }
 });
 

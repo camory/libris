@@ -564,3 +564,23 @@ Format:
 - Deviations from the brief: none.
 - Left over: T226 to T228 as the backlog says; mockup 7, *Unavailable*,
   on the running app in both schemes, is Tophe's.
+
+## 2026-12-12 — T226 Tags from the card of an ISBN — done
+- Did: the card of an ISBN carries `CardTags` after `CardReading` in both
+  cards' `reading` slot, once it shows a copy of the reader's catalogue,
+  fed by the find that shows the readings; put, removal, names and failure
+  as on the page. S12's two cases of a copy there or added run, un-skipped.
+- Decided: `setTags` is a `shallowRef` holder rebuilt per lookup beside
+  `setReading`, taken into a local before the awaits of `search` and
+  `send` and handed to `showReadingsOf`, which shows the readings and the
+  tags from one answer; `putOnCard` and `removeFromCard` name the ouvrage
+  through `ouvrage`, as `chooseOnCard` does.
+- Decided: the send's second lookup hands its holder to `showReadingsOf`
+  from step 2, where `showReadingsOf` gained the parameter, rather than
+  through an optional parameter until step 5; step 5 stayed red on the
+  card just added drawing no tags.
+- Decided: `IsbnView.spec.ts`' `mountView` installs `createLibrisRouter()`,
+  since `CardTags`' tags are links; written in `gotchas/frontend.md`.
+- Deviations from the brief: none.
+- Left over: T227 and T228 as the backlog says; mockup 8, *Card added*, on
+  the running app in both schemes, is Tophe's.

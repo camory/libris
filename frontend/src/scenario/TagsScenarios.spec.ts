@@ -300,7 +300,7 @@ describe("Tags", () => {
     expect(removableTags(screen)).toEqual(["manga"]);
   });
 
-  it.skip("S12 Tags from the card of an ISBN, an ouvrage already there", async () => {
+  it("S12 Tags from the card of an ISBN, an ouvrage already there", async () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], romanceDawn)
@@ -329,7 +329,7 @@ describe("Tags", () => {
     plus(screen);
   });
 
-  it.skip("S12 Tags from the card of an ISBN, a tag put after an add", async () => {
+  it("S12 Tags from the card of an ISBN, a tag put after an add", async () => {
     // Given
     const tags = new FakeTagsApi();
     const [copy] = romanceDawn.copies;
