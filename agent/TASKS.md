@@ -217,7 +217,7 @@ stays green and guards each task.
       as it is: the tests of a bookshelf's name and of the tags' names,
       and the bookshelves and tags scenario tests, green unchanged.
 
-- [ ] T236 Backend tests: the catalogue's persistence tests split.
+- [x] T236 Backend tests: the catalogue's persistence tests split.
       Refactor of tests, its entry T236: the tests of the catalogue's
       reads over the database are split by what the read answers, the
       search's cases in a class of their own, so that no class needs

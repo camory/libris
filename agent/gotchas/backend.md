@@ -88,8 +88,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   another its place.
 - detekt's `LargeClass` keeps its default `threshold: 600` lines of code,
   blank lines and comments not counted, test classes included:
-  `JdbcCatalogueEditionsTest` passed it with T219's cases and carries
-  `@Suppress("LargeClass", "LongParameterList")`.
+  `JdbcCatalogueEditionsTest` passed it with T219's cases, so the search's
+  cases sit in `JdbcCatalogueEditionsSearchTest` since T236, and neither
+  class suppresses it.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
@@ -484,7 +485,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - An edition writes only its `series_id`, which references `series`: a slice
   case inserting an edition with a `seriesVolume` stores its series first,
   hence `JdbcSeriesRepository` in the constructor of
-  `JdbcEditionRepositoryTest` and `JdbcCatalogueEditionsTest`. A use case reading an edition's series
+  `JdbcEditionRepositoryTest`, `JdbcCatalogueEditionsTest` and
+  `JdbcCatalogueEditionsSearchTest`. A use case reading an edition's series
   name takes `SeriesRepository` (`SeriesInMemory` in `bibliography.fixture`,
   names matched with `lowercase()` alone, unlike the index: no accents, no
   trimming; its `respellOrFindOrInsert` respells only the own series).

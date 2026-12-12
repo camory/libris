@@ -26,10 +26,6 @@
 
 ## Promoted
 
-- T236 Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
-  (600 lines) and carries `@Suppress("LargeClass")`; split it by the port's
-  pages, the search's cases in a class of their own (T219, 2026-12-11).
-
 ## With Tophe
 
 - Backend: `BnfSource` builds its cover candidate on the constant
