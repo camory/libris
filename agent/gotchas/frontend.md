@@ -301,6 +301,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `aria-label` holds U+00A0 is not found by a name typed with a plain
   space, and the case writes the escape (`CatalogueView.spec.ts`, *Les
   plus proches :*, T172).
+  A string matcher holding U+00A0 under the default normaliser never
+  matches anything: the normaliser turns the element's U+00A0 into a
+  space and compares exactly, the matcher left as is, so
+  `findByText("Tag\u00a0: manga")` always fails and its `queryByText`
+  is always `null` (`matches.js` of `@testing-library/dom` 10.4.1, T227).
 - The colour roles and the type steps of `docs/DESIGN.md` are Tailwind theme
   tokens in `src/ui/style.css`: custom properties on `:root`, overridden in a
   `prefers-color-scheme: dark` block, exposed through `@theme inline` as
