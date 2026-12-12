@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tagsInOrder, type Tag } from "./Tag";
+import { namesToSuggest, tagsInOrder, type Tag } from "./Tag";
 
 describe("tagsInOrder", () => {
   it("answers the tags by name, ignoring case and accents", () => {
@@ -22,6 +22,19 @@ describe("tagsInOrder", () => {
   });
 });
 
+describe("namesToSuggest", () => {
+  it("leaves out the names of the reader's tags", () => {
+    // When
+    const names = namesToSuggest(
+      ["policier", "politique", "Pôle Nord"],
+      [policier],
+    );
+
+    // Then
+    expect(names).toEqual(["politique", "Pôle Nord"]);
+  });
+});
+
 function namesOf(tags: Tag[]): string[] {
   return tags.map((tag) => tag.name);
 }
@@ -29,3 +42,4 @@ function namesOf(tags: Tag[]): string[] {
 const pirates: Tag = { name: "pirates", mine: false };
 const manga: Tag = { name: "manga", mine: true };
 const aPreter: Tag = { name: "À prêter", mine: false };
+const policier: Tag = { name: "policier", mine: true };
