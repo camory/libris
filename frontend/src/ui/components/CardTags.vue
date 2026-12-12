@@ -133,6 +133,7 @@ function putTheName() {
         v-if="suggestions.length"
         :suggestions="suggestions"
         class="mt-1"
+        @choose="emit('put', $event)"
       />
     </form>
   </div>

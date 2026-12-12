@@ -146,6 +146,19 @@ describe("CardTags", () => {
     expect(suggestions(screen)).toEqual(["Pôle Nord", "politique"]);
   });
 
+  it("puts the name tapped", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(wrapper.emitted("put")).toEqual([["policier"]]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
@@ -469,6 +482,14 @@ async function typeTheName(screen: ReturnType<typeof within>, name: string) {
   await nextTick();
 }
 
+async function tapTheSuggestion(
+  screen: ReturnType<typeof within>,
+  name: string,
+) {
+  fireEvent.click(screen.getByRole("button", { name }));
+  await nextTick();
+}
+
 function suggestions(screen: ReturnType<typeof within>) {
   return screen
     .queryAllByRole("button")
@@ -489,5 +510,6 @@ async function pressTheKey(screen: ReturnType<typeof within>) {
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };
+const policeNames = ["policier", "politique", "Pôle Nord"];
 const policier: Tag = { name: "policier", mine: true };
 const poleNord: Tag = { name: "Pôle Nord", mine: false };
