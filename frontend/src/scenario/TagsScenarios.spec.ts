@@ -239,7 +239,7 @@ describe("Tags", () => {
     await waitFor(() => expect(removableTags(screen)).toEqual(["po"]));
   });
 
-  it.skip("S13 Ten tags on an ouvrage", async () => {
+  it("S13 Ten tags on an ouvrage", async () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(tenNames, asterixLeGaulois)
