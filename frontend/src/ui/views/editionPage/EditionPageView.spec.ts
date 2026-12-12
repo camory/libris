@@ -338,6 +338,22 @@ describe("EditionPageView", () => {
     expect(screen.queryAllByRole("button", { name: "pirates" }).length).toBe(1);
   });
 
+  it("asks the names again at each opening", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().seesTheNames("pirates");
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+    await putTheTag(screen, "manga");
+    tagsApi.seesTheNames("pirates", "policier");
+
+    // When
+    await typeInTheTagField(screen, "po");
+
+    // Then
+    expect(screen.queryAllByRole("button", { name: "policier" }).length).toBe(
+      1,
+    );
+  });
+
   it("shows the stored cover as the house's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
