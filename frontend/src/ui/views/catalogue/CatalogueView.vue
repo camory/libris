@@ -118,7 +118,7 @@ const answer = computed<Answer>(() => {
         error: t("catalogue.search.error"),
       };
     default:
-      return { sentence: saidUntagged(), label: undefined, books: undefined };
+      return { sentence: saidUncarried(), label: undefined, books: undefined };
   }
 });
 
@@ -129,7 +129,7 @@ function saidNear(query: string) {
   };
 }
 
-function saidUntagged() {
+function saidUncarried() {
   return tagName.value !== null && state.value.status === "empty"
     ? t("catalogue.search.nothing", { query: tagName.value })
     : undefined;

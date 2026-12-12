@@ -611,7 +611,7 @@ Format:
   <nom>* and its cross; the whole empty catalogue keeps its empty state.
   S10's last case, none carrying it, un-skipped, runs.
 - Decided: the view words the `empty` state of a tag through
-  `saidUntagged`, the default branch of `answer`, with
+  `saidUncarried`, the default branch of `answer`, with
   `catalogue.search.nothing`; the empty state's branch draws for no tag
   alone. `useBrowseCatalogue` is unchanged.
 - Deviations from the brief: none.
