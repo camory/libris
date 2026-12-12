@@ -267,12 +267,10 @@ Still to spec:
 ### 4.8 PWA behaviour (P1)
 Libris on the phone, as an app.
 
-Specs: `specs/update.md`. Installable on Android home screens, with no
-spec of its own.
+Specs: `specs/update.md`, `specs/icon.md`. Installable on Android home
+screens, with no spec of its own.
 
 Still to spec:
-- Libris's own icon, drawn for the shapes Android crops it to, on the home
-  screen and the splash screen (P1).
 - Browse the last synced catalogue offline, read-only; an edit made offline
   is refused with a clear message, with no sync queue (P2).
 
