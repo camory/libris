@@ -10,6 +10,7 @@ import {
   type Tag,
 } from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
+import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";
 import SuggestionList from "./SuggestionList.vue";
 
@@ -17,6 +18,7 @@ const props = defineProps<{
   tags: Tag[];
   putting: boolean;
   removing: string | null;
+  failed: boolean;
   names: string[] | null;
 }>();
 
@@ -154,5 +156,6 @@ function putTheName() {
         @choose="putTheSuggestion"
       />
     </form>
+    <FailureMessage v-if="failed" :sentence="t('tags.error')" class="mt-2" />
   </div>
 </template>

@@ -552,6 +552,26 @@ describe("CardTags", () => {
     ).toBe("po");
   });
 
+  it("says the tags were not saved, last in the piece", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ failed: true });
+
+    // Then
+    const sentence = screen.getByText(
+      "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    );
+    expect(
+      screen
+        .getByRole("textbox", { name: "Ajouter un tag" })
+        .compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("offers no plus with ten tags of the reader's", async () => {
     // When
     const { screen } = await show(tenTagsOfTheReader);
@@ -568,6 +588,7 @@ describe("CardTags", () => {
     {
       putting = false,
       removing = null as string | null,
+      failed = false,
       names = null as string[] | null,
       attachTo = undefined as HTMLElement | undefined,
     } = {},
@@ -576,7 +597,7 @@ describe("CardTags", () => {
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
-      props: { tags, putting, removing, names },
+      props: { tags, putting, removing, failed, names },
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
