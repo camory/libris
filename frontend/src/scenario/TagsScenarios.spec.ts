@@ -479,7 +479,7 @@ describe("Tags", () => {
 
     // Then
     await screen.findByText("Aucun ouvrage ne correspond à « manga ».");
-    screen.getByText("Tag\u00a0: manga");
+    screen.getByText("Tag\u00a0: manga", { normalizer: (text) => text });
     expect(shownOuvrages(screen)).toEqual([]);
   });
 
