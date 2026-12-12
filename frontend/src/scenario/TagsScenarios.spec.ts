@@ -424,7 +424,9 @@ describe("Tags", () => {
     await fireEvent.click(screen.getByRole("link", { name: "à prêter" }));
 
     // Then
-    await screen.findByText("Tag\u00a0: à prêter");
+    await screen.findByText("Tag\u00a0: à prêter", {
+      normalizer: (text) => text,
+    });
     await waitFor(() =>
       expect(shownOuvrages(screen)).toEqual([
         "Astérix le Gaulois",
@@ -446,7 +448,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], romanceDawn);
     const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
-    await screen.findByText("Tag\u00a0: manga");
+    await screen.findByText("Tag\u00a0: manga", { normalizer: (text) => text });
     await waitFor(() =>
       expect(shownOuvrages(screen)).toEqual(["Romance dawn"]),
     );
@@ -460,7 +462,9 @@ describe("Tags", () => {
     await waitFor(() =>
       expect(shownOuvrages(screen)).toEqual(ouvrages.map(({ title }) => title)),
     );
-    expect(screen.queryByText("Tag\u00a0: manga")).toBeNull();
+    expect(
+      screen.queryByText("Tag\u00a0: manga", { normalizer: (text) => text }),
+    ).toBeNull();
     expect(window.location.pathname).toBe("/catalogue");
     expect(window.location.search).toBe("");
     screen.getByRole("searchbox");
@@ -500,7 +504,9 @@ describe("Tags", () => {
           ouvrages.map(({ title }) => title),
         ),
       );
-      expect(screen.queryByText(/^Tag\u00a0: /)).toBeNull();
+      expect(
+        screen.queryByText(/^Tag\u00a0: /, { normalizer: (text) => text }),
+      ).toBeNull();
       screen.getByRole("searchbox");
     },
   );
