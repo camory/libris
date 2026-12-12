@@ -35,7 +35,7 @@ import java.time.Instant
 import java.util.UUID
 
 @JdbcSliceTest
-@Suppress("LargeClass", "LongParameterList")
+@Suppress("LongParameterList")
 class JdbcCatalogueEditionsTest @Autowired constructor(
   private val catalogueEditions: JdbcCatalogueEditions,
   private val copies: JdbcCopyRepository,
