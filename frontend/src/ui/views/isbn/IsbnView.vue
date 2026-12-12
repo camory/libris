@@ -57,6 +57,9 @@ const copiesApi = inject(copiesApiKey)!;
 const catalogueApi = inject(catalogueApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
 const tagsApi = inject(tagsApiKey)!;
+const { names: tagNames, list: listTagNames } = useListNames(() =>
+  tagsApi.names(),
+);
 const seriesApi = inject(seriesApiKey)!;
 const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
   seriesApi.names(),
@@ -388,9 +391,10 @@ async function send(edition: SourceEdition) {
               :putting="tags.putting"
               :removing="tags.removing"
               :failed="tags.failed"
-              :names="null"
+              :names="tagNames"
               @put="putOnCard"
               @remove="removeFromCard"
+              @open="listTagNames"
             />
           </template>
           <template v-else-if="readingsFailed" #reading>
@@ -461,9 +465,10 @@ async function send(edition: SourceEdition) {
               :putting="tags.putting"
               :removing="tags.removing"
               :failed="tags.failed"
-              :names="null"
+              :names="tagNames"
               @put="putOnCard"
               @remove="removeFromCard"
+              @open="listTagNames"
             />
           </template>
           <template v-else-if="readingsFailed" #reading>

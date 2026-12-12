@@ -2093,6 +2093,26 @@ describe("IsbnView", () => {
     expect(shownTags(screen)).toEqual(["manga"]);
   });
 
+  it("suggests the names Libris answers in the field of the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().seesTheNames("pirates", "policier");
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await typeInTheTagField(screen, "pi");
+
+    // Then
+    expect(
+      ["pirates", "policier"].map(
+        (name) => screen.queryAllByRole("button", { name }).length,
+      ),
+    ).toEqual([1, 0]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -2308,12 +2328,17 @@ describe("IsbnView", () => {
   }
 
   async function putTheTag(screen: Screen, name: string) {
+    await typeInTheTagField(screen, name);
+    await press(screen, "Ajouter le tag");
+  }
+
+  async function typeInTheTagField(screen: Screen, text: string) {
     await press(screen, "Ajouter un tag");
     await fireEvent.input(
       screen.getByRole("textbox", { name: "Ajouter un tag" }),
-      { target: { value: name } },
+      { target: { value: text } },
     );
-    await press(screen, "Ajouter le tag");
+    await flushPromises();
   }
 
   function removableTags(screen: Screen) {
