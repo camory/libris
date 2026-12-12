@@ -41,9 +41,7 @@ const {
 const router = useRouter();
 const searchText = ref(props.query);
 let lastAsked = props.query;
-const arriving = ref(
-  props.tag === "" && searchQueryOf(props.query) !== null,
-);
+const arriving = ref(props.tag === "" && searchQueryOf(props.query) !== null);
 watch(searchState, () => (arriving.value = false));
 
 watch(
