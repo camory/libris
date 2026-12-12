@@ -136,7 +136,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       none shows the label and the plus alone. Realises S3; un-skips its
       two frontend tests.
 
-- [ ] T223 Frontend: the names suggested in the field.
+- [x] T223 Frontend: the names suggested in the field.
       Under the field, up to five names Libris answers that contain the
       text, ignoring case and accents, in the order of their names,
       without those the reader has on this ouvrage; a tap on one puts it
