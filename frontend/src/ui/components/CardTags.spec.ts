@@ -585,19 +585,19 @@ async function typeTheName(screen: ReturnType<typeof within>, name: string) {
   await nextTick();
 }
 
+function suggestions(screen: ReturnType<typeof within>) {
+  return screen
+    .queryAllByRole("button")
+    .map((button: HTMLElement) => button.textContent.trim())
+    .filter((text: string) => text !== "");
+}
+
 async function tapTheSuggestion(
   screen: ReturnType<typeof within>,
   name: string,
 ) {
   fireEvent.click(screen.getByRole("button", { name }));
   await nextTick();
-}
-
-function suggestions(screen: ReturnType<typeof within>) {
-  return screen
-    .queryAllByRole("button")
-    .map((button: HTMLElement) => button.textContent.trim())
-    .filter((text: string) => text !== "");
 }
 
 async function pressTheKey(screen: ReturnType<typeof within>) {
