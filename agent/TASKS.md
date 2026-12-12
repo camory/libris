@@ -164,6 +164,67 @@
   search finds an ouvrage by a tag's name; a tag Libris does not answer
   says so; checked on the Pixel from the installed app on staging.
 
+## Tidy — agent/PROPOSED.md
+
+The entries of *Promoted*, each prefixed with the ID of the task that takes
+it; the run that ticks a task removes its entries. The missing case comes
+first, then the refactors, the frontend's before the backend's, the
+production code of a side before its tests. No task touches the contract
+(D04), and none edits a scenario test: every scenario test running today
+stays green and guards each task.
+
+- [ ] T230 Frontend tests: the cross of a tag's catalogue asserted at 22.
+      A case missing, its entry T230: the catalogue narrowed to a tag gains
+      the case that its cross *Tous les ouvrages* draws its X at 22, as an
+      icon button's icon is (U04, U07). It passes on the code as it is and
+      fails when the X is drawn at any other size, shown by a mutation
+      reverted before the push. Behaviour stays as it is: the catalogue's
+      tests and the tags scenario tests green unchanged.
+
+- [ ] T231 Frontend: a reader's own tags named once.
+      Refactor, its entry T231: the tags of the reader among the
+      household's are picked by one named function of the domain, which
+      the names suggested and the room for an eleventh tag both use (D05).
+      Behaviour stays as it is: the domain's tests of the tags, the views'
+      and the tags scenario tests green unchanged.
+
+- [ ] T232 Frontend: the card's reading and tags written once.
+      Refactor, its entry T232: the card of an ISBN, whether the house
+      holds its edition or not, draws its reading and its tags from one
+      slot content written once, and the step that shows the reader's
+      readings and the household's tags carries a name that says both
+      (D05). Behaviour stays as it is: the lookup screen's tests and the
+      reading and tags scenario tests green unchanged.
+
+- [ ] T233 Frontend tests: the steps that put a tag written once.
+      Refactor of tests, its entry T233: the tests of the ouvrage's page
+      and of the lookup screen put a tag and type in the tag's field
+      through one pair of steps of the test fixtures, no longer each its
+      own (D07). Behaviour stays as it is: `npm test` green, as many cases
+      as before, no scenario test edited.
+
+- [ ] T234 Frontend tests: a tag's shape matched from the fixtures.
+      Refactor of tests, its entry T234: the tests of the tags' and of the
+      catalogue's clients over the mock match a tag and a list of tags
+      through one pair of matchers of the test fixtures, beside the
+      readings' (D07). Behaviour stays as it is: `npm test` green, as many
+      cases as before.
+
+- [ ] T235 Backend: the library's names folded once.
+      Refactor, its entry T235: a bookshelf's name and a tag's name are
+      matched, as PRD §3 matches names, through one folding of the
+      library's domain, no longer each its own (D02, D12). Behaviour stays
+      as it is: the tests of a bookshelf's name and of the tags' names,
+      and the bookshelves and tags scenario tests, green unchanged.
+
+- [ ] T236 Backend tests: the catalogue's persistence tests split.
+      Refactor of tests, its entry T236: the tests of the catalogue's
+      reads over the database are split by what the read answers, the
+      search's cases in a class of their own, so that no class needs
+      detekt's large class suppressed (D07). Behaviour stays as it is:
+      `./gradlew check` green, as many cases as before, each case
+      unchanged but for the class it sits in.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
