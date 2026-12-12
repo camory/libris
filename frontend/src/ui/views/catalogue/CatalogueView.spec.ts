@@ -1,4 +1,4 @@
-import { BookOpen, CircleAlert } from "@lucide/vue";
+import { BookOpen, CircleAlert, X } from "@lucide/vue";
 import {
   fireEvent,
   queries,
@@ -1128,6 +1128,26 @@ describe("CatalogueView", () => {
     // Then
     expect(address()).toBe("/catalogue");
     expect(window.history.length).toBe(entries);
+  });
+
+  it("draws the cross at 22, inside the button Tous les ouvrages", async () => {
+    // When
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      tag: "manga",
+    });
+    await flushPromises();
+
+    // Then
+    const cross = wrapper.findComponent(X);
+    expect(
+      screen
+        .getByRole("button", { name: "Tous les ouvrages" })
+        .contains(cross.element),
+    ).toBe(true);
+    expect([cross.attributes("width"), cross.attributes("height")]).toEqual([
+      "22",
+      "22",
+    ]);
   });
 
   it("shows the whole catalogue when the address loses its tag", async () => {

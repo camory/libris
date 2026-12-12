@@ -190,3 +190,13 @@ Format:
   proposed in #506 and not yet in `docs/DESIGN.md`; a line terminator in
   `?tag=` reads as the catalogue's failure, left as is by Tophe; the
   phase *Tidy* waits for the planner.
+
+## 2026-12-12 — T230 The cross of a tag's catalogue asserted at 22 — done
+- Did: `CatalogueView.spec.ts` holds *draws the cross at 22, inside the
+  button Tous les ouvrages*, a guard green on `main` and red on
+  `["24", "24"]` when the view draws `<X :size="24" />`.
+- Decided: the case's open and flush sit under *When*, with no *Given*, as
+  the brief's test plan writes them; width and height are asserted as one
+  pair, so the red names both.
+- Deviations from the brief: none.
+- Left over: nothing.

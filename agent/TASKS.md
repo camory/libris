@@ -173,7 +173,7 @@ production code of a side before its tests. No task touches the contract
 (D04), and none edits a scenario test: every scenario test running today
 stays green and guards each task.
 
-- [ ] T230 Frontend tests: the cross of a tag's catalogue asserted at 22.
+- [x] T230 Frontend tests: the cross of a tag's catalogue asserted at 22.
       A case missing, its entry T230: the catalogue narrowed to a tag gains
       the case that its cross *Tous les ouvrages* draws its X at 22, as an
       icon button's icon is (U04, U07). It passes on the code as it is and
