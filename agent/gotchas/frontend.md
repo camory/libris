@@ -706,11 +706,6 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `EditionPageView` by `CardTags`, which sorts them with `tagsInOrder`;
   the view lists the names through `useListNames` on `CardTags`' `open`,
   at each opening of the field, and passes them as `names`.
-- A spec's helpers and fixtures out of the order of their first use are a
-  review finding, sent back three times (#486, #494, #501): a helper or
-  constant added beside others goes where its first use falls among
-  theirs. `grep -n '\bname(' <file>` gives each first use; compare before
-  the push.
 - `CardTags`' check puts through its own `@click` (`type="button"`), the
   form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.
