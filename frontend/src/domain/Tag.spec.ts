@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hasRoomForATag, namesToSuggest, tagsInOrder, type Tag } from "./Tag";
+import {
+  hasRoomForATag,
+  namesToSuggest,
+  tagNameOf,
+  tagsInOrder,
+  type Tag,
+} from "./Tag";
 
 describe("tagsInOrder", () => {
   it("answers the tags by name, ignoring case and accents", () => {
@@ -69,6 +75,16 @@ describe("hasRoomForATag", () => {
 
     // Then
     expect(room).toBe(true);
+  });
+});
+
+describe("tagNameOf", () => {
+  it("answers the name trimmed", () => {
+    // When
+    const name = tagNameOf(" manga ");
+
+    // Then
+    expect(name).toBe("manga");
   });
 });
 
