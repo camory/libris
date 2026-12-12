@@ -236,6 +236,19 @@ describe("CardTags", () => {
     expect(suggestions(screen)).toEqual(["Pôle Nord", "policier", "politique"]);
   });
 
+  it("shows no suggestion while a tag is sent", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ putting: true });
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
