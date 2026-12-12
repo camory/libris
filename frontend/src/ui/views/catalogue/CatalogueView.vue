@@ -158,10 +158,7 @@ void search(props.query);
       <p class="text-row-title">
         {{ t("catalogue.tag.shown", { name: tag }) }}
       </p>
-      <IconButton
-        :label="t('catalogue.tag.all')"
-        @click="showAll"
-      >
+      <IconButton :label="t('catalogue.tag.all')" @click="showAll">
         <X :size="22" />
       </IconButton>
     </div>
