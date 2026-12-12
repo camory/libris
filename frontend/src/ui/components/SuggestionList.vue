@@ -14,6 +14,7 @@ const emit = defineEmits<{ choose: [name: string] }>();
       v-for="suggestion in suggestions"
       :key="nameOf(suggestion)"
       type="button"
+      :aria-label="nameOf(suggestion)"
       @mousedown.prevent
       @click="emit('choose', nameOf(suggestion))"
       class="mx-3.5 h-11 text-left text-field"

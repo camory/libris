@@ -593,10 +593,11 @@ describe("AuthorBox", () => {
       .queryAllByRole("button")
       .filter(
         (button) =>
-          !button.hasAttribute("aria-label") &&
+          !button.hasAttribute("aria-expanded") &&
           !button.hasAttribute("aria-pressed"),
       )
-      .map((button) => button.textContent?.trim());
+      .map((button) => button.textContent?.trim())
+      .filter((text) => text !== "");
   }
 
   function screen(
