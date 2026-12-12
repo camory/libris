@@ -54,6 +54,14 @@ describe("hasRoomForATag", () => {
     // Then
     expect(room).toBe(false);
   });
+
+  it("has room with nine tags of the reader's", () => {
+    // When
+    const room = hasRoomForATag(tagsOfTheReader(9));
+
+    // Then
+    expect(room).toBe(true);
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {
