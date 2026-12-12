@@ -2075,6 +2075,24 @@ describe("IsbnView", () => {
     expect(shownTags(screen)).toEqual([]);
   });
 
+  it("shows the tags on the card of the copy just added", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      tags,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(shownTags(screen)).toEqual(["manga"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);

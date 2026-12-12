@@ -382,6 +382,16 @@ async function send(edition: SourceEdition) {
               @choose="chooseOnCard({ state: $event })"
               @rate="chooseOnCard({ rating: $event })"
             />
+            <CardTags
+              v-if="tags"
+              :tags="tags.tags"
+              :putting="tags.putting"
+              :removing="tags.removing"
+              :failed="tags.failed"
+              :names="null"
+              @put="putOnCard"
+              @remove="removeFromCard"
+            />
           </template>
           <template v-else-if="readingsFailed" #reading>
             <FailureMessage :sentence="t('isbn.readingsError')" />
