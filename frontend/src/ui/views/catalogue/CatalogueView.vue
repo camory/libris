@@ -122,17 +122,17 @@ const answer = computed<Answer>(() => {
   }
 });
 
-function saidUntagged() {
-  return tagName.value !== null && state.value.status === "empty"
-    ? t("catalogue.search.nothing", { query: tagName.value })
-    : undefined;
-}
-
 function saidNear(query: string) {
   return {
     sentence: t("catalogue.search.nothing", { query }),
     label: t("catalogue.search.near"),
   };
+}
+
+function saidUntagged() {
+  return tagName.value !== null && state.value.status === "empty"
+    ? t("catalogue.search.nothing", { query: tagName.value })
+    : undefined;
 }
 
 const message = computed(() => {
