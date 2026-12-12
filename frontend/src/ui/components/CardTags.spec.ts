@@ -572,6 +572,18 @@ describe("CardTags", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("says nothing while nothing failed", async () => {
+    // When
+    const { screen } = await show([manga], { failed: false });
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+  });
+
   it("offers no plus with ten tags of the reader's", async () => {
     // When
     const { screen } = await show(tenTagsOfTheReader);
