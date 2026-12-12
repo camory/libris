@@ -258,7 +258,7 @@ describe("Tags", () => {
     plus(screen);
   });
 
-  it.skip("S14 Libris unavailable, a put", async () => {
+  it("S14 Libris unavailable, a put", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);
@@ -280,7 +280,7 @@ describe("Tags", () => {
     expect(field(screen).value).toBe("à prêter");
   });
 
-  it.skip("S14 Libris unavailable, a removal", async () => {
+  it("S14 Libris unavailable, a removal", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);
