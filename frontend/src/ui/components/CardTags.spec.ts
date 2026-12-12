@@ -178,6 +178,19 @@ describe("CardTags", () => {
     ).toBe("policier");
   });
 
+  it("closes the suggestions on a tap", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });

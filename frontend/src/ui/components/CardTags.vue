@@ -27,12 +27,15 @@ const sending = computed(() => props.putting || props.removing !== null);
 const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
+const suggesting = ref(false);
 const suggestions = computed(() =>
-  suggestionsFor(
-    name.value,
-    namesToSuggest(props.names ?? [], props.tags),
-    locale.value,
-  ),
+  suggesting.value
+    ? suggestionsFor(
+        name.value,
+        namesToSuggest(props.names ?? [], props.tags),
+        locale.value,
+      )
+    : [],
 );
 
 watch(
@@ -45,6 +48,7 @@ watch(
 async function openField() {
   name.value = "";
   open.value = true;
+  suggesting.value = true;
   emit("open");
   await nextTick();
   field.value?.focus();
@@ -52,6 +56,7 @@ async function openField() {
 
 function putTheSuggestion(tapped: string) {
   name.value = tapped;
+  suggesting.value = false;
   emit("put", tapped);
 }
 
