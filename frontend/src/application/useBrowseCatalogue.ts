@@ -9,7 +9,10 @@ export type CatalogueState =
   | { status: "loadingMore"; books: Book[] }
   | { status: "unavailable"; books: Book[] };
 
-export function useBrowseCatalogue(catalogueApi: CatalogueApi): {
+export function useBrowseCatalogue(
+  catalogueApi: CatalogueApi,
+  tag?: string,
+): {
   state: Ref<CatalogueState>;
   browse: () => Promise<void>;
 } {
@@ -23,7 +26,7 @@ export function useBrowseCatalogue(catalogueApi: CatalogueApi): {
     const listed =
       state.value.status === "loadingMore" ? state.value.books : [];
     try {
-      const page = await catalogueApi.browse(next);
+      const page = await catalogueApi.browse(next, tag);
       next = page.next;
       const books = [...listed, ...page.books];
       state.value =

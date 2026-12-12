@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { BookPage, CatalogueApi } from "./CatalogueApi";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -206,6 +207,22 @@ describe("useBrowseCatalogue", () => {
     });
   });
 
+  it("asks each page for the tag", async () => {
+    // Given
+    const catalogueApi = askedByTag([firstPage(), lastPage()]);
+    const { browse } = useBrowseCatalogue(catalogueApi, "manga");
+    await browse();
+
+    // When
+    await browse();
+
+    // Then
+    expect(catalogueApi.asked).toEqual([
+      { after: null, tag: "manga" },
+      { after: asterixEtSesAmis.id, tag: "manga" },
+    ]);
+  });
+
   function firstPage() {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],
@@ -215,5 +232,17 @@ describe("useBrowseCatalogue", () => {
 
   function lastPage() {
     return { books: [romanceDawn], next: null };
+  }
+
+  function askedByTag(pages: BookPage[]) {
+    const asked: { after: string | null; tag?: string }[] = [];
+    return {
+      asked,
+      browse(after: string | null, tag?: string): Promise<BookPage> {
+        asked.push({ after, tag });
+        return Promise.resolve(pages[asked.length - 1]!);
+      },
+      find: () => Promise.reject(Error("no find in this case")),
+    } satisfies CatalogueApi & { asked: unknown };
   }
 });
