@@ -2162,6 +2162,24 @@ describe("IsbnView", () => {
     expect(shownTags(screen)).toEqual(["pirates"]);
   });
 
+  it("takes the tags away with the last copy removed from the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByText("Tags")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ajouter un tag" })).toBeNull();
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
