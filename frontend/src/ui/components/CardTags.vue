@@ -3,7 +3,12 @@ import { Check, Plus, X } from "@lucide/vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { suggestionsFor } from "../../domain/Suggestion";
-import { namesToSuggest, tagsInOrder, type Tag } from "../../domain/Tag";
+import {
+  hasRoomForATag,
+  namesToSuggest,
+  tagsInOrder,
+  type Tag,
+} from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 import SuggestionList from "./SuggestionList.vue";
@@ -105,7 +110,7 @@ function putTheName() {
         </li>
       </ul>
       <IconButton
-        v-if="!open"
+        v-if="!open && hasRoomForATag(tags)"
         :label="t('tags.add')"
         :disabled="sending"
         class="-m-1.5"
