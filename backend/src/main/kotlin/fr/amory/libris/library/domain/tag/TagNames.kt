@@ -1,7 +1,6 @@
 package fr.amory.libris.library.domain.tag
 
-import java.text.Normalizer
-import java.text.Normalizer.Form.NFD
+import fr.amory.libris.library.domain.folded
 
 @JvmInline
 value class TagNames private constructor(private val all: Set<TagName>) : Iterable<TagName> {
@@ -19,13 +18,3 @@ value class TagNames private constructor(private val all: Set<TagName>) : Iterab
         ?.let { TagNames(it) }
   }
 }
-
-private fun folded(name: String): String =
-  Normalizer
-    .normalize(name, NFD)
-    .replace(COMBINING_MARKS, "")
-    .lowercase()
-    .replace("œ", "oe")
-    .replace("æ", "ae")
-
-private val COMBINING_MARKS = Regex("\\p{Mn}")
