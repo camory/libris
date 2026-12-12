@@ -254,3 +254,15 @@ Format:
   bookshelf's name first.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-12 — T236 The catalogue's persistence tests split — done
+- Did: `JdbcCatalogueEditionsSearchTest` holds the 45 cases that read a
+  search, alone or among a tag; `JdbcCatalogueEditionsTest` keeps the 29
+  of the catalogue's pages, a tag's and the first of each series.
+- Decided: the moves were made by a script cutting `main`'s lines, so each
+  case, helper and fixture is copied byte for byte; three moves, three
+  commits, the cases without a tag first.
+- Deviations from the brief: none by the run. After the review, on
+  Tophe's call, the setup and the helpers both classes held moved to
+  `JdbcCatalogueEditionsGivens`, which both extend; the 74 cases unchanged.
+- Left over: nothing.
