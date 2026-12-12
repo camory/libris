@@ -208,7 +208,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsOf(answer.id, finding, setting, tagging);
+      await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -216,7 +216,7 @@ async function search() {
   }
 }
 
-async function showReadingsOf(
+async function showReadingsAndTagsOf(
   id: string,
   finding: typeof findReadings.value,
   setting: typeof setReading.value,
@@ -277,7 +277,7 @@ async function send(edition: SourceEdition) {
     answer.id !== null &&
     shownCopies.value.length > 0
   )
-    await showReadingsOf(answer.id, finding, setting, tagging);
+    await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
 }
 </script>
 
