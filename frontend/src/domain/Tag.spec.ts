@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namesToSuggest, tagsInOrder, type Tag } from "./Tag";
+import { hasRoomForATag, namesToSuggest, tagsInOrder, type Tag } from "./Tag";
 
 describe("tagsInOrder", () => {
   it("answers the tags by name, ignoring case and accents", () => {
@@ -46,6 +46,32 @@ describe("namesToSuggest", () => {
   });
 });
 
+describe("hasRoomForATag", () => {
+  it("has no room with ten tags of the reader's", () => {
+    // When
+    const room = hasRoomForATag(tagsOfTheReader(10));
+
+    // Then
+    expect(room).toBe(false);
+  });
+
+  it("has room with nine tags of the reader's", () => {
+    // When
+    const room = hasRoomForATag(tagsOfTheReader(9));
+
+    // Then
+    expect(room).toBe(true);
+  });
+
+  it("does not count the household's tags", () => {
+    // When
+    const room = hasRoomForATag([...tagsOfTheReader(9), pirates, aPreter]);
+
+    // Then
+    expect(room).toBe(true);
+  });
+});
+
 function namesOf(tags: Tag[]): string[] {
   return tags.map((tag) => tag.name);
 }
@@ -55,3 +81,10 @@ const manga: Tag = { name: "manga", mine: true };
 const aPreter: Tag = { name: "À prêter", mine: false };
 const policier: Tag = { name: "policier", mine: true };
 const poleNord: Tag = { name: "Pôle Nord", mine: false };
+
+function tagsOfTheReader(count: number): Tag[] {
+  return Array.from({ length: count }, (_, index) => ({
+    name: `tag ${index + 1}`,
+    mine: true,
+  }));
+}

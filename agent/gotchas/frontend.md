@@ -699,13 +699,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
-  `namesToSuggest`), use case `useSetTags` (`put` and `remove`, both through `set`), fake
-  `FakeTagsApi` (Givens `readerHasPut`, `householdHasPut`,
-  `seesTheNames`; answers the household's names first, then the reader's
-  alone, never sorted), given fourth to `FakeCatalogueApi`; drawn on
-  `EditionPageView` by `CardTags`, which sorts them with `tagsInOrder`;
-  the view lists the names through `useListNames` on `CardTags`' `open`,
-  at each opening of the field, and passes them as `names`.
+  `namesToSuggest`, `hasRoomForATag`), use case `useSetTags` (`put` and
+  `remove`, both through `set`), fake `FakeTagsApi` (Givens
+  `readerHasPut`, `householdHasPut`, `seesTheNames`; answers the
+  household's names first, then the reader's alone, never sorted), given
+  fourth to `FakeCatalogueApi`; drawn on `EditionPageView` by
+  `CardTags`, which sorts them with `tagsInOrder`; the view lists the
+  names through `useListNames` on `CardTags`' `open`, at each opening of
+  the field, and passes them as `names`.
 - `CardTags`' check puts through its own `@click` (`type="button"`), the
   form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.

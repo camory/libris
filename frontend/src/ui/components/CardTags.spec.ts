@@ -552,6 +552,17 @@ describe("CardTags", () => {
     ).toBe("po");
   });
 
+  it("offers no plus with ten tags of the reader's", async () => {
+    // When
+    const { screen } = await show(tenTagsOfTheReader);
+
+    // Then
+    expect([
+      screen.queryByRole("button", { name: "Ajouter un tag" }),
+      screen.getAllByRole("button", { name: /^Retirer le tag / }).length,
+    ]).toEqual([null, 10]);
+  });
+
   async function show(
     tags: Tag[],
     {
@@ -616,3 +627,15 @@ const aLire: Tag = { name: "à lire", mine: false };
 const policier: Tag = { name: "policier", mine: true };
 const poleNord: Tag = { name: "Pôle Nord", mine: false };
 const policeNames = ["policier", "politique", "Pôle Nord"];
+const tenTagsOfTheReader: Tag[] = [
+  "aventure",
+  "BD",
+  "Gaule",
+  "humour",
+  "jeunesse",
+  "pirates",
+  "potion",
+  "romains",
+  "classique",
+  "à relire",
+].map((name) => ({ name, mine: true }));
