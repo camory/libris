@@ -22,5 +22,6 @@ export function hasRoomForATag(tags: Tag[]): boolean {
 const mostTags = 10;
 
 export function tagNameOf(text: string): string | null {
-  return text.trim();
+  const name = text.trim();
+  return name === "" ? null : name;
 }

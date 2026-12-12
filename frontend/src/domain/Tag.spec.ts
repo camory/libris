@@ -86,6 +86,14 @@ describe("tagNameOf", () => {
     // Then
     expect(name).toBe("manga");
   });
+
+  it("answers null for a blank text", () => {
+    // When
+    const name = tagNameOf(" ");
+
+    // Then
+    expect(name).toBeNull();
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {
