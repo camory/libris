@@ -53,6 +53,8 @@ import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { putTheTag } from "../../../fixture/putTheTag";
+import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
 import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
@@ -2398,20 +2400,6 @@ describe("IsbnView", () => {
     return screen
       .queryAllByRole("button", { name: /^Retirer le tag / })
       .map((cross: HTMLElement) => cross.getAttribute("aria-label"));
-  }
-
-  async function putTheTag(screen: Screen, name: string) {
-    await typeInTheTagField(screen, name);
-    await press(screen, "Ajouter le tag");
-  }
-
-  async function typeInTheTagField(screen: Screen, text: string) {
-    await press(screen, "Ajouter un tag");
-    await fireEvent.input(
-      screen.getByRole("textbox", { name: "Ajouter un tag" }),
-      { target: { value: text } },
-    );
-    await flushPromises();
   }
 });
 

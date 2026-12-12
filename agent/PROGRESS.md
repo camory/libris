@@ -224,3 +224,15 @@ Format:
   excludes `null` and `vue-tsc` refuses a `null` key.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-12 — T233 The steps that put a tag written once — done
+- Did: `src/fixture` holds `typeInTheTagField` and `putTheTag`, one file
+  each, the first fixtures that fire events on a mounted screen;
+  `EditionPageView.spec.ts` and `IsbnView.spec.ts` import them in place of
+  their own copies.
+- Decided: the steps import `fireEvent` and `flushPromises` and write the
+  taps themselves, as the spec's `press` did, so no `press` moves with them;
+  the two imports sit after `FakeTagsApi` in the lookup's spec and after
+  `normalised` in the page's, where each file's fixture imports run.
+- Deviations from the brief: none.
+- Left over: nothing.

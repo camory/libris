@@ -49,6 +49,8 @@ import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { normalised } from "../../../fixture/normalised";
+import { putTheTag } from "../../../fixture/putTheTag";
+import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import PageTitleSkeleton from "../../components/PageTitleSkeleton.vue";
@@ -1324,35 +1326,6 @@ function tagLinks(screen: ReturnType<typeof within>) {
   return within(screen.getByRole("list", { name: "Tags" }))
     .getAllByRole("link")
     .map((link: HTMLElement) => link.textContent.trim());
-}
-
-async function putTheTag(screen: ReturnType<typeof within>, name: string) {
-  await fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
-  await flushPromises();
-  await fireEvent.input(
-    screen.getByRole("textbox", { name: "Ajouter un tag" }),
-    {
-      target: { value: name },
-    },
-  );
-  await flushPromises();
-  await fireEvent.click(screen.getByRole("button", { name: "Ajouter le tag" }));
-  await flushPromises();
-}
-
-async function typeInTheTagField(
-  screen: ReturnType<typeof within>,
-  text: string,
-) {
-  await fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
-  await flushPromises();
-  await fireEvent.input(
-    screen.getByRole("textbox", { name: "Ajouter un tag" }),
-    {
-      target: { value: text },
-    },
-  );
-  await flushPromises();
 }
 
 async function tapState(screen: ReturnType<typeof within>, state: string) {
