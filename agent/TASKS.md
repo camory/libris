@@ -145,7 +145,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       declares (D07). Realises S6, S1 a suggested name tapped; un-skips
       S6's three frontend tests and that one of S1.
 
-- [ ] T224 Frontend: ten tags on an ouvrage.
+- [x] T224 Frontend: ten tags on an ouvrage.
       With ten tags of the reader's on the ouvrage the row ends with no
       plus, and shows it again once one is removed; the household's tags
       do not count (U04). Realises S13; un-skips its frontend test.

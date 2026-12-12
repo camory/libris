@@ -699,7 +699,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
-  `namesToSuggest`), use case `useSetTags` (`put` and `remove`, both through `set`), fake
+  `namesToSuggest`, `hasRoomForATag`), use case `useSetTags` (`put` and `remove`, both through `set`), fake
   `FakeTagsApi` (Givens `readerHasPut`, `householdHasPut`,
   `seesTheNames`; answers the household's names first, then the reader's
   alone, never sorted), given fourth to `FakeCatalogueApi`; drawn on

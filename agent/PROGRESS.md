@@ -533,3 +533,17 @@ Format:
 - Deviations from the brief: none.
 - Left over: as before; the piece against mockups 3 and 4, in both
   schemes, is Tophe's.
+
+## 2026-12-12 — T224 Ten tags on an ouvrage — done
+- Did: with ten tags of the reader's on an ouvrage, `CardTags` draws no
+  plus, and draws it again once one is removed; the household's tags do
+  not count (`hasRoomForATag` in `domain/Tag.ts`). S13 runs, un-skipped.
+- Decided: the ten is `mostTags`, a private constant of `domain/Tag.ts`
+  below the function, as the brief says; the component case sits last in
+  `CardTags.spec.ts`, its ten names a fixture at the file's end.
+- Decided: the domain cases build the reader's tags with
+  `tagsOfTheReader(count)`, below the file's fixtures; the household's
+  case reuses `pirates` and `aPreter`, both `mine: false`.
+- Deviations from the brief: none.
+- Left over: T225 to T228 as the backlog says; mockup 6, *Full*, on the
+  running app in both schemes, is Tophe's.
