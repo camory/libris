@@ -22,24 +22,24 @@
 
 ## Promoted
 
-- Backend: `library`'s `BookshelfName.kt` and `tag/TagNames.kt` each hold
+- T235 Backend: `library`'s `BookshelfName.kt` and `tag/TagNames.kt` each hold
   the same private `folded` (NFD, marks dropped, lower case, `œ`/`æ` spelt
   out); share one inside `library/domain` (found on T216, 2026-12-10).
-- Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
+- T236 Backend tests: `JdbcCatalogueEditionsTest` passed detekt's `LargeClass`
   (600 lines) and carries `@Suppress("LargeClass")`; split it by the port's
   pages, the search's cases in a class of their own (T219, 2026-12-11).
-- Frontend tests: `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
+- T234 Frontend tests: `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
   each hold the same `aTag` and `someTags` matchers; move them to a
   `fixture/TagShapes.ts` beside `ReadingShapes.ts` (T220's review, 2026-12-11).
-- Frontend tests: no case of `CatalogueView.spec.ts` asserts the `X` at 22
+- T230 Frontend tests: no case of `CatalogueView.spec.ts` asserts the `X` at 22
   in the cross *Tous les ouvrages* of a catalogue narrowed to a tag (T227's
   review, 2026-12-12).
-- Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
+- T233 Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
   hold a `putTheTag` and a `typeInTheTagField`; share them in
   `src/fixture` (T223's and T226's reviews, 2026-12-12).
-- Frontend: `domain/Tag.ts` writes `tags.filter((tag) => tag.mine)` in two
+- T231 Frontend: `domain/Tag.ts` writes `tags.filter((tag) => tag.mine)` in two
   functions; name it once (T224's review, 2026-12-12).
-- Frontend: the two cards of `IsbnView.vue` repeat the same `CardReading`
+- T232 Frontend: the two cards of `IsbnView.vue` repeat the same `CardReading`
   and `CardTags` slot, and `showReadingsOf` now shows the tags too; one
   slot content, and a name that says both (T226's review, 2026-12-12).
 
