@@ -1147,6 +1147,24 @@ describe("CatalogueView", () => {
     expect(screen.queryByText(/^Tag\u00a0: manga$/)).toBeNull();
   });
 
+  it("asks no search for a tag, the address naming words too", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
+
+    // When
+    const { screen } = open(mangaCatalogue(), searchApi, {
+      tag: "manga",
+      query: "goscinny",
+    });
+    await flushPromises();
+
+    // Then
+    expect(searchApi.asked).toEqual([]);
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],

@@ -41,7 +41,9 @@ const {
 const router = useRouter();
 const searchText = ref(props.query);
 let lastAsked = props.query;
-const arriving = ref(searchQueryOf(props.query) !== null);
+const arriving = ref(
+  props.tag === "" && searchQueryOf(props.query) !== null,
+);
 watch(searchState, () => (arriving.value = false));
 
 watch(
@@ -166,7 +168,7 @@ watch(
 onUnmounted(() => observer.disconnect());
 
 void catalogue.value.browse();
-void search(props.query);
+if (props.tag === "") void search(props.query);
 </script>
 
 <template>
