@@ -48,7 +48,7 @@ const suggestions = computed(() =>
 watch(
   () => props.putting,
   (putting, wasPutting) => {
-    if (wasPutting && !putting) open.value = false;
+    if (wasPutting && !putting && !props.failed) open.value = false;
   },
 );
 

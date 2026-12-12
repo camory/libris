@@ -584,6 +584,26 @@ describe("CardTags", () => {
     ).toBeNull();
   });
 
+  it("keeps the field and its text once a put fails", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga]);
+    await tapThePlus(screen);
+    await typeTheName(screen, "à prêter");
+    await wrapper.setProps({ putting: true });
+
+    // When
+    await wrapper.setProps({ putting: false, failed: true });
+
+    // Then
+    expect(
+      (
+        screen.queryByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement | null
+      )?.value,
+    ).toBe("à prêter");
+  });
+
   it("offers no plus with ten tags of the reader's", async () => {
     // When
     const { screen } = await show(tenTagsOfTheReader);
