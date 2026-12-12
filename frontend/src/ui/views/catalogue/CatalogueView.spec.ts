@@ -1180,6 +1180,32 @@ describe("CatalogueView", () => {
     screen.getByRole("searchbox");
   });
 
+  it("says in the rows' place that no ouvrage carries the tag", async () => {
+    // Given
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      tag: "pirates",
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    const sentence = screen.getByText(
+      "Aucun ouvrage ne correspond à «\u00A0pirates\u00A0».",
+      { normalizer: (text) => text },
+    );
+    expect(
+      under(
+        screen.getByText("Tag\u00a0: pirates", { normalizer: (text) => text }),
+        sentence,
+      ),
+    ).toBe(true);
+    expect(
+      screen.queryByText("Les ouvrages de vos bibliothèques apparaîtront ici."),
+    ).toBeNull();
+    expect(wrapper.findAllComponents(BookOpen)).toHaveLength(0);
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],

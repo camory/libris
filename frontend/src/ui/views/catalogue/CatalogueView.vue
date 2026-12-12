@@ -118,9 +118,15 @@ const answer = computed<Answer>(() => {
         error: t("catalogue.search.error"),
       };
     default:
-      return { sentence: undefined, label: undefined, books: undefined };
+      return { sentence: saidUntagged(), label: undefined, books: undefined };
   }
 });
+
+function saidUntagged() {
+  return tagName.value !== null && state.value.status === "empty"
+    ? t("catalogue.search.nothing", { query: tagName.value })
+    : undefined;
+}
 
 function saidNear(query: string) {
   return {
@@ -203,7 +209,7 @@ if (tagName.value === null) void search(props.query);
       <CatalogueRowSkeleton v-for="row in 5" :key="row" />
     </div>
     <div
-      v-else-if="state.status === 'empty'"
+      v-else-if="state.status === 'empty' && tagName === null"
       class="flex flex-col items-center gap-3 p-7 text-center"
     >
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
