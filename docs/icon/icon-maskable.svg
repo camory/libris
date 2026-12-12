@@ -1,0 +1,20 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#0f766e"/>
+  <rect x="132" y="160" width="44" height="226" rx="5" fill="#ffffff"/>
+  <rect x="132" y="184" width="44" height="10" fill="#0f766e"/>
+  <rect x="186" y="196" width="56" height="190" rx="5" fill="#ffffff"/>
+  <rect x="186" y="222" width="56" height="10" fill="#0f766e"/>
+  <rect x="186" y="240" width="56" height="5" fill="#0f766e"/>
+  <rect x="252" y="140" width="40" height="246" rx="5" fill="#ffffff"/>
+  <rect x="252" y="166" width="40" height="10" fill="#0f766e"/>
+  <clipPath id="shelf">
+    <rect width="512" height="386"/>
+  </clipPath>
+  <g clip-path="url(#shelf)">
+    <g transform="rotate(-14 340.4 380)">
+      <rect x="340.4" y="180" width="46" height="216" rx="5" fill="#ffffff"/>
+      <rect x="340.4" y="206" width="46" height="10" fill="#0f766e"/>
+    </g>
+  </g>
+  <rect x="112" y="380" width="288" height="12" rx="6" fill="#ffffff"/>
+</svg>
