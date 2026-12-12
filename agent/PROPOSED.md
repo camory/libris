@@ -18,6 +18,10 @@
 
 ## Tidy
 
+## Loop, CI and gate
+
+## Promoted
+
 - Backend: `library`'s `BookshelfName.kt` and `tag/TagNames.kt` each hold
   the same private `folded` (NFD, marks dropped, lower case, `œ`/`æ` spelt
   out); share one inside `library/domain` (found on T216, 2026-12-10).
@@ -27,10 +31,17 @@
 - Frontend tests: `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
   each hold the same `aTag` and `someTags` matchers; move them to a
   `fixture/TagShapes.ts` beside `ReadingShapes.ts` (T220's review, 2026-12-11).
-
-## Loop, CI and gate
-
-## Promoted
+- Frontend tests: no case of `CatalogueView.spec.ts` asserts the `X` at 22
+  in the cross *Tous les ouvrages* of a catalogue narrowed to a tag (T227's
+  review, 2026-12-12).
+- Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
+  hold a `putTheTag` and a `typeInTheTagField`; share them in
+  `src/fixture` (T223's and T226's reviews, 2026-12-12).
+- Frontend: `domain/Tag.ts` writes `tags.filter((tag) => tag.mine)` in two
+  functions; name it once (T224's review, 2026-12-12).
+- Frontend: the two cards of `IsbnView.vue` repeat the same `CardReading`
+  and `CardTags` slot, and `showReadingsOf` now shows the tags too; one
+  slot content, and a name that says both (T226's review, 2026-12-12).
 
 ## With Tophe
 
@@ -79,6 +90,6 @@
   that `vitest.setup.ts` now defines for every spec file; drop theirs, a
   scenario edit, Tophe's (found on T188, 2026-11-15).
 - No check holds a commit subject to D10's 72 characters: T184, T185,
-  T189, T203 and T204 slipped; a `guardrails` step over the PR's commits,
-  or the sandbox's guard hook on `git commit`, would refuse it (found on
-  T189, 2026-11-15).
+  T189, T203, T204, T227 and T228 slipped; a `guardrails` step over the
+  PR's commits, or the sandbox's guard hook on `git commit`, would refuse
+  it (found on T189, 2026-11-15).
