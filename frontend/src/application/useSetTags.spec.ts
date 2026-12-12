@@ -228,6 +228,28 @@ describe("useSetTags", () => {
       failed: true,
     });
   });
+
+  it("keeps the tags as they were when Libris does not answer a removal", async () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new FakeTagsApi().doesNotAnswer(),
+    );
+    show([manga, aPreter]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "manga", mine: true },
+        { name: "à prêter", mine: true },
+      ],
+      putting: false,
+      removing: null,
+      failed: true,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {
