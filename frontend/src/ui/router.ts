@@ -27,6 +27,7 @@ export function createLibrisRouter() {
             component: CatalogueView,
             props: (route) => ({
               query: typeof route.query.q === "string" ? route.query.q : "",
+              tag: typeof route.query.tag === "string" ? route.query.tag : "",
             }),
           },
           { path: "series", component: SeriesView },

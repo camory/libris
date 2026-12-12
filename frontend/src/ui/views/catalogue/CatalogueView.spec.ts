@@ -25,6 +25,7 @@ import {
 } from "../../../fixture/Books";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
+import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -33,6 +34,7 @@ import CatalogueView from "./CatalogueView.vue";
 interface OpenOptions {
   router?: Router;
   query?: string;
+  tag?: string;
 }
 
 describe("CatalogueView", () => {
@@ -1066,6 +1068,118 @@ describe("CatalogueView", () => {
     wrapper.unmount();
   });
 
+  it("lists the ouvrages carrying the tag the address names", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
+  it("names the tag above its rows", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    const named = screen.getByText("Tag\u00a0: manga", {
+      normalizer: (text) => text,
+    });
+    expect(
+      under(
+        screen.getByRole("heading", { name: "Parcourir le catalogue" }),
+        named,
+      ),
+    ).toBe(true);
+    expect(under(named, screen.getByRole("list"))).toBe(true);
+  });
+
+  it("draws neither the switch nor the search box for a tag", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.queryByRole("navigation", { name: "Vue du catalogue" }),
+    ).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("replaces the address with the whole catalogue at the cross", async () => {
+    // Given
+    const router = await routerAt("/catalogue?tag=manga");
+    const { screen } = open(mangaCatalogue(), undefined, {
+      router,
+      tag: "manga",
+    });
+    await flushPromises();
+    const entries = window.history.length;
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Tous les ouvrages" }),
+    );
+    await flushPromises();
+
+    // Then
+    expect(address()).toBe("/catalogue");
+    expect(window.history.length).toBe(entries);
+  });
+
+  it("shows the whole catalogue when the address loses its tag", async () => {
+    // Given
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      tag: "manga",
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "" });
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    screen.getByRole("searchbox");
+    expect(
+      screen.queryByText(/^Tag\u00a0: manga$/, { normalizer: (text) => text }),
+    ).toBeNull();
+  });
+
+  it("asks no search for a tag, the address naming words too", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
+
+    // When
+    const { screen } = open(mangaCatalogue(), searchApi, {
+      tag: "manga",
+      query: "goscinny",
+    });
+    await flushPromises();
+
+    // Then
+    expect(searchApi.asked).toEqual([]);
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
+  it("shows the whole catalogue for a tag that is not a name", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: " " });
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(
+      screen.queryByText(/^Tag\u00a0:/, { normalizer: (text) => text }),
+    ).toBeNull();
+    screen.getByRole("searchbox");
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],
@@ -1088,10 +1202,10 @@ describe("CatalogueView", () => {
   function open(
     catalogueApi: CatalogueApi,
     searchApi: SearchApi = new FakeSearchApi(),
-    { router = createLibrisRouter(), query }: OpenOptions = {},
+    { router = createLibrisRouter(), query, tag }: OpenOptions = {},
   ) {
     const wrapper = mount(CatalogueView, {
-      props: query === undefined ? {} : { query },
+      props: { query, tag },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
@@ -1145,5 +1259,14 @@ describe("CatalogueView", () => {
 
   function watchedTargets() {
     return watched.flatMap((observer) => observer.targets);
+  }
+
+  function mangaCatalogue() {
+    return new FakeCatalogueApi(
+      [firstPage()],
+      undefined,
+      undefined,
+      new FakeTagsApi().readerHasPut(["manga"], asterixEtSesAmis),
+    );
   }
 });

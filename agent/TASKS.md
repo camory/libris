@@ -164,7 +164,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       none (U06). Realises S12; un-skips its two frontend tests of a copy
       there or added; the card with no copy, green already, stays so.
 
-- [ ] T227 Frontend: the catalogue narrowed to a tag.
+- [x] T227 Frontend: the catalogue narrowed to a tag.
       A tap on a tag opens the catalogue with it in `?tag=`: its header,
       *Tag : <nom>* with the cross *Tous les ouvrages*, the catalogue's
       rows, order and pages for the tag, no switch to the series nor

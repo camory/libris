@@ -110,8 +110,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `role`: a test builds it by spreading a fixture with a role,
   `{ ...salon, role: "OWNER" }`.
 - `FakeCatalogueApi`'s browse answers its pages in order, the last one
-  repeating; its find takes one answer, given at every find, or a list
-  answered in order, whose last then repeats. A find is given as a
+  repeating; its find takes one answer or a list, and answers each id, in
+  order, the givens that concern it, the last then repeating: a `found`
+  concerns its book's id, a `problem` or an `Error` any id; an id no given
+  concerns is not found (since T227). A find is given as a
   `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
   readings; a double written by hand over `CatalogueApi` answers a whole
   `FindBookAnswer`.
@@ -299,6 +301,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `aria-label` holds U+00A0 is not found by a name typed with a plain
   space, and the case writes the escape (`CatalogueView.spec.ts`, *Les
   plus proches :*, T172).
+  A string matcher holding U+00A0 under the default normaliser never
+  matches anything: the normaliser turns the element's U+00A0 into a
+  space and compares exactly, the matcher left as is, so
+  `findByText("Tag\u00a0: manga")` always fails and its `queryByText`
+  is always `null` (`matches.js` of `@testing-library/dom` 10.4.1, T227).
 - The colour roles and the type steps of `docs/DESIGN.md` are Tailwind theme
   tokens in `src/ui/style.css`: custom properties on `:root`, overridden in a
   `prefers-color-scheme: dark` block, exposed through `@theme inline` as
@@ -699,7 +706,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
-  `namesToSuggest`, `hasRoomForATag`), use case `useSetTags` (`put` and
+  `namesToSuggest`, `hasRoomForATag`, `tagNameOf`, which `CatalogueView`
+  reads its `tag` prop through), use case `useSetTags` (`put` and
   `remove`, both through `set`; `failed` from a failure until the next
   send or `show`), fake `FakeTagsApi` (Givens
   `readerHasPut`, `householdHasPut`, `seesTheNames`; answers the

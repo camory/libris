@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { BookOpen } from "@lucide/vue";
-import { computed, inject, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import { BookOpen, X } from "@lucide/vue";
+import {
+  computed,
+  inject,
+  onUnmounted,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
@@ -9,16 +17,24 @@ import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Book } from "../../../domain/Book";
 import { searchQueryOf } from "../../../domain/SearchQuery";
+import { tagNameOf } from "../../../domain/Tag";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
 
-const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
+  query: "",
+  tag: "",
+});
 
 const { t } = useI18n();
-const { state, browse } = useBrowseCatalogue(inject(catalogueApiKey)!);
+const catalogueApi = inject(catalogueApiKey)!;
+const tagName = computed(() => tagNameOf(props.tag));
+const catalogue = shallowRef(browseOf(tagName.value));
+const state = computed(() => catalogue.value.state.value);
 const {
   state: searchState,
   search,
@@ -27,8 +43,19 @@ const {
 const router = useRouter();
 const searchText = ref(props.query);
 let lastAsked = props.query;
-const arriving = ref(searchQueryOf(props.query) !== null);
+const arriving = ref(
+  tagName.value === null && searchQueryOf(props.query) !== null,
+);
 watch(searchState, () => (arriving.value = false));
+
+watch(tagName, (tag) => {
+  catalogue.value = browseOf(tag);
+  void catalogue.value.browse();
+});
+
+function browseOf(tag: string | null) {
+  return useBrowseCatalogue(catalogueApi, tag ?? undefined);
+}
 
 watch(
   () => props.query,
@@ -48,6 +75,10 @@ function searchFor(text: string) {
     query: query === null ? {} : { q: query },
   });
   void search(text);
+}
+
+function showAll() {
+  void router.replace("/catalogue");
 }
 
 interface Answer {
@@ -117,7 +148,9 @@ const observer = new IntersectionObserver((entries) => {
 let lastRow: Element | null = null;
 
 function growTheList() {
-  return answer.value.books === undefined ? browse() : searchMore();
+  return answer.value.books === undefined
+    ? catalogue.value.browse()
+    : searchMore();
 }
 
 watch(
@@ -133,8 +166,8 @@ watch(
 );
 onUnmounted(() => observer.disconnect());
 
-void browse();
-void search(props.query);
+void catalogue.value.browse();
+if (tagName.value === null) void search(props.query);
 </script>
 
 <template>
@@ -143,13 +176,23 @@ void search(props.query);
       <h1 class="text-page-title">{{ t("catalogue.title") }}</h1>
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
-    <CatalogueSwitch class="mb-5" />
-    <SearchField
-      v-if="state.status !== 'empty'"
-      v-model="searchText"
-      class="mb-5"
-      @search="searchFor"
-    />
+    <div v-if="tagName !== null" class="mb-5 flex items-center justify-between">
+      <p class="text-row-title">
+        {{ t("catalogue.tag.shown", { name: tagName }) }}
+      </p>
+      <IconButton :label="t('catalogue.tag.all')" @click="showAll">
+        <X :size="22" />
+      </IconButton>
+    </div>
+    <template v-else>
+      <CatalogueSwitch class="mb-5" />
+      <SearchField
+        v-if="state.status !== 'empty'"
+        v-model="searchText"
+        class="mb-5"
+        @search="searchFor"
+      />
+    </template>
 
     <div
       v-if="

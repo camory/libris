@@ -15,6 +15,7 @@ const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 export class FakeCatalogueApi implements CatalogueApi {
   readonly asked: (string | null)[] = [];
   private readonly finds: (FindGiven | Error)[];
+  private readonly foundTimes = new Map<string, number>();
 
   constructor(
     private readonly pages: (BookPage | Error)[],
@@ -45,16 +46,27 @@ export class FakeCatalogueApi implements CatalogueApi {
   }
 
   find(id: string): Promise<FindBookAnswer> {
-    const found = this.finds.length > 1 ? this.finds.shift() : this.finds.at(0);
-    if (found === undefined) return Promise.reject(Error("No find left"));
+    const found = this.nextFindOf(id);
+    if (found === undefined) return Promise.resolve(notFound);
     if (found instanceof Error) return Promise.reject(found);
     if (found.outcome === "problem") return Promise.resolve(found);
-    if (found.book.id !== id) return Promise.resolve(notFound);
     return Promise.resolve({
       outcome: "found",
       book: { ...found.book, copies: [...found.book.copies] },
       readings: this.readings.keptOf(id),
       tags: this.tags.keptOf(id),
     });
+  }
+
+  private nextFindOf(id: string): FindGiven | Error | undefined {
+    const concerning = this.finds.filter(
+      (found) =>
+        found instanceof Error ||
+        found.outcome === "problem" ||
+        found.book.id === id,
+    );
+    const times = this.foundTimes.get(id) ?? 0;
+    this.foundTimes.set(id, times + 1);
+    return concerning.at(Math.min(times, concerning.length - 1));
   }
 }

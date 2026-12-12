@@ -21,9 +21,11 @@ interface SearchPageResponse extends BookPageResponse {
 export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   constructor(private readonly baseUrl: string) {}
 
-  async browse(after: string | null): Promise<BookPage> {
-    const query =
-      after === null ? "" : `?${new URLSearchParams({ after }).toString()}`;
+  async browse(after: string | null, tag?: string): Promise<BookPage> {
+    const parameters = new URLSearchParams();
+    if (after !== null) parameters.set("after", after);
+    if (tag !== undefined) parameters.set("tag", tag);
+    const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
     const body = await this.bodyAt<BookPageResponse>(
       `${this.baseUrl}/api/v1/books${query}`,
     );

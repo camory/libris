@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hasRoomForATag, namesToSuggest, tagsInOrder, type Tag } from "./Tag";
+import {
+  hasRoomForATag,
+  namesToSuggest,
+  tagNameOf,
+  tagsInOrder,
+  type Tag,
+} from "./Tag";
 
 describe("tagsInOrder", () => {
   it("answers the tags by name, ignoring case and accents", () => {
@@ -69,6 +75,40 @@ describe("hasRoomForATag", () => {
 
     // Then
     expect(room).toBe(true);
+  });
+});
+
+describe("tagNameOf", () => {
+  it("answers the name trimmed", () => {
+    // When
+    const name = tagNameOf(" manga ");
+
+    // Then
+    expect(name).toBe("manga");
+  });
+
+  it("answers null for a blank text", () => {
+    // When
+    const name = tagNameOf(" ");
+
+    // Then
+    expect(name).toBeNull();
+  });
+
+  it("answers null over thirty characters", () => {
+    // When
+    const name = tagNameOf("a".repeat(31));
+
+    // Then
+    expect(name).toBeNull();
+  });
+
+  it("counts a character written in two code units once", () => {
+    // When
+    const name = tagNameOf("📚".repeat(30));
+
+    // Then
+    expect(name).toBe("📚".repeat(30));
   });
 });
 

@@ -169,6 +169,10 @@ const fr = {
       near: "Les plus proches\u00A0:",
       error: "Erreur lors de la recherche, veuillez réessayer plus tard.",
     },
+    tag: {
+      shown: "Tag\u00A0: {name}",
+      all: "Tous les ouvrages",
+    },
     series: {
       BOOK: "{name} · tome {volume}",
       BD: "{name} · album {volume}",

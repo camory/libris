@@ -584,3 +584,23 @@ Format:
 - Deviations from the brief: none.
 - Left over: T227 and T228 as the backlog says; mockup 8, *Card added*, on
   the running app in both schemes, is Tophe's.
+
+## 2026-12-12 — T227 The catalogue narrowed to a tag — done
+- Did: a tap on a tag opens `/catalogue?tag=<nom>`: *Tag : <nom>* and its
+  cross *Tous les ouvrages* under the header, the catalogue's rows and pages
+  for the tag, no switch nor search box. S10's two cases un-skipped run.
+- Decided: the view holds its browse in a `shallowRef`, rebuilt when
+  `tagNameOf(tag)` changes; the cross calls `router.replace("/catalogue")`;
+  with a tag the view asks no search, even when `?q=` names words.
+- Decided: `FakeCatalogueApi`'s find answers by id, as step 2 asks, through
+  a count of finds per id (`nextFindOf`).
+- Deviations from the brief: the scenario file holds, besides the two
+  un-skips, Tophe's commit passing `{ normalizer: (text) => text }` to
+  S10's four `Tag\u00a0:` matchers, which no text could satisfy under the
+  default normaliser; the first run had stopped `blocked` on it.
+- Deviations from the brief: the self-review gave the view spec's two
+  `queryByText(/^Tag\u00a0: …/)` of steps 13 and 15 the same normaliser,
+  since they could never find the line and proved nothing.
+- Left over: T228 as the backlog says; mockup 9 on the running app in both
+  schemes is Tophe's; U02's *row title* job covering a list's filter name
+  is proposed in the PR body.
