@@ -171,6 +171,7 @@ const fr = {
     },
     tag: {
       shown: "Tag\u00A0: {name}",
+      all: "Tous les ouvrages",
     },
     series: {
       BOOK: "{name} · tome {volume}",

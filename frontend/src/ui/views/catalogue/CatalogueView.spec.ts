@@ -1109,6 +1109,27 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("replaces the address with the whole catalogue at the cross", async () => {
+    // Given
+    const router = await routerAt("/catalogue?tag=manga");
+    const { screen } = open(mangaCatalogue(), undefined, {
+      router,
+      tag: "manga",
+    });
+    await flushPromises();
+    const entries = window.history.length;
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Tous les ouvrages" }),
+    );
+    await flushPromises();
+
+    // Then
+    expect(address()).toBe("/catalogue");
+    expect(window.history.length).toBe(entries);
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen } from "@lucide/vue";
+import { BookOpen, X } from "@lucide/vue";
 import { computed, inject, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -13,6 +13,7 @@ import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
 
 const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
@@ -54,6 +55,10 @@ function searchFor(text: string) {
     query: query === null ? {} : { q: query },
   });
   void search(text);
+}
+
+function showAll() {
+  void router.replace("/catalogue");
 }
 
 interface Answer {
@@ -153,6 +158,12 @@ void search(props.query);
       <p class="text-row-title">
         {{ t("catalogue.tag.shown", { name: tag }) }}
       </p>
+      <IconButton
+        :label="t('catalogue.tag.all')"
+        @click="showAll"
+      >
+        <X :size="22" />
+      </IconButton>
     </div>
     <template v-else>
       <CatalogueSwitch class="mb-5" />
