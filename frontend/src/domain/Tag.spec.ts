@@ -33,6 +33,17 @@ describe("namesToSuggest", () => {
     // Then
     expect(names).toEqual(["politique", "Pôle Nord"]);
   });
+
+  it("keeps the names of the household's tags", () => {
+    // When
+    const names = namesToSuggest(
+      ["policier", "politique", "Pôle Nord"],
+      [policier, poleNord],
+    );
+
+    // Then
+    expect(names).toEqual(["politique", "Pôle Nord"]);
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {
@@ -43,3 +54,4 @@ const pirates: Tag = { name: "pirates", mine: false };
 const manga: Tag = { name: "manga", mine: true };
 const aPreter: Tag = { name: "À prêter", mine: false };
 const policier: Tag = { name: "policier", mine: true };
+const poleNord: Tag = { name: "Pôle Nord", mine: false };
