@@ -2041,6 +2041,23 @@ describe("IsbnView", () => {
     expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
   });
 
+  it("puts the tag typed on the card for the ouvrage the lookup named", async () => {
+    // Given
+    const tags = new FakeTagsApi();
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await putTheTag(screen, "à prêter");
+
+    // Then
+    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: ["à prêter"] }]);
+    expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -2253,6 +2270,15 @@ describe("IsbnView", () => {
       : within(list)
           .getAllByRole("link")
           .map((tag: HTMLElement) => tag.textContent.trim());
+  }
+
+  async function putTheTag(screen: Screen, name: string) {
+    await press(screen, "Ajouter un tag");
+    await fireEvent.input(
+      screen.getByRole("textbox", { name: "Ajouter un tag" }),
+      { target: { value: name } },
+    );
+    await press(screen, "Ajouter le tag");
   }
 
   function removableTags(screen: Screen) {
