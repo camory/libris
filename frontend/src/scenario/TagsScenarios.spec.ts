@@ -153,7 +153,7 @@ describe("Tags", () => {
     await waitFor(() => expect(shownTags(page)).toEqual(["manga"]));
   });
 
-  it.skip("S3 The household's tags", async () => {
+  it("S3 The household's tags", async () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], asterixLeGaulois)
@@ -169,7 +169,7 @@ describe("Tags", () => {
     expect(removableTags(screen)).toEqual(["manga"]);
   });
 
-  it.skip("S3 The household's tags, with none", async () => {
+  it("S3 The household's tags, with none", async () => {
     // Given
     const tags = new FakeTagsApi();
 
