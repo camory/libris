@@ -420,10 +420,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   done.
 - The form's fields hold their text as values: a `getByText` for the
   title finds it on the card and no longer once the pencil is pressed.
-- `IsbnView` draws its answer as a `v-if` chain inside
-  `<KeepAlive :max="1">`: the camera deactivates the one shown, which
-  comes back as left, and any switch between branches builds the new one
-  afresh. A `:max` above 1, or an `include`/`exclude` keeping the card
+- `IsbnView` draws its answer inside `<KeepAlive :max="1">` as two
+  branches: the form, then one `SourceEditionCard` for the card and the
+  card just added, keyed by `answerShown` and bound through `cardShown`,
+  which carries the card's `onCoverSource` listener. The camera
+  deactivates the one shown, which comes back as left, and any switch
+  between answers builds the new one afresh; without the card's `:key`
+  the card just added reuses the card's `CoverChoice` and Covers S3 reds
+  (T232). A `:max` above 1, or an `include`/`exclude` keeping the card
   out of the cache, reds S13; one keeping the form out reds S14.
 - The backend denies every non-GET without `X-Requested-With`, and the
   contract does not state the header, so `contracteer mock` answers the same

@@ -210,3 +210,17 @@ Format:
 - Deviations from the brief: none.
 - Left over: `useSetTags`' `namesOfMine` repeats the filter, written under
   *Tidy* in `agent/PROPOSED.md`.
+
+## 2026-12-12 — T232 The card's reading and tags written once — done
+- Did: `IsbnView.vue` draws the card and the card just added through one
+  `SourceEditionCard`, keyed by `answerShown`, its `#reading` slot written
+  once; the step that shows them is `showReadingsAndTagsOf`.
+- Decided: what differs between the two answers is one `computed`,
+  `cardShown`, bound with `v-bind`, `null` when no card is shown; the
+  card's `@cover-source` listener travels in it as `onCoverSource`, so the
+  card just added gets none, and removing it reds six cases; the pencil's
+  `#corner` reads `answerShown === 'card'` beside its own condition; the
+  key is written `answerShown!`, since the element's `v-else-if` already
+  excludes `null` and `vue-tsc` refuses a `null` key.
+- Deviations from the brief: none.
+- Left over: nothing.

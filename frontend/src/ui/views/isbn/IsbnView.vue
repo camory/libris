@@ -133,6 +133,23 @@ const answerShown = computed(() => {
   }
   return editing.value || !edition.value ? "form" : "card";
 });
+const cardShown = computed(() => {
+  if (answerShown.value === "added" && sent.value) {
+    return { edition: sent.value, covers: sentCovers.value };
+  }
+  if (answerShown.value === "card" && edition.value) {
+    return {
+      edition: edition.value,
+      covers: covers.value,
+      shownSource: coverSource.value,
+      disabled: adding.value,
+      onCoverSource: (source: string | null) => {
+        coverSource.value = source;
+      },
+    };
+  }
+  return null;
+});
 const canScan = ref(false);
 const camera = useTemplateRef<HTMLVideoElement>("camera");
 
@@ -208,7 +225,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsOf(answer.id, finding, setting, tagging);
+      await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -216,7 +233,7 @@ async function search() {
   }
 }
 
-async function showReadingsOf(
+async function showReadingsAndTagsOf(
   id: string,
   finding: typeof findReadings.value,
   setting: typeof setReading.value,
@@ -277,7 +294,7 @@ async function send(edition: SourceEdition) {
     answer.id !== null &&
     shownCopies.value.length > 0
   )
-    await showReadingsOf(answer.id, finding, setting, tagging);
+    await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
 }
 </script>
 
@@ -365,44 +382,8 @@ async function send(edition: SourceEdition) {
       :class="{ 'mt-5': !scanning }"
     >
       <KeepAlive :max="1">
-        <SourceEditionCard
-          v-if="answerShown === 'added' && sent"
-          :edition="sent"
-          :held="held"
-          :copies="shownCopies"
-          :covers="sentCovers"
-          :removing="removing"
-          :removal-failed="removalFailed"
-          @remove="removeCopyFromCard.remove"
-        >
-          <template v-if="reading && ouvrage" #reading>
-            <CardReading
-              :reading="reading.reading"
-              :choosing="reading.choosing"
-              :giving="reading.giving"
-              :failed="reading.failed"
-              :household="ouvrage.readings.household"
-              @choose="chooseOnCard({ state: $event })"
-              @rate="chooseOnCard({ rating: $event })"
-            />
-            <CardTags
-              v-if="tags"
-              :tags="tags.tags"
-              :putting="tags.putting"
-              :removing="tags.removing"
-              :failed="tags.failed"
-              :names="tagNames"
-              @put="putOnCard"
-              @remove="removeFromCard"
-              @open="listTagNames"
-            />
-          </template>
-          <template v-else-if="readingsFailed" #reading>
-            <FailureMessage :sentence="t('isbn.readingsError')" />
-          </template>
-        </SourceEditionCard>
         <EditionForm
-          v-else-if="answerShown === 'form'"
+          v-if="answerShown === 'form'"
           :isbn13="shownIsbn13"
           :edition="edition"
           :copies="shownCopies"
@@ -428,19 +409,19 @@ async function send(edition: SourceEdition) {
           </template>
         </EditionForm>
         <SourceEditionCard
-          v-else-if="answerShown === 'card' && edition"
-          :edition="edition"
+          v-else-if="cardShown"
+          :key="answerShown!"
+          v-bind="cardShown"
           :held="held"
           :copies="shownCopies"
-          :covers="covers"
-          :shown-source="coverSource"
-          :disabled="adding"
           :removing="removing"
           :removal-failed="removalFailed"
-          @cover-source="coverSource = $event"
           @remove="removeCopyFromCard.remove"
         >
-          <template v-if="!held || shownCopies.length === 0" #corner>
+          <template
+            v-if="answerShown === 'card' && (!held || shownCopies.length === 0)"
+            #corner
+          >
             <IconButton
               :label="t('isbn.edit')"
               :disabled="adding"
