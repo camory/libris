@@ -22,12 +22,14 @@ import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
+import { tagsApiKey } from "../../../application/TagsApi";
 import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
+import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import { Isbn } from "../../../domain/Isbn";
@@ -35,6 +37,7 @@ import type { ReadingChange } from "../../../domain/Reading";
 import type { SourceEdition } from "../../../domain/SourceEdition";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
+import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
@@ -53,6 +56,7 @@ const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
 const catalogueApi = inject(catalogueApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
+const tagsApi = inject(tagsApiKey)!;
 const seriesApi = inject(seriesApiKey)!;
 const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
   seriesApi.names(),
@@ -100,6 +104,7 @@ const removalFailed = computed(
 );
 const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
 const setReading = shallowRef(useSetReading(readingsApi));
+const setTags = shallowRef(useSetTags(tagsApi));
 const ouvrage = computed(() => {
   const found = findReadings.value.state.value;
   return found.status === "found" && shownCopies.value.length > 0
@@ -114,6 +119,7 @@ const readingsFailed = computed(() => {
   );
 });
 const reading = computed(() => setReading.value.state.value);
+const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
 const answerShown = computed(() => {
   if (scanning.value) {
@@ -170,8 +176,10 @@ async function search() {
   removeCopyFromCard.value = copyRemoval();
   findReadings.value = useFindCatalogueEdition(catalogueApi);
   setReading.value = useSetReading(readingsApi);
+  setTags.value = useSetTags(tagsApi);
   const finding = findReadings.value;
   const setting = setReading.value;
+  const tagging = setTags.value;
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
@@ -197,7 +205,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsOf(answer.id, finding, setting);
+      await showReadingsOf(answer.id, finding, setting, tagging);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -209,10 +217,13 @@ async function showReadingsOf(
   id: string,
   finding: typeof findReadings.value,
   setting: typeof setReading.value,
+  tagging: typeof setTags.value,
 ) {
   await finding.find(id);
   const found = finding.state.value;
-  if (found.status === "found") setting.show(found.readings.mine);
+  if (found.status !== "found") return;
+  setting.show(found.readings.mine);
+  tagging.show(found.tags);
 }
 
 function chooseOnCard(change: ReadingChange) {
@@ -244,6 +255,7 @@ async function send(edition: SourceEdition) {
   const addition = addBookToBookshelf.value;
   const finding = findReadings.value;
   const setting = setReading.value;
+  const tagging = setTags.value;
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
@@ -254,7 +266,7 @@ async function send(edition: SourceEdition) {
     answer.id !== null &&
     shownCopies.value.length > 0
   )
-    await showReadingsOf(answer.id, finding, setting);
+    await showReadingsOf(answer.id, finding, setting, tagging);
 }
 </script>
 
@@ -424,6 +436,14 @@ async function send(edition: SourceEdition) {
               :household="ouvrage.readings.household"
               @choose="chooseOnCard({ state: $event })"
               @rate="chooseOnCard({ rating: $event })"
+            />
+            <CardTags
+              v-if="tags"
+              :tags="tags.tags"
+              :putting="tags.putting"
+              :removing="tags.removing"
+              :failed="tags.failed"
+              :names="null"
             />
           </template>
           <template v-else-if="readingsFailed" #reading>

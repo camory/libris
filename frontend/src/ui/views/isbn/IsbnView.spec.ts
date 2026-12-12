@@ -40,6 +40,7 @@ import {
   type ReadingsApi,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
+import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../../../fixture/FakeBeepSetting";
@@ -51,6 +52,7 @@ import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
 import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
@@ -60,6 +62,7 @@ import type { Reading } from "../../../domain/Reading";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
+import { createLibrisRouter } from "../../router";
 import IsbnView from "./IsbnView.vue";
 
 type Screen = BoundFunctions<typeof queries>;
@@ -2020,6 +2023,24 @@ describe("IsbnView", () => {
     expect(catalogueApi.asked).toEqual([]);
   });
 
+  it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
+    // Given
+    const tags = new FakeTagsApi()
+      .readerHasPut(["manga"], heldBook)
+      .householdHasPut(["pirates"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(shownTags(screen)).toEqual(["manga", "pirates"]);
+    expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
@@ -2058,16 +2079,19 @@ describe("IsbnView", () => {
     isbnApi: IsbnApi,
     {
       readings,
+      tags = new FakeTagsApi(),
       catalogueApi = new FakeCatalogueApi(
         [],
         { outcome: "found", book: heldBook },
         readings,
+        tags,
       ),
       bookshelfApi,
       copiesApi,
       scanner,
     }: {
       readings: FakeReadingsApi;
+      tags?: FakeTagsApi;
       catalogueApi?: CatalogueApi;
       bookshelfApi?: FakeBookshelfApi;
       copiesApi?: CopiesApi;
@@ -2083,7 +2107,7 @@ describe("IsbnView", () => {
         copiesApi,
         undefined,
         undefined,
-        { catalogueApi, readingsApi: readings },
+        { catalogueApi, readingsApi: readings, tagsApi: tags },
       ).element as HTMLElement,
     );
   }
@@ -2109,11 +2133,16 @@ describe("IsbnView", () => {
     {
       catalogueApi = new FakeCatalogueApi([]),
       readingsApi = new FakeReadingsApi(),
-    }: { catalogueApi?: CatalogueApi; readingsApi?: ReadingsApi } = {},
+      tagsApi = new FakeTagsApi(),
+    }: {
+      catalogueApi?: CatalogueApi;
+      readingsApi?: ReadingsApi;
+      tagsApi?: TagsApi;
+    } = {},
   ) {
     return mount(IsbnView, {
       global: {
-        plugins: [createLibrisI18n()],
+        plugins: [createLibrisI18n(), createLibrisRouter()],
         provide: {
           [isbnApiKey]: api,
           [barcodeScannerKey]: scanner,
@@ -2126,6 +2155,7 @@ describe("IsbnView", () => {
           [authorsApiKey]: authorsApi,
           [catalogueApiKey]: catalogueApi,
           [readingsApiKey]: readingsApi,
+          [tagsApiKey]: tagsApi,
         },
       },
     });
@@ -2214,6 +2244,21 @@ describe("IsbnView", () => {
 
   function field(screen: Screen) {
     return screen.getByRole<HTMLInputElement>("textbox", { name: "ISBN" });
+  }
+
+  function shownTags(screen: Screen) {
+    const list = screen.queryByRole("list", { name: "Tags" });
+    return list === null
+      ? []
+      : within(list)
+          .getAllByRole("link")
+          .map((tag: HTMLElement) => tag.textContent.trim());
+  }
+
+  function removableTags(screen: Screen) {
+    return screen
+      .queryAllByRole("button", { name: /^Retirer le tag / })
+      .map((cross: HTMLElement) => cross.getAttribute("aria-label"));
   }
 });
 
