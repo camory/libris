@@ -7,9 +7,9 @@ Tophe on the same repository. Either way, the rules below apply.
 A headless run reads these as its prompt lists them: the prompt says which
 are read whole and which only in the sections its brief names.
 
-1. `docs/ARCHITECTURE.md` — binding technical decisions (D01…D11)
+1. `docs/ARCHITECTURE.md` — binding technical decisions (D01…D12)
 2. `docs/PRD.md` — what the product must do, and the words to use (§3)
-3. `docs/DESIGN.md` — binding screen rules (U01…U08), for any task with a
+3. `docs/DESIGN.md` — binding screen rules (U01…U09), for any task with a
    frontend side
 4. `specs/<feature>.md` — the scenarios of the feature the task belongs to;
    written with Tophe, never by a headless run, except its *Tasks* section,
