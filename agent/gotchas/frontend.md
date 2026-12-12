@@ -110,8 +110,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `role`: a test builds it by spreading a fixture with a role,
   `{ ...salon, role: "OWNER" }`.
 - `FakeCatalogueApi`'s browse answers its pages in order, the last one
-  repeating; its find takes one answer, given at every find, or a list
-  answered in order, whose last then repeats. A find is given as a
+  repeating; its find takes one answer or a list, and answers each id, in
+  order, the givens that concern it, the last then repeating: a `found`
+  concerns its book's id, a `problem` or an `Error` any id; an id no given
+  concerns is not found (since T227). A find is given as a
   `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
   readings; a double written by hand over `CatalogueApi` answers a whole
   `FindBookAnswer`.
