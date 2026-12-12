@@ -613,6 +613,6 @@ async function pressTheKey(screen: ReturnType<typeof within>) {
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };
-const policeNames = ["policier", "politique", "Pôle Nord"];
 const policier: Tag = { name: "policier", mine: true };
 const poleNord: Tag = { name: "Pôle Nord", mine: false };
+const policeNames = ["policier", "politique", "Pôle Nord"];
