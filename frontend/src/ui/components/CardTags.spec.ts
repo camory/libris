@@ -159,6 +159,25 @@ describe("CardTags", () => {
     expect(wrapper.emitted("put")).toEqual([["policier"]]);
   });
 
+  it("fills the field with the name tapped", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("policier");
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });

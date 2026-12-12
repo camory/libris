@@ -50,6 +50,11 @@ async function openField() {
   field.value?.focus();
 }
 
+function putTheSuggestion(tapped: string) {
+  name.value = tapped;
+  emit("put", tapped);
+}
+
 function putTheName() {
   const trimmed = name.value.trim();
   if (trimmed === "") open.value = false;
@@ -133,7 +138,7 @@ function putTheName() {
         v-if="suggestions.length"
         :suggestions="suggestions"
         class="mt-1"
-        @choose="emit('put', $event)"
+        @choose="putTheSuggestion"
       />
     </form>
   </div>
