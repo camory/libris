@@ -200,3 +200,13 @@ Format:
   pair, so the red names both.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-12 — T231 A reader's own tags named once — done
+- Did: `domain/Tag.ts` picks the reader's tags in one module-private
+  `mineAmong(tags)`, which `namesToSuggest` and `hasRoomForATag` both call;
+  the filter on `tag.mine` is written once there.
+- Decided: nothing the brief left open; `mineAmong` sits right below
+  `namesToSuggest`, its first user, above `hasRoomForATag`.
+- Deviations from the brief: none.
+- Left over: `useSetTags`' `namesOfMine` repeats the filter, written under
+  *Tidy* in `agent/PROPOSED.md`.

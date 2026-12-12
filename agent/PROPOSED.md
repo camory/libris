@@ -18,6 +18,10 @@
 
 ## Tidy
 
+- Frontend: `application/useSetTags.ts`'s `namesOfMine` filters on `tag.mine`
+  as `domain/Tag.ts`'s private `mineAmong` does; one rule of the reader's tags
+  in the domain, used by both (T231, 2026-12-12).
+
 ## Loop, CI and gate
 
 ## Promoted
@@ -34,8 +38,6 @@
 - T233 Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
   hold a `putTheTag` and a `typeInTheTagField`; share them in
   `src/fixture` (T223's and T226's reviews, 2026-12-12).
-- T231 Frontend: `domain/Tag.ts` writes `tags.filter((tag) => tag.mine)` in two
-  functions; name it once (T224's review, 2026-12-12).
 - T232 Frontend: the two cards of `IsbnView.vue` repeat the same `CardReading`
   and `CardTags` slot, and `showReadingsOf` now shows the tags too; one
   slot content, and a name that says both (T226's review, 2026-12-12).
