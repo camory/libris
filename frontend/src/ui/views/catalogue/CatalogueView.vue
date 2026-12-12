@@ -17,6 +17,7 @@ import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Book } from "../../../domain/Book";
 import { searchQueryOf } from "../../../domain/SearchQuery";
+import { tagNameOf } from "../../../domain/Tag";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
@@ -31,7 +32,8 @@ const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
 
 const { t } = useI18n();
 const catalogueApi = inject(catalogueApiKey)!;
-const catalogue = shallowRef(browseOf(props.tag));
+const tagName = computed(() => tagNameOf(props.tag));
+const catalogue = shallowRef(browseOf(tagName.value));
 const state = computed(() => catalogue.value.state.value);
 const {
   state: searchState,
@@ -41,19 +43,18 @@ const {
 const router = useRouter();
 const searchText = ref(props.query);
 let lastAsked = props.query;
-const arriving = ref(props.tag === "" && searchQueryOf(props.query) !== null);
+const arriving = ref(
+  tagName.value === null && searchQueryOf(props.query) !== null,
+);
 watch(searchState, () => (arriving.value = false));
 
-watch(
-  () => props.tag,
-  (tag) => {
-    catalogue.value = browseOf(tag);
-    void catalogue.value.browse();
-  },
-);
+watch(tagName, (tag) => {
+  catalogue.value = browseOf(tag);
+  void catalogue.value.browse();
+});
 
-function browseOf(tag: string) {
-  return useBrowseCatalogue(catalogueApi, tag === "" ? undefined : tag);
+function browseOf(tag: string | null) {
+  return useBrowseCatalogue(catalogueApi, tag ?? undefined);
 }
 
 watch(
@@ -166,7 +167,7 @@ watch(
 onUnmounted(() => observer.disconnect());
 
 void catalogue.value.browse();
-if (props.tag === "") void search(props.query);
+if (tagName.value === null) void search(props.query);
 </script>
 
 <template>
@@ -175,9 +176,9 @@ if (props.tag === "") void search(props.query);
       <h1 class="text-page-title">{{ t("catalogue.title") }}</h1>
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
-    <div v-if="tag !== ''" class="mb-5 flex items-center justify-between">
+    <div v-if="tagName !== null" class="mb-5 flex items-center justify-between">
       <p class="text-row-title">
-        {{ t("catalogue.tag.shown", { name: tag }) }}
+        {{ t("catalogue.tag.shown", { name: tagName }) }}
       </p>
       <IconButton :label="t('catalogue.tag.all')" @click="showAll">
         <X :size="22" />
