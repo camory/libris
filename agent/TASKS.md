@@ -150,7 +150,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       plus, and shows it again once one is removed; the household's tags
       do not count (U04). Realises S13; un-skips its frontend test.
 
-- [ ] T225 Frontend: a tag Libris does not answer.
+- [x] T225 Frontend: a tag Libris does not answer.
       A put or a removal Libris does not answer, or refuses, says *Erreur
       lors de l'enregistrement, veuillez réessayer plus tard.* last in the
       piece, the tags shown as they were and the field keeping its text
