@@ -104,7 +104,7 @@ describe("Tags", () => {
     await waitFor(() => expect(removableTags(page)).toEqual(["à prêter"]));
   });
 
-  it.skip("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
+  it("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
     // Given
     const tags = new FakeTagsApi().seesTheNames(...houseNames);
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);
@@ -182,7 +182,7 @@ describe("Tags", () => {
     expect(removableTags(screen)).toEqual([]);
   });
 
-  it.skip("S6 The names suggested", async () => {
+  it("S6 The names suggested", async () => {
     // Given
     const tags = new FakeTagsApi()
       .seesTheNames(...houseNames)
@@ -199,7 +199,7 @@ describe("Tags", () => {
     );
   });
 
-  it.skip("S6 The names suggested, more than five", async () => {
+  it("S6 The names suggested, more than five", async () => {
     // Given
     const tags = new FakeTagsApi().seesTheNames(...houseNames);
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);
@@ -220,7 +220,7 @@ describe("Tags", () => {
     );
   });
 
-  it.skip("S6 The names suggested, the names failing", async () => {
+  it("S6 The names suggested, the names failing", async () => {
     // Given
     const tags = new FakeTagsApi().doesNotAnswerTheNames();
     const screen = await theOuvrageOpen(asterixLeGaulois, tags);

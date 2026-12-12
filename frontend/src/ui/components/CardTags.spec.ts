@@ -92,6 +92,176 @@ describe("CardTags", () => {
     ]).toEqual(["Ajouter un tag", null]);
   });
 
+  it("asks for the names as the field opens", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect(wrapper.emitted("open")).toEqual([[]]);
+  });
+
+  it("suggests the names that contain the text, five at most, by name", async () => {
+    // Given
+    const { screen } = await show([], {
+      names: [
+        "sport",
+        "politique",
+        "manga",
+        "Pôle Nord",
+        "policier",
+        "Épopée",
+        "pop",
+        "Apocalypse",
+      ],
+    });
+    await tapThePlus(screen);
+
+    // When
+    await typeTheName(screen, "po");
+
+    // Then
+    expect(suggestions(screen)).toEqual([
+      "Apocalypse",
+      "Épopée",
+      "Pôle Nord",
+      "policier",
+      "politique",
+    ]);
+  });
+
+  it("suggests none of the reader's tags on the ouvrage", async () => {
+    // Given
+    const { screen } = await show([policier, poleNord], {
+      names: ["policier", "politique", "Pôle Nord"],
+    });
+    await tapThePlus(screen);
+
+    // When
+    await typeTheName(screen, "pol");
+
+    // Then
+    expect(suggestions(screen)).toEqual(["Pôle Nord", "politique"]);
+  });
+
+  it("puts the name tapped", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(wrapper.emitted("put")).toEqual([["policier"]]);
+  });
+
+  it("fills the field with the name tapped", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(
+      (
+        screen.getByRole("textbox", {
+          name: "Ajouter un tag",
+        }) as HTMLInputElement
+      ).value,
+    ).toBe("policier");
+  });
+
+  it("closes the suggestions on a tap", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await tapTheSuggestion(screen, "policier");
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
+  it("suggests again on the next keystroke", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+    await tapTheSuggestion(screen, "policier");
+
+    // When
+    await typeTheName(screen, "pol");
+
+    // Then
+    expect(suggestions(screen)).toEqual(["Pôle Nord", "policier", "politique"]);
+  });
+
+  it("closes the suggestions as the field is left", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    fireEvent.blur(screen.getByRole("textbox", { name: "Ajouter un tag" }));
+    await nextTick();
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
+  it("suggests again as the field takes the focus anew", async () => {
+    // Given
+    const { screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+    const field = screen.getByRole("textbox", { name: "Ajouter un tag" });
+    fireEvent.blur(field);
+    await nextTick();
+
+    // When
+    fireEvent.focus(field);
+    await nextTick();
+
+    // Then
+    expect(suggestions(screen)).toEqual(["Pôle Nord", "policier", "politique"]);
+  });
+
+  it("shows no suggestion while a tag is sent", async () => {
+    // Given
+    const { wrapper, screen } = await show([], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ putting: true });
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
+  it("shows no suggestion while a tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
@@ -387,6 +557,7 @@ describe("CardTags", () => {
     {
       putting = false,
       removing = null as string | null,
+      names = null as string[] | null,
       attachTo = undefined as HTMLElement | undefined,
     } = {},
   ) {
@@ -394,7 +565,7 @@ describe("CardTags", () => {
     await router.push("/");
     await router.isReady();
     const wrapper = mount(CardTags, {
-      props: { tags, putting, removing },
+      props: { tags, putting, removing, names },
       attachTo,
       global: { plugins: [createLibrisI18n(), router] },
     });
@@ -414,6 +585,21 @@ async function typeTheName(screen: ReturnType<typeof within>, name: string) {
   await nextTick();
 }
 
+function suggestions(screen: ReturnType<typeof within>) {
+  return screen
+    .queryAllByRole("button")
+    .map((button: HTMLElement) => button.textContent.trim())
+    .filter((text: string) => text !== "");
+}
+
+async function tapTheSuggestion(
+  screen: ReturnType<typeof within>,
+  name: string,
+) {
+  fireEvent.click(screen.getByRole("button", { name }));
+  await nextTick();
+}
+
 async function pressTheKey(screen: ReturnType<typeof within>) {
   fireEvent.submit(
     (
@@ -427,3 +613,6 @@ async function pressTheKey(screen: ReturnType<typeof within>) {
 
 const manga: Tag = { name: "manga", mine: true };
 const aLire: Tag = { name: "à lire", mine: false };
+const policier: Tag = { name: "policier", mine: true };
+const poleNord: Tag = { name: "Pôle Nord", mine: false };
+const policeNames = ["policier", "politique", "Pôle Nord"];

@@ -536,11 +536,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the guard's case alone (`npx vitest run <file> -t "<name>"`) to read its
   own red.
 - Testing Library's accessible name trims each inline child of a button:
-  a suggestion row *One * + *pie* + *ce* is named *Onepiece*, though its
-  `textContent` reads *One piece*. A case that queries a row by name types
-  a text whose parts carry no space at their edges (`"one pi"`), or reads
-  the rows' `textContent`, as `EditionForm.spec.ts`' `suggestions()` and
-  the scenarios do.
+  *à * + *prê* + *ter* is named *àprêter*, though its `textContent` reads
+  *à prêter*. A `SuggestionList` row therefore carries its whole value as
+  `aria-label` (since T223), so `getByRole("button", { name: "à prêter" })`
+  finds it; a spec picks the rows by their text or that name, never by the
+  lack of an `aria-label` (`AuthorBox.spec.ts`' `suggestions()`).
 - `toLocaleLowerCase` reads a capital sigma by its context: at the end of
   a word in a string it gives `ς`, alone it gives `σ`, so *ΟΔΟΣ* folded
   whole differs from *ΟΔΟΣ* folded letter by letter. Lower-casing alone
@@ -698,12 +698,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
-  sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`),
-  use case `useSetTags` (`put` and `remove`, both through `set`), fake
+  sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
+  `namesToSuggest`), use case `useSetTags` (`put` and `remove`, both through `set`), fake
   `FakeTagsApi` (Givens `readerHasPut`, `householdHasPut`,
   `seesTheNames`; answers the household's names first, then the reader's
   alone, never sorted), given fourth to `FakeCatalogueApi`; drawn on
-  `EditionPageView` by `CardTags`, which sorts them with `tagsInOrder`.
+  `EditionPageView` by `CardTags`, which sorts them with `tagsInOrder`;
+  the view lists the names through `useListNames` on `CardTags`' `open`,
+  at each opening of the field, and passes them as `names`.
 - `CardTags`' check puts through its own `@click` (`type="button"`), the
   form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.

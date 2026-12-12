@@ -46,12 +46,16 @@ const {
   show: showReading,
   set: setReading,
 } = useSetReading(inject(readingsApiKey)!);
+const tagsApi = inject(tagsApiKey)!;
+const { names: tagNames, list: listTagNames } = useListNames(() =>
+  tagsApi.names(),
+);
 const {
   state: tags,
   show: showTags,
   put: putTag,
   remove: removeTag,
-} = useSetTags(inject(tagsApiKey)!);
+} = useSetTags(tagsApi);
 const editing = ref(false);
 const {
   state: saveState,
@@ -192,8 +196,10 @@ const covers = computed<CoverCandidate[]>(() => {
           :tags="tags.tags"
           :putting="tags.putting"
           :removing="tags.removing"
+          :names="tagNames"
           @put="putTag(id, $event)"
           @remove="removeTag(id, $event)"
+          @open="listTagNames"
         />
       </template>
     </SourceEditionCard>

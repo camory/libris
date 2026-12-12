@@ -9,3 +9,8 @@ export function tagsInOrder(tags: Tag[], locale: string): Tag[] {
   const byName = nameOrder(locale);
   return [...tags].sort((a, b) => byName(a.name, b.name));
 }
+
+export function namesToSuggest(names: string[], tags: Tag[]): string[] {
+  const mine = tags.filter((tag) => tag.mine).map((tag) => tag.name);
+  return names.filter((name) => !mine.includes(name));
+}

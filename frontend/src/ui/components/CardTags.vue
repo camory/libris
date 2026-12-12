@@ -2,17 +2,24 @@
 import { Check, Plus, X } from "@lucide/vue";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { tagsInOrder, type Tag } from "../../domain/Tag";
+import { suggestionsFor } from "../../domain/Suggestion";
+import { namesToSuggest, tagsInOrder, type Tag } from "../../domain/Tag";
 import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
+import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
   tags: Tag[];
   putting: boolean;
   removing: string | null;
+  names: string[] | null;
 }>();
 
-const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
+const emit = defineEmits<{
+  put: [name: string];
+  remove: [name: string];
+  open: [];
+}>();
 
 const { t, locale } = useI18n();
 const tagsByName = computed(() => tagsInOrder(props.tags, locale.value));
@@ -20,6 +27,16 @@ const sending = computed(() => props.putting || props.removing !== null);
 const open = ref(false);
 const name = ref("");
 const field = useTemplateRef("field");
+const suggesting = ref(false);
+const suggestions = computed(() =>
+  suggesting.value && !sending.value
+    ? suggestionsFor(
+        name.value,
+        namesToSuggest(props.names ?? [], props.tags),
+        locale.value,
+      )
+    : [],
+);
 
 watch(
   () => props.putting,
@@ -31,8 +48,16 @@ watch(
 async function openField() {
   name.value = "";
   open.value = true;
+  suggesting.value = true;
+  emit("open");
   await nextTick();
   field.value?.focus();
+}
+
+function putTheSuggestion(tapped: string) {
+  name.value = tapped;
+  suggesting.value = false;
+  emit("put", tapped);
 }
 
 function putTheName() {
@@ -102,6 +127,9 @@ function putTheName() {
         maxlength="30"
         :placeholder="t('tags.add')"
         :aria-label="t('tags.add')"
+        @input="suggesting = true"
+        @focus="suggesting = true"
+        @blur="suggesting = false"
         class="h-[50px] w-full rounded-xl border-[1.5px] border-border bg-surface pr-13 pl-3.5 text-field outline-none placeholder:text-muted focus:border-accent"
       />
       <IconButton
@@ -114,6 +142,12 @@ function putTheName() {
         <BusySpinner v-if="putting" class="size-5.5" />
         <Check v-else :size="22" :stroke-width="3" />
       </IconButton>
+      <SuggestionList
+        v-if="suggestions.length"
+        :suggestions="suggestions"
+        class="mt-1"
+        @choose="putTheSuggestion"
+      />
     </form>
   </div>
 </template>

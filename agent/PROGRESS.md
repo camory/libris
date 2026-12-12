@@ -502,3 +502,34 @@ Format:
 - Deviations from the brief: none.
 - Left over: T223 to T228 as the backlog says; mockups 1 and 2 on the
   running app in both schemes are Tophe's.
+
+## 2026-12-12 — T223 The names suggested in the field — done
+- Did: the tag field suggests up to five names Libris answers that contain
+  the text, the reader's own tags on the ouvrage left out
+  (`namesToSuggest`); a tap fills the field and puts the name (S6, S1).
+- Decided: the page lists the names on `CardTags`' `open`, through
+  `useListNames`, at each opening, as the brief says; the suggestion rows
+  sit inside the field's form, 4 under its box.
+- Decided: no suggestion shows while a tag is removed either, `sending`
+  rather than `putting` alone: the field accepts nothing then, and a row
+  tapped would put during the removal.
+- Deviations from the brief: one case more in `CardTags.spec.ts`, *shows
+  no suggestion while a tag is removed*, red before its commit.
+- Deviations from the brief: `show()` of `CardTags.spec.ts` gains `names`
+  at step 6 with the prop, not at step 5, where `vue-tsc` would refuse a
+  prop the component does not declare yet.
+- Deviations from the brief: `AuthorBox.spec.ts`' `suggestions()` now
+  picks its rows by their text, leaving out the roles' line
+  (`aria-expanded`) and toggles (`aria-pressed`).
+- Left over: T224 to T228 as the backlog says; the piece against mockups
+  3 and 4, in both schemes, is Tophe's.
+
+## 2026-12-12 — T223 The names suggested in the field — reworked
+- Did: `CardTags.spec.ts` reads in the order its cases reach things:
+  `suggestions` above `tapTheSuggestion`, `policeNames` below `policier`
+  and `poleNord`. Two `refactor` commits, no case changed.
+- Decided: the reviewer's verdict of 2026-12-12 amended nothing; its two
+  blocking findings were the brief's D10 stepdown rule, unmet.
+- Deviations from the brief: none.
+- Left over: as before; the piece against mockups 3 and 4, in both
+  schemes, is Tophe's.

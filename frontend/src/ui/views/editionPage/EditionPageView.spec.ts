@@ -326,6 +326,34 @@ describe("EditionPageView", () => {
     ]).toEqual([[true], ["manga"]]);
   });
 
+  it("suggests the tag names Libris answers", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().seesTheNames("manga", "pirates");
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+
+    // When
+    await typeInTheTagField(screen, "pi");
+
+    // Then
+    expect(screen.queryAllByRole("button", { name: "pirates" }).length).toBe(1);
+  });
+
+  it("asks the names again at each opening", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().seesTheNames("pirates");
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+    await putTheTag(screen, "manga");
+    tagsApi.seesTheNames("pirates", "policier");
+
+    // When
+    await typeInTheTagField(screen, "po");
+
+    // Then
+    expect(screen.queryAllByRole("button", { name: "policier" }).length).toBe(
+      1,
+    );
+  });
+
   it("shows the stored cover as the house's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
@@ -1288,6 +1316,21 @@ async function putTheTag(screen: ReturnType<typeof within>, name: string) {
   );
   await flushPromises();
   await fireEvent.click(screen.getByRole("button", { name: "Ajouter le tag" }));
+  await flushPromises();
+}
+
+async function typeInTheTagField(
+  screen: ReturnType<typeof within>,
+  text: string,
+) {
+  await fireEvent.click(screen.getByRole("button", { name: "Ajouter un tag" }));
+  await flushPromises();
+  await fireEvent.input(
+    screen.getByRole("textbox", { name: "Ajouter un tag" }),
+    {
+      target: { value: text },
+    },
+  );
   await flushPromises();
 }
 
