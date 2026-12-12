@@ -2113,6 +2113,28 @@ describe("IsbnView", () => {
     ).toEqual([1, 0]);
   });
 
+  it("says the tag was not saved on the card", async () => {
+    // Given
+    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
+    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
+      readings: new FakeReadingsApi(),
+      tags,
+    });
+    await ask(screen, "9782723488525");
+    tags.doesNotAnswer();
+
+    // When
+    await press(screen, "Retirer le tag manga");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
+  });
+
   it("stops the camera when the screen goes away", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(true, neverRead);
