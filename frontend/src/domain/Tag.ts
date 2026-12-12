@@ -20,7 +20,7 @@ function mineAmong(tags: Tag[]): Tag[] {
 }
 
 export function hasRoomForATag(tags: Tag[]): boolean {
-  return tags.filter((tag) => tag.mine).length < mostTags;
+  return mineAmong(tags).length < mostTags;
 }
 
 const mostTags = 10;
