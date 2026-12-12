@@ -585,20 +585,22 @@ Format:
 - Left over: T227 and T228 as the backlog says; mockup 8, *Card added*, on
   the running app in both schemes, is Tophe's.
 
-## 2026-12-12 — T227 The catalogue narrowed to a tag — blocked
-- Did: steps 1 to 16 of the brief, each committed; the view, the composable,
-  the client, `tagNameOf` and the router are done, every unit case green.
-  The two S10 cases un-skipped stay red at lines 427 and 449, on
-  `findByText("Tag\u00a0: …")`, which no text can satisfy: Testing Library
-  normalises the element's U+00A0 to a space and compares exactly.
+## 2026-12-12 — T227 The catalogue narrowed to a tag — done
+- Did: a tap on a tag opens `/catalogue?tag=<nom>`: *Tag : <nom>* and its
+  cross *Tous les ouvrages* under the header, the catalogue's rows and pages
+  for the tag, no switch nor search box. S10's two cases un-skipped run.
 - Decided: the view holds its browse in a `shallowRef`, rebuilt when
-  `tagNameOf(tag)` changes; the cross calls `router.replace("/catalogue")`.
-- Deviations from the brief: none.
-- Probe: with the matchers of lines 427 and 449 written with a plain
-  space, the scenario file runs 18 passed, 1 skipped (reverted). The
-  view's line holds U+00A0, as U08 and step 10 ask.
-- Left over: the scenario's matchers are a spec conversation with Tophe
-  (a plain space, or `{ normalizer: (text) => text }`); the `queryByText`
-  of line 463 and the `?tag=` rows' `/^Tag\u00a0: /` are always `null`
-  for the same reason. The gate is red on these two cases alone, so the
-  branch is not pushed. Then tick T227, write the PR.
+  `tagNameOf(tag)` changes; the cross calls `router.replace("/catalogue")`;
+  with a tag the view asks no search, even when `?q=` names words.
+- Decided: `FakeCatalogueApi`'s find answers by id, as step 2 asks, through
+  a count of finds per id (`nextFindOf`).
+- Deviations from the brief: the scenario file holds, besides the two
+  un-skips, Tophe's commit passing `{ normalizer: (text) => text }` to
+  S10's four `Tag\u00a0:` matchers, which no text could satisfy under the
+  default normaliser; the first run had stopped `blocked` on it.
+- Deviations from the brief: the self-review gave the view spec's two
+  `queryByText(/^Tag\u00a0: …/)` of steps 13 and 15 the same normaliser,
+  since they could never find the line and proved nothing.
+- Left over: T228 as the backlog says; mockup 9 on the running app in both
+  schemes is Tophe's; U02's *row title* job covering a list's filter name
+  is proposed in the PR body.
