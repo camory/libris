@@ -407,7 +407,7 @@ describe("Tags", () => {
     expect(shownTags(screen)).toEqual([]);
   });
 
-  it.skip("S10 The catalogue narrowed to a tag, a tag tapped", async () => {
+  it("S10 The catalogue narrowed to a tag, a tag tapped", async () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga", "à prêter"], romanceDawn)
@@ -442,7 +442,7 @@ describe("Tags", () => {
     ).toBeNull();
   });
 
-  it.skip("S10 The catalogue narrowed to a tag, the cross", async () => {
+  it("S10 The catalogue narrowed to a tag, the cross", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], romanceDawn);
     const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
