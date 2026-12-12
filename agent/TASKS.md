@@ -181,7 +181,7 @@ stays green and guards each task.
       reverted before the push. Behaviour stays as it is: the catalogue's
       tests and the tags scenario tests green unchanged.
 
-- [ ] T231 Frontend: a reader's own tags named once.
+- [x] T231 Frontend: a reader's own tags named once.
       Refactor, its entry T231: the tags of the reader among the
       household's are picked by one named function of the domain, which
       the names suggested and the room for an eleventh tag both use (D05).
