@@ -174,7 +174,7 @@ never on a copy, referring to the edition by its id (PRD §3, D12).
       (D07). Realises S10 a tag tapped, the cross, a `?tag=` that is not a
       name; un-skips the first two, the third's two rows staying green.
 
-- [ ] T228 Frontend: a tag no ouvrage carries.
+- [x] T228 Frontend: a tag no ouvrage carries.
       A tag no ouvrage of the reader's catalogue carries reads *Aucun
       ouvrage ne correspond à « manga ».* in the rows' place, as a search
       that finds nothing, under *Tag : manga* and its cross (U05).

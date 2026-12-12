@@ -604,3 +604,17 @@ Format:
 - Left over: T228 as the backlog says; mockup 9 on the running app in both
   schemes is Tophe's; U02's *row title* job covering a list's filter name
   is proposed in the PR body.
+
+## 2026-12-12 — T228 A tag no ouvrage carries — done
+- Did: on a catalogue narrowed to a tag no ouvrage carries, *Aucun ouvrage
+  ne correspond à « <nom> ».* stands where the rows would, under *Tag :
+  <nom>* and its cross; the whole empty catalogue keeps its empty state.
+  S10's last case, none carrying it, un-skipped, runs.
+- Decided: the view words the `empty` state of a tag through
+  `saidUntagged`, the default branch of `answer`, with
+  `catalogue.search.nothing`; the empty state's branch draws for no tag
+  alone. `useBrowseCatalogue` is unchanged.
+- Deviations from the brief: none.
+- Left over: the sentence's place on the running app, in both schemes, is
+  Tophe's; the tags spec's *Done* and `Status` are Tophe's after the phone
+  check.
