@@ -31,9 +31,6 @@
 - T234 Frontend tests: `FetchTagsApi.spec.ts` and `FetchCatalogueApi.spec.ts`
   each hold the same `aTag` and `someTags` matchers; move them to a
   `fixture/TagShapes.ts` beside `ReadingShapes.ts` (T220's review, 2026-12-11).
-- T230 Frontend tests: no case of `CatalogueView.spec.ts` asserts the `X` at 22
-  in the cross *Tous les ouvrages* of a catalogue narrowed to a tag (T227's
-  review, 2026-12-12).
 - T233 Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
   hold a `putTheTag` and a `typeInTheTagField`; share them in
   `src/fixture` (T223's and T226's reviews, 2026-12-12).

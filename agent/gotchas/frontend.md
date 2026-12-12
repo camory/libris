@@ -595,7 +595,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   context (`NewBookshelfRow`'s check, 3). An icon draws at 24 unless given
   `:size` (`:size="22"`), which writes the `svg`'s own `width` and
   `height`, and carries no `shrink-0` of its own: one beside a sentence
-  in a flex row says `class="shrink-0"`.
+  in a flex row says `class="shrink-0"`. A case reads the size drawn as
+  `findComponent(X).attributes("width")` and `"height"`, strings
+  (`CatalogueView.spec.ts`' cross at 22, T230).
 - Shared pieces no component or view rewrites: `IconButton` for every icon
   button, `FailureMessage` for every failure's message, `RowCover` for a
   row's cover (`ui/components`); `class`, `v-if` and listeners on the tag
