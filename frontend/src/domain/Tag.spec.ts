@@ -94,6 +94,14 @@ describe("tagNameOf", () => {
     // Then
     expect(name).toBeNull();
   });
+
+  it("answers null over thirty characters", () => {
+    // When
+    const name = tagNameOf("a".repeat(31));
+
+    // Then
+    expect(name).toBeNull();
+  });
 });
 
 function namesOf(tags: Tag[]): string[] {

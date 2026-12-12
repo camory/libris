@@ -23,5 +23,8 @@ const mostTags = 10;
 
 export function tagNameOf(text: string): string | null {
   const name = text.trim();
-  return name === "" ? null : name;
+  const length = Array.from(name).length;
+  return length === 0 || length > longestTagName ? null : name;
 }
+
+const longestTagName = 30;
