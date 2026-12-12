@@ -29,7 +29,7 @@ const name = ref("");
 const field = useTemplateRef("field");
 const suggesting = ref(false);
 const suggestions = computed(() =>
-  suggesting.value && !props.putting
+  suggesting.value && !sending.value
     ? suggestionsFor(
         name.value,
         namesToSuggest(props.names ?? [], props.tags),

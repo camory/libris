@@ -249,6 +249,19 @@ describe("CardTags", () => {
     expect(suggestions(screen)).toEqual([]);
   });
 
+  it("shows no suggestion while a tag is removed", async () => {
+    // Given
+    const { wrapper, screen } = await show([manga], { names: policeNames });
+    await tapThePlus(screen);
+    await typeTheName(screen, "po");
+
+    // When
+    await wrapper.setProps({ removing: "manga" });
+
+    // Then
+    expect(suggestions(screen)).toEqual([]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
