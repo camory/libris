@@ -211,6 +211,23 @@ describe("useSetTags", () => {
       failed: true,
     });
   });
+
+  it("says the tags were not saved when Libris does not answer a put", async () => {
+    // Given
+    const { state, show, put } = useSetTags(new FakeTagsApi().doesNotAnswer());
+    show([manga]);
+
+    // When
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: false,
+      removing: null,
+      failed: true,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {

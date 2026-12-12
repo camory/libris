@@ -36,9 +36,9 @@ export function useSetTags(tagsApi: TagsApi): {
   async function send(bookId: string, names: string[], sending: TagsShown) {
     state.value = sending;
     const sent = state.value;
-    const answer = await tagsApi.set(bookId, names);
+    const answer = await tagsApi.set(bookId, names).catch(() => null);
     if (state.value !== sent) return;
-    if (answer.outcome === "set") show(answer.tags);
+    if (answer?.outcome === "set") show(answer.tags);
     else
       state.value = {
         tags: sending.tags,
