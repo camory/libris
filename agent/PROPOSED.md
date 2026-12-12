@@ -38,9 +38,6 @@
 - T233 Frontend tests: `EditionPageView.spec.ts` and `IsbnView.spec.ts` each
   hold a `putTheTag` and a `typeInTheTagField`; share them in
   `src/fixture` (T223's and T226's reviews, 2026-12-12).
-- T232 Frontend: the two cards of `IsbnView.vue` repeat the same `CardReading`
-  and `CardTags` slot, and `showReadingsOf` now shows the tags too; one
-  slot content, and a name that says both (T226's review, 2026-12-12).
 
 ## With Tophe
 

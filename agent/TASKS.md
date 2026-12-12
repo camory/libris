@@ -188,7 +188,7 @@ stays green and guards each task.
       Behaviour stays as it is: the domain's tests of the tags, the views'
       and the tags scenario tests green unchanged.
 
-- [ ] T232 Frontend: the card's reading and tags written once.
+- [x] T232 Frontend: the card's reading and tags written once.
       Refactor, its entry T232: the card of an ISBN, whether the house
       holds its edition or not, draws its reading and its tags from one
       slot content written once, and the step that shows the reader's
