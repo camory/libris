@@ -3,10 +3,6 @@ package fr.amory.libris.library.infrastructure.persistence
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.Contributions
-import fr.amory.libris.bibliography.domain.Isbn
-import fr.amory.libris.bibliography.domain.Kind.BD
-import fr.amory.libris.bibliography.domain.edition.Edition
-import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
@@ -14,45 +10,32 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcSeriesRepository
 import fr.amory.libris.fixture.JdbcSliceTest
-import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
-import fr.amory.libris.library.domain.reader.Reader
-import fr.amory.libris.library.domain.tag.ReaderTags
-import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
-import fr.amory.libris.library.domain.tag.TagNames
-import fr.amory.libris.library.fixture.bookshelfOwnedBy
-import fr.amory.libris.library.fixture.copyOn
-import fr.amory.libris.library.fixture.readerNamed
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import java.time.Instant
 
 @JdbcSliceTest
 @Suppress("LongParameterList")
 class JdbcCatalogueEditionsSearchTest @Autowired constructor(
-  private val catalogueEditions: JdbcCatalogueEditions,
-  private val copies: JdbcCopyRepository,
-  private val editions: JdbcEditionRepository,
-  private val seriesRepository: JdbcSeriesRepository,
-  private val bookshelves: JdbcBookshelfRepository,
-  private val readers: JdbcReaderRepository,
-  private val readerTagsRepository: JdbcReaderTagsRepository) {
-  private val lea = readerNamed("lea", "Léa")
-  private val tom = readerNamed("tom", "Tom")
-  private val leasBookshelf = bookshelfOwnedBy(lea)
-  private val tomsBookshelf = bookshelfOwnedBy(tom)
-
-  @BeforeEach
-  fun insertLeaAndTom() {
-    listOf(lea, tom).forEach(readers::insert)
-    listOf(leasBookshelf, tomsBookshelf).forEach(bookshelves::insert)
-  }
-
+  catalogueEditions: JdbcCatalogueEditions,
+  copies: JdbcCopyRepository,
+  editions: JdbcEditionRepository,
+  seriesRepository: JdbcSeriesRepository,
+  bookshelves: JdbcBookshelfRepository,
+  readers: JdbcReaderRepository,
+  readerTagsRepository: JdbcReaderTagsRepository) :
+  JdbcCatalogueEditionsGivens(
+    catalogueEditions,
+    copies,
+    editions,
+    seriesRepository,
+    bookshelves,
+    readers,
+    readerTagsRepository,
+  ) {
   @Test
   fun `a whole ISBN finds the reader's edition of that ISBN alone`() {
     // Given
@@ -655,62 +638,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     // Then
     page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
   }
-
-  private fun heldOn(bookshelf: Bookshelf, edition: Edition): Edition {
-    copies.insert(copyOn(bookshelf, edition.id))
-    return edition
-  }
-
-  private fun edition(
-    title: String,
-    seriesName: String? = null,
-    volumeNumber: Int? = null,
-    id: EditionId = EditionId.new(),
-    isbn: Isbn? = null): Edition =
-    stored(
-      editionTitled(title).copy(
-        id = id,
-        isbn = isbn,
-        seriesVolume = seriesName?.let {
-          SeriesVolume(seriesRepository.findOrInsert(Series(SeriesId.new(), it)).id, volumeNumber)
-        },
-      ),
-    )
-
-  private fun stored(edition: Edition): Edition =
-    edition.also(editions::insert)
-
-  private fun romansHeldOn(bookshelf: Bookshelf, numbers: IntRange): Map<Int, Edition> =
-    numbers.reversed().associateWith { heldOn(bookshelf, roman(it)) }
-
-  private fun roman(number: Int, id: EditionId = EditionId.new()): Edition =
-    edition("Roman %02d".format(number), id = id)
-
-  private fun taggedBy(reader: Reader, edition: Edition, name: String) {
-    val names = TagNames.of(listOf(TagName(name))).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), reader.id, edition.id, names, CREATED_AT))
-  }
 }
-
-private fun editionTitled(title: String): Edition =
-  Edition(
-    id = EditionId.new(),
-    isbn = null,
-    kind = BD,
-    title = title,
-    subtitle = null,
-    contributions = Contributions.of(emptyList()),
-    seriesVolume = null,
-    collection = null,
-    publisher = null,
-    publicationYear = null,
-    language = null,
-    pageCount = null,
-    summary = null,
-    coverName = null,
-  )
 
 private const val LA_SERPE_D_OR = "9782012101340"
 private const val ASTERIX_ET_LES_GOTHS = "9782012101357"
-private const val PAGE_SIZE = 50
-private val CREATED_AT = Instant.parse("2026-12-10T09:30:00Z")
