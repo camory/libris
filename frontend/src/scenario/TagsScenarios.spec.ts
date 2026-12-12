@@ -470,7 +470,7 @@ describe("Tags", () => {
     screen.getByRole("searchbox");
   });
 
-  it.skip("S10 The catalogue narrowed to a tag, none carrying it", async () => {
+  it("S10 The catalogue narrowed to a tag, none carrying it", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["pirates"], romanceDawn);
 
