@@ -12,7 +12,11 @@ const props = defineProps<{
   removing: string | null;
 }>();
 
-const emit = defineEmits<{ put: [name: string]; remove: [name: string] }>();
+const emit = defineEmits<{
+  put: [name: string];
+  remove: [name: string];
+  open: [];
+}>();
 
 const { t, locale } = useI18n();
 const tagsByName = computed(() => tagsInOrder(props.tags, locale.value));
@@ -31,6 +35,7 @@ watch(
 async function openField() {
   name.value = "";
   open.value = true;
+  emit("open");
   await nextTick();
   field.value?.focus();
 }

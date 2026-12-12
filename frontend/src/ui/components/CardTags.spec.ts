@@ -92,6 +92,17 @@ describe("CardTags", () => {
     ]).toEqual(["Ajouter un tag", null]);
   });
 
+  it("asks for the names as the field opens", async () => {
+    // Given
+    const { wrapper, screen } = await show([]);
+
+    // When
+    await tapThePlus(screen);
+
+    // Then
+    expect(wrapper.emitted("open")).toEqual([[]]);
+  });
+
   it("gives the field the focus as it opens", async () => {
     // Given
     const { wrapper, screen } = await show([], { attachTo: document.body });
