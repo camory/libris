@@ -59,6 +59,7 @@ import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
 import type { Reading } from "../../../domain/Reading";
+import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -177,12 +178,12 @@ class FindsAnsweredByHand implements CatalogueApi {
     return new Promise((resolve) => this.finds.set(id, resolve));
   }
 
-  async answer(book: Book, mine: Reading) {
+  async answer(book: Book, mine: Reading, tags: Tag[] = []) {
     this.finds.get(book.id)!({
       outcome: "found",
       book,
       readings: { mine, household: [] },
-      tags: [],
+      tags,
     });
     await flushPromises();
   }
@@ -2133,6 +2134,32 @@ describe("IsbnView", () => {
       ),
     ).toBeDefined();
     expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
+  });
+
+  it("never shows the tags of an earlier ISBN", async () => {
+    // Given
+    const catalogueApi = new FindsAnsweredByHand();
+    const isbnApi = new FakeIsbnApi([
+      heldOnChambre,
+      { ...heldOnChambre, id: romanceDawn.id },
+    ]);
+    const screen = openCard(isbnApi, {
+      readings: new FakeReadingsApi(),
+      catalogueApi,
+    });
+    await ask(screen, "9782723488525");
+    await ask(screen, "9782723488532");
+
+    // When
+    await catalogueApi.answer(romanceDawn, { state: null, rating: null }, [
+      { name: "pirates", mine: false },
+    ]);
+    await catalogueApi.answer(heldBook, { state: null, rating: null }, [
+      { name: "manga", mine: true },
+    ]);
+
+    // Then
+    expect(shownTags(screen)).toEqual(["pirates"]);
   });
 
   it("stops the camera when the screen goes away", async () => {
