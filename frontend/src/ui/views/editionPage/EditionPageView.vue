@@ -196,6 +196,7 @@ const covers = computed<CoverCandidate[]>(() => {
           :tags="tags.tags"
           :putting="tags.putting"
           :removing="tags.removing"
+          :failed="tags.failed"
           :names="tagNames"
           @put="putTag(id, $event)"
           @remove="removeTag(id, $event)"

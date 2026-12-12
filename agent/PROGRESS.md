@@ -547,3 +547,20 @@ Format:
 - Deviations from the brief: none.
 - Left over: T225 to T228 as the backlog says; mockup 6, *Full*, on the
   running app in both schemes, is Tophe's.
+
+## 2026-12-12 — T225 A tag Libris does not answer — done
+- Did: a put or a removal Libris does not answer, or refuses, says *Erreur
+  lors de l'enregistrement, veuillez réessayer plus tard.* last in the tags'
+  piece, the tags as they were and the field keeping its text. S14 runs.
+- Decided: `send` of `useSetTags` clears `failed` as it sends, for a put
+  and a removal alike, and catches the rejection as `useSetReading` does;
+  the failure is decided after the answer is compared with what was sent.
+- Decided: `CardTags` closes the field when `putting` ends only when
+  `failed` is not set; the sentence is `FailureMessage`, `mt-2`, after the
+  form, last child of the piece.
+- Decided: the new cases sit last in `useSetTags.spec.ts` in the plan's
+  order, after the removal cases in `CardTags.spec.ts` and after the
+  spinner case in `EditionPageView.spec.ts`.
+- Deviations from the brief: none.
+- Left over: T226 to T228 as the backlog says; mockup 7, *Unavailable*,
+  on the running app in both schemes, is Tophe's.

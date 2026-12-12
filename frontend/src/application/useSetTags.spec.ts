@@ -18,7 +18,12 @@ describe("useSetTags", () => {
     // Then
     expect([before, state.value]).toEqual([
       null,
-      { tags: [{ name: "manga", mine: true }], putting: false, removing: null },
+      {
+        tags: [{ name: "manga", mine: true }],
+        putting: false,
+        removing: null,
+        failed: false,
+      },
     ]);
   });
 
@@ -56,6 +61,7 @@ describe("useSetTags", () => {
       ],
       putting: false,
       removing: null,
+      failed: false,
     });
   });
 
@@ -74,6 +80,7 @@ describe("useSetTags", () => {
       tags: [{ name: "manga", mine: true }],
       putting: true,
       removing: null,
+      failed: false,
     });
   });
 
@@ -96,6 +103,7 @@ describe("useSetTags", () => {
       tags: [{ name: "à lire", mine: false }],
       putting: false,
       removing: null,
+      failed: false,
     });
   });
 
@@ -132,6 +140,7 @@ describe("useSetTags", () => {
       ],
       putting: false,
       removing: "à prêter",
+      failed: false,
     });
   });
 
@@ -155,6 +164,7 @@ describe("useSetTags", () => {
       ],
       putting: false,
       removing: null,
+      failed: false,
     });
   });
 
@@ -177,6 +187,108 @@ describe("useSetTags", () => {
       tags: [{ name: "à lire", mine: false }],
       putting: false,
       removing: null,
+      failed: false,
+    });
+  });
+
+  it("says the tags were not saved when Libris refuses them, the tags as they were", async () => {
+    // Given
+    const { state, show, put } = useSetTags(
+      new LibrisSavingLater(
+        Promise.resolve({ outcome: "problem", type: "/problems/validation" }),
+      ),
+    );
+    show([manga]);
+
+    // When
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: false,
+      removing: null,
+      failed: true,
+    });
+  });
+
+  it("says the tags were not saved when Libris does not answer a put", async () => {
+    // Given
+    const { state, show, put } = useSetTags(new FakeTagsApi().doesNotAnswer());
+    show([manga]);
+
+    // When
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: false,
+      removing: null,
+      failed: true,
+    });
+  });
+
+  it("keeps the tags as they were when Libris does not answer a removal", async () => {
+    // Given
+    const { state, show, remove } = useSetTags(
+      new FakeTagsApi().doesNotAnswer(),
+    );
+    show([manga, aPreter]);
+
+    // When
+    await remove(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [
+        { name: "manga", mine: true },
+        { name: "à prêter", mine: true },
+      ],
+      putting: false,
+      removing: null,
+      failed: true,
+    });
+  });
+
+  it("forgets the failure from the next put on", async () => {
+    // Given
+    const { state, show, put } = useSetTags(new FakeTagsApi().doesNotAnswer());
+    show([manga]);
+    await put(asterixLeGaulois.id, "à prêter");
+
+    // When
+    void put(asterixLeGaulois.id, "à prêter");
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "manga", mine: true }],
+      putting: true,
+      removing: null,
+      failed: false,
+    });
+  });
+
+  it("leaves the tags shown since as they are when Libris fails late", async () => {
+    // Given
+    const answered = later<SetTagsAnswer>();
+    const { state, show, put } = useSetTags(
+      new LibrisSavingLater(answered.answer),
+    );
+    show([manga]);
+    const putting = put(asterixLeGaulois.id, "à prêter");
+    show([aLire]);
+
+    // When
+    answered.fails(new TypeError("Failed to fetch"));
+    await putting;
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "à lire", mine: false }],
+      putting: false,
+      removing: null,
+      failed: false,
     });
   });
 });

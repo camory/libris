@@ -326,6 +326,27 @@ describe("EditionPageView", () => {
     ]).toEqual([[true], ["manga"]]);
   });
 
+  it("says the tags were not saved when Libris does not answer, the tags as they were", async () => {
+    // Given
+    const tagsApi = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, { tagsApi });
+    tagsApi.doesNotAnswer();
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer le tag manga" }),
+    );
+    await flushPromises();
+
+    // Then
+    expect([
+      screen.queryAllByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ).length,
+      tagLinks(screen),
+    ]).toEqual([1, ["manga"]]);
+  });
+
   it("suggests the tag names Libris answers", async () => {
     // Given
     const tagsApi = new FakeTagsApi().seesTheNames("manga", "pirates");

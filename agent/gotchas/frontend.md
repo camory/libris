@@ -700,7 +700,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
   `namesToSuggest`, `hasRoomForATag`), use case `useSetTags` (`put` and
-  `remove`, both through `set`), fake `FakeTagsApi` (Givens
+  `remove`, both through `set`; `failed` from a failure until the next
+  send or `show`), fake `FakeTagsApi` (Givens
   `readerHasPut`, `householdHasPut`, `seesTheNames`; answers the
   household's names first, then the reader's alone, never sorted), given
   fourth to `FakeCatalogueApi`; drawn on `EditionPageView` by

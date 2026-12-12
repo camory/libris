@@ -241,6 +241,7 @@ const fr = {
     add: "Ajouter un tag",
     put: "Ajouter le tag",
     remove: "Retirer le tag {name}",
+    error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
   },
   role: {
     BOOK: {
