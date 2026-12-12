@@ -1079,6 +1079,24 @@ describe("CatalogueView", () => {
     ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
+  it("names the tag above its rows", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
+    await flushPromises();
+
+    // Then
+    const named = screen.getByText("Tag\u00a0: manga", {
+      normalizer: (text) => text,
+    });
+    expect(
+      under(
+        screen.getByRole("heading", { name: "Parcourir le catalogue" }),
+        named,
+      ),
+    ).toBe(true);
+    expect(under(named, screen.getByRole("list"))).toBe(true);
+  });
+
   function firstPage(): BookPage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],

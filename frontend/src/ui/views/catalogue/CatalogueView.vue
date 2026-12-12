@@ -149,6 +149,11 @@ void search(props.query);
       <h1 class="text-page-title">{{ t("catalogue.title") }}</h1>
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
+    <div v-if="tag !== ''" class="mb-5 flex items-center justify-between">
+      <p class="text-row-title">
+        {{ t("catalogue.tag.shown", { name: tag }) }}
+      </p>
+    </div>
     <CatalogueSwitch class="mb-5" />
     <SearchField
       v-if="state.status !== 'empty'"
