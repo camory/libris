@@ -268,6 +268,29 @@ describe("useSetTags", () => {
       failed: false,
     });
   });
+
+  it("leaves the tags shown since as they are when Libris fails late", async () => {
+    // Given
+    const answered = later<SetTagsAnswer>();
+    const { state, show, put } = useSetTags(
+      new LibrisSavingLater(answered.answer),
+    );
+    show([manga]);
+    const putting = put(asterixLeGaulois.id, "à prêter");
+    show([aLire]);
+
+    // When
+    answered.fails(new TypeError("Failed to fetch"));
+    await putting;
+
+    // Then
+    expect(state.value).toEqual({
+      tags: [{ name: "à lire", mine: false }],
+      putting: false,
+      removing: null,
+      failed: false,
+    });
+  });
 });
 
 class LibrisSavingLater implements TagsApi {
