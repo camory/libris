@@ -8,6 +8,9 @@ const fr = {
       seeAll: "Voir tout",
       error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     },
+    latest: {
+      label: "Derniers ajouts",
+    },
     strip: {
       volume: "{name} {volume}",
     },

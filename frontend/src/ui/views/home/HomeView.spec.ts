@@ -6,6 +6,7 @@ import {
   type ChooseDefaultAnswer,
   type CreateAnswer,
 } from "../../../application/BookshelvesApi";
+import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
@@ -20,6 +21,7 @@ import {
   salon,
 } from "../../../fixture/Books";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
+import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { chloe } from "../../../fixture/Readers";
@@ -55,6 +57,7 @@ const mountHomeView = (
   create?: CreateAnswer | Error,
   bookshelvesApi = new FakeBookshelvesApi({ memberships, create }),
   readingsApi = new FakeReadingsApi(),
+  catalogueApi = new FakeCatalogueApi([]),
 ) =>
   mount(HomeView, {
     global: {
@@ -63,6 +66,7 @@ const mountHomeView = (
         [meApiKey]: new FakeMeApi(reader),
         [bookshelvesApiKey]: bookshelvesApi,
         [readingsApiKey]: readingsApi,
+        [catalogueApiKey]: catalogueApi,
         [revisionKey]: "sha-abc1234",
       },
     },
@@ -628,6 +632,42 @@ describe("HomeView", () => {
       message.compareDocumentPosition(screen.getByText("Mes bibliothèques")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("shows Derniers ajouts under the reading lists and above Mes bibliothèques, in the order Libris answers", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "READING", rating: null },
+      romanceDawn,
+    );
+    const catalogue = new FakeCatalogueApi([]).latestAre([
+      lePetitPrince,
+      asterixLeGaulois,
+    ]);
+    const wrapper = mountHomeView(
+      chloe,
+      [],
+      undefined,
+      undefined,
+      readings,
+      catalogue,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent?.trim()),
+    ).toEqual(["En cours", "Derniers ajouts", "Mes bibliothèques"]);
+    expect(
+      within(screen.getByRole("list", { name: "Derniers ajouts" }))
+        .getAllByRole("link")
+        .map(normalised),
+    ).toEqual(["Le Petit Prince", "Astérix 1"]);
   });
 
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
