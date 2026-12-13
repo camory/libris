@@ -57,6 +57,17 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Astérix et ses amis"]);
   });
 
+  it("draws the cover of an ouvrage that has one", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(screen.getByRole("presentation").getAttribute("src")).toBe(
+      romanceDawn.coverUrl,
+    );
+    expect(screen.getByRole("link", { name: "One piece 1" })).toBeDefined();
+  });
+
   async function show(books: Book[]) {
     const router = createLibrisRouter();
     await router.push("/");

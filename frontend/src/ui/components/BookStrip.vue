@@ -23,7 +23,20 @@ function wordsOf(book: Book) {
     <h2 class="pb-2 text-label text-muted">{{ label }}</h2>
     <ul :aria-label="label" class="flex gap-3">
       <li v-for="book in books" :key="book.id" class="w-24 shrink-0">
-        <RouterLink :to="`/catalogue/ouvrages/${book.id}`">
+        <RouterLink
+          :to="`/catalogue/ouvrages/${book.id}`"
+          class="flex flex-col gap-1.5"
+        >
+          <div
+            class="flex h-[149px] w-24 items-center justify-center rounded-md bg-border"
+          >
+            <img
+              v-if="book.coverUrl"
+              :src="book.coverUrl"
+              alt=""
+              class="h-full w-full rounded-md object-contain"
+            />
+          </div>
           <p class="line-clamp-2 text-body text-text">{{ wordsOf(book) }}</p>
         </RouterLink>
       </li>
