@@ -22,7 +22,7 @@ function wordsOf(book: Book) {
 </script>
 
 <template>
-  <section class="flex flex-col">
+  <section v-if="books.length > 0" class="flex flex-col">
     <h2 class="pb-2 text-label text-muted">{{ label }}</h2>
     <ul :aria-label="label" class="flex gap-3">
       <li v-for="book in books" :key="book.id" class="w-24 shrink-0">

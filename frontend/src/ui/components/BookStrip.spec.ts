@@ -92,6 +92,15 @@ describe("BookStrip", () => {
     expect(screen.queryByRole("presentation")).toBeNull();
   });
 
+  it("draws nothing for no ouvrage", async () => {
+    // When
+    const { screen } = await show([]);
+
+    // Then
+    expect(screen.queryByRole("list", { name: "Derniers ajouts" })).toBeNull();
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+  });
+
   async function show(books: Book[]) {
     const router = createLibrisRouter();
     await router.push("/");
