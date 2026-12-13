@@ -44,7 +44,7 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Le Petit Prince"]);
   });
 
-  it("reads an ouvrage of a series by the series' name and its volume number", async () => {
+  it("reads a manga of a series by the series' name and its volume number", async () => {
     // When
     const { screen } = await show([romanceDawn]);
 
