@@ -17,6 +17,7 @@ import fr.amory.libris.library.application.catalogue.BrowseCatalogue
 import fr.amory.libris.library.application.catalogue.FindCatalogueEdition
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeries
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
+import fr.amory.libris.library.application.catalogue.ListLatestEditions
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.application.reading.ListReadings
@@ -69,6 +70,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
     ListReadings::class,
     SetTags::class,
     ListTagNames::class,
+    ListLatestEditions::class,
   ],
 )
 annotation class WebSliceTest
