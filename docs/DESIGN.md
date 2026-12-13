@@ -288,10 +288,9 @@ with it.
 
 **Text button.** A verb in the infinitive, `button` step, `accent`, no
 border, no background, 44 tall, 12 of side padding. It lives in a banner
-(U09), under a card's folded summary (U06), under a list that shows only
-its first rows, *Voir tout*, and under the rows of a form, its word on
-their left edge, *Ajouter un auteur*, nowhere else: on a screen the action
-is the primary button.
+(U09), under a card's folded summary (U06), and under the rows of a form,
+its word on their left edge, *Ajouter un auteur*, nowhere else: on a
+screen the action is the primary button.
 
 **Dot.** A choice among a few pictures, under the picture (U06): a button 44
 tall and 32 wide, no border, no background, the dot drawn 8 across in its
@@ -407,6 +406,17 @@ then the fields (U04),
 14 apart, each with its label or under one that names several; its primary
 button under it as under the card (U03). A form opened from a card's pencil
 takes the card's place, and the pencil becomes the cross in the same corner.
+
+**Strip.** A list of ouvrages read by their covers, on the home page: a
+block with its label (U03) and, under it, its ouvrages side by side, each
+the cover of a card, 96 by 149, radius 6, with its stand-in, 12 between
+two; under a cover, 6 lower and at its width, the ouvrage's words in
+`body`, `text`, two lines at most. The strip sits on `bg`, on no `surface`
+block: its first cover is on the content's left edge, and it runs through
+the content's side padding to the screen's right edge, where a cover is
+cut. It scrolls sideways under the finger, as the browser scrolls: no
+scrollbar, no snapping, no arrows. An ouvrage, its cover and its words, is
+one link to its page, and the strip is a list named after its label.
 
 ### U07 — Icons: Lucide, inline
 An icon is a Lucide icon from `@lucide/vue`: an inline SVG on a 24 grid,
