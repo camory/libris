@@ -263,3 +263,10 @@ page in both schemes against the mockups.
 ## Tasks
 
 Filled by the planner: `T###` — scenarios it realises — PR.
+
+- T237 — S1, S2, S3, S4, the backend on `v0.22.0` — backend
+- T238 — S5, S6 — backend
+- T239 — S1, S9, S8 a series with no volume number, an item opening the ouvrage's page — frontend
+- T240 — S7, S8 an ouvrage of a series, an ouvrage with no series — frontend
+- T241 — S10 — frontend
+- T242 — S8 the cut of a series' name — frontend
