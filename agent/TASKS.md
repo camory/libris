@@ -73,10 +73,6 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       case of a manga with no volume number stays green.
 
 - [ ] T240 Frontend: the reading lists as strips.
-      Precondition (human): `HomeScenarios` S7 expects the two Astérix
-      albums of *À lire* as *Astérix 2* and *Astérix 1*, which S8 now
-      reads as their titles, *La serpe d'or* and *Astérix le Gaulois*;
-      Tophe corrects its expectation.
       *En cours* then *À lire* show as strips of the same items, each
       list whole in the order Libris answers, *Voir tout* gone and
       nothing after the last ouvrage; a list with no ouvrage shows no
