@@ -238,8 +238,8 @@ ouvrage's page leave. What S7 answers, its order and its backend stay.
 
 ## Contract
 
-Release `v0.22.0` of `camory/libris-api`, after `v0.21.0`, to write and
-release with Tophe. One operation is added; nothing else changes.
+Release `v0.22.0` of `camory/libris-api`, after `v0.21.0`, written with
+Tophe. One operation is added; nothing else changes.
 
 - `GET /api/v1/me/latest-books`, no parameter → `200` an array of `Book`,
   ten at most: the ouvrages of the reader's catalogue, the one whose
