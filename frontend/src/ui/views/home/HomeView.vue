@@ -15,10 +15,8 @@ import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
-import type { Book } from "../../../domain/Book";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
-import type { ReadingState } from "../../../domain/Reading";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
@@ -30,7 +28,6 @@ import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
 const { t, locale } = useI18n();
 const reader = ref<Reader>();
 const naming = ref(false);
-const allToRead = ref(false);
 
 const meApi = inject(meApiKey)!;
 const revision = inject(revisionKey)!;
@@ -74,18 +71,6 @@ function isChoice(bookshelfId: string, status: ChooseDefaultState["status"]) {
     chooseState.value.status === status &&
     chooseState.value.bookshelfId === bookshelfId
   );
-}
-
-const firstToRead = 3;
-
-function booksShown(books: Book[], readingState: ReadingState) {
-  return readingState === "TO_READ" && !allToRead.value
-    ? books.slice(0, firstToRead)
-    : books;
-}
-
-function hidesSome(books: Book[], readingState: ReadingState) {
-  return booksShown(books, readingState).length < books.length;
 }
 
 async function create(name: string) {
@@ -135,24 +120,13 @@ void listLatest();
                 class="divide-y divide-border"
               >
                 <li
-                  v-for="book in booksShown(
-                    readingsState.books[readingState],
-                    readingState,
-                  )"
+                  v-for="book in readingsState.books[readingState]"
                   :key="book.id"
                 >
                   <CatalogueRow :book="book" />
                 </li>
               </ul>
             </div>
-            <button
-              v-if="hidesSome(readingsState.books[readingState], readingState)"
-              type="button"
-              class="-ml-3 h-11 self-start px-3 text-button text-accent"
-              @click="allToRead = true"
-            >
-              {{ t("home.readings.seeAll") }}
-            </button>
           </section>
         </template>
       </template>

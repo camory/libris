@@ -482,7 +482,7 @@ describe("HomeView", () => {
     expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
   });
 
-  it("shows the first three ouvrages À lire, then Voir tout", async () => {
+  it("shows every ouvrage À lire, with nothing after the last", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
@@ -496,56 +496,11 @@ describe("HomeView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(titlesIn(screen, "À lire")).toEqual([
-      "Romance dawn",
-      "Le Petit Prince",
-      "Astérix et ses amis",
-    ]);
-    expect(offersSeeAll(screen)).toBe(true);
-  });
-
-  it("shows every ouvrage À lire on Voir tout, the button gone", async () => {
-    // Given
-    const readings = new FakeReadingsApi(ouvrages)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
-      .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
-      .readerHasSet({ state: "TO_READ", rating: null }, romanceDawn);
-    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
-    await flushPromises();
-    const screen = within(wrapper.element as HTMLElement);
-
-    // When
-    await fireEvent.click(screen.getByRole("button", { name: "Voir tout" }));
-    await flushPromises();
-
-    // Then
     expect(titlesIn(screen, "À lire")).toEqual([
       "Romance dawn",
       "Le Petit Prince",
       "Astérix et ses amis",
       "Astérix le Gaulois",
-    ]);
-    expect(offersSeeAll(screen)).toBe(false);
-  });
-
-  it("offers no Voir tout with three ouvrages À lire", async () => {
-    // Given
-    const readings = new FakeReadingsApi(ouvrages)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
-      .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
-      .readerHasSet({ state: "TO_READ", rating: null }, romanceDawn);
-    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
-
-    // When
-    await flushPromises();
-
-    // Then
-    const screen = within(wrapper.element as HTMLElement);
-    expect(titlesIn(screen, "À lire")).toEqual([
-      "Romance dawn",
-      "Le Petit Prince",
-      "Astérix et ses amis",
     ]);
     expect(offersSeeAll(screen)).toBe(false);
   });
@@ -571,36 +526,6 @@ describe("HomeView", () => {
       "Astérix le Gaulois",
     ]);
     expect(offersSeeAll(screen)).toBe(false);
-  });
-
-  it("shows three ouvrages À lire again on the next visit", async () => {
-    // Given
-    const readings = new FakeReadingsApi(ouvrages)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
-      .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
-      .readerHasSet({ state: "TO_READ", rating: null }, romanceDawn);
-    const first = mountHomeView(chloe, [], undefined, undefined, readings);
-    await flushPromises();
-    await fireEvent.click(
-      within(first.element as HTMLElement).getByRole("button", {
-        name: "Voir tout",
-      }),
-    );
-    first.unmount();
-
-    // When
-    const wrapper = mountHomeView(chloe, [], undefined, undefined, readings);
-    await flushPromises();
-
-    // Then
-    const screen = within(wrapper.element as HTMLElement);
-    expect(titlesIn(screen, "À lire")).toEqual([
-      "Romance dawn",
-      "Le Petit Prince",
-      "Astérix et ses amis",
-    ]);
-    expect(offersSeeAll(screen)).toBe(true);
   });
 
   it("says the readings cannot load above Mes bibliothèques when Libris does not answer", async () => {
