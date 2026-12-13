@@ -35,11 +35,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v0.21.0` since T220); it starts in about four seconds
-  and logs `Contracteer mock server started on port 9099` last, and the
-  setup resolves on that line and kills the process in its teardown. The
-  mock generates values, so an `infra/api` spec asserts shape and types,
-  never a value, and cannot catch a swapped mapping between two strings.
+  `camory/libris-api` (`v0.22.0` since the home page's scenario tests); it
+  starts in about four seconds and logs `Contracteer mock server started
+  on port 9099` last, and the setup resolves on that line and kills the
+  process in its teardown. The mock generates values, so an `infra/api`
+  spec asserts shape and types, never a value, and cannot catch a swapped
+  mapping between two strings.
 - `contracteer mock` answers a request whose `Accept` does not list
   `application/problem+json` with a plain-text refusal, not with the problem
   the document declares: the client's `response.json()` then throws
@@ -733,3 +734,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `CardTags`' check puts through its own `@click` (`type="button"`), the
   form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.
+- The home page's latest ouvrages: `CatalogueApi.latest()`, served by
+  `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(books)` and
+  `latestDoNotAnswer()`, which fails that ask alone; none by default.
+  `HomeScenarios.spec.ts` reads a strip as the list named by its label,
+  the words under a cover as each link's text.

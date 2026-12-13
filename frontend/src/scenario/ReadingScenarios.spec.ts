@@ -445,60 +445,6 @@ describe("Reading", () => {
     expect(screen.queryByText("En cours")).toBeNull();
   });
 
-  it("S7 The reader's current readings, five ouvrages À lire", async () => {
-    // Given
-    const readings = new FakeReadingsApi(ouvrages)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
-      .readerHasSet({ state: "TO_READ", rating: null }, laSerpeDOr)
-      .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
-      .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
-      .readerHasSet({ state: "TO_READ", rating: null }, romanceDawn);
-    const screen = open("/", { catalogue: ouvrages, readings });
-    await waitFor(() =>
-      expect(block(screen, "À lire")).toEqual([
-        "Romance dawn",
-        "Le Petit Prince",
-        "Astérix et ses amis",
-      ]),
-    );
-
-    // When
-    await fireEvent.click(screen.getByRole("button", { name: "Voir tout" }));
-
-    // Then
-    await waitFor(() =>
-      expect(block(screen, "À lire")).toEqual([
-        "Romance dawn",
-        "Le Petit Prince",
-        "Astérix et ses amis",
-        "La serpe d'or",
-        "Astérix le Gaulois",
-      ]),
-    );
-    expect(screen.queryByRole("button", { name: "Voir tout" })).toBeNull();
-  });
-
-  it("S7 The reader's current readings, a row opening the ouvrage's page", async () => {
-    // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
-      { state: "READING", rating: null },
-      romanceDawn,
-    );
-    const screen = open("/", { catalogue: [romanceDawn], readings });
-    const enCours = await screen.findByRole("list", { name: "En cours" });
-
-    // When
-    await fireEvent.click(
-      within(enCours).getByRole("link", { name: /Romance dawn/ }),
-    );
-
-    // Then
-    await screen.findByRole("heading", { level: 1, name: "Romance dawn" });
-    expect(window.location.pathname).toBe(
-      `/catalogue/ouvrages/${romanceDawn.id}`,
-    );
-  });
-
   it("S9 Libris unavailable, the home page's readings", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)

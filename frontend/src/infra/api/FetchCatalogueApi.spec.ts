@@ -79,6 +79,20 @@ describe("FetchCatalogueApi", () => {
     await expect(page).rejects.toThrow();
   });
 
+  it("answers the reader's latest ouvrages", async () => {
+    // Given
+    const api = new FetchCatalogueApi(inject("mockBaseUrl"));
+
+    // When
+    const books = await api.latest();
+
+    // Then
+    expect(books.length).toBeGreaterThan(0);
+    for (const book of books) {
+      expect(book).toEqual(aBook);
+    }
+  });
+
   it("searches the words given", async () => {
     // Given
     const api = new FetchCatalogueApi("http://libris.invalid");
