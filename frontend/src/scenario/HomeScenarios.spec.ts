@@ -86,7 +86,7 @@ describe("Home", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it.skip("S1 The latest ouvrages of the house", async () => {
+  it("S1 The latest ouvrages of the house", async () => {
     // Given
     const latest = [lePetitPrince, romanceDawn, asterixLeGaulois];
 
