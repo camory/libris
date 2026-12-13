@@ -10,6 +10,7 @@ import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcSeriesRepository
+import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.tag.ReaderTags
@@ -43,8 +44,8 @@ open class JdbcCatalogueEditionsGivens(
     listOf(leasBookshelf, tomsBookshelf).forEach(bookshelves::insert)
   }
 
-  protected fun heldOn(bookshelf: Bookshelf, edition: Edition): Edition {
-    copies.insert(copyOn(bookshelf, edition.id))
+  protected fun heldOn(bookshelf: Bookshelf, edition: Edition, addedAt: Instant = MutableClock().instant()): Edition {
+    copies.insert(copyOn(bookshelf, edition.id).copy(addedAt = addedAt))
     return edition
   }
 

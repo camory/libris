@@ -139,6 +139,15 @@ private const val FIND_FIRST_OF_EACH_SERIES =
     ORDER BY edition.series_id, edition.volume_number, edition.title COLLATE ignoring_case_and_accents, edition.id
     """
 
+private const val FIND_LATEST =
+  """
+    SELECT copy.edition_id AS id
+    FROM copy
+    JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+    WHERE membership.reader_id = :readerId
+    ORDER BY copy.added_at DESC
+    """
+
 private fun wordsPageAmong(narrowing: String): String =
   """
     $RANKED
@@ -185,6 +194,13 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
       .param("readerId", readerId.value)
       .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
       .set()
+
+  override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> =
+    jdbcClient
+      .sql(FIND_LATEST)
+      .param("readerId", readerId.value)
+      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
+      .list()
 
   private fun searchOf(query: CatalogueQuery): StatementSpec =
     query.isbn

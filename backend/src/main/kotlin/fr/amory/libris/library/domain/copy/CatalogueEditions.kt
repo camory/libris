@@ -14,4 +14,6 @@ interface CatalogueEditions {
   fun findPage(readerId: ReaderId, tag: TagName, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage
 
   fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId>
+
+  fun findLatest(readerId: ReaderId, size: Int): List<EditionId>
 }

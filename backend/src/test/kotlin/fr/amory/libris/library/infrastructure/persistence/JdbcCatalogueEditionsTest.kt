@@ -14,6 +14,7 @@ import fr.amory.libris.library.fixture.bookshelfOf
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.Instant
 import java.util.UUID
 
 @JdbcSliceTest
@@ -436,6 +437,19 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     firsts shouldBe setOf(lesser)
   }
 
+  @Test
+  fun `the latest are the reader's editions, the one whose copy was added last first`() {
+    // Given
+    val first = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val second = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(second.id, first.id)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
@@ -444,3 +458,5 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
 
 private const val LESSER_TWIN = "00000000-0000-7000-8000-000000000001"
 private const val GREATER_TWIN = "00000000-0000-7000-8000-000000000002"
+
+private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")
