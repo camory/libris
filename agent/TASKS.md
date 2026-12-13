@@ -50,7 +50,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       (`specs/catalogue.md` S1, D11). Realises S5, S6; un-skips their
       backend tests, the last skipped of the home page.
 
-- [ ] T239 Frontend: the strip *Derniers ajouts*.
+- [x] T239 Frontend: the strip *Derniers ajouts*.
       Precondition (human): T238 deployed (D04).
       The home page asks Libris for the latest ouvrages once, as it
       opens, and shows them in the order answered in the strip *Derniers
