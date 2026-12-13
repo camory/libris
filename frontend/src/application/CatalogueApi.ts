@@ -15,6 +15,7 @@ export type FindBookAnswer =
 export interface CatalogueApi {
   browse(after: string | null, tag?: string): Promise<BookPage>;
   find(id: string): Promise<FindBookAnswer>;
+  latest(): Promise<Book[]>;
 }
 
 export const catalogueApiKey: InjectionKey<CatalogueApi> =

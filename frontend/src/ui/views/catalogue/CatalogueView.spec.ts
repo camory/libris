@@ -109,6 +109,7 @@ describe("CatalogueView", () => {
     const { wrapper, screen } = open({
       browse: () => new Promise<BookPage>(() => {}),
       find: () => Promise.reject(Error("no find in this case")),
+      latest: () => Promise.reject(Error("no latest in this case")),
     });
 
     // Then
@@ -496,6 +497,7 @@ describe("CatalogueView", () => {
           ? Promise.resolve(firstPage())
           : new Promise<BookPage>(() => {}),
       find: () => Promise.reject(Error("no find in this case")),
+      latest: () => Promise.reject(Error("no latest in this case")),
     });
     await flushPromises();
 
@@ -673,6 +675,7 @@ describe("CatalogueView", () => {
             ? Promise.resolve(firstPage())
             : new Promise<BookPage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
+        latest: () => Promise.reject(Error("no latest in this case")),
       },
       new FakeSearchApi({
         goscinny: [{ books: [romanceDawn], next: null, near: false }],
@@ -812,6 +815,7 @@ describe("CatalogueView", () => {
             ? Promise.resolve(firstPage())
             : new Promise<BookPage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
+        latest: () => Promise.reject(Error("no latest in this case")),
       },
       new FakeSearchApi({
         goscinny: [firstSearchPage(), new TypeError("Failed to fetch")],
@@ -969,6 +973,7 @@ describe("CatalogueView", () => {
       {
         browse: () => new Promise<BookPage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
+        latest: () => Promise.reject(Error("no latest in this case")),
       },
       searchApi,
       { query: "goscinny" },

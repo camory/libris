@@ -180,6 +180,10 @@ class FindsAnsweredByHand implements CatalogueApi {
     return new Promise((resolve) => this.finds.set(id, resolve));
   }
 
+  latest(): Promise<Book[]> {
+    return Promise.reject(Error("no latest in this case"));
+  }
+
   async answer(book: Book, mine: Reading, tags: Tag[] = []) {
     this.finds.get(book.id)!({
       outcome: "found",

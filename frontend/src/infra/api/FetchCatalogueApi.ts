@@ -4,6 +4,7 @@ import type {
   FindBookAnswer,
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
+import type { Book } from "../../domain/Book";
 import type { Tag } from "../../domain/Tag";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
@@ -58,6 +59,13 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
       readings: readingsOf(body),
       tags: body.tags,
     };
+  }
+
+  async latest(): Promise<Book[]> {
+    const body = await this.bodyAt<BookResponse[]>(
+      `${this.baseUrl}/api/v1/me/latest-books`,
+    );
+    return body.map(bookOf);
   }
 
   private async bodyAt<Body>(address: string): Promise<Body> {

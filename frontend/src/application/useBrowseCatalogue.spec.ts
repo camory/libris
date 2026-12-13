@@ -243,6 +243,7 @@ describe("useBrowseCatalogue", () => {
         return Promise.resolve(pages[asked.length - 1]!);
       },
       find: () => Promise.reject(Error("no find in this case")),
+      latest: () => Promise.reject(Error("no latest in this case")),
     } satisfies CatalogueApi & { asked: unknown };
   }
 });

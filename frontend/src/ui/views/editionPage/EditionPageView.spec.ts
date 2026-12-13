@@ -124,6 +124,10 @@ class LibrisAnsweringOnce implements CatalogueApi {
     this.answered = true;
     return Promise.resolve(this.found);
   }
+
+  latest(): Promise<Book[]> {
+    return Promise.reject(Error("no latest in this case"));
+  }
 }
 
 class LibrisRecordingAsks implements CatalogueApi {
@@ -138,6 +142,10 @@ class LibrisRecordingAsks implements CatalogueApi {
   find(id: string): Promise<FindBookAnswer> {
     this.asked.push(id);
     return Promise.resolve(this.found);
+  }
+
+  latest(): Promise<Book[]> {
+    return Promise.reject(Error("no latest in this case"));
   }
 }
 
