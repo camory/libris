@@ -497,9 +497,9 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   @Test
   fun `the latest added at one instant come in the order of the catalogue`() {
     // Given
-    val romanceDawnId = EditionId(UUID.fromString(LEAST_OF_THREE))
-    val emileId = EditionId(UUID.fromString(MIDDLE_OF_THREE))
-    val asterixId = EditionId(UUID.fromString(GREATEST_OF_THREE))
+    val emileId = EditionId(UUID.fromString(LEAST_OF_THREE))
+    val asterixId = EditionId(UUID.fromString(MIDDLE_OF_THREE))
+    val romanceDawnId = EditionId(UUID.fromString(GREATEST_OF_THREE))
     heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1, romanceDawnId), ADDED_AT)
     heldOn(leasBookshelf, edition("Émile et les détectives", id = emileId), ADDED_AT)
     heldOn(leasBookshelf, edition("Astérix le Gaulois", "Astérix", 1, asterixId), ADDED_AT)
