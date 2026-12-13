@@ -141,12 +141,17 @@ private const val FIND_FIRST_OF_EACH_SERIES =
 
 private const val FIND_LATEST =
   """
-    SELECT copy.edition_id AS id
-    FROM copy
-    JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
-    WHERE membership.reader_id = :readerId
-    GROUP BY copy.edition_id
-    ORDER BY MAX(copy.added_at) DESC
+    $RANKED
+    SELECT ranked.id
+    FROM ranked
+    JOIN (
+        SELECT copy.edition_id, MAX(copy.added_at) AS added_at
+        FROM copy
+        JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+        WHERE membership.reader_id = :readerId
+        GROUP BY copy.edition_id
+    ) AS latest ON latest.edition_id = ranked.id
+    ORDER BY latest.added_at DESC, ranked.name, ranked.volume_number, ranked.title, ranked.id
     LIMIT :size
     """
 

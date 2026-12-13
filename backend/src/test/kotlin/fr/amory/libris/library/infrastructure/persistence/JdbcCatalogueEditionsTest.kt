@@ -494,6 +494,23 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     latest shouldBe listOf(third.id, second.id)
   }
 
+  @Test
+  fun `the latest added at one instant come in the order of the catalogue`() {
+    // Given
+    val romanceDawnId = EditionId(UUID.fromString(LEAST_OF_THREE))
+    val emileId = EditionId(UUID.fromString(MIDDLE_OF_THREE))
+    val asterixId = EditionId(UUID.fromString(GREATEST_OF_THREE))
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1, romanceDawnId), ADDED_AT)
+    heldOn(leasBookshelf, edition("Émile et les détectives", id = emileId), ADDED_AT)
+    heldOn(leasBookshelf, edition("Astérix le Gaulois", "Astérix", 1, asterixId), ADDED_AT)
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(asterixId, emileId, romanceDawnId)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
@@ -504,3 +521,7 @@ private const val LESSER_TWIN = "00000000-0000-7000-8000-000000000001"
 private const val GREATER_TWIN = "00000000-0000-7000-8000-000000000002"
 
 private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")
+
+private const val LEAST_OF_THREE = "00000000-0000-7000-8000-000000000003"
+private const val MIDDLE_OF_THREE = "00000000-0000-7000-8000-000000000004"
+private const val GREATEST_OF_THREE = "00000000-0000-7000-8000-000000000005"
