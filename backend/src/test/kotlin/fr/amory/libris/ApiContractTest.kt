@@ -68,6 +68,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult
 import fr.amory.libris.library.application.catalogue.HeldEdition
 import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
+import fr.amory.libris.library.application.catalogue.ListLatestEditions
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
@@ -140,8 +141,9 @@ class ApiContractTest @Autowired constructor(
   private val setReading: SetReading,
   private val listReadings: ListReadings,
   private val setTags: SetTags,
-  private val listTagNames: ListTagNames) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.21.0/openapi.yaml")
+  private val listTagNames: ListTagNames,
+  private val listLatestEditions: ListLatestEditions) {
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.22.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -165,6 +167,7 @@ class ApiContractTest @Autowired constructor(
     listingReadingsAnswers()
     settingTagsAnswers()
     tagNamesAnswer()
+    latestBooksAnswer()
   }
 
   private fun contracteerIsWelcomed() {
@@ -311,6 +314,11 @@ class ApiContractTest @Autowired constructor(
   private fun tagNamesAnswer() {
     given(listTagNames(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
       .willReturn(listOf(MANGA_TAG, TO_LEND_TAG))
+  }
+
+  private fun latestBooksAnswer() {
+    given(listLatestEditions(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
+      .willReturn(listOf(ASTERIX_1_HELD))
   }
 
   private fun noCopy(answer: EditionLookupResult) =

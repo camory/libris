@@ -203,3 +203,15 @@ Format:
   walk; the lookup screen is worth a look by hand after T232; the backlog
   is empty, *Promoted* in `agent/PROPOSED.md` is empty; the next feature
   needs its spec, written with Tophe.
+
+## 2026-12-13 — T237 the latest ouvrages on v0.22.0 — done
+- Did: the backend pins `v0.22.0`; `GET /api/v1/me/latest-books` answers,
+  through `ListLatestEditions` in `CatalogueController`, the reader's
+  ouvrages once each, the latest copy on their bookshelves first.
+- Decided: the order is read from the reader's copies alone
+  (`findByBookshelfIds`, sorted by `addedAt`, edition ids `distinct()`),
+  then handed to `heldEditionsOf`, so no other port and no finder.
+- Deviations from the brief: none.
+- Left over: ties and the bound of ten (S5, S6) are T238's, still
+  `@Disabled("home")`; the whole catalogue is read in memory until T238's
+  query port.

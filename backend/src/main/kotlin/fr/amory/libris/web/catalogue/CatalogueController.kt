@@ -9,6 +9,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.catalogue.HeldEdition
 import fr.amory.libris.library.application.catalogue.HouseholdReading
+import fr.amory.libris.library.application.catalogue.ListLatestEditions
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
@@ -49,7 +50,8 @@ import java.util.UUID
 class CatalogueController(
   private val browseCatalogue: BrowseCatalogue,
   private val findCatalogueEdition: FindCatalogueEdition,
-  private val saveEdition: SaveEdition) {
+  private val saveEdition: SaveEdition,
+  private val listLatestEditions: ListLatestEditions) {
   @GetMapping("/api/v1/books")
   fun books(
     @AuthenticationPrincipal reader: Reader,
@@ -77,6 +79,10 @@ class CatalogueController(
       is Refused  -> validationProblem(validation.errors).asResponse()
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
+
+  @GetMapping("/api/v1/me/latest-books")
+  fun latest(@AuthenticationPrincipal reader: Reader): ResponseEntity<Any> =
+    ResponseEntity.ok(listLatestEditions(reader.id).map { BookResponse.from(it) })
 
   private fun notATagName(): ProblemDetail =
     validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
