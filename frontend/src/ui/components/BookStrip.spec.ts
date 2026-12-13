@@ -2,6 +2,7 @@ import { BookOpen } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import type { Book } from "../../domain/Book";
 import {
   asterixEtSesAmis,
@@ -72,6 +73,19 @@ describe("BookStrip", () => {
   it("draws the stand-in for an ouvrage with no cover", async () => {
     // When
     const { wrapper, screen } = await show([lePetitPrince]);
+
+    // Then
+    expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
+    expect(screen.queryByRole("presentation")).toBeNull();
+  });
+
+  it("draws the stand-in when the cover does not load", async () => {
+    // Given
+    const { wrapper, screen } = await show([romanceDawn]);
+
+    // When
+    screen.getByRole("presentation").dispatchEvent(new Event("error"));
+    await nextTick();
 
     // Then
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);

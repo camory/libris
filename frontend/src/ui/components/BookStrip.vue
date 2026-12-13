@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
+import { reactive } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Book } from "../../domain/Book";
 
 defineProps<{ label: string; books: Book[] }>();
 
 const { t } = useI18n();
+const failed = reactive(new Set<string>());
 
 function wordsOf(book: Book) {
   const series = book.series;
@@ -32,10 +34,11 @@ function wordsOf(book: Book) {
             class="flex h-[149px] w-24 items-center justify-center rounded-md bg-border"
           >
             <img
-              v-if="book.coverUrl"
+              v-if="book.coverUrl && !failed.has(book.id)"
               :src="book.coverUrl"
               alt=""
               class="h-full w-full rounded-md object-contain"
+              @error="failed.add(book.id)"
             />
             <BookOpen
               v-else
