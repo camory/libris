@@ -76,8 +76,10 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       chargement, veuillez réessayer plus tard.* takes the place of the
       strip *Derniers ajouts*, the reading strips above it as they are;
       when the readings fail instead, their message stands in their place
-      and the strip shows under it (U05). Realises S10; un-skips its two
-      frontend tests, the second green already and staying so.
+      and the strip shows under it; when both fail, the message shows
+      once, in the place of the reading strips, nothing in the place of
+      the strip (U05). Realises S10; un-skips its three frontend tests,
+      the second green already and staying so.
 
 - [ ] T242 Frontend: the series' name cut before its number.
       Under a cover, a series' name too long for its two lines is cut and
@@ -254,8 +256,3 @@ strip. Look at the page in both schemes against the mockups.*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, adding an ouvrage with no ISBN, a link from the
   edition page to its series, changing a member's role, renaming a series.
-- **Home page, S10**: when the readings and the latest ouvrages both fail,
-  the page says *Erreur lors du chargement, veuillez réessayer plus tard.*
-  twice, one message in each place. Does one message then stand for both?
-  T241 plans the two cases the spec writes and leaves both failing as
-  they fall.

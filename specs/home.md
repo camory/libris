@@ -189,13 +189,12 @@ Then the screen says to try again later in the place of the strip
 	And the strips *En cours* and *À lire* show as they do without it
 ```
 
-Two cases: the latest ouvrages fail and the reading strips show; the
+Three cases: the latest ouvrages fail and the reading strips show; the
 readings fail, their message in their place as in `specs/reading.md` S9,
-and the strip *Derniers ajouts* shows under it. Proof: frontend scenario
-test with the API failing, one per case.
-
-Open: when both fail, the page shows the same sentence twice. Whether one
-message then stands for both is not decided.
+and the strip *Derniers ajouts* shows under it; both fail, and the screen
+says it once, in the place of the reading strips, nothing in the place of
+the strip *Derniers ajouts*. Proof: frontend scenario test with the API
+failing, one per case.
 
 ## Screen
 
