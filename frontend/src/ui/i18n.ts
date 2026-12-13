@@ -12,7 +12,11 @@ const fr = {
       label: "Derniers ajouts",
     },
     strip: {
-      volume: "{name} {volume}",
+      words: {
+        BOOK: "{title}",
+        BD: "{title}",
+        MANGA: "{name} {volume}",
+      },
     },
     bookshelves: {
       label: "Mes bibliothèques",

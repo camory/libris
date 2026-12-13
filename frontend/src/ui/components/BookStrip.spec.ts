@@ -6,6 +6,7 @@ import { nextTick } from "vue";
 import type { Book } from "../../domain/Book";
 import {
   asterixEtSesAmis,
+  asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
 } from "../../fixture/Books";
@@ -49,6 +50,14 @@ describe("BookStrip", () => {
 
     // Then
     expect(words(screen)).toEqual(["One piece 1"]);
+  });
+
+  it("reads a BD of a series by its title", async () => {
+    // When
+    const { screen } = await show([asterixLeGaulois]);
+
+    // Then
+    expect(words(screen)).toEqual(["Astérix le Gaulois"]);
   });
 
   it("reads an ouvrage of a series with no volume number by its title", async () => {

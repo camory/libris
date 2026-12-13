@@ -14,7 +14,8 @@ function wordsOf(book: Book) {
   if (series === null || series.volumeNumber === null) {
     return book.title;
   }
-  return t("home.strip.volume", {
+  return t(`home.strip.words.${book.kind}`, {
+    title: book.title,
     name: series.name,
     volume: series.volumeNumber,
   });
