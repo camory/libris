@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Book } from "../../domain/Book";
 import { lePetitPrince, romanceDawn } from "../../fixture/Books";
+import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
 import BookStrip from "./BookStrip.vue";
@@ -28,6 +29,14 @@ describe("BookStrip", () => {
     ]);
   });
 
+  it("reads an ouvrage with no series by its title", async () => {
+    // When
+    const { screen } = await show([lePetitPrince]);
+
+    // Then
+    expect(words(screen)).toEqual(["Le Petit Prince"]);
+  });
+
   async function show(books: Book[]) {
     const router = createLibrisRouter();
     await router.push("/");
@@ -40,5 +49,9 @@ describe("BookStrip", () => {
       wrapper,
       screen: within(wrapper.element.parentElement as HTMLElement),
     };
+  }
+
+  function words(screen: ReturnType<typeof within>) {
+    return screen.getAllByRole("link").map(normalised);
   }
 });
