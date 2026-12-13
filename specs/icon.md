@@ -4,7 +4,7 @@
 by its own icon, a shelf of books, instead of a blank slate square on a white
 plate. Now, because the family opens it from there every day and the
 placeholder is the last thing in the app that was never drawn.
-**Status:** draft
+**Status:** done 2026-12-13
 
 ## Scenarios
 
@@ -104,6 +104,10 @@ MacBook, the tab carries the icon in Brave and in Firefox.
 
 What the launcher draws with themed icons switched on is noted, and is not a
 condition.
+
+Checked by Tophe on 2026-12-13, on the Pixel, in Brave, on staging: S1 and
+S2. Brave's own splash screen comes first; the splash screen of Libris shows
+on a first launch only. S3 was not looked at: Libris is used from the phone.
 
 ## Tasks
 
