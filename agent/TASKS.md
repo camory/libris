@@ -27,7 +27,7 @@ already pins `v0.22.0`, moved with the home page's scenario tests, and its
 client already asks the operation, so no frontend task touches the
 contract (D04); its tasks wait for T238 deployed: the strip *Derniers
 ajouts*, the reading lists as strips, the latest ouvrages unavailable,
-then the series' name cut before its number once Tophe has said how. The
+then the series' name cut before its number. The
 latest ouvrages are read across the library's copies and memberships and
 the bibliography's editions, never kept apart (PRD §3, D12).
 
@@ -80,13 +80,11 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       frontend tests, the second green already and staying so.
 
 - [ ] T242 Frontend: the series' name cut before its number.
-      Precondition (human): Tophe has said how the series' name is cut
-      (Questions below).
       Under a cover, a series' name too long for its two lines is cut and
       its volume number always shows, *Le Seigneur des anne… 2*, in the
-      three strips; a title too long is cut at its end (U06). No scenario
-      test covers the cut: a rule of the frontend's domain takes a unit
-      test, a cut of the screen the check on the Pixel. Realises S8's
+      three strips; a title too long is cut at its end (U06). The cut is
+      the screen's: the page holds the name whole, the number kept apart.
+      No test covers the cut: Tophe checks it on the Pixel. Realises S8's
       cut.
 
 *Done (Tophe, on the Pixel, from the installed app on staging): open the
@@ -256,10 +254,6 @@ strip. Look at the page in both schemes against the mockups.*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, adding an ouvrage with no ISBN, a link from the
   edition page to its series, changing a member's role, renaming a series.
-- **Home page, S8**: the spec leaves open how a series' name too long is
-  cut so that its number shows. A rule of the frontend's domain (a number
-  of characters, then *…*, unit-tested), or a cut of the screen checked by
-  hand on the Pixel? T242 waits for the answer.
 - **Home page, S10**: when the readings and the latest ouvrages both fail,
   the page says *Erreur lors du chargement, veuillez réessayer plus tard.*
   twice, one message in each place. Does one message then stand for both?

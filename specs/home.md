@@ -159,9 +159,8 @@ test over the fakes, four cases: an ouvrage of a series, an ouvrage with
 no series, an ouvrage of a series with no volume number, an item opening
 the ouvrage's page; the cut and the stand-in checked by hand on the Pixel.
 
-Open: how the app cuts a series' name so that the number shows is not
-decided. A rule of the frontend's domain would take a unit test in place
-of the check by hand.
+The cut is the screen's: the page holds the name whole, and the screen
+cuts it at the width under the cover, the number kept apart.
 
 **S9 No latest ouvrage** · frontend
 
