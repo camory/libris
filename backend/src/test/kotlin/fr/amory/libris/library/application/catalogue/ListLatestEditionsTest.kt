@@ -70,6 +70,19 @@ class ListLatestEditionsTest {
     latest.map { it.edition } shouldBe listOf(ROMANCE_DAWN, BAGGY)
   }
 
+  @Test
+  fun `the latest ask the port for ten editions of the reader`() {
+    // Given
+    val catalogueEditions = CatalogueEditionsAnswering()
+    val listLatestEditions = ListLatestEditions(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    listLatestEditions(LEA)
+
+    // Then
+    catalogueEditions.latestAsked shouldBe listOf(LEA to 10)
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 
