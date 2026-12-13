@@ -31,7 +31,7 @@ then the series' name cut before its number. The
 latest ouvrages are read across the library's copies and memberships and
 the bibliography's editions, never kept apart (PRD §3, D12).
 
-- [ ] T237 Backend: the latest ouvrages on `v0.22.0`.
+- [x] T237 Backend: the latest ouvrages on `v0.22.0`.
       `ApiContractTest` pins `v0.22.0` (D04), the new operation verified
       by Contracteer. Libris answers the ouvrages of the reader's
       catalogue, each once, the one whose latest copy was added last
