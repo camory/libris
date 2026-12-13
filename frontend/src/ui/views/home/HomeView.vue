@@ -3,6 +3,7 @@ import { CirclePlus } from "@lucide/vue";
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
+import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
@@ -12,11 +13,13 @@ import {
 } from "../../../application/useChooseDefaultBookshelf";
 import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
+import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
 import type { Book } from "../../../domain/Book";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
 import type { ReadingState } from "../../../domain/Reading";
+import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
 import CatalogueRow from "../../components/CatalogueRow.vue";
@@ -33,6 +36,7 @@ const meApi = inject(meApiKey)!;
 const revision = inject(revisionKey)!;
 const bookshelvesApi = inject(bookshelvesApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
+const catalogueApi = inject(catalogueApiKey)!;
 const { state, list } = useListReaderBookshelves(bookshelvesApi);
 const { state: createState, create: createBookshelf } =
   useCreateBookshelf(bookshelvesApi);
@@ -40,6 +44,8 @@ const { state: chooseState, choose } =
   useChooseDefaultBookshelf(bookshelvesApi);
 const { state: readingsState, list: listReadings } =
   useListCurrentReadings(readingsApi);
+const { state: latestState, list: listLatest } =
+  useListLatestBooks(catalogueApi);
 
 const defaultBookshelfId = computed(
   () =>
@@ -92,6 +98,7 @@ meApi.currentReader().then((current) => {
 });
 void list();
 void listReadings();
+void listLatest();
 </script>
 
 <template>
@@ -149,6 +156,12 @@ void listReadings();
           </section>
         </template>
       </template>
+
+      <BookStrip
+        v-if="latestState.status === 'listed'"
+        :label="t('home.latest.label')"
+        :books="latestState.books"
+      />
 
       <section>
         <div class="flex min-h-11 items-center justify-between pb-2">

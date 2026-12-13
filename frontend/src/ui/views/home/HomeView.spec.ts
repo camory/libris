@@ -1,14 +1,16 @@
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   bookshelvesApiKey,
   type ChooseDefaultAnswer,
   type CreateAnswer,
 } from "../../../application/BookshelvesApi";
+import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
+import type { Book } from "../../../domain/Book";
 import type { Bookshelf } from "../../../domain/Bookshelf";
 import type { Membership } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
@@ -20,6 +22,7 @@ import {
   salon,
 } from "../../../fixture/Books";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
+import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { chloe } from "../../../fixture/Readers";
@@ -55,6 +58,7 @@ const mountHomeView = (
   create?: CreateAnswer | Error,
   bookshelvesApi = new FakeBookshelvesApi({ memberships, create }),
   readingsApi = new FakeReadingsApi(),
+  catalogueApi = new FakeCatalogueApi([]),
 ) =>
   mount(HomeView, {
     global: {
@@ -63,6 +67,7 @@ const mountHomeView = (
         [meApiKey]: new FakeMeApi(reader),
         [bookshelvesApiKey]: bookshelvesApi,
         [readingsApiKey]: readingsApi,
+        [catalogueApiKey]: catalogueApi,
         [revisionKey]: "sha-abc1234",
       },
     },
@@ -630,6 +635,77 @@ describe("HomeView", () => {
     ).toBeTruthy();
   });
 
+  it("shows Derniers ajouts under the reading lists and above Mes bibliothèques, in the order Libris answers", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "READING", rating: null },
+      romanceDawn,
+    );
+    const catalogue = new FakeCatalogueApi([]).latestAre([
+      lePetitPrince,
+      asterixLeGaulois,
+    ]);
+    const wrapper = mountHomeView(
+      chloe,
+      [],
+      undefined,
+      undefined,
+      readings,
+      catalogue,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent?.trim()),
+    ).toEqual(["En cours", "Derniers ajouts", "Mes bibliothèques"]);
+    expect(
+      within(screen.getByRole("list", { name: "Derniers ajouts" }))
+        .getAllByRole("link")
+        .map(normalised),
+    ).toEqual(["Le Petit Prince", "Astérix 1"]);
+  });
+
+  it("draws nothing in the strip's place while the latest ouvrages come", async () => {
+    // Given
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      undefined,
+      new LatestNotAnswering([]),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+    expect(
+      screen.getByRole("list", { name: "Mes bibliothèques" }),
+    ).toBeDefined();
+  });
+
+  it("asks Libris for the latest ouvrages once as it opens", async () => {
+    // Given
+    const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
+    const latest = vi.spyOn(catalogue, "latest");
+
+    // When
+    mountHomeView(chloe, [], undefined, undefined, undefined, catalogue);
+    await flushPromises();
+
+    // Then
+    expect(latest).toHaveBeenCalledTimes(1);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
@@ -705,3 +781,9 @@ const ouvrages = [
   lePetitPrince,
   romanceDawn,
 ];
+
+class LatestNotAnswering extends FakeCatalogueApi {
+  override latest(): Promise<Book[]> {
+    return new Promise(() => {});
+  }
+}

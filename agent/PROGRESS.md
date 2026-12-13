@@ -231,3 +231,19 @@ Format:
   after `GREATER_TWIN`, since step 2's case reaches `ADDED_AT` first; the
   scenarios went green with step 7, before step 8's guard.
 - Left over: nothing; the frontend tasks T239 on wait for T238 deployed.
+
+## 2026-12-13 — T239 the strip Derniers ajouts — done
+- Did: the home page asks `latest()` once, through `useListLatestBooks`,
+  and draws the answer with `BookStrip` between the reading lists and
+  *Mes bibliothèques*, nothing until Libris answers. S1, S8 (two cases)
+  and S9 run.
+- Decided: `BookStrip` keeps the covers that failed in a `reactive` set
+  of ids, one per strip, rather than a cover component of its own; the
+  sideways scroll is `-mr-5 pr-5 overflow-x-auto` and
+  `[scrollbar-width:none]`, read in `dist/assets` after `npm run build`.
+  `home.latest.label` arrived with the view's step, its first user.
+- Deviations from the brief: none.
+- Left over: the strip's layout on the Pixel (the bleed to the screen's
+  edge, the two lines, the scroll without a bar) is Tophe's to look at;
+  T240 turns the reading lists into strips, T241 the failure, T242 the
+  words in two parts.

@@ -736,6 +736,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   detached, where jsdom submits no form from a button's click.
 - The home page's latest ouvrages: `CatalogueApi.latest()`, served by
   `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(books)` and
-  `latestDoNotAnswer()`, which fails that ask alone; none by default.
-  `HomeScenarios.spec.ts` reads a strip as the list named by its label,
-  the words under a cover as each link's text.
+  `latestDoNotAnswer()`, which fails that ask alone; none by default; use
+  case `useListLatestBooks`, held by `HomeView`; drawn by `BookStrip`
+  (`ui/components`, props `label` and `books`, nothing for `[]`), whose
+  cover is an `img` with `alt=""`, role `presentation`, so the words alone
+  name the link. `HomeScenarios.spec.ts` reads a strip as the list named
+  by its label, the words under a cover as each link's text.

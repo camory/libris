@@ -1,0 +1,121 @@
+import { BookOpen } from "@lucide/vue";
+import { within } from "@testing-library/dom";
+import { mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
+import type { Book } from "../../domain/Book";
+import {
+  asterixEtSesAmis,
+  lePetitPrince,
+  romanceDawn,
+} from "../../fixture/Books";
+import { normalised } from "../../fixture/normalised";
+import { createLibrisI18n } from "../i18n";
+import { createLibrisRouter } from "../router";
+import BookStrip from "./BookStrip.vue";
+
+describe("BookStrip", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("lists the ouvrages given, in their order, each a link to its page", async () => {
+    // When
+    const { screen } = await show([romanceDawn, lePetitPrince]);
+
+    // Then
+    const list = screen.getByRole("list", { name: "Derniers ajouts" });
+    expect(
+      within(list)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      `/catalogue/ouvrages/${romanceDawn.id}`,
+      `/catalogue/ouvrages/${lePetitPrince.id}`,
+    ]);
+  });
+
+  it("reads an ouvrage with no series by its title", async () => {
+    // When
+    const { screen } = await show([lePetitPrince]);
+
+    // Then
+    expect(words(screen)).toEqual(["Le Petit Prince"]);
+  });
+
+  it("reads an ouvrage of a series by the series' name and its volume number", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(words(screen)).toEqual(["One piece 1"]);
+  });
+
+  it("reads an ouvrage of a series with no volume number by its title", async () => {
+    // When
+    const { screen } = await show([asterixEtSesAmis]);
+
+    // Then
+    expect(words(screen)).toEqual(["Astérix et ses amis"]);
+  });
+
+  it("draws the cover of an ouvrage that has one", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(screen.getByRole("presentation").getAttribute("src")).toBe(
+      romanceDawn.coverUrl,
+    );
+    expect(screen.getByRole("link", { name: "One piece 1" })).toBeDefined();
+  });
+
+  it("draws the stand-in for an ouvrage with no cover", async () => {
+    // When
+    const { wrapper, screen } = await show([lePetitPrince]);
+
+    // Then
+    expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
+    expect(screen.queryByRole("presentation")).toBeNull();
+  });
+
+  it("draws the stand-in when the cover does not load", async () => {
+    // Given
+    const { wrapper, screen } = await show([romanceDawn]);
+
+    // When
+    screen.getByRole("presentation").dispatchEvent(new Event("error"));
+    await nextTick();
+
+    // Then
+    expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
+    expect(screen.queryByRole("presentation")).toBeNull();
+  });
+
+  it("draws nothing for no ouvrage", async () => {
+    // When
+    const { screen } = await show([]);
+
+    // Then
+    expect(screen.queryByRole("list", { name: "Derniers ajouts" })).toBeNull();
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+  });
+
+  async function show(books: Book[]) {
+    const router = createLibrisRouter();
+    await router.push("/");
+    await router.isReady();
+    const wrapper = mount(BookStrip, {
+      props: { label: "Derniers ajouts", books },
+      global: { plugins: [createLibrisI18n(), router] },
+    });
+    return {
+      wrapper,
+      screen: within(wrapper.element.parentElement as HTMLElement),
+    };
+  }
+
+  function words(screen: ReturnType<typeof within>) {
+    return screen.getAllByRole("link").map(normalised);
+  }
+});
