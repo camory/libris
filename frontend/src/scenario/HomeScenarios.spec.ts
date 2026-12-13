@@ -264,6 +264,26 @@ describe("Home", () => {
     ).toBe(true);
   });
 
+  it.skip("S10 The latest ouvrages unavailable, the readings failing too", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn)
+      .doesNotAnswer();
+
+    // When
+    const screen = open({ readings, latest: "unavailable" });
+
+    // Then
+    const message = await screen.findByText(unavailable);
+    const bookshelves = await screen.findByText("Mes bibliothèques");
+    expect(screen.getAllByText(unavailable)).toHaveLength(1);
+    expect(strip(screen, "En cours")).toBeNull();
+    expect(strip(screen, "À lire")).toBeNull();
+    expect(strip(screen, "Derniers ajouts")).toBeNull();
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+    expect(inOrder(message, bookshelves)).toBe(true);
+  });
+
   function open(world: {
     readings?: FakeReadingsApi;
     latest: Book[] | "unavailable";
