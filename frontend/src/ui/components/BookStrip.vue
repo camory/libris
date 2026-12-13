@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BookOpen } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import type { Book } from "../../domain/Book";
 
@@ -35,6 +36,11 @@ function wordsOf(book: Book) {
               :src="book.coverUrl"
               alt=""
               class="h-full w-full rounded-md object-contain"
+            />
+            <BookOpen
+              v-else
+              :size="48"
+              class="shrink-0 text-muted opacity-60"
             />
           </div>
           <p class="line-clamp-2 text-body text-text">{{ wordsOf(book) }}</p>

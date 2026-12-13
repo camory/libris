@@ -1,3 +1,4 @@
+import { BookOpen } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -66,6 +67,15 @@ describe("BookStrip", () => {
       romanceDawn.coverUrl,
     );
     expect(screen.getByRole("link", { name: "One piece 1" })).toBeDefined();
+  });
+
+  it("draws the stand-in for an ouvrage with no cover", async () => {
+    // When
+    const { wrapper, screen } = await show([lePetitPrince]);
+
+    // Then
+    expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
+    expect(screen.queryByRole("presentation")).toBeNull();
   });
 
   async function show(books: Book[]) {
