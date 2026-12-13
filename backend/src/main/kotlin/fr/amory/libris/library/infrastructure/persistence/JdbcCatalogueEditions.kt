@@ -145,7 +145,8 @@ private const val FIND_LATEST =
     FROM copy
     JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
     WHERE membership.reader_id = :readerId
-    ORDER BY copy.added_at DESC
+    GROUP BY copy.edition_id
+    ORDER BY MAX(copy.added_at) DESC
     """
 
 private fun wordsPageAmong(narrowing: String): String =

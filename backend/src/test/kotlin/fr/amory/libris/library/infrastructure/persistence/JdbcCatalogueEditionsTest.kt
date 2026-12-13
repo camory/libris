@@ -450,6 +450,22 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     latest shouldBe listOf(second.id, first.id)
   }
 
+  @Test
+  fun `an edition among the latest comes once, at its latest copy`() {
+    // Given
+    val salon = bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
+    bookshelves.insert(salon)
+    val x = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val y = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    heldOn(salon, x, ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(x.id, y.id)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
