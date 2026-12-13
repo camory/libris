@@ -26,8 +26,8 @@ copy, then T238 bounds the answer to ten and breaks its ties. The frontend
 already pins `v0.22.0`, moved with the home page's scenario tests, and its
 client already asks the operation, so no frontend task touches the
 contract (D04); its tasks wait for T238 deployed: the strip *Derniers
-ajouts*, the reading lists as strips, the latest ouvrages unavailable,
-then the series' name cut before its number. The
+ajouts*, its words by kind, the reading lists as strips, the latest
+ouvrages unavailable, then the series' name cut before its number. The
 latest ouvrages are read across the library's copies and memberships and
 the bibliography's editions, never kept apart (PRD §3, D12).
 
@@ -62,14 +62,28 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       volume number and an item opening the ouvrage's page; un-skips those
       four frontend tests.
 
+- [ ] T243 Frontend: under a cover, the words go by kind.
+      In the strip *Derniers ajouts*, a manga of a series with a volume
+      number reads as the series' name and the number, *One piece 1*, with
+      no word for the tome; every other ouvrage reads as its title: a BD
+      or a livre, of a series or not, *Astérix le Gaulois*, and a manga
+      with no series or no volume number, *Color walk* (PRD §3 kind, U06).
+      The strip still sorts nothing. Realises S1, S8 the words by kind;
+      un-skips S1's frontend test, re-skipped when the spec changed; the
+      case of a manga with no volume number stays green.
+
 - [ ] T240 Frontend: the reading lists as strips.
+      Precondition (human): `HomeScenarios` S7 expects the two Astérix
+      albums of *À lire* as *Astérix 2* and *Astérix 1*, which S8 now
+      reads as their titles, *La serpe d'or* and *Astérix le Gaulois*;
+      Tophe corrects its expectation.
       *En cours* then *À lire* show as strips of the same items, each
       list whole in the order Libris answers, *Voir tout* gone and
       nothing after the last ouvrage; a list with no ouvrage shows no
-      strip (U06). The words under a cover read the same in the three
-      strips. The home page's tests of three rows and *Voir tout* leave.
-      Realises S7, S8 an ouvrage of a series and one with no series;
-      un-skips those three frontend tests.
+      strip (U06). The words under a cover read as in *Derniers ajouts*,
+      by kind. The home page's tests of three rows and *Voir tout* leave.
+      Realises S7, S8 a manga of a series, a BD of a series and an
+      ouvrage with no series; un-skips those four frontend tests.
 
 - [ ] T241 Frontend: the latest ouvrages unavailable.
       When Libris does not answer the latest ouvrages, *Erreur lors du
@@ -79,25 +93,26 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       and the strip shows under it; when both fail, the message shows
       once, in the place of the reading strips, nothing in the place of
       the strip (U05). Realises S10; un-skips its three frontend tests,
-      the second green already and staying so.
+      the second and the third green already and staying so.
 
 - [ ] T242 Frontend: the series' name cut before its number.
-      Under a cover, a series' name too long for its two lines is cut and
-      its volume number always shows, *Le Seigneur des anne… 2*, in the
-      three strips; a title too long is cut at its end (U06). The cut is
-      the screen's: the page holds the name whole, the number kept apart.
-      No test covers the cut: Tophe checks it on the Pixel. Realises S8's
-      cut.
+      Under a cover, a manga's series' name too long for its two lines is
+      cut and its volume number always shows, *Les Carnets de l'apothi…
+      12*, in the three strips; a title too long is cut at its end (U06).
+      The cut is the screen's: the page holds the name whole, the number
+      kept apart. No test covers the cut: Tophe checks it on the Pixel.
+      Realises S8's cut.
 
 *Done (Tophe, on the Pixel, from the installed app on staging): open the
-home page and read the three strips in their order, each ouvrage under
-its cover as its series and number or as its title. Scroll *Derniers
-ajouts* sideways to its tenth ouvrage; tap one and land on its page. Scan
-a book the house lacks, add it, go home and find it first in *Derniers
-ajouts*. On the second account of the family, add an ouvrage to a
-bookshelf both belong to; back on the first account, open the home page
-and find it first. Remove the copy added by scan: the ouvrage leaves the
-strip. Look at the page in both schemes against the mockups.*
+home page and read the three strips in their order, a manga of a series
+under its cover as its series and number, every other ouvrage as its
+title, an album of Astérix among them. Scroll *Derniers ajouts* sideways
+to its tenth ouvrage; tap one and land on its page. Scan a book the house
+lacks, add it, go home and find it first in *Derniers ajouts*. On the
+second account of the family, add an ouvrage to a bookshelf both belong
+to; back on the first account, open the home page and find it first.
+Remove the copy added by scan: the ouvrage leaves the strip. Look at the
+page in both schemes against the mockups.*
 
 ## Done
 
