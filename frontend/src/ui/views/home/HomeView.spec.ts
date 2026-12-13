@@ -668,7 +668,7 @@ describe("HomeView", () => {
       within(screen.getByRole("list", { name: "Derniers ajouts" }))
         .getAllByRole("link")
         .map(normalised),
-    ).toEqual(["Le Petit Prince", "Astérix 1"]);
+    ).toEqual(["Le Petit Prince", "Astérix le Gaulois"]);
   });
 
   it("draws nothing in the strip's place while the latest ouvrages come", async () => {

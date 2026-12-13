@@ -247,3 +247,15 @@ Format:
   edge, the two lines, the scroll without a bar) is Tophe's to look at;
   T240 turns the reading lists into strips, T241 the failure, T242 the
   words in two parts.
+
+## 2026-12-13 — T243 under a cover, the words go by kind — done
+- Did: `BookStrip` reads the words under a cover from
+  `home.strip.words.${kind}`, `{title}` for a livre and a BD, `{name}
+  {volume}` for a manga; S1 runs, `home.strip.volume` is gone.
+- Decided: the three local fixtures of `BookStrip.spec.ts` sit at the
+  file's end in the order the cases reach them, each with an id of its
+  own; the livre's entry was written with the BD's at step 2, so step 3
+  was a guard, as the brief expected.
+- Deviations from the brief: none.
+- Left over: T240 turns the reading lists into strips over this
+  `BookStrip`, T241 the failure, T242 the name and number in two parts.

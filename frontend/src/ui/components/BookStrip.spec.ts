@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import type { Book } from "../../domain/Book";
 import {
-  asterixEtSesAmis,
+  asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
 } from "../../fixture/Books";
@@ -43,7 +43,7 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Le Petit Prince"]);
   });
 
-  it("reads an ouvrage of a series by the series' name and its volume number", async () => {
+  it("reads a manga of a series by the series' name and its volume number", async () => {
     // When
     const { screen } = await show([romanceDawn]);
 
@@ -51,12 +51,36 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["One piece 1"]);
   });
 
-  it("reads an ouvrage of a series with no volume number by its title", async () => {
+  it("reads a BD of a series by its title", async () => {
     // When
-    const { screen } = await show([asterixEtSesAmis]);
+    const { screen } = await show([asterixLeGaulois]);
 
     // Then
-    expect(words(screen)).toEqual(["Astérix et ses amis"]);
+    expect(words(screen)).toEqual(["Astérix le Gaulois"]);
+  });
+
+  it("reads a livre of a series by its title", async () => {
+    // When
+    const { screen } = await show([harryPotter1]);
+
+    // Then
+    expect(words(screen)).toEqual(["Harry Potter à l'école des sorciers"]);
+  });
+
+  it("reads a manga of a series with no volume number by its title", async () => {
+    // When
+    const { screen } = await show([colorWalk]);
+
+    // Then
+    expect(words(screen)).toEqual(["Color walk"]);
+  });
+
+  it("reads a manga with no series by its title", async () => {
+    // When
+    const { screen } = await show([lePaysDesCerisiers]);
+
+    // Then
+    expect(words(screen)).toEqual(["Le Pays des cerisiers"]);
   });
 
   it("draws the cover of an ouvrage that has one", async () => {
@@ -119,3 +143,24 @@ describe("BookStrip", () => {
     return screen.getAllByRole("link").map(normalised);
   }
 });
+
+const harryPotter1: Book = {
+  ...lePetitPrince,
+  id: "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d01",
+  title: "Harry Potter à l'école des sorciers",
+  series: { name: "Harry Potter", volumeNumber: 1 },
+};
+
+const colorWalk: Book = {
+  ...romanceDawn,
+  id: "c8d9e0f1-2a3b-4c4d-9e5f-6a7b8c9d0e12",
+  title: "Color walk",
+  series: { name: "One piece", volumeNumber: null },
+};
+
+const lePaysDesCerisiers: Book = {
+  ...romanceDawn,
+  id: "d9e0f1a2-3b4c-4d5e-8f6a-7b8c9d0e1f23",
+  title: "Le Pays des cerisiers",
+  series: null,
+};

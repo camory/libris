@@ -62,7 +62,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       volume number and an item opening the ouvrage's page; un-skips those
       four frontend tests.
 
-- [ ] T243 Frontend: under a cover, the words go by kind.
+- [x] T243 Frontend: under a cover, the words go by kind.
       In the strip *Derniers ajouts*, a manga of a series with a volume
       number reads as the series' name and the number, *One piece 1*, with
       no word for the tome; every other ouvrage reads as its title: a BD
