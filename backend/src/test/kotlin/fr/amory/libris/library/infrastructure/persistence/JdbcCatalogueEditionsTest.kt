@@ -466,6 +466,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     latest shouldBe listOf(x.id, y.id)
   }
 
+  @Test
+  fun `a copy on a bookshelf the reader does not belong to counts for nothing among the latest`() {
+    // Given
+    val x = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val y = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    heldOn(tomsBookshelf, x, ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(y.id, x.id)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
