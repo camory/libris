@@ -1,6 +1,6 @@
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   bookshelvesApiKey,
   type ChooseDefaultAnswer,
@@ -691,6 +691,19 @@ describe("HomeView", () => {
     expect(
       screen.getByRole("list", { name: "Mes bibliothèques" }),
     ).toBeDefined();
+  });
+
+  it("asks Libris for the latest ouvrages once as it opens", async () => {
+    // Given
+    const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
+    const latest = vi.spyOn(catalogue, "latest");
+
+    // When
+    mountHomeView(chloe, [], undefined, undefined, undefined, catalogue);
+    await flushPromises();
+
+    // Then
+    expect(latest).toHaveBeenCalledTimes(1);
   });
 
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
