@@ -147,6 +147,7 @@ private const val FIND_LATEST =
     WHERE membership.reader_id = :readerId
     GROUP BY copy.edition_id
     ORDER BY MAX(copy.added_at) DESC
+    LIMIT :size
     """
 
 private fun wordsPageAmong(narrowing: String): String =
@@ -200,6 +201,7 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     jdbcClient
       .sql(FIND_LATEST)
       .param("readerId", readerId.value)
+      .param("size", size)
       .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
       .list()
 

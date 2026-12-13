@@ -480,6 +480,20 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     latest shouldBe listOf(y.id, x.id)
   }
 
+  @Test
+  fun `the latest are at most the size asked`() {
+    // Given
+    heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val second = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    val third = heldOn(leasBookshelf, roman(3), ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, 2)
+
+    // Then
+    latest shouldBe listOf(third.id, second.id)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
