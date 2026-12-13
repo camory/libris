@@ -52,9 +52,11 @@ private const val HELD_BY_READER_AFTER =
       ))
     """
 
+private const val CATALOGUE_KEYS = "name, volume_number, title, id"
+
 private const val IN_CATALOGUE_ORDER =
   """
-    ORDER BY name, volume_number, title, id
+    ORDER BY $CATALOGUE_KEYS
     LIMIT :size
     """
 
@@ -151,7 +153,7 @@ private const val FIND_LATEST =
         WHERE membership.reader_id = :readerId
         GROUP BY copy.edition_id
     ) AS latest ON latest.edition_id = ranked.id
-    ORDER BY latest.added_at DESC, ranked.name, ranked.volume_number, ranked.title, ranked.id
+    ORDER BY latest.added_at DESC, $CATALOGUE_KEYS
     LIMIT :size
     """
 
