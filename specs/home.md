@@ -159,9 +159,8 @@ test over the fakes, four cases: an ouvrage of a series, an ouvrage with
 no series, an ouvrage of a series with no volume number, an item opening
 the ouvrage's page; the cut and the stand-in checked by hand on the Pixel.
 
-Open: how the app cuts a series' name so that the number shows is not
-decided. A rule of the frontend's domain would take a unit test in place
-of the check by hand.
+The cut is the screen's: the page holds the name whole, and the screen
+cuts it at the width under the cover, the number kept apart.
 
 **S9 No latest ouvrage** · frontend
 
@@ -190,13 +189,12 @@ Then the screen says to try again later in the place of the strip
 	And the strips *En cours* and *À lire* show as they do without it
 ```
 
-Two cases: the latest ouvrages fail and the reading strips show; the
+Three cases: the latest ouvrages fail and the reading strips show; the
 readings fail, their message in their place as in `specs/reading.md` S9,
-and the strip *Derniers ajouts* shows under it. Proof: frontend scenario
-test with the API failing, one per case.
-
-Open: when both fail, the page shows the same sentence twice. Whether one
-message then stands for both is not decided.
+and the strip *Derniers ajouts* shows under it; both fail, and the screen
+says it once, in the place of the reading strips, nothing in the place of
+the strip *Derniers ajouts*. Proof: frontend scenario test with the API
+failing, one per case.
 
 ## Screen
 
@@ -263,3 +261,10 @@ page in both schemes against the mockups.
 ## Tasks
 
 Filled by the planner: `T###` — scenarios it realises — PR.
+
+- T237 — S1, S2, S3, S4, the backend on `v0.22.0` — backend
+- T238 — S5, S6 — backend
+- T239 — S1, S9, S8 a series with no volume number, an item opening the ouvrage's page — frontend
+- T240 — S7, S8 an ouvrage of a series, an ouvrage with no series — frontend
+- T241 — S10 — frontend
+- T242 — S8 the cut of a series' name — frontend
