@@ -68,6 +68,22 @@ class ListLatestEditionsTest {
     latest.map { it.edition } shouldBe listOf(BAGGY, ROMANCE_DAWN)
   }
 
+  @Test
+  fun `an edition with copies at two instants is answered once, at the later`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
+    val salon = bookshelfOf("Salon", Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
+    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
+    copies.insert(copyOn(salon, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT.plusSeconds(120)))
+
+    // When
+    val latest = listLatestEditions(LEA)
+
+    // Then
+    latest.map { it.edition } shouldBe listOf(ROMANCE_DAWN, BAGGY)
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }

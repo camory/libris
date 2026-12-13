@@ -19,6 +19,7 @@ class ListLatestEditions(
       .findByBookshelfIds(readersBookshelves.keys.toList())
       .sortedByDescending { it.addedAt }
       .map { it.editionId }
+      .distinct()
     return heldEditionsOf(editions, seriesRepository, copies, readersBookshelves, editionIds)
   }
 }
