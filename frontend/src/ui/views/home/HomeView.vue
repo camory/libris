@@ -20,7 +20,6 @@ import type { Reader } from "../../../domain/Reader";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
-import CatalogueRow from "../../components/CatalogueRow.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
@@ -101,34 +100,12 @@ void listLatest();
         :sentence="t('home.readings.error')"
       />
       <template v-else-if="readingsState.status === 'listed'">
-        <template
+        <BookStrip
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
-        >
-          <section
-            v-if="readingsState.books[readingState].length > 0"
-            class="flex flex-col"
-          >
-            <h2 class="pb-2 text-label text-muted">
-              {{ t(`reading.state.${readingState}`) }}
-            </h2>
-            <div
-              class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
-            >
-              <ul
-                :aria-label="t(`reading.state.${readingState}`)"
-                class="divide-y divide-border"
-              >
-                <li
-                  v-for="book in readingsState.books[readingState]"
-                  :key="book.id"
-                >
-                  <CatalogueRow :book="book" />
-                </li>
-              </ul>
-            </div>
-          </section>
-        </template>
+          :label="t(`reading.state.${readingState}`)"
+          :books="readingsState.books[readingState]"
+        />
       </template>
 
       <BookStrip

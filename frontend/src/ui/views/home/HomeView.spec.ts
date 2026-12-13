@@ -452,11 +452,16 @@ describe("HomeView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(titlesIn(screen, "En cours")).toEqual([
-      "Romance dawn",
-      "Astérix le Gaulois",
-    ]);
-    expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
+    expect(
+      within(screen.getByRole("list", { name: "En cours" }))
+        .getAllByRole("link")
+        .map(normalised),
+    ).toEqual(["One piece 1", "Astérix le Gaulois"]);
+    expect(
+      within(screen.getByRole("list", { name: "À lire" }))
+        .getAllByRole("link")
+        .map(normalised),
+    ).toEqual(["Astérix et ses amis"]);
     expect(
       screen
         .getAllByRole("heading", { level: 2 })
@@ -687,11 +692,13 @@ describe("HomeView", () => {
 
   function titlesIn(screen: ReturnType<typeof within>, label: string) {
     return within(screen.getByRole("list", { name: label }))
-      .getAllByRole("listitem")
+      .getAllByRole("link")
       .map(
         (item) =>
-          ouvrages.find(({ title }) => within(item).queryByText(title) !== null)
-            ?.title,
+          ouvrages.find(
+            ({ id }) =>
+              item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
+          )?.title,
       );
   }
 
