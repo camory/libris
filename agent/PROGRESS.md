@@ -259,3 +259,16 @@ Format:
 - Deviations from the brief: none.
 - Left over: T240 turns the reading lists into strips over this
   `BookStrip`, T241 the failure, T242 the name and number in two parts.
+
+## 2026-12-13 — T240 the reading lists as strips — done
+- Did: the home page draws *En cours* then *À lire* with `BookStrip`,
+  each list whole in the order Libris answers, *Voir tout* and
+  `home.readings.seeAll` gone; S7 and three S8 cases run.
+- Decided: the view keeps no length check of its own: `BookStrip` draws
+  nothing for `[]`, and *draws no block for a state with no ouvrage* and
+  ReadingScenarios' *S7 … the block À lire alone* stay green on it. The
+  `v-else-if` template stays as the strips' wrapper, the failure before.
+- Deviations from the brief: none.
+- Left over: the strips' layout on the Pixel is Tophe's to look at; T241
+  the latest ouvrages' failure, T242 the series' name and number in two
+  parts.
