@@ -10,6 +10,7 @@ import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
+import type { Book } from "../../../domain/Book";
 import type { Bookshelf } from "../../../domain/Bookshelf";
 import type { Membership } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
@@ -670,6 +671,28 @@ describe("HomeView", () => {
     ).toEqual(["Le Petit Prince", "Astérix 1"]);
   });
 
+  it("draws nothing in the strip's place while the latest ouvrages come", async () => {
+    // Given
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      undefined,
+      new LatestNotAnswering([]),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+    expect(
+      screen.getByRole("list", { name: "Mes bibliothèques" }),
+    ).toBeDefined();
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
@@ -745,3 +768,9 @@ const ouvrages = [
   lePetitPrince,
   romanceDawn,
 ];
+
+class LatestNotAnswering extends FakeCatalogueApi {
+  override latest(): Promise<Book[]> {
+    return new Promise(() => {});
+  }
+}
