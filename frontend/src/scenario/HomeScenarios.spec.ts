@@ -123,8 +123,8 @@ describe("Home", () => {
         "Vol de nuit",
         "Le Petit Prince",
         "Astérix et ses amis",
-        "Astérix 2",
-        "Astérix 1",
+        "La serpe d'or",
+        "Astérix le Gaulois",
       ]),
     );
     expect(strip(screen, "En cours")).toEqual(["One piece 2", "One piece 1"]);
