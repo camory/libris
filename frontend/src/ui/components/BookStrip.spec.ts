@@ -60,6 +60,14 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Astérix le Gaulois"]);
   });
 
+  it("reads a livre of a series by its title", async () => {
+    // When
+    const { screen } = await show([harryPotter1]);
+
+    // Then
+    expect(words(screen)).toEqual(["Harry Potter à l'école des sorciers"]);
+  });
+
   it("reads an ouvrage of a series with no volume number by its title", async () => {
     // When
     const { screen } = await show([asterixEtSesAmis]);
@@ -128,3 +136,10 @@ describe("BookStrip", () => {
     return screen.getAllByRole("link").map(normalised);
   }
 });
+
+const harryPotter1: Book = {
+  ...lePetitPrince,
+  id: "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d01",
+  title: "Harry Potter à l'école des sorciers",
+  series: { name: "Harry Potter", volumeNumber: 1 },
+};
