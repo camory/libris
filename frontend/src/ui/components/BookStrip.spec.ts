@@ -2,7 +2,11 @@ import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Book } from "../../domain/Book";
-import { lePetitPrince, romanceDawn } from "../../fixture/Books";
+import {
+  asterixEtSesAmis,
+  lePetitPrince,
+  romanceDawn,
+} from "../../fixture/Books";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
@@ -43,6 +47,14 @@ describe("BookStrip", () => {
 
     // Then
     expect(words(screen)).toEqual(["One piece 1"]);
+  });
+
+  it("reads an ouvrage of a series with no volume number by its title", async () => {
+    // When
+    const { screen } = await show([asterixEtSesAmis]);
+
+    // Then
+    expect(words(screen)).toEqual(["Astérix et ses amis"]);
   });
 
   async function show(books: Book[]) {
