@@ -14,7 +14,6 @@ import fr.amory.libris.scenario.dsl.hasCreated
 import fr.amory.libris.scenario.dsl.latestBooks
 import fr.amory.libris.scenario.dsl.removes
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import kotlin.time.Duration.Companion.minutes
@@ -138,7 +137,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S5 Ten ouvrages at most`() {
     // Given
     (1..11).forEach {
@@ -154,7 +152,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S6 Copies added at the same instant`() {
     // Given
     lea.hasAdded(ROMANCE_DAWN, EMILE, ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
