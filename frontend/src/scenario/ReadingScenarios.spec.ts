@@ -534,11 +534,13 @@ describe("Reading", () => {
     const list = screen.queryByRole("list", { name: label });
     if (list === null) return null;
     return within(list)
-      .getAllByRole("listitem")
+      .getAllByRole("link")
       .map(
-        (row) =>
-          ouvrages.find(({ title }) => within(row).queryByText(title) !== null)
-            ?.title,
+        (item) =>
+          ouvrages.find(
+            ({ id }) =>
+              item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
+          )?.title,
       );
   }
 

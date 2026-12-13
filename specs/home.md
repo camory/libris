@@ -148,16 +148,17 @@ Then they read under its cover the series and the volume number, or the
 	And a tap on it opens the ouvrage's page
 ```
 
-An ouvrage of a series with a volume number reads as the series' name
-and the number, *One Piece 12*, *Astérix 15*, with no word for the tome or
-the album; an ouvrage with no series, or with a series and no volume
-number, reads as its title. The words hold on two lines: a series' name
-too long is cut and its number always shows, *Le Seigneur des anne… 2*; a
-title too long is cut at its end. An ouvrage with no cover shows the
-stand-in. The three strips read the same way. Proof: frontend scenario
-test over the fakes, four cases: an ouvrage of a series, an ouvrage with
-no series, an ouvrage of a series with no volume number, an item opening
-the ouvrage's page; the cut and the stand-in checked by hand on the Pixel.
+A manga of a series with a volume number reads as the series' name and
+the number, *One Piece 12*, with no word for the tome; every other ouvrage
+reads as its title: a BD or a livre, of a series or not, *Astérix le
+Gaulois*, and a manga with no series or with no volume number. The words
+hold on two lines: a series' name too long is cut and its number always
+shows, *Les Carnets de l'apothi… 12*; a title too long is cut at its end.
+An ouvrage with no cover shows the stand-in. The three strips read the
+same way. Proof: frontend scenario test over the fakes, five cases: a
+manga of a series, a BD of a series, an ouvrage with no series, a manga of
+a series with no volume number, an item opening the ouvrage's page; the
+cut and the stand-in checked by hand on the Pixel.
 
 The cut is the screen's: the page holds the name whole, and the screen
 cuts it at the width under the cover, the number kept apart.
@@ -215,8 +216,9 @@ spec (U06), under its label; the words under a cover are those of S8.
 States:
 
 - **Home strips** (S1, S7, S8): *En cours* with two ouvrages, *À lire*
-  with five, *Derniers ajouts* with ten; a series and its number, a
-  title, a series' name cut before its number, a stand-in.
+  with five, *Derniers ajouts* with ten; a manga as its series and
+  number, a BD and a livre as their titles, a series' name cut before its
+  number, a stand-in.
 - **Home latest alone** (S7): no reading, *Derniers ajouts* alone above
   *Mes bibliothèques*.
 - **Home without** (S9): an empty catalogue, no strip, the home page as
@@ -249,8 +251,9 @@ no adder. The reading strips ask `GET /api/v1/me/readings` as today.
 ## Done
 
 On the Pixel, from the installed app on staging: open the home page and
-read the three strips in their order, each ouvrage under its cover as its
-series and number or as its title. Scroll *Derniers ajouts* sideways to
+read the three strips in their order, a manga of a series under its cover
+as its series and number, every other ouvrage as its title, an album of
+Astérix among them. Scroll *Derniers ajouts* sideways to
 its tenth ouvrage; tap one and land on its page. Scan a book the house
 lacks, add it, go home and find it first in *Derniers ajouts*. On the
 second account of the family, add an ouvrage to a bookshelf both belong
