@@ -274,6 +274,12 @@ Still to spec:
 - Browse the last synced catalogue offline, read-only; an edit made offline
   is refused with a clear message, with no sync queue (P2).
 
+### 4.9 Home page (P2)
+What a reader finds on opening Libris: what they read, what they mean to
+read, and what came into the house lately.
+
+Specs: `specs/home.md`, `specs/reading.md`.
+
 ### 4.10 Administration (P1)
 Who the readers are. Accounts, passwords, second factor and deactivation are
 managed in Authelia, outside Libris.

@@ -146,23 +146,20 @@ When they open the home page
 
 Then Libris answers the ouvrages *En cours*, the last state set first,
      and the ouvrage *À lire*
-	And the home page shows the block *En cours* then the block *À lire*,
+	And the home page shows the strip *En cours* then the strip *À lire*,
 	    above *Mes bibliothèques*
-	And a row opens the ouvrage's page
 ```
 
-A row reads as a row of the catalogue. A block with no ouvrage is not
-shown, and nor is one ouvrage outside the reader's catalogue (S6). Only a
-change of state moves an ouvrage to the top of its list: a rating does
-not. Libris answers each list whole, with no limit. The home page shows
-*En cours* whole, and of *À lire* the three last set: past three, *Voir
-tout* under them shows the whole list in place, for as long as the reader
-stays on the home page. Proof: the list operation verified by Contracteer
-on both sides; backend scenario test over HTTP on a fixed clock, the order
-and the rating that does not move a row; frontend scenario test over the
-fakes, four cases: both blocks, the block *À lire* alone, five ouvrages
-*À lire* showing three until *Voir tout*, a row opening the ouvrage's
-page.
+How a strip shows its ouvrages is `specs/home.md`'s, which replaced the
+rows and *Voir tout* this spec first gave the two lists. A strip with no
+ouvrage is not shown, and nor is one ouvrage outside the reader's
+catalogue (S6). Only a change of state moves an ouvrage to the top of its
+list: a rating does not. Libris answers each list whole, with no limit,
+and the home page shows each whole. Proof: the list operation verified by
+Contracteer on both sides; backend scenario test over HTTP on a fixed
+clock, the order and the rating that does not move an ouvrage; frontend
+scenario test over the fakes, two cases: both blocks, the block *À lire*
+alone.
 
 **S8 A reading set from the card of an ISBN** · frontend
 
@@ -203,7 +200,7 @@ under the stars and the reading shows as it was. On the card of an ISBN
 whose readings Libris does not answer, the message takes the place of the
 states, the stars and the household's lines, and the rest of the card
 shows as it does without them. On the home page one message takes the
-place of the two blocks, and *Mes bibliothèques* shows as it does without
+place of the two strips, and *Mes bibliothèques* shows as it does without
 them. A refusal the
 screen never provokes (S3, S4) reads the same way. Proof: frontend
 scenario test with the API failing, one per case.
@@ -233,10 +230,8 @@ On both, the summary moves above the publisher's fields, which become the
 card's last part.
 
 **Home page**, route `/`, as today; between the header and
-*Mes bibliothèques*: the block *En cours*, then the block *À lire*, each
-with its label and one catalogue row per ouvrage. *À lire* shows three
-rows at most, then the text button *Voir tout* right under them, its word
-on the label's left edge; a tap shows every row and the button goes.
+*Mes bibliothèques*: the strip *En cours*, then the strip *À lire*, as
+`specs/home.md` describes and draws them.
 
 States:
 
@@ -252,10 +247,9 @@ States:
   reading as it was.
 - **Card added** (S8): the card of an ISBN after an add, its copy's row,
   no state pressed and five empty stars.
-- **Home with readings** (S7): *En cours* with two rows, *À lire* with one.
-- **Home with more** (S7): *En cours* with two rows, *À lire* with three
-  of its five and *Voir tout*.
-- **Home without** (S7): neither block, the home page as today.
+- **Home with readings**, **Home with more**, **Home without** (S7): drawn
+  with the rows and *Voir tout* the home page first had; its states are
+  now those of `specs/home.md`.
 - **Home unavailable** (S9): *Erreur lors du chargement, veuillez
   réessayer plus tard.* above *Mes bibliothèques*.
 
