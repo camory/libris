@@ -42,7 +42,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       Walking skeleton; realises S1, S2, S3, S4; un-skips their backend
       tests, S3's and S4's two cases each.
 
-- [ ] T238 Backend: ten latest ouvrages, ties in catalogue order.
+- [x] T238 Backend: ten latest ouvrages, ties in catalogue order.
       Libris answers the ten ouvrages whose latest copies were added
       last, ordered and bounded by the database; ouvrages whose latest
       copies share an instant, as those older than the adding instant

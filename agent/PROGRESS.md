@@ -215,3 +215,19 @@ Format:
 - Left over: ties and the bound of ten (S5, S6) are T238's, still
   `@Disabled("home")`; the whole catalogue is read in memory until T238's
   query port.
+
+## 2026-12-13 — T238 ten latest ouvrages, ties in catalogue order — done
+- Did: `CatalogueEditions.findLatest(readerId, size)` answers, from one
+  statement, the reader's editions by their latest copy on the reader's
+  bookshelves, then in catalogue order, bounded; `ListLatestEditions`
+  asks it for ten and hands the ids to `heldEditionsOf`. S5, S6 run.
+- Decided: the latest instant is a grouped subquery over `copy` and
+  `membership`, joined to `RANKED`, so nothing groups on the
+  nondeterministic collation's columns and the order reuses `findPage`'s
+  keys, the id last. The ten is `LATEST_SIZE`, private to the use case.
+  The step 6 ids are `LEAST_OF_THREE`, `MIDDLE_OF_THREE`,
+  `GREATEST_OF_THREE`; the first draw read red, no reorder needed.
+- Deviations from the brief: the fixed ids sit after `ADDED_AT`, itself
+  after `GREATER_TWIN`, since step 2's case reaches `ADDED_AT` first; the
+  scenarios went green with step 7, before step 8's guard.
+- Left over: nothing; the frontend tasks T239 on wait for T238 deployed.
