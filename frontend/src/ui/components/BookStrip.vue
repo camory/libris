@@ -34,7 +34,7 @@ function wordsOf(book: Book) {
           class="flex flex-col gap-1.5"
         >
           <div
-            class="flex h-[149px] w-24 items-center justify-center rounded-md bg-border"
+            class="flex h-37.25 w-24 items-center justify-center rounded-md bg-border"
           >
             <img
               v-if="book.coverUrl && !failed.has(book.id)"
