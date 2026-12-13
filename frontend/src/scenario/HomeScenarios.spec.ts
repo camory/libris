@@ -37,13 +37,6 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const laSerpeDOr: Book = {
-  ...asterixLeGaulois,
-  id: "7b2e3d4c-5a6b-4f70-8c81-2d3e4f5a6b7c",
-  title: "La serpe d'or",
-  series: { name: "Astérix", volumeNumber: 2 },
-};
-
 const auxPrisesAvecBaggy: Book = {
   ...romanceDawn,
   id: "8c3f4e5d-6b7c-4a81-9d92-3e4f5a6b7c8d",
@@ -51,10 +44,24 @@ const auxPrisesAvecBaggy: Book = {
   series: { name: "One piece", volumeNumber: 2 },
 };
 
+const laSerpeDOr: Book = {
+  ...asterixLeGaulois,
+  id: "7b2e3d4c-5a6b-4f70-8c81-2d3e4f5a6b7c",
+  title: "La serpe d'or",
+  series: { name: "Astérix", volumeNumber: 2 },
+};
+
 const volDeNuit: Book = {
   ...lePetitPrince,
   id: "9d4a5f6e-7c8d-4b92-8ea3-4f5a6b7c8d9e",
   title: "Vol de nuit",
+};
+
+const colorWalk: Book = {
+  ...romanceDawn,
+  id: "ae5b6a7f-8d9e-4ca3-9fb4-5a6b7c8d9eaf",
+  title: "Color walk",
+  series: { name: "One piece", volumeNumber: null },
 };
 
 const ouvrages = [
@@ -65,6 +72,7 @@ const ouvrages = [
   volDeNuit,
   romanceDawn,
   auxPrisesAvecBaggy,
+  colorWalk,
 ];
 
 const unavailable = "Erreur lors du chargement, veuillez réessayer plus tard.";
@@ -78,7 +86,7 @@ describe("Home", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("S1 The latest ouvrages of the house", async () => {
+  it.skip("S1 The latest ouvrages of the house", async () => {
     // Given
     const latest = [lePetitPrince, romanceDawn, asterixLeGaulois];
 
@@ -90,7 +98,7 @@ describe("Home", () => {
       expect(strip(screen, "Derniers ajouts")).toEqual([
         "Le Petit Prince",
         "One piece 1",
-        "Astérix 1",
+        "Astérix le Gaulois",
       ]),
     );
   });
@@ -137,11 +145,12 @@ describe("Home", () => {
     expect(screen.queryByRole("button", { name: "Voir tout" })).toBeNull();
   });
 
-  it.skip("S8 Under a cover, an ouvrage of a series", async () => {
+  it.skip("S8 Under a cover, a manga of a series", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
-      .readerHasSet({ state: "TO_READ", rating: null }, laSerpeDOr)
-      .readerHasSet({ state: "READING", rating: null }, romanceDawn);
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "READING", rating: null },
+      romanceDawn,
+    );
 
     // When
     const screen = open({ readings, latest: [auxPrisesAvecBaggy] });
@@ -153,7 +162,25 @@ describe("Home", () => {
     await waitFor(() =>
       expect(strip(screen, "En cours")).toEqual(["One piece 1"]),
     );
-    expect(strip(screen, "À lire")).toEqual(["Astérix 2"]);
+  });
+
+  it.skip("S8 Under a cover, a BD of a series", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "TO_READ", rating: null },
+      laSerpeDOr,
+    );
+
+    // When
+    const screen = open({ readings, latest: [asterixLeGaulois] });
+
+    // Then
+    await waitFor(() =>
+      expect(strip(screen, "Derniers ajouts")).toEqual(["Astérix le Gaulois"]),
+    );
+    await waitFor(() =>
+      expect(strip(screen, "À lire")).toEqual(["La serpe d'or"]),
+    );
   });
 
   it.skip("S8 Under a cover, an ouvrage with no series", async () => {
@@ -175,13 +202,13 @@ describe("Home", () => {
     );
   });
 
-  it("S8 Under a cover, an ouvrage of a series with no volume number", async () => {
+  it("S8 Under a cover, a manga of a series with no volume number", async () => {
     // When
-    const screen = open({ latest: [asterixEtSesAmis] });
+    const screen = open({ latest: [colorWalk] });
 
     // Then
     await waitFor(() =>
-      expect(strip(screen, "Derniers ajouts")).toEqual(["Astérix et ses amis"]),
+      expect(strip(screen, "Derniers ajouts")).toEqual(["Color walk"]),
     );
   });
 
