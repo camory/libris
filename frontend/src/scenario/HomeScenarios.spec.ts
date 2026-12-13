@@ -78,7 +78,7 @@ describe("Home", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it.skip("S1 The latest ouvrages of the house", async () => {
+  it("S1 The latest ouvrages of the house", async () => {
     // Given
     const latest = [lePetitPrince, romanceDawn, asterixLeGaulois];
 
@@ -175,7 +175,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S8 Under a cover, an ouvrage of a series with no volume number", async () => {
+  it("S8 Under a cover, an ouvrage of a series with no volume number", async () => {
     // When
     const screen = open({ latest: [asterixEtSesAmis] });
 
@@ -185,7 +185,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S8 Under a cover, an item opening the ouvrage's page", async () => {
+  it("S8 Under a cover, an item opening the ouvrage's page", async () => {
     // Given
     const screen = open({ latest: [lePetitPrince, romanceDawn] });
     const latest = await screen.findByRole("list", { name: "Derniers ajouts" });
@@ -202,7 +202,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S9 No latest ouvrage", async () => {
+  it("S9 No latest ouvrage", async () => {
     // When
     const screen = open({ latest: [] });
 
