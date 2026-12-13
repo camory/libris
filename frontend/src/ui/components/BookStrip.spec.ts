@@ -37,6 +37,14 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Le Petit Prince"]);
   });
 
+  it("reads an ouvrage of a series by the series' name and its volume number", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(words(screen)).toEqual(["One piece 1"]);
+  });
+
   async function show(books: Book[]) {
     const router = createLibrisRouter();
     await router.push("/");
