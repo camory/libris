@@ -24,7 +24,10 @@ function wordsOf(book: Book) {
 <template>
   <section v-if="books.length > 0" class="flex flex-col">
     <h2 class="pb-2 text-label text-muted">{{ label }}</h2>
-    <ul :aria-label="label" class="flex gap-3">
+    <ul
+      :aria-label="label"
+      class="-mr-5 flex gap-3 overflow-x-auto pr-5 [scrollbar-width:none]"
+    >
       <li v-for="book in books" :key="book.id" class="w-24 shrink-0">
         <RouterLink
           :to="`/catalogue/ouvrages/${book.id}`"
