@@ -84,6 +84,22 @@ class ListLatestEditionsTest {
     latest.map { it.edition } shouldBe listOf(ROMANCE_DAWN, BAGGY)
   }
 
+  @Test
+  fun `a copy on a bookshelf the reader does not belong to counts for nothing`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(SAM, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
+    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT.plusSeconds(120)))
+
+    // When
+    val latest = listLatestEditions(LEA)
+
+    // Then
+    latest.map { it.edition } shouldBe listOf(BAGGY, ROMANCE_DAWN)
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -116,3 +132,5 @@ private val BAGGY = ROMANCE_DAWN.copy(
 private val LEA = ReaderId.new()
 
 private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")
+
+private val SAM = ReaderId.new()
