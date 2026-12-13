@@ -75,6 +75,14 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Color walk"]);
   });
 
+  it("reads a manga with no series by its title", async () => {
+    // When
+    const { screen } = await show([lePaysDesCerisiers]);
+
+    // Then
+    expect(words(screen)).toEqual(["Le Pays des cerisiers"]);
+  });
+
   it("draws the cover of an ouvrage that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);
@@ -148,4 +156,11 @@ const colorWalk: Book = {
   id: "c8d9e0f1-2a3b-4c4d-9e5f-6a7b8c9d0e12",
   title: "Color walk",
   series: { name: "One piece", volumeNumber: null },
+};
+
+const lePaysDesCerisiers: Book = {
+  ...romanceDawn,
+  id: "d9e0f1a2-3b4c-4d5e-8f6a-7b8c9d0e1f23",
+  title: "Le Pays des cerisiers",
+  series: null,
 };
