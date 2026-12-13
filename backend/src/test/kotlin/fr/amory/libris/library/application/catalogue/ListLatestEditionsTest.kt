@@ -24,12 +24,13 @@ import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import java.time.Instant
 
 class ListLatestEditionsTest {
   private val bookshelves = BookshelvesInMemory()
   private val copies = CopiesInMemory()
   private val editions = EditionsInMemory().also { repository ->
-    listOf(ROMANCE_DAWN).forEach { repository.insert(it) }
+    listOf(ROMANCE_DAWN, BAGGY).forEach { repository.insert(it) }
   }
   private val seriesRepository = SeriesInMemory().also { it.findOrInsert(ONE_PIECE) }
   private val listLatestEditions = ListLatestEditions(bookshelves, copies, editions, seriesRepository)
@@ -51,6 +52,20 @@ class ListLatestEditionsTest {
         listOf(CopyOnBookshelf(leasCopy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
     )
+  }
+
+  @Test
+  fun `the editions are answered the one whose copy was added last first`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
+    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
+
+    // When
+    val latest = listLatestEditions(LEA)
+
+    // Then
+    latest.map { it.edition } shouldBe listOf(BAGGY, ROMANCE_DAWN)
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
@@ -76,4 +91,12 @@ private val ROMANCE_DAWN = Edition(
   coverName = null,
 )
 
+private val BAGGY = ROMANCE_DAWN.copy(
+  id = EditionId.new(),
+  title = "Aux prises avec Baggy et ses hommes",
+  seriesVolume = SeriesVolume(ONE_PIECE.id, 2),
+)
+
 private val LEA = ReaderId.new()
+
+private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")

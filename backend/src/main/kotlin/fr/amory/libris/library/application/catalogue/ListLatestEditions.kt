@@ -17,6 +17,7 @@ class ListLatestEditions(
     val readersBookshelves = readersBookshelvesOf(bookshelves, readerId)
     val editionIds = copies
       .findByBookshelfIds(readersBookshelves.keys.toList())
+      .sortedByDescending { it.addedAt }
       .map { it.editionId }
     return heldEditionsOf(editions, seriesRepository, copies, readersBookshelves, editionIds)
   }
