@@ -24,7 +24,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  @Disabled("home")
   fun `S1 The latest ouvrages of the house`() {
     // Given
     val tom = libris.reader("tom", "Tom")
@@ -44,7 +43,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S2 An ouvrage with several copies`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -63,7 +61,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S3 A copy removed, an earlier copy staying`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -82,7 +79,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S3 A copy removed, its last copy`() {
     // Given
     lea.hasAdded(ROMANCE_DAWN, to = lea.defaultBookshelf)
@@ -98,7 +94,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S4 A bookshelf the reader does not belong to, an ouvrage whose only copy sits there`() {
     // Given
     val sam = libris.reader("sam", "Sam")
@@ -120,7 +115,6 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   }
 
   @Test
-  @Disabled("home")
   fun `S4 A bookshelf the reader does not belong to, an ouvrage with an earlier copy on the reader's`() {
     // Given
     val sam = libris.reader("sam", "Sam")
