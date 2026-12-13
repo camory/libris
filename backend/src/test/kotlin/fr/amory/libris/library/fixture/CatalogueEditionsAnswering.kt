@@ -9,7 +9,8 @@ import fr.amory.libris.library.domain.tag.TagName
 
 class CatalogueEditionsAnswering(
   private val answer: EditionIdPage = EditionIdPage(emptyList(), null),
-  private val firstOfEachSeries: Set<EditionId> = emptySet()) : CatalogueEditions {
+  private val firstOfEachSeries: Set<EditionId> = emptySet(),
+  private val latest: List<EditionId> = emptyList()) : CatalogueEditions {
   private val pagesAsked = mutableListOf<Triple<ReaderId, EditionId?, Int>>()
 
   private val searchesAsked = mutableListOf<SearchAsked>()
@@ -18,6 +19,8 @@ class CatalogueEditionsAnswering(
 
   private val searchesAmongAsked = mutableListOf<SearchAmongAsked>()
 
+  private val latestsAsked = mutableListOf<Pair<ReaderId, Int>>()
+
   val asked: List<Triple<ReaderId, EditionId?, Int>> get() = pagesAsked.toList()
 
   val searched: List<SearchAsked> get() = searchesAsked.toList()
@@ -25,6 +28,8 @@ class CatalogueEditionsAnswering(
   val narrowed: List<TagAsked> get() = tagsAsked.toList()
 
   val searchedAmong: List<SearchAmongAsked> get() = searchesAmongAsked.toList()
+
+  val latestAsked: List<Pair<ReaderId, Int>> get() = latestsAsked.toList()
 
   override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
     pagesAsked += Triple(readerId, after, size)
@@ -52,6 +57,11 @@ class CatalogueEditionsAnswering(
   }
 
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> = firstOfEachSeries
+
+  override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> {
+    latestsAsked += readerId to size
+    return latest
+  }
 }
 
 data class SearchAsked(

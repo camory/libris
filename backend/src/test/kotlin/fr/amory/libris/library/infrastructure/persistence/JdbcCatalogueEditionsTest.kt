@@ -14,6 +14,7 @@ import fr.amory.libris.library.fixture.bookshelfOf
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.time.Instant
 import java.util.UUID
 
 @JdbcSliceTest
@@ -436,6 +437,80 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     firsts shouldBe setOf(lesser)
   }
 
+  @Test
+  fun `the latest are the reader's editions, the one whose copy was added last first`() {
+    // Given
+    val first = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val second = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(second.id, first.id)
+  }
+
+  @Test
+  fun `an edition among the latest comes once, at its latest copy`() {
+    // Given
+    val salon = bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
+    bookshelves.insert(salon)
+    val x = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val y = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    heldOn(salon, x, ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(x.id, y.id)
+  }
+
+  @Test
+  fun `a copy on a bookshelf the reader does not belong to counts for nothing among the latest`() {
+    // Given
+    val x = heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val y = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    heldOn(tomsBookshelf, x, ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(y.id, x.id)
+  }
+
+  @Test
+  fun `the latest are at most the size asked`() {
+    // Given
+    heldOn(leasBookshelf, roman(1), ADDED_AT)
+    val second = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
+    val third = heldOn(leasBookshelf, roman(3), ADDED_AT.plusSeconds(120))
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, 2)
+
+    // Then
+    latest shouldBe listOf(third.id, second.id)
+  }
+
+  @Test
+  fun `the latest added at one instant come in the order of the catalogue`() {
+    // Given
+    val emileId = EditionId(UUID.fromString(LEAST_OF_THREE))
+    val asterixId = EditionId(UUID.fromString(MIDDLE_OF_THREE))
+    val romanceDawnId = EditionId(UUID.fromString(GREATEST_OF_THREE))
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1, romanceDawnId), ADDED_AT)
+    heldOn(leasBookshelf, edition("Émile et les détectives", id = emileId), ADDED_AT)
+    heldOn(leasBookshelf, edition("Astérix le Gaulois", "Astérix", 1, asterixId), ADDED_AT)
+
+    // When
+    val latest = catalogueEditions.findLatest(lea.id, PAGE_SIZE)
+
+    // Then
+    latest shouldBe listOf(asterixId, emileId, romanceDawnId)
+  }
+
   private fun titlesOf(page: EditionIdPage): List<String> {
     val titles = editions.findByIds(page.editionIds).associate { it.id to it.title }
     return page.editionIds.map { titles.getValue(it) }
@@ -444,3 +519,9 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
 
 private const val LESSER_TWIN = "00000000-0000-7000-8000-000000000001"
 private const val GREATER_TWIN = "00000000-0000-7000-8000-000000000002"
+
+private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")
+
+private const val LEAST_OF_THREE = "00000000-0000-7000-8000-000000000003"
+private const val MIDDLE_OF_THREE = "00000000-0000-7000-8000-000000000004"
+private const val GREATEST_OF_THREE = "00000000-0000-7000-8000-000000000005"

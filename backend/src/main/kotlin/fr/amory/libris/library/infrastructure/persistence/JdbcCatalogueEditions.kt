@@ -52,9 +52,11 @@ private const val HELD_BY_READER_AFTER =
       ))
     """
 
+private const val CATALOGUE_KEYS = "name, volume_number, title, id"
+
 private const val IN_CATALOGUE_ORDER =
   """
-    ORDER BY name, volume_number, title, id
+    ORDER BY $CATALOGUE_KEYS
     LIMIT :size
     """
 
@@ -139,6 +141,22 @@ private const val FIND_FIRST_OF_EACH_SERIES =
     ORDER BY edition.series_id, edition.volume_number, edition.title COLLATE ignoring_case_and_accents, edition.id
     """
 
+private const val FIND_LATEST =
+  """
+    $RANKED
+    SELECT ranked.id
+    FROM ranked
+    JOIN (
+        SELECT copy.edition_id, MAX(copy.added_at) AS added_at
+        FROM copy
+        JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+        WHERE membership.reader_id = :readerId
+        GROUP BY copy.edition_id
+    ) AS latest ON latest.edition_id = ranked.id
+    ORDER BY latest.added_at DESC, $CATALOGUE_KEYS
+    LIMIT :size
+    """
+
 private fun wordsPageAmong(narrowing: String): String =
   """
     $RANKED
@@ -185,6 +203,14 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
       .param("readerId", readerId.value)
       .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
       .set()
+
+  override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> =
+    jdbcClient
+      .sql(FIND_LATEST)
+      .param("readerId", readerId.value)
+      .param("size", size)
+      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
+      .list()
 
   private fun searchOf(query: CatalogueQuery): StatementSpec =
     query.isbn

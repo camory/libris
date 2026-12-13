@@ -19,6 +19,7 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
+import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
@@ -33,13 +34,13 @@ class ListLatestEditionsTest {
     listOf(ROMANCE_DAWN, BAGGY).forEach { repository.insert(it) }
   }
   private val seriesRepository = SeriesInMemory().also { it.findOrInsert(ONE_PIECE) }
-  private val listLatestEditions = ListLatestEditions(bookshelves, copies, editions, seriesRepository)
 
   @Test
   fun `an edition on the reader's bookshelf is answered with its series and the reader's copy`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
     val leasCopy = copyOn(leasBookshelf, ROMANCE_DAWN.id).also { copies.insert(it) }
+    val listLatestEditions = listing(listOf(ROMANCE_DAWN.id))
 
     // When
     val latest = listLatestEditions(LEA)
@@ -55,27 +56,12 @@ class ListLatestEditionsTest {
   }
 
   @Test
-  fun `the editions are answered the one whose copy was added last first`() {
+  fun `the editions are answered in the order the port answers them`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
-    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
-
-    // When
-    val latest = listLatestEditions(LEA)
-
-    // Then
-    latest.map { it.edition } shouldBe listOf(BAGGY, ROMANCE_DAWN)
-  }
-
-  @Test
-  fun `an edition with copies at two instants is answered once, at the later`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
-    val salon = bookshelfOf("Salon", Membership(LEA, OWNER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
-    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
-    copies.insert(copyOn(salon, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT.plusSeconds(120)))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT))
+    val listLatestEditions = listing(listOf(ROMANCE_DAWN.id, BAGGY.id))
 
     // When
     val latest = listLatestEditions(LEA)
@@ -85,23 +71,23 @@ class ListLatestEditionsTest {
   }
 
   @Test
-  fun `a copy on a bookshelf the reader does not belong to counts for nothing`() {
+  fun `the latest ask the port for ten editions of the reader`() {
     // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(LEA, OWNER))
-    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(SAM, OWNER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT))
-    copies.insert(copyOn(leasBookshelf, BAGGY.id).copy(addedAt = ADDED_AT.plusSeconds(60)))
-    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id).copy(addedAt = ADDED_AT.plusSeconds(120)))
+    val catalogueEditions = CatalogueEditionsAnswering()
+    val listLatestEditions = ListLatestEditions(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    val latest = listLatestEditions(LEA)
+    listLatestEditions(LEA)
 
     // Then
-    latest.map { it.edition } shouldBe listOf(BAGGY, ROMANCE_DAWN)
+    catalogueEditions.latestAsked shouldBe listOf(LEA to 10)
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
+
+  private fun listing(latest: List<EditionId>): ListLatestEditions =
+    ListLatestEditions(CatalogueEditionsAnswering(latest = latest), bookshelves, copies, editions, seriesRepository)
 }
 
 private val ONE_PIECE = Series(SeriesId.new(), "One piece")
@@ -132,5 +118,3 @@ private val BAGGY = ROMANCE_DAWN.copy(
 private val LEA = ReaderId.new()
 
 private val ADDED_AT = Instant.parse("2026-12-13T09:30:00Z")
-
-private val SAM = ReaderId.new()
