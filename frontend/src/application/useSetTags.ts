@@ -1,5 +1,5 @@
 import { ref, type Ref } from "vue";
-import type { Tag } from "../domain/Tag";
+import { namesOfMine, type Tag } from "../domain/Tag";
 import type { TagsApi } from "./TagsApi";
 
 export interface TagsShown {
@@ -23,13 +23,13 @@ export function useSetTags(tagsApi: TagsApi): {
 
   async function put(bookId: string, name: string) {
     if (state.value === null) return;
-    const names = [...namesOfMine(state.value), name];
+    const names = [...namesOfMine(state.value.tags), name];
     await send(bookId, names, { ...state.value, putting: true });
   }
 
   async function remove(bookId: string, name: string) {
     if (state.value === null) return;
-    const names = namesOfMine(state.value).filter((kept) => kept !== name);
+    const names = namesOfMine(state.value.tags).filter((kept) => kept !== name);
     await send(bookId, names, { ...state.value, removing: name });
   }
 
@@ -49,8 +49,4 @@ export function useSetTags(tagsApi: TagsApi): {
   }
 
   return { state, show, put, remove };
-}
-
-function namesOfMine(shown: TagsShown): string[] {
-  return shown.tags.filter((tag) => tag.mine).map((tag) => tag.name);
 }

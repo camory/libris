@@ -217,3 +217,11 @@ Format:
   promoted, the three `h-[149px]` of T239's review added and promoted.
 - Left over: `StripWords` measures once, at mount; the phase *Tidy* waits
   for the planner.
+
+## 2026-12-14 — T244 The names of a reader's own tags taken from the domain — done
+- Did: `domain/Tag.ts` exports `namesOfMine(tags)`, the one filter on
+  `mine`; `namesToSuggest`, `hasRoomForATag` and `useSetTags`' `put` and
+  `remove` go through it; `mineAmong` and the use case's own copy are gone.
+- Decided: nothing; the brief's two moves, two commits, as written.
+- Deviations from the brief: none.
+- Left over: nothing; T245 is next in the phase *Tidy*.
