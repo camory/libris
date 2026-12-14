@@ -697,6 +697,35 @@ describe("HomeView", () => {
     expect(screen.queryByRole("list", { name: "Derniers ajouts" })).toBeNull();
   });
 
+  it("shows Derniers ajouts under the readings' message when only the readings fail", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn)
+      .doesNotAnswer();
+    const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      readings,
+      catalogue,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    const message = screen.getByText(
+      "Erreur lors du chargement, veuillez réessayer plus tard.",
+    );
+    const latest = screen.getByRole("list", { name: "Derniers ajouts" });
+    expect(wordsIn(screen, "Derniers ajouts")).toEqual(["Le Petit Prince"]);
+    expect(precedes(message, latest)).toBe(true);
+    expect(precedes(latest, screen.getByText("Mes bibliothèques"))).toBe(true);
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
