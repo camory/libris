@@ -11,16 +11,16 @@ export function tagsInOrder(tags: Tag[], locale: string): Tag[] {
 }
 
 export function namesToSuggest(names: string[], tags: Tag[]): string[] {
-  const mine = mineAmong(tags).map((tag) => tag.name);
+  const mine = namesOfMine(tags);
   return names.filter((name) => !mine.includes(name));
 }
 
-function mineAmong(tags: Tag[]): Tag[] {
-  return tags.filter((tag) => tag.mine);
+function namesOfMine(tags: Tag[]): string[] {
+  return tags.filter((tag) => tag.mine).map((tag) => tag.name);
 }
 
 export function hasRoomForATag(tags: Tag[]): boolean {
-  return mineAmong(tags).length < mostTags;
+  return namesOfMine(tags).length < mostTags;
 }
 
 const mostTags = 10;
