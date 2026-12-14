@@ -1,25 +1,11 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
 import { reactive } from "vue";
-import { useI18n } from "vue-i18n";
 import type { Book } from "../../domain/Book";
 
 defineProps<{ label: string; books: Book[] }>();
 
-const { t } = useI18n();
 const failed = reactive(new Set<string>());
-
-function wordsOf(book: Book) {
-  const series = book.series;
-  if (series === null || series.volumeNumber === null) {
-    return book.title;
-  }
-  return t(`home.strip.words.${book.kind}`, {
-    title: book.title,
-    name: series.name,
-    volume: series.volumeNumber,
-  });
-}
 </script>
 
 <template>
@@ -50,7 +36,25 @@ function wordsOf(book: Book) {
               class="shrink-0 text-muted opacity-60"
             />
           </div>
-          <p class="line-clamp-2 text-body text-text">{{ wordsOf(book) }}</p>
+          <i18n-t
+            v-if="book.series && book.series.volumeNumber !== null"
+            :keypath="`home.strip.words.${book.kind}`"
+            tag="p"
+            class="flex items-end gap-1 text-body text-text"
+          >
+            <template #title>
+              <span class="line-clamp-2">{{ book.title }}</span>
+            </template>
+            <template #name>
+              <span class="line-clamp-2">{{ book.series.name }}</span>
+            </template>
+            <template #volume>
+              <span class="shrink-0">{{ book.series.volumeNumber }}</span>
+            </template>
+          </i18n-t>
+          <p v-else class="line-clamp-2 text-body text-text">
+            {{ book.title }}
+          </p>
         </RouterLink>
       </li>
     </ul>

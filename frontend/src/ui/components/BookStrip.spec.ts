@@ -83,6 +83,15 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Le Pays des cerisiers"]);
   });
 
+  it("reads a manga's series' name and its volume number apart", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(screen.getByText("One piece")).toBeDefined();
+    expect(screen.getByText("1")).toBeDefined();
+  });
+
   it("draws the cover of an ouvrage that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);
