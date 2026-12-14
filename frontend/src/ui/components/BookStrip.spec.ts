@@ -17,6 +17,8 @@ import BookStrip from "./BookStrip.vue";
 describe("BookStrip", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
+    Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
   });
 
   it("lists the ouvrages given, in their order, each a link to its page", async () => {
@@ -101,6 +103,19 @@ describe("BookStrip", () => {
     expect(screen.getByText("12")).toBeDefined();
   });
 
+  it("cuts a series' name too long for two lines, its number kept", async () => {
+    // Given
+    twoLinesHold(24);
+
+    // When
+    const { screen } = await show([lesCarnetsDeLApothicaire12]);
+    await nextTick();
+
+    // Then
+    expect(screen.getByText("Les Carnets de l'apo…")).toBeDefined();
+    expect(screen.getByText("12")).toBeDefined();
+  });
+
   it("draws the cover of an ouvrage that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);
@@ -155,6 +170,19 @@ describe("BookStrip", () => {
       wrapper,
       screen: within(wrapper.element.parentElement as HTMLElement),
     };
+  }
+
+  function twoLinesHold(letters: number) {
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 40,
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return normalised(this).length > letters ? 60 : 40;
+      },
+    });
   }
 
   function words(screen: ReturnType<typeof within>) {

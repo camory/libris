@@ -1,14 +1,23 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from "vue";
 import type { Book } from "../../domain/Book";
+import { cutToFit } from "./cutToFit";
 
-defineProps<{ book: Book }>();
+const props = defineProps<{ book: Book }>();
 
 const words = useTemplateRef<{ $el: HTMLElement }>("words");
-const cut = ref(false);
+const name = useTemplateRef<HTMLElement>("name");
+const cut = ref<string | null>(null);
 onMounted(() => {
   const line = words.value?.$el;
-  cut.value = line !== undefined && line.scrollHeight > line.clientHeight;
+  const letters = name.value?.firstChild;
+  const whole = props.book.series?.name;
+  if (!line || !(letters instanceof Text) || whole === undefined) return;
+  const fits = (text: string) => {
+    letters.data = text;
+    return line.scrollHeight <= line.clientHeight;
+  };
+  if (!fits(whole)) cut.value = cutToFit(whole, fits);
 });
 </script>
 
@@ -18,17 +27,14 @@ onMounted(() => {
     ref="words"
     :keypath="`home.strip.words.${book.kind}`"
     tag="p"
-    class="text-body text-text"
-    :class="cut ? 'flex items-end gap-1' : 'line-clamp-2'"
+    class="line-clamp-2 text-body text-text"
   >
-    <template #title>
-      <span :class="{ 'line-clamp-2': cut }">{{ book.title }}</span>
-    </template>
+    <template #title>{{ book.title }}</template>
     <template #name>
-      <span :class="{ 'line-clamp-2': cut }">{{ book.series.name }}</span>
+      <span ref="name">{{ cut ?? book.series.name }}</span>
     </template>
     <template #volume>
-      <span :class="{ 'shrink-0': cut }">{{ book.series.volumeNumber }}</span>
+      <span>{{ book.series.volumeNumber }}</span>
     </template>
   </i18n-t>
   <p v-else class="line-clamp-2 text-body text-text">
