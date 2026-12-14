@@ -24,4 +24,16 @@ describe("useListLatestBooks", () => {
       books: [romanceDawn, lePetitPrince, asterixLeGaulois],
     });
   });
+
+  it("says the latest ouvrages are unavailable when Libris does not answer", async () => {
+    // Given
+    const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
+    const { state, list } = useListLatestBooks(catalogue);
+
+    // When
+    await list();
+
+    // Then
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });
