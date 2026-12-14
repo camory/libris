@@ -175,6 +175,31 @@
   ouvrages Libris does not answer say so; checked on the Pixel from the
   installed app on staging.
 
+## Tidy — agent/PROPOSED.md
+
+The entries of *Promoted*, each prefixed with the ID of the task that takes
+it; the run that ticks a task removes its entries. Both are refactors of the
+frontend's production code, the domain's before the screen's. No task
+touches the contract (D04), and none edits a scenario test: every scenario
+test running today stays green and guards each task.
+
+- [ ] T244 Frontend: the names of a reader's own tags taken from the domain.
+      Refactor, its entry T244: putting or removing a tag sends the names
+      of the reader's own tags as the domain's one rule of the reader's
+      tags picks them, the rule the names suggested and the room for an
+      eleventh tag already use, no longer a filter of its own (D05).
+      Behaviour stays as it is: the domain's tests of the tags, the tests
+      of putting and removing a tag and the tags scenario tests green
+      unchanged.
+
+- [ ] T245 Frontend: a cover's height of 149 written one way.
+      Refactor, its entry T245: the cover's stand-in of the lookup's cover
+      choice and the covers of the two cards' skeletons write the 149 of a
+      cover (U06) as the strips' covers do, so no height in arbitrary
+      pixels of 149 is left in the frontend's sources, a search of them
+      showing it. Behaviour stays as it is: each cover still drawn 96 by
+      149, the components' tests and every scenario test green unchanged.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
