@@ -15,7 +15,7 @@ export function namesToSuggest(names: string[], tags: Tag[]): string[] {
   return names.filter((name) => !mine.includes(name));
 }
 
-function namesOfMine(tags: Tag[]): string[] {
+export function namesOfMine(tags: Tag[]): string[] {
   return tags.filter((tag) => tag.mine).map((tag) => tag.name);
 }
 
