@@ -46,7 +46,7 @@ function isShown(index: number) {
 <template>
   <div class="flex w-24 shrink-0 flex-col">
     <div
-      class="flex h-[149px] w-24 shrink-0 items-center justify-center rounded-md bg-border"
+      class="flex h-37.25 w-24 shrink-0 items-center justify-center rounded-md bg-border"
     >
       <img
         v-for="(cover, index) in covers"
