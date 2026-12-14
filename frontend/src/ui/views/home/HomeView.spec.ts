@@ -452,16 +452,11 @@ describe("HomeView", () => {
 
     // Then
     const screen = within(wrapper.element as HTMLElement);
-    expect(
-      within(screen.getByRole("list", { name: "En cours" }))
-        .getAllByRole("link")
-        .map(normalised),
-    ).toEqual(["One piece 1", "Astérix le Gaulois"]);
-    expect(
-      within(screen.getByRole("list", { name: "À lire" }))
-        .getAllByRole("link")
-        .map(normalised),
-    ).toEqual(["Astérix et ses amis"]);
+    expect(wordsIn(screen, "En cours")).toEqual([
+      "One piece 1",
+      "Astérix le Gaulois",
+    ]);
+    expect(wordsIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
     expect(
       screen
         .getAllByRole("heading", { level: 2 })
@@ -594,11 +589,10 @@ describe("HomeView", () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent?.trim()),
     ).toEqual(["En cours", "Derniers ajouts", "Mes bibliothèques"]);
-    expect(
-      within(screen.getByRole("list", { name: "Derniers ajouts" }))
-        .getAllByRole("link")
-        .map(normalised),
-    ).toEqual(["Le Petit Prince", "Astérix le Gaulois"]);
+    expect(wordsIn(screen, "Derniers ajouts")).toEqual([
+      "Le Petit Prince",
+      "Astérix le Gaulois",
+    ]);
   });
 
   it("draws nothing in the strip's place while the latest ouvrages come", async () => {
@@ -688,6 +682,12 @@ describe("HomeView", () => {
       screen.getByRole("textbox", { name: "Nom de la bibliothèque" }),
       { target: { value: name } },
     );
+  }
+
+  function wordsIn(screen: ReturnType<typeof within>, label: string) {
+    return within(screen.getByRole("list", { name: label }))
+      .getAllByRole("link")
+      .map(normalised);
   }
 
   function titlesIn(screen: ReturnType<typeof within>, label: string) {
