@@ -9,6 +9,7 @@ const fr = {
     },
     latest: {
       label: "Derniers ajouts",
+      error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     },
     strip: {
       words: {

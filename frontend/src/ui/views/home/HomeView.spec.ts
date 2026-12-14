@@ -630,6 +630,41 @@ describe("HomeView", () => {
     expect(latest).toHaveBeenCalledTimes(1);
   });
 
+  it("says the latest ouvrages cannot load under the reading lists and above Mes bibliothèques when Libris does not answer", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+      { state: "READING", rating: null },
+      romanceDawn,
+    );
+    const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      readings,
+      catalogue,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    const messages = screen.getAllByText(
+      "Erreur lors du chargement, veuillez réessayer plus tard.",
+    );
+    expect(messages).toHaveLength(1);
+    expect(
+      precedes(screen.getByRole("list", { name: "En cours" }), messages[0]!),
+    ).toBe(true);
+    expect(precedes(messages[0]!, screen.getByText("Mes bibliothèques"))).toBe(
+      true,
+    );
+    expect(screen.queryByRole("list", { name: "Derniers ajouts" })).toBeNull();
+    expect(screen.queryByText("Derniers ajouts")).toBeNull();
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
@@ -704,6 +739,14 @@ describe("HomeView", () => {
 
   function offersSeeAll(screen: ReturnType<typeof within>) {
     return screen.queryByRole("button", { name: "Voir tout" }) !== null;
+  }
+
+  function precedes(first: HTMLElement, second: HTMLElement) {
+    return (
+      (first.compareDocumentPosition(second) &
+        Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0
+    );
   }
 });
 
