@@ -746,3 +746,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   cover is an `img` with `alt=""`, role `presentation`, so the words alone
   name the link. `HomeScenarios.spec.ts` reads a strip as the list named
   by its label, the words under a cover as each link's text.
+  The words are `StripWords`, which cuts a series' name with `cutToFit`
+  only when its paragraph overflows at mount, never in jsdom unless a case
+  stubs the two heights as `BookStrip.spec.ts`'s `twoLinesHold` does; a
+  cut name is in the link twice, whole as `sr-only` and cut as
+  `aria-hidden`, so the link's text holds both and its accessible name the
+  whole one.

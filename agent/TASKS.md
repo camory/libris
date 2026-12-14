@@ -17,99 +17,6 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
-## Home page — specs/home.md
-
-Contract: release `v0.22.0` of `camory/libris-api`, after `v0.21.0`: the
-reader's latest ouvrages are added, ten at most. An operation is added, so
-the backend goes first: its pin moves in T237 with the rule of the latest
-copy, then T238 bounds the answer to ten and breaks its ties. The frontend
-already pins `v0.22.0`, moved with the home page's scenario tests, and its
-client already asks the operation, so no frontend task touches the
-contract (D04); its tasks wait for T238 deployed: the strip *Derniers
-ajouts*, its words by kind, the reading lists as strips, the latest
-ouvrages unavailable, then the series' name cut before its number. The
-latest ouvrages are read across the library's copies and memberships and
-the bibliography's editions, never kept apart (PRD §3, D12).
-
-- [x] T237 Backend: the latest ouvrages on `v0.22.0`.
-      `ApiContractTest` pins `v0.22.0` (D04), the new operation verified
-      by Contracteer. Libris answers the ouvrages of the reader's
-      catalogue, each once, the one whose latest copy was added last
-      first: the latest among the copies sitting now on the bookshelves
-      the reader belongs to, whoever added it, at the instant the copy
-      records (PRD §3, D12). A copy removed no longer counts; a bookshelf
-      joined counts from its copies' own instants, not the joining.
-      Walking skeleton; realises S1, S2, S3, S4; un-skips their backend
-      tests, S3's and S4's two cases each.
-
-- [x] T238 Backend: ten latest ouvrages, ties in catalogue order.
-      Libris answers the ten ouvrages whose latest copies were added
-      last, ordered and bounded by the database; ouvrages whose latest
-      copies share an instant, as those older than the adding instant
-      share the migration's, come in the order of the catalogue
-      (`specs/catalogue.md` S1, D11). Realises S5, S6; un-skips their
-      backend tests, the last skipped of the home page.
-
-- [x] T239 Frontend: the strip *Derniers ajouts*.
-      Precondition (human): T238 deployed (D04).
-      The home page asks Libris for the latest ouvrages once, as it
-      opens, and shows them in the order answered in the strip *Derniers
-      ajouts*, under the reading lists and above *Mes bibliothèques*:
-      each ouvrage one link to its page, its cover or the stand-in, under
-      it the series' name and the volume number, else the title, on two
-      lines at most (U06). No latest ouvrage, or no answer yet: no strip,
-      no label, nothing in its place. Realises S1, S9, S8 a series with no
-      volume number and an item opening the ouvrage's page; un-skips those
-      four frontend tests.
-
-- [x] T243 Frontend: under a cover, the words go by kind.
-      In the strip *Derniers ajouts*, a manga of a series with a volume
-      number reads as the series' name and the number, *One piece 1*, with
-      no word for the tome; every other ouvrage reads as its title: a BD
-      or a livre, of a series or not, *Astérix le Gaulois*, and a manga
-      with no series or no volume number, *Color walk* (PRD §3 kind, U06).
-      The strip still sorts nothing. Realises S1, S8 the words by kind;
-      un-skips S1's frontend test, re-skipped when the spec changed; the
-      case of a manga with no volume number stays green.
-
-- [x] T240 Frontend: the reading lists as strips.
-      *En cours* then *À lire* show as strips of the same items, each
-      list whole in the order Libris answers, *Voir tout* gone and
-      nothing after the last ouvrage; a list with no ouvrage shows no
-      strip (U06). The words under a cover read as in *Derniers ajouts*,
-      by kind. The home page's tests of three rows and *Voir tout* leave.
-      Realises S7, S8 a manga of a series, a BD of a series and an
-      ouvrage with no series; un-skips those four frontend tests.
-
-- [x] T241 Frontend: the latest ouvrages unavailable.
-      When Libris does not answer the latest ouvrages, *Erreur lors du
-      chargement, veuillez réessayer plus tard.* takes the place of the
-      strip *Derniers ajouts*, the reading strips above it as they are;
-      when the readings fail instead, their message stands in their place
-      and the strip shows under it; when both fail, the message shows
-      once, in the place of the reading strips, nothing in the place of
-      the strip (U05). Realises S10; un-skips its three frontend tests,
-      the second and the third green already and staying so.
-
-- [x] T242 Frontend: the series' name cut before its number.
-      Under a cover, a manga's series' name too long for its two lines is
-      cut and its volume number always shows, *Les Carnets de l'apothi…
-      12*, in the three strips; a title too long is cut at its end (U06).
-      The cut is the screen's: the page holds the name whole, the number
-      kept apart. No test covers the cut: Tophe checks it on the Pixel.
-      Realises S8's cut.
-
-*Done (Tophe, on the Pixel, from the installed app on staging): open the
-home page and read the three strips in their order, a manga of a series
-under its cover as its series and number, every other ouvrage as its
-title, an album of Astérix among them. Scroll *Derniers ajouts* sideways
-to its tenth ouvrage; tap one and land on its page. Scan a book the house
-lacks, add it, go home and find it first in *Derniers ajouts*. On the
-second account of the family, add an ouvrage to a bookshelf both belong
-to; back on the first account, open the home page and find it first.
-Remove the copy added by scan: the ouvrage leaves the strip. Look at the
-page in both schemes against the mockups.*
-
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -260,6 +167,13 @@ page in both schemes against the mockups.*
   Tophe promoted on 2026-12-12, one missing case then six refactors; the
   cross of a tag's catalogue is asserted at 22; the refactors left
   behaviour as it was.
+- Home page, T237 to T243, done 2026-12-14, `specs/home.md`: the home
+  page shows the ten ouvrages last added to the reader's bookshelves,
+  whoever added them, and the reading lists as strips of covers; under a
+  cover a manga of a series reads as its series and number, a long name
+  cut and the number kept, every other ouvrage as its title; the latest
+  ouvrages Libris does not answer say so; checked on the Pixel from the
+  installed app on staging.
 
 ## Questions for the human
 

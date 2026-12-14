@@ -5,7 +5,7 @@ lately, the last ouvrages added to the bookshelves they belong to, whoever
 added them, and reads their lists of ouvrages as strips of covers.
 Now, because the family adds ouvrages every week and nothing shows what
 the others brought in: the catalogue reads as a shelf does, by name.
-**Status:** draft
+**Status:** done 2026-12-14
 
 ## Scenarios
 
@@ -260,6 +260,7 @@ second account of the family, add an ouvrage to a bookshelf both belong
 to; back on the first account, open the home page and find it first.
 Remove the copy added by scan: the ouvrage leaves the strip. Look at the
 page in both schemes against the mockups.
+Checked by Tophe on staging, recorded on 2026-12-14.
 
 ## Tasks
 
