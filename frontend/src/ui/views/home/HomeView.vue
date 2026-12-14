@@ -108,8 +108,15 @@ void listLatest();
         />
       </template>
 
+      <FailureMessage
+        v-if="
+          latestState.status === 'unavailable' &&
+          readingsState.status !== 'unavailable'
+        "
+        :sentence="t('home.latest.error')"
+      />
       <BookStrip
-        v-if="latestState.status === 'listed'"
+        v-else-if="latestState.status === 'listed'"
         :label="t('home.latest.label')"
         :books="latestState.books"
       />
