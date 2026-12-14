@@ -218,19 +218,11 @@ Format:
 - Left over: `StripWords` measures once, at mount; the phase *Tidy* waits
   for the planner.
 
-## 2026-12-14 — T244 The names of a reader's own tags taken from the domain — done
-- Did: `domain/Tag.ts` exports `namesOfMine(tags)`, the one filter on
-  `mine`; `namesToSuggest`, `hasRoomForATag` and `useSetTags`' `put` and
-  `remove` go through it; `mineAmong` and the use case's own copy are gone.
-- Decided: nothing; the brief's two moves, two commits, as written.
-- Deviations from the brief: none.
-- Left over: nothing; T245 is next in the phase *Tidy*.
-
-## 2026-12-14 — T245 A cover's height of 149 written one way — done
-- Did: `CoverChoice`, `SourceEditionCardSkeleton` and
-  `HeldEditionCardSkeleton` write a cover's height `h-37.25`, as
-  `BookStrip` does; no `149px` is left under `frontend/src`.
-- Decided: nothing; the brief's two moves, two commits, as written.
-- Deviations from the brief: none.
-- Left over: the covers on the card, the form and the two skeletons are
-  left to Tophe's eye, the built rule standing as the proof of the 149.
+## 2026-12-14 — Tidy done, with Tophe
+- Did: T244 and T245 are ticked; the phase *Tidy* of `agent/TASKS.md` is
+  one line under *Done*.
+- Decided: its entries moved to `agent/archive/progress-tidy-2026-12-14.md`.
+- Left over: the covers of the lookup's card, the form and the two
+  skeletons are worth a look by hand after T245's deploy; the backlog is
+  empty, *Promoted* and *Tidy* in `agent/PROPOSED.md` are empty; the next
+  feature needs its spec, written with Tophe.
