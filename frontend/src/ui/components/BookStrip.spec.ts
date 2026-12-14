@@ -116,6 +116,20 @@ describe("BookStrip", () => {
     expect(screen.getByText("12")).toBeDefined();
   });
 
+  it("holds a cut series' name whole for a screen reader", async () => {
+    // Given
+    twoLinesHold(24);
+
+    // When
+    const { screen } = await show([lesCarnetsDeLApothicaire12]);
+    await nextTick();
+
+    // Then
+    expect(
+      screen.getByRole("link", { name: "Les Carnets de l'apothicaire 12" }),
+    ).toBeDefined();
+  });
+
   it("draws the cover of an ouvrage that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);

@@ -31,7 +31,10 @@ onMounted(() => {
   >
     <template #title>{{ book.title }}</template>
     <template #name>
-      <span ref="name">{{ cut ?? book.series.name }}</span>
+      <span v-if="cut !== null" class="sr-only">{{ book.series.name }}</span>
+      <span ref="name" :aria-hidden="cut !== null || undefined">{{
+        cut ?? book.series.name
+      }}</span>
     </template>
     <template #volume>
       <span>{{ book.series.volumeNumber }}</span>
