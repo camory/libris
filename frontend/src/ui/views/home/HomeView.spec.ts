@@ -665,6 +665,38 @@ describe("HomeView", () => {
     expect(screen.queryByText("Derniers ajouts")).toBeNull();
   });
 
+  it("says it once, in the readings' place, when Libris answers neither", async () => {
+    // Given
+    const readings = new FakeReadingsApi(ouvrages)
+      .readerHasSet({ state: "READING", rating: null }, romanceDawn)
+      .doesNotAnswer();
+    const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
+    const wrapper = mountHomeView(
+      chloe,
+      [{ bookshelf: salon, role: "VIEWER" }],
+      undefined,
+      undefined,
+      readings,
+      catalogue,
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const screen = within(wrapper.element as HTMLElement);
+    const messages = screen.getAllByText(
+      "Erreur lors du chargement, veuillez réessayer plus tard.",
+    );
+    expect(messages).toHaveLength(1);
+    expect(precedes(messages[0]!, screen.getByText("Mes bibliothèques"))).toBe(
+      true,
+    );
+    expect(screen.queryByRole("list", { name: "En cours" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "À lire" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Derniers ajouts" })).toBeNull();
+  });
+
   function seen(wrapper: ReturnType<typeof mountHomeView>) {
     const screen = within(wrapper.element as HTMLElement);
     return {
