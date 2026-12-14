@@ -192,7 +192,7 @@ test running today stays green and guards each task.
       of putting and removing a tag and the tags scenario tests green
       unchanged.
 
-- [ ] T245 Frontend: a cover's height of 149 written one way.
+- [x] T245 Frontend: a cover's height of 149 written one way.
       Refactor, its entry T245: the cover's stand-in of the lookup's cover
       choice and the covers of the two cards' skeletons write the 149 of a
       cover (U06) as the strips' covers do, so no height in arbitrary

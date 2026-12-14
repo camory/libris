@@ -22,10 +22,6 @@
 
 ## Promoted
 
-- T245 Frontend: `CoverChoice.vue`, `SourceEditionCardSkeleton.vue` and
-  `HeldEditionCardSkeleton.vue` write the cover's height `h-[149px]` where
-  `BookStrip.vue` writes `h-37.25` (T239's review, 2026-12-13).
-
 ## With Tophe
 
 - Backend: `BnfSource` builds its cover candidate on the constant

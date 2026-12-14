@@ -225,3 +225,12 @@ Format:
 - Decided: nothing; the brief's two moves, two commits, as written.
 - Deviations from the brief: none.
 - Left over: nothing; T245 is next in the phase *Tidy*.
+
+## 2026-12-14 — T245 A cover's height of 149 written one way — done
+- Did: `CoverChoice`, `SourceEditionCardSkeleton` and
+  `HeldEditionCardSkeleton` write a cover's height `h-37.25`, as
+  `BookStrip` does; no `149px` is left under `frontend/src`.
+- Decided: nothing; the brief's two moves, two commits, as written.
+- Deviations from the brief: none.
+- Left over: the covers on the card, the form and the two skeletons are
+  left to Tophe's eye, the built rule standing as the proof of the 149.
