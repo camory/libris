@@ -715,9 +715,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
-  `namesToSuggest`, `hasRoomForATag`, `tagNameOf`, which `CatalogueView`
-  reads its `tag` prop through), use case `useSetTags` (`put` and
-  `remove`, both through `set`; `failed` from a failure until the next
+  `namesToSuggest`, `hasRoomForATag`, `namesOfMine`, the one pick of the
+  reader's own tags, `tagNameOf`, which `CatalogueView` reads its `tag`
+  prop through), use case `useSetTags` (`put` and `remove`, both through
+  `set` with `namesOfMine`; `failed` from a failure until the next
   send or `show`), fake `FakeTagsApi` (Givens
   `readerHasPut`, `householdHasPut`, `seesTheNames`; answers the
   household's names first, then the reader's alone, never sorted), given

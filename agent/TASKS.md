@@ -183,7 +183,7 @@ frontend's production code, the domain's before the screen's. No task
 touches the contract (D04), and none edits a scenario test: every scenario
 test running today stays green and guards each task.
 
-- [ ] T244 Frontend: the names of a reader's own tags taken from the domain.
+- [x] T244 Frontend: the names of a reader's own tags taken from the domain.
       Refactor, its entry T244: putting or removing a tag sends the names
       of the reader's own tags as the domain's one rule of the reader's
       tags picks them, the rule the names suggested and the room for an
