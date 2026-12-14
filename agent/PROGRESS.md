@@ -286,3 +286,16 @@ Format:
 - Deviations from the brief: none.
 - Left over: the message's place on the Pixel is Tophe's to look at;
   T242 the series' name and number in two parts.
+
+## 2026-12-14 — T242 the series' name cut before its number — done
+- Did: under a cover, `BookStrip` draws a manga's series' name and its
+  volume number as two slots of `home.strip.words.${kind}` through
+  `<i18n-t>`, the name clamped at two lines, the number apart after it;
+  a title stays one `<p>` clamped at two lines.
+- Decided: the `<i18n-t>` also fills the `title` slot, so a BD or a livre
+  of a series with a number takes its `{title}` entry the same way and the
+  component never branches on the kind; `wordsOf` and `useI18n` left the
+  script. The row is `flex items-end gap-1`, the number `shrink-0`.
+- Deviations from the brief: none.
+- Left over: the cut on the Pixel (a long name, a long title, in the three
+  strips) is Tophe's to look at.

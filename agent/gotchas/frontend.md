@@ -743,4 +743,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   which ouvrage a link holds by its `href`), whose
   cover is an `img` with `alt=""`, role `presentation`, so the words alone
   name the link. `HomeScenarios.spec.ts` reads a strip as the list named
-  by its label, the words under a cover as each link's text.
+  by its label, the words under a cover as each link's text. Since T242 a
+  manga's series' name and number are two slots of an `<i18n-t>` in a flex
+  row: `getByText` finds each, the link's text still reads *One piece 1*,
+  and the entry's space draws nothing on screen, `gap-1` standing for it.

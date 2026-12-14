@@ -91,7 +91,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       the strip (U05). Realises S10; un-skips its three frontend tests,
       the second and the third green already and staying so.
 
-- [ ] T242 Frontend: the series' name cut before its number.
+- [x] T242 Frontend: the series' name cut before its number.
       Under a cover, a manga's series' name too long for its two lines is
       cut and its volume number always shows, *Les Carnets de l'apothi…
       12*, in the three strips; a title too long is cut at its end (U06).
