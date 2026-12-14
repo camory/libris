@@ -15,14 +15,11 @@ import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
-import type { Book } from "../../../domain/Book";
 import { membershipsInOrder } from "../../../domain/Membership";
 import type { Reader } from "../../../domain/Reader";
-import type { ReadingState } from "../../../domain/Reading";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
-import CatalogueRow from "../../components/CatalogueRow.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
@@ -30,7 +27,6 @@ import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
 const { t, locale } = useI18n();
 const reader = ref<Reader>();
 const naming = ref(false);
-const allToRead = ref(false);
 
 const meApi = inject(meApiKey)!;
 const revision = inject(revisionKey)!;
@@ -76,18 +72,6 @@ function isChoice(bookshelfId: string, status: ChooseDefaultState["status"]) {
   );
 }
 
-const firstToRead = 3;
-
-function booksShown(books: Book[], readingState: ReadingState) {
-  return readingState === "TO_READ" && !allToRead.value
-    ? books.slice(0, firstToRead)
-    : books;
-}
-
-function hidesSome(books: Book[], readingState: ReadingState) {
-  return booksShown(books, readingState).length < books.length;
-}
-
 async function create(name: string) {
   await createBookshelf(name);
   if (createState.value.status === "created") naming.value = false;
@@ -116,45 +100,12 @@ void listLatest();
         :sentence="t('home.readings.error')"
       />
       <template v-else-if="readingsState.status === 'listed'">
-        <template
+        <BookStrip
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
-        >
-          <section
-            v-if="readingsState.books[readingState].length > 0"
-            class="flex flex-col"
-          >
-            <h2 class="pb-2 text-label text-muted">
-              {{ t(`reading.state.${readingState}`) }}
-            </h2>
-            <div
-              class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
-            >
-              <ul
-                :aria-label="t(`reading.state.${readingState}`)"
-                class="divide-y divide-border"
-              >
-                <li
-                  v-for="book in booksShown(
-                    readingsState.books[readingState],
-                    readingState,
-                  )"
-                  :key="book.id"
-                >
-                  <CatalogueRow :book="book" />
-                </li>
-              </ul>
-            </div>
-            <button
-              v-if="hidesSome(readingsState.books[readingState], readingState)"
-              type="button"
-              class="-ml-3 h-11 self-start px-3 text-button text-accent"
-              @click="allToRead = true"
-            >
-              {{ t("home.readings.seeAll") }}
-            </button>
-          </section>
-        </template>
+          :label="t(`reading.state.${readingState}`)"
+          :books="readingsState.books[readingState]"
+        />
       </template>
 
       <BookStrip

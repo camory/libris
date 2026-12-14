@@ -103,7 +103,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S7 The strips of the home page", async () => {
+  it("S7 The strips of the home page", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
@@ -145,7 +145,7 @@ describe("Home", () => {
     expect(screen.queryByRole("button", { name: "Voir tout" })).toBeNull();
   });
 
-  it.skip("S8 Under a cover, a manga of a series", async () => {
+  it("S8 Under a cover, a manga of a series", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages).readerHasSet(
       { state: "READING", rating: null },
@@ -164,7 +164,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S8 Under a cover, a BD of a series", async () => {
+  it("S8 Under a cover, a BD of a series", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages).readerHasSet(
       { state: "TO_READ", rating: null },
@@ -183,7 +183,7 @@ describe("Home", () => {
     );
   });
 
-  it.skip("S8 Under a cover, an ouvrage with no series", async () => {
+  it("S8 Under a cover, an ouvrage with no series", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages).readerHasSet(
       { state: "READING", rating: null },

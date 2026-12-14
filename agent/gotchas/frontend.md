@@ -738,7 +738,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(books)` and
   `latestDoNotAnswer()`, which fails that ask alone; none by default; use
   case `useListLatestBooks`, held by `HomeView`; drawn by `BookStrip`
-  (`ui/components`, props `label` and `books`, nothing for `[]`), whose
+  (`ui/components`, props `label` and `books`, nothing for `[]`; since
+  T240 it draws *En cours* and *À lire* too, the view's specs reading
+  which ouvrage a link holds by its `href`), whose
   cover is an `img` with `alt=""`, role `presentation`, so the words alone
   name the link. `HomeScenarios.spec.ts` reads a strip as the list named
   by its label, the words under a cover as each link's text.

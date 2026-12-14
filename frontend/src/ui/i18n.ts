@@ -5,7 +5,6 @@ const fr = {
     title: "Libris",
     greeting: "Bonjour {name}",
     readings: {
-      seeAll: "Voir tout",
       error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     },
     latest: {

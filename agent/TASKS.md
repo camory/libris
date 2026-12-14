@@ -72,7 +72,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       un-skips S1's frontend test, re-skipped when the spec changed; the
       case of a manga with no volume number stays green.
 
-- [ ] T240 Frontend: the reading lists as strips.
+- [x] T240 Frontend: the reading lists as strips.
       *En cours* then *À lire* show as strips of the same items, each
       list whole in the order Libris answers, *Voir tout* gone and
       nothing after the last ouvrage; a list with no ouvrage shows no
