@@ -272,3 +272,17 @@ Format:
 - Left over: the strips' layout on the Pixel is Tophe's to look at; T241
   the latest ouvrages' failure, T242 the series' name and number in two
   parts.
+
+## 2026-12-14 — T241 the latest ouvrages unavailable — done
+- Did: `useListLatestBooks` answers `unavailable` when `latest()`
+  rejects; `HomeView` draws `home.latest.error` through `FailureMessage`
+  in the strip's place, unless the readings' message already stands.
+  S10 runs, its three cases, with no *Unhandled Rejection* left.
+- Decided: the shared order helper of the view spec is `precedes(first,
+  second)`, after the file's last helper, its first user being the first
+  of the three new cases, which sit after the file's others. The message
+  and the strip are one `v-if`/`v-else-if` pair, so the two never show
+  at once.
+- Deviations from the brief: none.
+- Left over: the message's place on the Pixel is Tophe's to look at;
+  T242 the series' name and number in two parts.

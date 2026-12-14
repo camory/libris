@@ -81,7 +81,7 @@ the bibliography's editions, never kept apart (PRD §3, D12).
       Realises S7, S8 a manga of a series, a BD of a series and an
       ouvrage with no series; un-skips those four frontend tests.
 
-- [ ] T241 Frontend: the latest ouvrages unavailable.
+- [x] T241 Frontend: the latest ouvrages unavailable.
       When Libris does not answer the latest ouvrages, *Erreur lors du
       chargement, veuillez réessayer plus tard.* takes the place of the
       strip *Derniers ajouts*, the reading strips above it as they are;
