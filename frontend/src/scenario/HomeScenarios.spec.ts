@@ -240,7 +240,7 @@ describe("Home", () => {
     expect(screen.queryByText(unavailable)).toBeNull();
   });
 
-  it.skip("S10 The latest ouvrages unavailable", async () => {
+  it("S10 The latest ouvrages unavailable", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
@@ -266,7 +266,7 @@ describe("Home", () => {
     ).toBe(true);
   });
 
-  it.skip("S10 The latest ouvrages unavailable, the readings failing", async () => {
+  it("S10 The latest ouvrages unavailable, the readings failing", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
@@ -291,7 +291,7 @@ describe("Home", () => {
     ).toBe(true);
   });
 
-  it.skip("S10 The latest ouvrages unavailable, the readings failing too", async () => {
+  it("S10 The latest ouvrages unavailable, the readings failing too", async () => {
     // Given
     const readings = new FakeReadingsApi(ouvrages)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
