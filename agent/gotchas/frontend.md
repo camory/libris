@@ -317,7 +317,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   from the file. The box of a control, `h-[50px]` or `border-[1.5px]`, is
   not a token and is written as is. Tailwind 4's spacing scale is dynamic, so
   an odd-but-regular length is a fraction of it rather than an arbitrary
-  value: `py-1.25` is 5 and `size-5.5` is 22.
+  value: `py-1.25` is 5, `size-5.5` is 22 and `h-37.25` is a cover's 149.
 - Vitest reads its configuration from the working directory: run it from
   `frontend/`, never from the repository root. From the root it still finds
   the spec files but runs them under the default `node` environment, and
