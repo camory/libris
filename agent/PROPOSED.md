@@ -18,13 +18,16 @@
 
 ## Tidy
 
-- Frontend: `application/useSetTags.ts`'s `namesOfMine` filters on `tag.mine`
-  as `domain/Tag.ts`'s private `mineAmong` does; one rule of the reader's tags
-  in the domain, used by both (T231, 2026-12-12).
-
 ## Loop, CI and gate
 
 ## Promoted
+
+- Frontend: `application/useSetTags.ts`'s `namesOfMine` filters on `tag.mine`
+  as `domain/Tag.ts`'s private `mineAmong` does; one rule of the reader's tags
+  in the domain, used by both (T231, 2026-12-12).
+- Frontend: `CoverChoice.vue`, `SourceEditionCardSkeleton.vue` and
+  `HeldEditionCardSkeleton.vue` write the cover's height `h-[149px]` where
+  `BookStrip.vue` writes `h-37.25` (T239's review, 2026-12-13).
 
 ## With Tophe
 
