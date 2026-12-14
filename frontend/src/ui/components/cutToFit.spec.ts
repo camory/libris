@@ -12,4 +12,15 @@ describe("cutToFit", () => {
     // Then
     expect(cut).toBe("La gardienne des co…");
   });
+
+  it("leaves no space before the ellipsis", () => {
+    // Given
+    const fits = (text: string) => text.length <= 18;
+
+    // When
+    const cut = cutToFit("La gardienne des contes", fits);
+
+    // Then
+    expect(cut).toBe("La gardienne des…");
+  });
 });
