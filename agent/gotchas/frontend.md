@@ -290,7 +290,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
   reads *tome 1Romance* otherwise. A literal space between two `<span>`s
   does not last: Prettier moves each span to its own line and Vue then
-  drops the space.
+  drops the space. In a flex `<i18n-t>`, the space an entry writes between
+  two slots is a text node: the element's text and accessible name keep
+  it, and it draws nothing on screen (2026-12-14).
 - Testing Library's default normaliser trims and collapses `\s+`, the
   non-breaking space included, so a query typed with a plain space (the
   scenarios' *…de Bibliothèque de Léa ?*) finds a text holding U+00A0 and

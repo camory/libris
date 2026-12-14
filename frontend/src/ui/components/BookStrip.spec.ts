@@ -83,6 +83,24 @@ describe("BookStrip", () => {
     expect(words(screen)).toEqual(["Le Pays des cerisiers"]);
   });
 
+  it("reads a manga's series' name and its volume number apart", async () => {
+    // When
+    const { screen } = await show([romanceDawn]);
+
+    // Then
+    expect(screen.getByText("One piece")).toBeDefined();
+    expect(screen.getByText("1")).toBeDefined();
+  });
+
+  it("holds a long series' name whole, its number apart", async () => {
+    // When
+    const { screen } = await show([lesCarnetsDeLApothicaire12]);
+
+    // Then
+    expect(screen.getByText("Les Carnets de l'apothicaire")).toBeDefined();
+    expect(screen.getByText("12")).toBeDefined();
+  });
+
   it("draws the cover of an ouvrage that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);
@@ -163,4 +181,11 @@ const lePaysDesCerisiers: Book = {
   id: "d9e0f1a2-3b4c-4d5e-8f6a-7b8c9d0e1f23",
   title: "Le Pays des cerisiers",
   series: null,
+};
+
+const lesCarnetsDeLApothicaire12: Book = {
+  ...romanceDawn,
+  id: "e0f1a2b3-4c5d-4e6f-9a7b-8c9d0e1f2a34",
+  title: "La Concubine",
+  series: { name: "Les Carnets de l'apothicaire", volumeNumber: 12 },
 };
