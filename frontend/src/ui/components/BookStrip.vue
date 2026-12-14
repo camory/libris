@@ -2,6 +2,7 @@
 import { BookOpen } from "@lucide/vue";
 import { reactive } from "vue";
 import type { Book } from "../../domain/Book";
+import StripWords from "./StripWords.vue";
 
 defineProps<{ label: string; books: Book[] }>();
 
@@ -36,25 +37,7 @@ const failed = reactive(new Set<string>());
               class="shrink-0 text-muted opacity-60"
             />
           </div>
-          <i18n-t
-            v-if="book.series && book.series.volumeNumber !== null"
-            :keypath="`home.strip.words.${book.kind}`"
-            tag="p"
-            class="flex items-end gap-1 text-body text-text"
-          >
-            <template #title>
-              <span class="line-clamp-2">{{ book.title }}</span>
-            </template>
-            <template #name>
-              <span class="line-clamp-2">{{ book.series.name }}</span>
-            </template>
-            <template #volume>
-              <span class="shrink-0">{{ book.series.volumeNumber }}</span>
-            </template>
-          </i18n-t>
-          <p v-else class="line-clamp-2 text-body text-text">
-            {{ book.title }}
-          </p>
+          <StripWords :book="book" />
         </RouterLink>
       </li>
     </ul>
