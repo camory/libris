@@ -118,9 +118,7 @@ describe("HomeView", () => {
     const screen = within(wrapper.element as HTMLElement);
     const revision = screen.getByText("sha-abc1234");
     const greeting = screen.getByText("Bonjour Chloé");
-    expect(greeting.compareDocumentPosition(revision)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    expect(precedes(greeting, revision)).toBe(true);
   });
 
   it("lists the reader's bookshelves under Mes bibliothèques, the default first", async () => {
@@ -554,10 +552,7 @@ describe("HomeView", () => {
     expect(
       screen.getByRole("list", { name: "Mes bibliothèques" }),
     ).toBeDefined();
-    expect(
-      message.compareDocumentPosition(screen.getByText("Mes bibliothèques")) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(precedes(message, screen.getByText("Mes bibliothèques"))).toBe(true);
   });
 
   it("shows Derniers ajouts under the reading lists and above Mes bibliothèques, in the order Libris answers", async () => {
