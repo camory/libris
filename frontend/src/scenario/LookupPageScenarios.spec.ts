@@ -62,7 +62,7 @@ describe("Lookup page", () => {
     Reflect.deleteProperty(navigator, "mediaDevices");
   });
 
-  it.skip("S1 The go key starts the search", async () => {
+  it("S1 The go key starts the search", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = open({ isbn });
@@ -201,7 +201,7 @@ describe("Lookup page", () => {
     expect(stillAddingOnePiece1(screen)).toBe(true);
   });
 
-  it.skip("S4 Nothing starts while a lookup or an add runs, the go key during a lookup", async () => {
+  it("S4 Nothing starts while a lookup or an add runs, the go key during a lookup", async () => {
     // Given
     const isbn = new FakeIsbnApi(later<IsbnAnswer>().answer);
     const screen = open({ isbn });
