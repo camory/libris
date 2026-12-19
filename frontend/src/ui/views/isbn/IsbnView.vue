@@ -334,8 +334,7 @@ async function send(edition: SourceEdition) {
             class="absolute top-1/2 right-[3px] -translate-y-1/2"
             @click="toggleCamera"
           >
-            <X v-if="scanning" :size="22" class="shrink-0" />
-            <ScanBarcode v-else :size="22" class="shrink-0" />
+            <ScanBarcode :size="22" class="shrink-0" />
           </IconButton>
         </div>
         <button
