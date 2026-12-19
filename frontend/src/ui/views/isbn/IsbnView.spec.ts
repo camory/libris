@@ -759,6 +759,22 @@ describe("IsbnView", () => {
     expect(view.findAllComponents(Search)).toHaveLength(0);
   });
 
+  it("looks up the ISBN typed on the go key", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = open(api);
+    await fireEvent.input(field(screen), {
+      target: { value: "978-2-7234-8852-5" },
+    });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+    expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
+  });
+
   it("offers the field alone where the browser detects no barcode", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(false);
@@ -2325,6 +2341,14 @@ describe("IsbnView", () => {
 
   async function press(screen: Screen, name: string) {
     await fireEvent.click(screen.getByRole("button", { name }));
+    await flushPromises();
+  }
+
+  async function pressTheGoKey(screen: Screen) {
+    const input = field(screen);
+    const submits = await fireEvent.keyDown(input, { key: "Enter" });
+    if (submits && input.form !== null) await fireEvent.submit(input.form);
+    await fireEvent.keyUp(input, { key: "Enter" });
     await flushPromises();
   }
 

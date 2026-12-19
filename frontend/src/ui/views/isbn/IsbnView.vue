@@ -183,6 +183,10 @@ async function toggleCamera() {
   await openCamera();
 }
 
+async function searchFromTheKey() {
+  if (!searching.value) await search();
+}
+
 async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
@@ -311,7 +315,7 @@ async function send(edition: SourceEdition) {
       <label class="text-label text-muted" for="isbn">
         {{ t("isbn.label") }}
       </label>
-      <div class="flex gap-2">
+      <form class="flex gap-2" @submit.prevent="searchFromTheKey">
         <div class="relative min-w-0 flex-1">
           <input
             id="isbn"
@@ -344,7 +348,7 @@ async function send(edition: SourceEdition) {
           <BusySpinner v-if="searching" class="size-5.5" />
           <Search v-else :size="22" class="shrink-0" />
         </button>
-      </div>
+      </form>
     </div>
 
     <div
