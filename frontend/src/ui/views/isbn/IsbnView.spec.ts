@@ -1219,6 +1219,36 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("opens no camera on the square while the add runs", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, null);
+    const screen = open(
+      new FakeIsbnApi(found),
+      scanner,
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Scanner le code-barres",
+      }).disabled,
+    ).toBe(true);
+    expect(scanner.readsInto).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
   it("adds the ouvrage of the card to the reader's default bookshelf", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
