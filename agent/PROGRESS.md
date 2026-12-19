@@ -258,3 +258,17 @@ Format:
 - Left over: the look of the state against mockup 6 is Tophe's on the
   Pixel; the look-up again after an add still fails silently, Tophe's to
   say (PROGRESS, 2026-12-04).
+
+## 2026-12-19 — T248 Nothing starts while a lookup or an add runs — done
+- Did: `IsbnView`'s `search` and `toggleCamera` refuse while a lookup or
+  an add runs (`busy`), and the magnifier and the scan square are
+  `disabled` then. *S4*'s five cases run.
+- Decided: the refusal of the go key moved from T246's `searchFromTheKey`
+  into `search`, which the form's submit now calls directly, as the
+  brief's *Risks* asks; one `busy` computed serves the two handlers and
+  the two `disabled`. The removal of the check of a replaced lookup and
+  the gathering into `busy` are two `refactor:` commits.
+- Deviations from the brief: steps 4 and 5 red first on the square's
+  `disabled`, the first Then of their cases, before `readsInto`.
+- Left over: the look of the refused square and magnifier, which keep
+  their colours, is Tophe's on the Pixel; S3 is T249's.

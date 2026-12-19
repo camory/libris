@@ -185,10 +185,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `useListCurrentReadings`, fake `FakeReadingsApi` (Givens `readerHasSet`,
   `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
   `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
-- In `IsbnView` a holder read through `.value` after an await is the next
-  lookup's: the camera's button is not disabled while `searching`, so a
-  scan starts a second search while the first waits. Take the holders
-  into locals before the await.
+- In `IsbnView` a holder read through `.value` after an await may be the
+  next lookup's: once an add or a lookup answers, the line of the field
+  accepts again while the readings' find and the add's look-up again still
+  wait. Take the holders into locals before the await.
 - Chips, stars, *Ajouter un tag* and the tags' crosses are on every found
   page: a case counting the page's buttons reads
   `buttonsBesideTheReading(screen)`.
