@@ -111,6 +111,22 @@ describe("CameraBarcodeScanner", () => {
     expect(read).toEqual({ outcome: "nothing" });
   });
 
+  it("reads nothing where the browser does not let the picture start", async () => {
+    // Given
+    detectorAnnouncing(["ean_13"], "9782723488525");
+    const camera = cameraAllowed();
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(
+      new DOMException("play() is not allowed", "NotAllowedError"),
+    );
+
+    // When
+    const read = await new CameraBarcodeScanner().read(video());
+
+    // Then
+    expect(read).toEqual({ outcome: "nothing" });
+    expect(camera.stops).toBe(1);
+  });
+
   it("gives the camera back and reads nothing once stopped", async () => {
     // Given
     detectorAnnouncing(["ean_13"]);

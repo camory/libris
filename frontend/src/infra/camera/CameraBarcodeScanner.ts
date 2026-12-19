@@ -57,6 +57,14 @@ export class CameraBarcodeScanner implements BarcodeScanner {
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
+    } catch (failure) {
+      this.release();
+      return failure instanceof DOMException &&
+        failure.name === "NotAllowedError"
+        ? { outcome: "refused" }
+        : { outcome: "nothing" };
+    }
+    try {
       into.srcObject = this.stream;
       await into.play();
       const barcodes = new (detector()!)({ formats: [format] });
@@ -68,11 +76,8 @@ export class CameraBarcodeScanner implements BarcodeScanner {
         await pause();
       }
       return { outcome: "nothing" };
-    } catch (failure) {
-      return failure instanceof DOMException &&
-        failure.name === "NotAllowedError"
-        ? { outcome: "refused" }
-        : { outcome: "nothing" };
+    } catch {
+      return { outcome: "nothing" };
     } finally {
       this.release();
     }
