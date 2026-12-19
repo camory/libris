@@ -18,10 +18,9 @@
 
 ## Tidy
 
-- Frontend: the domain's names left the backend's and PRD §3: `SourceEdition`,
-  `SourceAuthor`, `SourceSeries` (backend `EditionPreview`, `Contribution`) also
-  sit inside `Book`; `useAddBookToBookshelf` beside `useSaveEdition`. Rename,
-  the target names Tophe's (photo scan walk, 2026-12-19).
+- Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
+  `EditionPreview`, `Contribution`) sit even in `Book`; use cases mix `Book`
+  and `Edition`. Rename, the names Tophe's (photo scan walk, 2026-12-19).
 
 ## Loop, CI and gate
 
