@@ -1098,6 +1098,21 @@ describe("IsbnView", () => {
     expect(screen.getByText(cameraRefusedSentence)).toBeDefined();
   });
 
+  it("removes the sentence of a refused camera on a search", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(found), refusingCamera());
+    await flushPromises();
+    await press(screen, "Scanner le code-barres");
+    screen.getByText(cameraRefusedSentence);
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByText("Romance dawn")).toBeDefined();
+    expect(screen.queryByText(cameraRefusedSentence)).toBeNull();
+  });
+
   it("opens no camera on the square while the lookup runs", async () => {
     // Given
     const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));

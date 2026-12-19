@@ -211,6 +211,7 @@ async function search() {
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
+  cameraRefused.value = false;
   const isbn13 = Isbn.of(typed.value)?.digits ?? null;
   if (isbn13 === null) {
     message.value = "isbn.invalid";
