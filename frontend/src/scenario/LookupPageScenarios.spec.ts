@@ -76,7 +76,7 @@ describe("Lookup page", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S2 Libris does not answer the lookup", async () => {
+  it("S2 Libris does not answer the lookup", async () => {
     // Given
     const screen = open({
       isbn: new FakeIsbnApi(new TypeError("Failed to fetch")),

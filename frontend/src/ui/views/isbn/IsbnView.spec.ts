@@ -638,6 +638,51 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("says the search failed when Libris does not answer the lookup", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(new TypeError("Failed to fetch")));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("keeps the text typed when Libris does not answer the lookup", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(new TypeError("Failed to fetch")));
+
+    // When
+    await ask(screen, "978-2-7234-8852-5");
+
+    // Then
+    expect(field(screen).value).toBe("978-2-7234-8852-5");
+  });
+
+  it("replaces the sentence by the next answer", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi([new TypeError("Failed to fetch"), found]),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
+    expect(
+      screen.queryByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+  });
+
   it("replaces the answer it showed by the next one", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));

@@ -246,3 +246,15 @@ Format:
 - Left over: the look of the line against mockups 1, 2, 3 and 7, and
   whether the Pixel's numeric keyboard shows a go key, are Tophe's on
   the Pixel; the go key during an add still starts a lookup until T248.
+
+## 2026-12-19 — T247 Libris does not answer the lookup — done
+- Did: `IsbnView`'s `search` shows *Erreur lors de la recherche, veuillez
+  réessayer plus tard.* (`isbn.error`) through `FailureMessage` when its
+  lookup rejects, the field keeping its text. *S2* runs.
+- Decided: nothing beyond the brief; the sentence is set after the check
+  that drops a replaced lookup, as the brief says, so an old failure never
+  lands under the next card.
+- Deviations from the brief: none.
+- Left over: the look of the state against mockup 6 is Tophe's on the
+  Pixel; the look-up again after an add still fails silently, Tophe's to
+  say (PROGRESS, 2026-12-04).
