@@ -791,6 +791,21 @@ describe("IsbnView", () => {
     expect(api.asked).toEqual(["9782723488525"]);
   });
 
+  it("refuses on the go key a text the rule refuses and asks nothing", async () => {
+    // Given
+    const api = new FakeIsbnApi(unknownIsbn);
+    const screen = open(api);
+    await fireEvent.input(field(screen), { target: { value: "978272348852" } });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(screen.getByText("ISBN invalide")).toBeDefined();
+    expect(field(screen).value).toBe("978272348852");
+    expect(api.asked).toEqual([]);
+  });
+
   it("offers the field alone where the browser detects no barcode", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(false);
