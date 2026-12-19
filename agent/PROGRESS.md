@@ -272,3 +272,20 @@ Format:
   `disabled`, the first Then of their cases, before `readsInto`.
 - Left over: the look of the refused square and magnifier, which keep
   their colours, is Tophe's on the Pixel; S3 is T249's.
+
+## 2026-12-19 — T249 A refused camera says why on a tap — done
+- Did: the port `BarcodeScanner` answers a `ReadAnswer`, and
+  `CameraBarcodeScanner` answers `refused` to a `NotAllowedError` alone;
+  `IsbnView` shows *Caméra refusée. Autorisez-la dans les réglages du
+  navigateur.* (`isbn.cameraRefused`) after a refused tap of the square,
+  over the answer, until the next tap or search. *S3*'s three cases run.
+- Decided: the sentence is a state of its own, `cameraRefused`, beside
+  `message`, set in `toggleCamera` from what `openCamera` now answers, so
+  the read on arrival never sets it; `FakeBarcodeScanner`'s
+  `cameraRefused()` answers `refused` at once, with no pending read.
+- Deviations from the brief: step 2 changed the adapter spec's
+  `cameraRefused()` Given, which the brief kept unchanged: it rejected
+  with a plain `Error`, which is no `NotAllowedError`, so the criterion
+  needed a `DOMException` there.
+- Left over: the look of the state against mockup 5, and a camera blocked
+  in the Pixel's browser settings, are Tophe's on the Pixel.
