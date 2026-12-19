@@ -1,4 +1,7 @@
-import type { BarcodeScanner } from "../../application/BarcodeScanner";
+import type {
+  BarcodeScanner,
+  ReadAnswer,
+} from "../../application/BarcodeScanner";
 import { Isbn } from "../../domain/Isbn";
 
 interface BarcodeDetectorConstructor {
@@ -48,7 +51,7 @@ export class CameraBarcodeScanner implements BarcodeScanner {
     return formats?.includes(format) === true;
   }
 
-  async read(into: HTMLVideoElement): Promise<string | null> {
+  async read(into: HTMLVideoElement): Promise<ReadAnswer> {
     this.looking = true;
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
@@ -60,13 +63,16 @@ export class CameraBarcodeScanner implements BarcodeScanner {
       while (this.looking) {
         const isbn13 = firstIsbnAmong(await look(barcodes, into));
         if (isbn13 !== null && this.looking) {
-          return isbn13;
+          return { outcome: "read", isbn13 };
         }
         await pause();
       }
-      return null;
-    } catch {
-      return null;
+      return { outcome: "nothing" };
+    } catch (failure) {
+      return failure instanceof DOMException &&
+        failure.name === "NotAllowedError"
+        ? { outcome: "refused" }
+        : { outcome: "nothing" };
     } finally {
       this.release();
     }

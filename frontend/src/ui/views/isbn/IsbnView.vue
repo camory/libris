@@ -169,9 +169,9 @@ async function openCamera() {
   await nextTick();
   const scanned = await barcodeScanner.read(camera.value!);
   scanning.value = false;
-  if (scanned !== null) {
+  if (scanned.outcome === "read") {
     beep();
-    typed.value = scanned;
+    typed.value = scanned.isbn13;
     await search();
   }
 }
