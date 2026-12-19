@@ -871,9 +871,7 @@ describe("IsbnView", () => {
     const button = within(view.element as HTMLElement).getByRole("button", {
       name: "Scanner le code-barres",
     });
-    expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(
-      true,
-    );
+    expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(true);
   });
 
   it("readies the beep when the camera opens", async () => {
