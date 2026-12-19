@@ -221,6 +221,7 @@ async function search() {
   }
   searching.value = false;
   if (answer === null) {
+    message.value = "isbn.error";
     return;
   }
   if (answer.outcome === "found") {
