@@ -1084,6 +1084,20 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("keeps the message of a refused ISBN under the sentence", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(found), refusingCamera());
+    await flushPromises();
+    await ask(screen, "abc");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(screen.getByText("ISBN invalide")).toBeDefined();
+    expect(screen.getByText(cameraRefusedSentence)).toBeDefined();
+  });
+
   it("opens no camera on the square while the lookup runs", async () => {
     // Given
     const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));
