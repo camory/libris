@@ -26,7 +26,7 @@ running, and the refused camera. Every task is the frontend's and checked
 over the fakes; the look of each state against the mockups is Tophe's, on
 the Pixel.
 
-- [ ] T246 Frontend: the go key starts the search.
+- [x] T246 Frontend: the go key starts the search.
       The field holds the magnifier *Chercher* at its right, a spinner
       *Recherche en cours…* in its place while a lookup runs; the scan
       square stands beside the field, off or on, its barcode the same in

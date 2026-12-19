@@ -226,3 +226,23 @@ Format:
   skeletons are worth a look by hand after T245's deploy; the backlog is
   empty, *Promoted* and *Tidy* in `agent/PROPOSED.md` are empty; the next
   feature needs its spec, written with Tophe.
+
+## 2026-12-19 — T246 The go key starts the search — done
+- Did: `IsbnView`'s field sits in a form whose submit serves the go key
+  and asks nothing while a lookup runs; the magnifier is the shared
+  `IconButton` inside the field, the scan square beside it, `ScanBarcode`
+  on and off. *S1* and *S4, the go key during a lookup* run.
+- Decided: the check "nothing while a lookup runs" sits in the submit's
+  `searchFromTheKey`, not in `search`, as the brief says, so that a
+  barcode read during a lookup stays T248's to settle. The square on is
+  `bg-accent text-white` with no outline, off `border-[1.5px]
+  border-border bg-surface text-accent`, both 50 square; the magnifier
+  lost the old button's `disabled:opacity-70`, U04 asking no dim of the
+  spinner.
+- Deviations from the brief: step 4's mutation (the submit asking the
+  port with the digits typed) reds the case on *ISBN invalide* missing,
+  before its `asked`, and reds step 2's case too. The refactor of step
+  5 got its own commit, and a format commit followed step 6's case.
+- Left over: the look of the line against mockups 1, 2, 3 and 7, and
+  whether the Pixel's numeric keyboard shows a go key, are Tophe's on
+  the Pixel; the go key during an add still starts a lookup until T248.

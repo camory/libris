@@ -4,7 +4,7 @@ import {
   within,
   type BoundFunctions,
 } from "@testing-library/dom";
-import { Search, X } from "@lucide/vue";
+import { ScanBarcode, Search, X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -759,6 +759,53 @@ describe("IsbnView", () => {
     expect(view.findAllComponents(Search)).toHaveLength(0);
   });
 
+  it("looks up the ISBN typed on the go key", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = open(api);
+    await fireEvent.input(field(screen), {
+      target: { value: "978-2-7234-8852-5" },
+    });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+    expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
+  });
+
+  it("asks nothing on the go key while the lookup runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));
+    const screen = open(api);
+    await ask(screen, "9782723488525");
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723489898" },
+    });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+  });
+
+  it("refuses on the go key a text the rule refuses and asks nothing", async () => {
+    // Given
+    const api = new FakeIsbnApi(unknownIsbn);
+    const screen = open(api);
+    await fireEvent.input(field(screen), { target: { value: "978272348852" } });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(screen.getByText("ISBN invalide")).toBeDefined();
+    expect(field(screen).value).toBe("978272348852");
+    expect(api.asked).toEqual([]);
+  });
+
   it("offers the field alone where the browser detects no barcode", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(false);
@@ -792,7 +839,7 @@ describe("IsbnView", () => {
     expect(scanner.readsInto).toHaveLength(1);
   });
 
-  it("draws a cross while the camera is open", async () => {
+  it("keeps the barcode on the square while the camera is open", async () => {
     // Given
     const view = mountView(
       new FakeIsbnApi(unknownIsbn),
@@ -806,7 +853,25 @@ describe("IsbnView", () => {
     const button = within(view.element as HTMLElement).getByRole("button", {
       name: "Fermer la caméra",
     });
-    expect(button.contains(view.findComponent(X).element)).toBe(true);
+    expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(true);
+    expect(view.findAllComponents(X)).toHaveLength(0);
+  });
+
+  it("draws the barcode on the square while the camera is closed", async () => {
+    // Given
+    const view = mountView(
+      new FakeIsbnApi(unknownIsbn),
+      new FakeBarcodeScanner(true, null),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const button = within(view.element as HTMLElement).getByRole("button", {
+      name: "Scanner le code-barres",
+    });
+    expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(true);
   });
 
   it("readies the beep when the camera opens", async () => {
@@ -2339,6 +2404,14 @@ describe("IsbnView", () => {
     const [name] = screen.getAllByRole("textbox", { name: "Nom de l'auteur" });
     await fireEvent.focus(name!);
     await fireEvent.input(name!, { target: { value: text } });
+    await flushPromises();
+  }
+
+  async function pressTheGoKey(screen: Screen) {
+    const input = field(screen);
+    const submits = await fireEvent.keyDown(input, { key: "Enter" });
+    if (submits && input.form !== null) await fireEvent.submit(input.form);
+    await fireEvent.keyUp(input, { key: "Enter" });
     await flushPromises();
   }
 

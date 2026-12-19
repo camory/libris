@@ -183,6 +183,10 @@ async function toggleCamera() {
   await openCamera();
 }
 
+async function searchFromTheKey() {
+  if (!searching.value) await search();
+}
+
 async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
@@ -311,7 +315,7 @@ async function send(edition: SourceEdition) {
       <label class="text-label text-muted" for="isbn">
         {{ t("isbn.label") }}
       </label>
-      <div class="flex gap-2">
+      <form class="flex gap-2" @submit.prevent="searchFromTheKey">
         <div class="relative min-w-0 flex-1">
           <input
             id="isbn"
@@ -325,26 +329,30 @@ async function send(edition: SourceEdition) {
             "
           />
           <IconButton
-            v-if="canScan"
-            :label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+            :label="searching ? t('isbn.searching') : t('isbn.search')"
+            :disabled="searching"
             class="absolute top-1/2 right-[3px] -translate-y-1/2"
-            @click="toggleCamera"
+            @click="search"
           >
-            <X v-if="scanning" :size="22" class="shrink-0" />
-            <ScanBarcode v-else :size="22" class="shrink-0" />
+            <BusySpinner v-if="searching" class="size-5.5" />
+            <Search v-else :size="22" class="shrink-0" />
           </IconButton>
         </div>
         <button
+          v-if="canScan"
           type="button"
-          :disabled="searching"
-          :aria-label="searching ? t('isbn.searching') : t('isbn.search')"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl bg-accent text-white active:bg-accent-pressed disabled:opacity-70"
-          @click="search"
+          :aria-label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
+          :class="
+            scanning
+              ? 'bg-accent text-white'
+              : 'border-[1.5px] border-border bg-surface text-accent'
+          "
+          @click="toggleCamera"
         >
-          <BusySpinner v-if="searching" class="size-5.5" />
-          <Search v-else :size="22" class="shrink-0" />
+          <ScanBarcode :size="22" class="shrink-0" />
         </button>
-      </div>
+      </form>
     </div>
 
     <div
