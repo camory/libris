@@ -184,7 +184,7 @@ async function toggleCamera() {
 }
 
 async function searchFromTheKey() {
-  if (!searching.value && !adding.value) await search();
+  if (!searching.value) await search();
 }
 
 async function search() {
