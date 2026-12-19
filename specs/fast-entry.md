@@ -125,7 +125,9 @@ in the same order; *Ready* and *Camera open* are screenshots of the screen on
 the Pixel instead (`.png`, taken on the review of T030), the tab bar in
 the six others predates the bar of U03, and the button *Chercher* beside the
 field postdates them all. Route `/isbn`, reached from the home
-page's link and from the tab bar.
+page's link and from the tab bar. The line of the field, the camera and
+the states *Ready*, *Camera open* and *Searching* are since those of
+`specs/lookup-page.md`, which this section predates.
 
 Top to bottom on a phone: the title *Ajouter un ouvrage* and the line
 *Scannez le code-barres ou saisissez l'ISBN.*; the field labelled *ISBN*,
