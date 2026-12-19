@@ -99,6 +99,18 @@ describe("CameraBarcodeScanner", () => {
     expect(read).toEqual({ outcome: "refused" });
   });
 
+  it("reads nothing where the phone has no camera", async () => {
+    // Given
+    detectorAnnouncing(["ean_13"], "9782723488525");
+    noCamera();
+
+    // When
+    const read = await new CameraBarcodeScanner().read(video());
+
+    // Then
+    expect(read).toEqual({ outcome: "nothing" });
+  });
+
   it("gives the camera back and reads nothing once stopped", async () => {
     // Given
     detectorAnnouncing(["ean_13"]);
@@ -169,6 +181,18 @@ describe("CameraBarcodeScanner", () => {
         getUserMedia: () =>
           Promise.reject(
             new DOMException("Permission denied", "NotAllowedError"),
+          ),
+      },
+    });
+  }
+
+  function noCamera() {
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        getUserMedia: () =>
+          Promise.reject(
+            new DOMException("Requested device not found", "NotFoundError"),
           ),
       },
     });
