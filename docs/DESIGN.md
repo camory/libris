@@ -131,13 +131,26 @@ keyboard matches the value: numeric for an ISBN. What the reader types stays as 
 reads it lives in the domain, not in the field. A field the answer refuses
 takes a `danger` outline and keeps its text, and keeps the outline while it
 has the focus; the message goes under it (U05).
-An icon that acts on the field, the scanner, sits inside the box at the
-right, as an icon button. A word that says what the text is sits there
+An icon that sends the field, the magnifier *Chercher* of the lookup, sits
+inside the box at the right, as an icon button; the keyboard's go key does
+the same. While its action runs, a spinner in `accent` takes its place, its
+`aria-label` becomes the action in progress with an ellipsis, *Recherche en
+cours…*, and it accepts nothing; the field stays editable. A word that says what the text is sits there
 too, in `body` semibold, once the box holds text: *Existante* after a
 check in `accent`, or *Nouvelle* in `muted`, for a series; *Existant* or
 *Nouveau* for an author.
 A field of several lines, a summary, is three lines tall when empty and
 grows with its text; it keeps the line breaks typed.
+
+**Way in.** Another way to fill a field than typing, the camera that reads
+a barcode: a 50 square on the field's line, at its right, 8 apart, radius
+12, its icon at 22. A tap opens the way's block under the field and a
+second tap closes it; one way is on at a time. Off, the square is on
+`surface` with a 1.5 `border` outline, its icon in `accent`, its
+`aria-label` the action, *Scanner le code-barres*; on, it is on `accent`,
+its icon white, its `aria-label` the way back, *Fermer la caméra*. The
+icon is the same on and off. A way the browser lacks has no square, and
+the field takes the line.
 
 **Search field.** A field that narrows the list under it as the reader
 types: the box of a field with no label above it, its `aria-label`
@@ -262,29 +275,24 @@ five stars at 16, 2 apart, after the words of its line, one image named as
 the star of its rating. The other readers' lines are the items of one list,
 with no label, named *Lectures de la maison*.
 
-**Primary button.** One per thing it serves, the field or the card, and
-never two side by side. It is the next step of the screen's flow: *Chercher*
-for the field, *Ajouter à ma bibliothèque* for the card, *Enregistrer* for
-the form of an ouvrage the house holds, opened from its page and present
-while the form is. 50 tall, radius 12,
-`accent` with white on it, `accent` pressed shade on press. For a card it
-sits 8 below, full width, and its label is a verb in the infinitive in the
-`button` step. For a field it sits on the field's line, at its right, 8
-apart, a 50 square, and shows a glyph alone (U07), white: its `aria-label` is
-the verb, *Chercher*. While its action runs it is busy: the button dims and
-accepts nothing, a white spinner turns, at the left of the label or in the
-place of the glyph, and the label or the `aria-label` becomes the action in
-progress with an ellipsis, *Recherche en cours…*, *Enregistrement en
-cours…*; the field stays editable,
-while the fields of a form look the same and accept nothing.
+**Primary button.** One per card or form, and never two side by side. It
+is the next step of the screen's flow: *Ajouter à ma bibliothèque* for the
+card, *Enregistrer* for the form of an ouvrage the house holds, opened
+from its page and present while the form is. 50 tall, radius 12, `accent`
+with white on it, `accent` pressed shade on press. It sits 8 below the
+card, full width, and its label is a verb in the infinitive in the
+`button` step. A field has none: its magnifier sends it. While its action
+runs it is busy: the button dims and accepts nothing, a white spinner
+turns at the left of the label, and the label becomes the action in
+progress with an ellipsis, *Enregistrement en cours…*; the fields of a
+form look the same and accept nothing.
 It comes back to itself when the answer arrives, whatever the answer is.
 
 **Icon button.** An icon alone, 22, in a box 44 by 44, radius 10, no
 border, no background, `accent`; always an `aria-label` that names the
-action in French, *Scanner le code-barres*, *Fermer la caméra*. An icon
-button that toggles a state changes its icon, the barcode becomes a cross,
-the pencil *Modifier* the cross *Annuler les modifications*, and its label
-with it.
+action in French, *Chercher*, *Modifier*. An icon button that toggles a
+state changes its icon, the pencil *Modifier* becomes the cross *Annuler
+les modifications*, and its label with it.
 
 **Text button.** A verb in the infinitive, `button` step, `accent`, no
 border, no background, 44 tall, 12 of side padding. It lives in a banner
@@ -310,7 +318,12 @@ both in `danger`, 8 apart, left-aligned under the field that failed, which
 takes the `danger` outline (U04). The sentence is short and says what is
 wrong, not what to do, when the fix is obvious: *ISBN invalide*, *ISBN
 inconnu*. When the reader can do nothing but wait, it says so and no more:
-*Erreur lors de la recherche, veuillez réessayer plus tard.* Colour is never
+*Erreur lors de la recherche, veuillez réessayer plus tard.* A sentence
+that answers no field, a refused camera, is the one exception: the field
+keeps its outline, the sentence stands over the answer under the field
+without replacing it, and it says what to do, the fix being outside
+Libris: *Caméra refusée. Autorisez-la dans les réglages du navigateur.*
+Colour is never
 the only signal: the icon and the words carry it too. There is no success
 message; the result itself is the success.
 
@@ -318,7 +331,8 @@ message; the result itself is the success.
 where it will appear: the card's outline on `surface`, its cover and text
 lines as `border` blocks, rounded 6, at 80 % opacity, no animation. It is
 the same size as the thing it announces, so nothing jumps when the answer
-lands. It appears with the busy button (U04) and leaves with it.
+lands. It appears with the spinner of the control that asked (U04) and
+leaves with it.
 
 **Empty state.** A screen with nothing to show yet centres an outlined icon,
 48, `muted` at 60 %, over one sentence in the `lead` step, `muted`, 28 of

@@ -247,18 +247,15 @@ added in one step.
 
 Specs: `specs/fast-entry.md`, `specs/bookshelf.md`, `specs/kind.md`,
 `specs/covers.md`, `specs/edition-form.md`, `specs/authors-edit.md`,
-`specs/summary.md`, `specs/scan-beep.md`.
+`specs/summary.md`, `specs/scan-beep.md`, `specs/lookup-page.md`.
 
 Still to spec:
-- What the lookup screen says when Libris does not answer the lookup.
 - A book whose BnF record comes back empty in UNIMARC but whole in
   INTERMARC (*Le comte de Monte-Cristo*, 9782253098058) is found, not
   unknown.
-- The keyboard's go key starts the search.
-- A refused camera says why; a camera that finds nothing usable for a while
-  says so; whether the camera takes the place of the message and skeleton
-  under the field, as it does the card's and the form's.
-- What the screen does when *Chercher* is pressed while an add runs.
+- A camera that finds nothing usable for a while says so.
+- An ouvrage without ISBN, old or self-published, is added from the lookup
+  screen.
 - The suggestions of the form match *œ* and *oe*, *æ* and *ae* alike, as
   the stored names do.
 - The lookup's time when the house lacks the edition, 0.55–0.9 s on
