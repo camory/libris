@@ -2393,14 +2393,6 @@ describe("IsbnView", () => {
     await flushPromises();
   }
 
-  async function pressTheGoKey(screen: Screen) {
-    const input = field(screen);
-    const submits = await fireEvent.keyDown(input, { key: "Enter" });
-    if (submits && input.form !== null) await fireEvent.submit(input.form);
-    await fireEvent.keyUp(input, { key: "Enter" });
-    await flushPromises();
-  }
-
   async function typeInSeries(screen: Screen, text: string) {
     const series = screen.getByRole("textbox", { name: "Série" });
     await fireEvent.focus(series);
@@ -2412,6 +2404,14 @@ describe("IsbnView", () => {
     const [name] = screen.getAllByRole("textbox", { name: "Nom de l'auteur" });
     await fireEvent.focus(name!);
     await fireEvent.input(name!, { target: { value: text } });
+    await flushPromises();
+  }
+
+  async function pressTheGoKey(screen: Screen) {
+    const input = field(screen);
+    const submits = await fireEvent.keyDown(input, { key: "Enter" });
+    if (submits && input.form !== null) await fireEvent.submit(input.form);
+    await fireEvent.keyUp(input, { key: "Enter" });
     await flushPromises();
   }
 
