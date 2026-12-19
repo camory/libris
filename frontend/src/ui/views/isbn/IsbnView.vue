@@ -188,6 +188,7 @@ async function searchFromTheKey() {
 }
 
 async function search() {
+  if (adding.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
   }
@@ -331,7 +332,7 @@ async function send(edition: SourceEdition) {
           />
           <IconButton
             :label="searching ? t('isbn.searching') : t('isbn.search')"
-            :disabled="searching"
+            :disabled="searching || adding"
             class="absolute top-1/2 right-[3px] -translate-y-1/2"
             @click="search"
           >

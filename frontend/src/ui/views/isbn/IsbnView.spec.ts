@@ -1191,6 +1191,34 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("accepts nothing on the magnifier while the add runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = open(
+      api,
+      undefined,
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723489898" },
+    });
+
+    // When
+    await press(screen, "Chercher");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Chercher" })
+        .disabled,
+    ).toBe(true);
+    expect(api.asked).toEqual(["9782723488525"]);
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
   it("adds the ouvrage of the card to the reader's default bookshelf", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
