@@ -653,6 +653,17 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("keeps the text typed when Libris does not answer the lookup", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(new TypeError("Failed to fetch")));
+
+    // When
+    await ask(screen, "978-2-7234-8852-5");
+
+    // Then
+    expect(field(screen).value).toBe("978-2-7234-8852-5");
+  });
+
   it("replaces the answer it showed by the next one", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));
