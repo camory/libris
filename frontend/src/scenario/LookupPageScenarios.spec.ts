@@ -153,7 +153,7 @@ describe("Lookup page", () => {
     expect(screen.queryByText(cameraRefusedSentence)).toBeNull();
   });
 
-  it.skip("S4 Nothing starts while a lookup or an add runs, the magnifier during an add", async () => {
+  it("S4 Nothing starts while a lookup or an add runs, the magnifier during an add", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = await addingOnePiece1({ isbn });
@@ -168,7 +168,7 @@ describe("Lookup page", () => {
     expect(stillAddingOnePiece1(screen)).toBe(true);
   });
 
-  it.skip("S4 Nothing starts while a lookup or an add runs, the go key during an add", async () => {
+  it("S4 Nothing starts while a lookup or an add runs, the go key during an add", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = await addingOnePiece1({ isbn });
@@ -183,7 +183,7 @@ describe("Lookup page", () => {
     expect(stillAddingOnePiece1(screen)).toBe(true);
   });
 
-  it.skip("S4 Nothing starts while a lookup or an add runs, the scan square during an add", async () => {
+  it("S4 Nothing starts while a lookup or an add runs, the scan square during an add", async () => {
     // Given
     const scanner = aCameraClosedOnArrival();
     const screen = await addingOnePiece1({
@@ -216,7 +216,7 @@ describe("Lookup page", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S4 Nothing starts while a lookup or an add runs, the scan square during a lookup", async () => {
+  it("S4 Nothing starts while a lookup or an add runs, the scan square during a lookup", async () => {
     // Given
     const scanner = aCameraClosedOnArrival();
     const isbn = new FakeIsbnApi(later<IsbnAnswer>().answer);
