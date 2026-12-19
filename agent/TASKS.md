@@ -52,7 +52,7 @@ the Pixel.
       scan square during a lookup; un-skips those four frontend tests, all
       red once T246 gives the go key.
 
-- [ ] T249 Frontend: a refused camera says why on a tap.
+- [x] T249 Frontend: a refused camera says why on a tap.
       Libris tells a camera the reader refused from a camera closed. On
       arrival a refusal says nothing, as today; on a tap of the scan
       square, *Caméra refusée. Autorisez-la dans les réglages du

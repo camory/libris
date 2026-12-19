@@ -335,6 +335,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `srcObject` is implemented nowhere in jsdom, so assigning a plain object
   with `getTracks()` to it is an ordinary property assignment: no IDL
   conversion, no throw.
+- `HTMLMediaElement.play()` rejects with a `DOMException` named
+  `NotAllowedError` too, when the browser's autoplay policy blocks it, the
+  same name as `getUserMedia`'s refusal: `CameraBarcodeScanner` reads a
+  refusal from `getUserMedia`'s rejection alone, in a `try` of its own
+  (T249's rework).
 - The card: `SourceEditionCard`, sharing `CoverChoice` and
   `BookshelvesHolding` with `EditionForm`, and `AuthorLines`, its own
   (`ui/components`, the three with no spec of their own); its slots are

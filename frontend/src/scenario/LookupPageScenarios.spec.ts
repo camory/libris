@@ -90,7 +90,7 @@ describe("Lookup page", () => {
     expect(field(screen).value).toBe("9782723488525");
   });
 
-  it.skip("S3 A refused camera says why on a tap, nothing under the field", async () => {
+  it("S3 A refused camera says why on a tap, nothing under the field", async () => {
     // Given
     cameraRefused();
     const screen = open({
@@ -108,7 +108,7 @@ describe("Lookup page", () => {
     expect(cameraOpen(screen)).toBe(false);
   });
 
-  it.skip("S3 A refused camera says why on a tap, a form under the field", async () => {
+  it("S3 A refused camera says why on a tap, a form under the field", async () => {
     // Given
     cameraRefused();
     const screen = open({
@@ -133,7 +133,7 @@ describe("Lookup page", () => {
     expect(cameraOpen(screen)).toBe(false);
   });
 
-  it.skip("S3 A refused camera says why on a tap, the camera allowed since", async () => {
+  it("S3 A refused camera says why on a tap, the camera allowed since", async () => {
     // Given
     cameraRefused();
     const screen = open({

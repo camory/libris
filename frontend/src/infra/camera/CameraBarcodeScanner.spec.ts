@@ -43,7 +43,7 @@ describe("CameraBarcodeScanner", () => {
     const read = await new CameraBarcodeScanner().read(video());
 
     // Then
-    expect(read).toBe("9782723488525");
+    expect(read).toEqual({ outcome: "read", isbn13: "9782723488525" });
     expect(camera.stops).toBe(1);
   });
 
@@ -59,7 +59,7 @@ describe("CameraBarcodeScanner", () => {
     const read = await new CameraBarcodeScanner().read(video());
 
     // Then
-    expect(read).toBeNull();
+    expect(read).toEqual({ outcome: "nothing" });
     expect(camera.stops).toBe(1);
   });
 
@@ -72,7 +72,7 @@ describe("CameraBarcodeScanner", () => {
     const read = await new CameraBarcodeScanner().read(video());
 
     // Then
-    expect(read).toBe("9782723488525");
+    expect(read).toEqual({ outcome: "read", isbn13: "9782723488525" });
   });
 
   it("keeps looking past a look the detector could not take", async () => {
@@ -84,10 +84,10 @@ describe("CameraBarcodeScanner", () => {
     const read = await new CameraBarcodeScanner().read(video());
 
     // Then
-    expect(read).toBe("9782723488525");
+    expect(read).toEqual({ outcome: "read", isbn13: "9782723488525" });
   });
 
-  it("reads nothing where the reader refuses the camera", async () => {
+  it("answers a refusal where the reader refuses the camera", async () => {
     // Given
     detectorAnnouncing(["ean_13"], "9782723488525");
     cameraRefused();
@@ -96,7 +96,35 @@ describe("CameraBarcodeScanner", () => {
     const read = await new CameraBarcodeScanner().read(video());
 
     // Then
-    expect(read).toBeNull();
+    expect(read).toEqual({ outcome: "refused" });
+  });
+
+  it("reads nothing where the phone has no camera", async () => {
+    // Given
+    detectorAnnouncing(["ean_13"], "9782723488525");
+    noCamera();
+
+    // When
+    const read = await new CameraBarcodeScanner().read(video());
+
+    // Then
+    expect(read).toEqual({ outcome: "nothing" });
+  });
+
+  it("reads nothing where the browser does not let the picture start", async () => {
+    // Given
+    detectorAnnouncing(["ean_13"], "9782723488525");
+    const camera = cameraAllowed();
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(
+      new DOMException("play() is not allowed", "NotAllowedError"),
+    );
+
+    // When
+    const read = await new CameraBarcodeScanner().read(video());
+
+    // Then
+    expect(read).toEqual({ outcome: "nothing" });
+    expect(camera.stops).toBe(1);
   });
 
   it("gives the camera back and reads nothing once stopped", async () => {
@@ -111,7 +139,7 @@ describe("CameraBarcodeScanner", () => {
     scanner.stop();
 
     // Then
-    expect(await read).toBeNull();
+    expect(await read).toEqual({ outcome: "nothing" });
     expect(camera.stops).toBe(1);
   });
 
@@ -134,7 +162,7 @@ describe("CameraBarcodeScanner", () => {
     seen("9782723488525");
 
     // Then
-    expect(await read).toBeNull();
+    expect(await read).toEqual({ outcome: "nothing" });
     expect(camera.stops).toBe(1);
   });
 
@@ -165,7 +193,24 @@ describe("CameraBarcodeScanner", () => {
   function cameraRefused() {
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
-      value: { getUserMedia: () => Promise.reject(new Error("refused")) },
+      value: {
+        getUserMedia: () =>
+          Promise.reject(
+            new DOMException("Permission denied", "NotAllowedError"),
+          ),
+      },
+    });
+  }
+
+  function noCamera() {
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: {
+        getUserMedia: () =>
+          Promise.reject(
+            new DOMException("Requested device not found", "NotFoundError"),
+          ),
+      },
     });
   }
 
