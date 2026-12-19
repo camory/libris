@@ -196,8 +196,6 @@ class FindsAnsweredByHand implements CatalogueApi {
 }
 
 const neverRead = new Promise<string | null>(() => {});
-const cameraRefusedSentence =
-  "Caméra refusée. Autorisez-la dans les réglages du navigateur.";
 
 describe("IsbnView", () => {
   afterEach(() => {
@@ -2665,6 +2663,9 @@ class AuthorNamesInTurn extends FakeAuthorsApi {
     return Promise.resolve(this.turns.shift() ?? []);
   }
 }
+
+const cameraRefusedSentence =
+  "Caméra refusée. Autorisez-la dans les réglages du navigateur.";
 
 class LibrisNotRemoving implements CopiesApi {
   remove(): Promise<RemoveAnswer> {
