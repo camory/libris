@@ -289,3 +289,16 @@ Format:
   needed a `DOMException` there.
 - Left over: the look of the state against mockup 5, and a camera blocked
   in the Pixel's browser settings, are Tophe's on the Pixel.
+
+## 2026-12-19 — T249 A refused camera says why on a tap — reworked
+- Did: *keeps the message of a refused ISBN under the sentence* asserts
+  that the message follows the sentence (`compareDocumentPosition`);
+  `CameraBarcodeScanner` reads `refused` from `getUserMedia`'s rejection
+  alone, and a `play()` refused by autoplay answers `nothing`.
+- Decided: the reviewer's verdict of 2026-12-19 amended nothing; its
+  blocking finding and its two suggestions were applied as written. The
+  fixture `cameraRefusedSentence` moved below the `describe`, among the
+  file's trailing fixtures in the order of their first use.
+- Deviations from the brief: none beyond the first run's.
+- Left over: the look of the state against mockup 5, and a camera blocked
+  in the Pixel's browser settings, are Tophe's on the Pixel.
