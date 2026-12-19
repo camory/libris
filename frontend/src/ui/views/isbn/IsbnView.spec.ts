@@ -775,6 +775,22 @@ describe("IsbnView", () => {
     expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
   });
 
+  it("asks nothing on the go key while the lookup runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));
+    const screen = open(api);
+    await ask(screen, "9782723488525");
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723489898" },
+    });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+  });
+
   it("offers the field alone where the browser detects no barcode", async () => {
     // Given
     const scanner = new FakeBarcodeScanner(false);
