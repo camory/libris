@@ -857,6 +857,25 @@ describe("IsbnView", () => {
     expect(view.findAllComponents(X)).toHaveLength(0);
   });
 
+  it("draws the barcode on the square while the camera is closed", async () => {
+    // Given
+    const view = mountView(
+      new FakeIsbnApi(unknownIsbn),
+      new FakeBarcodeScanner(true, null),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const button = within(view.element as HTMLElement).getByRole("button", {
+      name: "Scanner le code-barres",
+    });
+    expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(
+      true,
+    );
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
