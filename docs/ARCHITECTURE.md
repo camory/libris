@@ -29,6 +29,7 @@ phone / browser ──► https, the household's domain
    hourly and before each deployment
 
    backend ──► BnF, Open Library                   (outbound, optional)
+   backend ──► the photo scan service (Anthropic)  (outbound, optional)
 ```
 
 ## Decisions
@@ -803,6 +804,36 @@ Contract
   aggregate it built; an `update` or a `delete` that leaves a name with no
   tag forgets it in the same write. The schema's unique index on the name
   is the rule's only implementation.
+
+### D13 — Photo scan: one outbound adapter, a model behind a port
+Libris reads the photos of a book through a model of Anthropic, and
+nothing else in Libris asks a model.
+- The port is the bibliography's, a plain Kotlin interface in
+  `bibliography.domain`: photos in, what they say of an edition out, or
+  that the photo scan failed. Its one adapter sits in
+  `bibliography.infrastructure`, beside the sources' clients, and calls
+  Anthropic's Messages API over HTTP as they call their source: no SDK and
+  no AI framework.
+- The model reads, the code decides. The adapter sends the prompt and maps
+  the answer; every rule on what was read (the title of a volume by kind,
+  a series from a volume number, a check digit, a value of the wrong
+  shape) is the domain's, tested without the model (D07).
+- The prompt lives in the code, as it was measured. A change of the prompt,
+  of the model or of the size of the photos is measured again by hand on
+  the books of the measurement before it merges; the photos stay out of
+  the repository.
+- Settings: the key, `LIBRIS_PHOTO_SCAN_KEY`, and the model's name,
+  `LIBRIS_PHOTO_SCAN_MODEL`. Without a key Libris starts, offers no photo scan
+  and says so to the frontend. The effort is low and the thinking off,
+  fixed in the adapter, as measured.
+- The port's contract on time: the service answers within 15 s, or the
+  port answers that the photo scan failed; the bound is the adapter's, and
+  the use case never sees time.
+- Nothing is kept: the photos live for the request, and neither they nor
+  the answer is stored or logged.
+- No ceiling on what the photo scans cost; the household is the only user.
+- No gate test asks the service. The backend's scenario tests run over a
+  WireMock stub of it, as over the sources (D07), on recorded answers.
 
 ## Local development (human)
 
