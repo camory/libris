@@ -218,9 +218,6 @@ async function search() {
   void listAuthorNames();
   searching.value = true;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
-  if (findReadings.value !== finding) {
-    return;
-  }
   searching.value = false;
   if (answer === null) {
     message.value = "isbn.error";
