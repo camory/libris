@@ -1094,8 +1094,12 @@ describe("IsbnView", () => {
     await press(screen, "Scanner le code-barres");
 
     // Then
-    expect(screen.getByText("ISBN invalide")).toBeDefined();
-    expect(screen.getByText(cameraRefusedSentence)).toBeDefined();
+    const sentence = screen.getByText(cameraRefusedSentence);
+    const message = screen.getByText("ISBN invalide");
+    expect(
+      sentence.compareDocumentPosition(message) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("removes the sentence of a refused camera on a search", async () => {
