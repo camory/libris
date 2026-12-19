@@ -247,15 +247,16 @@ added in one step.
 
 Specs: `specs/fast-entry.md`, `specs/bookshelf.md`, `specs/kind.md`,
 `specs/covers.md`, `specs/edition-form.md`, `specs/authors-edit.md`,
-`specs/summary.md`, `specs/scan-beep.md`, `specs/lookup-page.md`.
+`specs/summary.md`, `specs/scan-beep.md`, `specs/lookup-page.md`,
+`specs/photo-scan.md`.
 
 Still to spec:
 - A book whose BnF record comes back empty in UNIMARC but whole in
   INTERMARC (*Le comte de Monte-Cristo*, 9782253098058) is found, not
   unknown.
 - A camera that finds nothing usable for a while says so.
-- An ouvrage without ISBN, old or self-published, is added from the lookup
-  screen.
+- An ouvrage without ISBN is added by hand from the lookup screen, with
+  no photo read.
 - The suggestions of the form match *œ* and *oe*, *æ* and *ae* alike, as
   the stored names do.
 - The lookup's time when the house lacks the edition, 0.55–0.9 s on
