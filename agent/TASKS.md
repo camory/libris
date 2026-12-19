@@ -36,7 +36,7 @@ the Pixel.
       lookup runs. Realises S1, S4 the go key during a lookup; un-skips
       those two frontend tests, the second green today and staying so.
 
-- [ ] T247 Frontend: Libris does not answer the lookup.
+- [x] T247 Frontend: Libris does not answer the lookup.
       When the lookup comes back with no answer, *Erreur lors de la
       recherche, veuillez réessayer plus tard.* shows as a message under
       the line of the field, the sentence and look of fast-entry S7, and
