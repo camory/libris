@@ -94,6 +94,7 @@ const addBookToBookshelf = shallowRef(
 const addState = computed(() => addBookToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
+const busy = computed(() => searching.value || adding.value);
 const shownCopies = computed(() =>
   addState.value.status === "added"
     ? [...copies.value, addState.value.copy]
@@ -176,6 +177,7 @@ async function openCamera() {
 }
 
 async function toggleCamera() {
+  if (busy.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
     return;
@@ -183,11 +185,8 @@ async function toggleCamera() {
   await openCamera();
 }
 
-async function searchFromTheKey() {
-  if (!searching.value) await search();
-}
-
 async function search() {
+  if (busy.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
   }
@@ -216,9 +215,6 @@ async function search() {
   void listAuthorNames();
   searching.value = true;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
-  if (findReadings.value !== finding) {
-    return;
-  }
   searching.value = false;
   if (answer === null) {
     message.value = "isbn.error";
@@ -316,7 +312,7 @@ async function send(edition: SourceEdition) {
       <label class="text-label text-muted" for="isbn">
         {{ t("isbn.label") }}
       </label>
-      <form class="flex gap-2" @submit.prevent="searchFromTheKey">
+      <form class="flex gap-2" @submit.prevent="search">
         <div class="relative min-w-0 flex-1">
           <input
             id="isbn"
@@ -331,7 +327,7 @@ async function send(edition: SourceEdition) {
           />
           <IconButton
             :label="searching ? t('isbn.searching') : t('isbn.search')"
-            :disabled="searching"
+            :disabled="busy"
             class="absolute top-1/2 right-[3px] -translate-y-1/2"
             @click="search"
           >
@@ -343,6 +339,7 @@ async function send(edition: SourceEdition) {
           v-if="canScan"
           type="button"
           :aria-label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          :disabled="busy"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
           :class="
             scanning

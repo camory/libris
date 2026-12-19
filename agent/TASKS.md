@@ -43,7 +43,7 @@ the Pixel.
       the field keeps its text (U05). Realises S2; un-skips its frontend
       test.
 
-- [ ] T248 Frontend: nothing starts while a lookup or an add runs.
+- [x] T248 Frontend: nothing starts while a lookup or an add runs.
       While an add runs, the magnifier, the go key and the scan square
       accept nothing; while a lookup runs, the scan square accepts nothing
       either: no lookup starts, the camera does not open, and what runs
