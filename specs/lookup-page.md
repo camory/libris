@@ -170,3 +170,7 @@ suggestions; the lookup's time.
 
 ## Tasks
 
+- T246 — S1, S4 the go key during a lookup — frontend
+- T247 — S2 — frontend
+- T248 — S4 the magnifier, the go key and the scan square during an add, the scan square during a lookup — frontend
+- T249 — S3 — frontend

@@ -17,6 +17,66 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
+## Lookup page — specs/lookup-page.md
+
+Contract: none, the page is the frontend's alone, so no task moves a pin
+(D04). The line of the field comes first, with the go key it gives the
+magnifier; then Libris not answering, the guard of a lookup or an add
+running, and the refused camera. Every task is the frontend's and checked
+over the fakes; the look of each state against the mockups is Tophe's, on
+the Pixel.
+
+- [ ] T246 Frontend: the go key starts the search.
+      The field holds the magnifier *Chercher* at its right, a spinner
+      *Recherche en cours…* in its place while a lookup runs; the scan
+      square stands beside the field, off or on, its barcode the same in
+      both, absent without a barcode detector (U04). The keyboard's go key
+      does all the magnifier does, a text that is no ISBN getting
+      fast-entry S3's message and no request, and asks nothing while a
+      lookup runs. Realises S1, S4 the go key during a lookup; un-skips
+      those two frontend tests, the second green today and staying so.
+
+- [ ] T247 Frontend: Libris does not answer the lookup.
+      When the lookup comes back with no answer, *Erreur lors de la
+      recherche, veuillez réessayer plus tard.* shows as a message under
+      the line of the field, the sentence and look of fast-entry S7, and
+      the field keeps its text (U05). Realises S2; un-skips its frontend
+      test.
+
+- [ ] T248 Frontend: nothing starts while a lookup or an add runs.
+      While an add runs, the magnifier, the go key and the scan square
+      accept nothing; while a lookup runs, the scan square accepts nothing
+      either: no lookup starts, the camera does not open, and what runs
+      goes on, the card under *Ajout en cours…* unchanged (U04). Realises
+      S4 the magnifier, the go key and the scan square during an add, the
+      scan square during a lookup; un-skips those four frontend tests, all
+      red once T246 gives the go key.
+
+- [ ] T249 Frontend: a refused camera says why on a tap.
+      Libris tells a camera the reader refused from a camera closed. On
+      arrival a refusal says nothing, as today; on a tap of the scan
+      square, *Caméra refusée. Autorisez-la dans les réglages du
+      navigateur.* stands under the line of the field, over what was there
+      as the reader left it, a form's typed title kept; the field keeps its
+      outline, the square stays off, a search replaces the sentence, and a
+      tap once the camera is allowed opens it, the sentence gone (U05).
+      Realises S3; un-skips its three frontend tests.
+
+*Done (Tophe, on the Pixel, from the installed app on staging): tap
+*Ajouter*: the camera opens and the scan square is filled. Tap the square:
+the camera closes and nothing is filled in teal; tap it again: the camera
+is back. Scan *One Piece* 1 and read its card; tap the square, see the
+camera in the card's place, tap it again and read the card. Type
+9782723488525 and press the keyboard's key: the card. Open the camera,
+type an ISBN, tap the magnifier: the camera closes and the card shows. Cut
+the network and search: *Erreur lors de la recherche, veuillez réessayer
+plus tard.* Put it back, block the camera for the site and come back to
+*Ajouter*: no camera, no message. Tap the square: *Caméra refusée.
+Autorisez-la dans les réglages du navigateur.* Search an ISBN no source
+knows, change the form's title, tap the square: the sentence over the
+form, the title still changed. Allow the camera again, tap the square: the
+camera opens.*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -182,5 +242,7 @@
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
-  an edition's cover, adding an ouvrage with no ISBN, a link from the
-  edition page to its series, changing a member's role, renaming a series.
+  an edition's cover, a link from the edition page to its series,
+  changing a member's role, renaming a series, the photo scan as a third
+  way in beside the field (artboards 8 to 10 of `specs/lookup-page.md`),
+  the camera opening again after an add.
