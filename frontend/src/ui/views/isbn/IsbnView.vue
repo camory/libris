@@ -184,6 +184,7 @@ async function toggleCamera() {
     barcodeScanner.stop();
     return;
   }
+  cameraRefused.value = false;
   const scanned = await openCamera();
   if (scanned.outcome === "refused") {
     cameraRefused.value = true;

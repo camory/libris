@@ -1113,6 +1113,26 @@ describe("IsbnView", () => {
     expect(screen.queryByText(cameraRefusedSentence)).toBeNull();
   });
 
+  it("opens the camera on a tap once it is allowed, the sentence gone", async () => {
+    // Given
+    const scanner = refusingCamera();
+    const screen = open(new FakeIsbnApi(found), scanner);
+    await flushPromises();
+    await press(screen, "Scanner le code-barres");
+    screen.getByText(cameraRefusedSentence);
+    scanner.cameraAllowed();
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer la caméra" }),
+    ).toBeDefined();
+    expect(screen.queryByText(cameraRefusedSentence)).toBeNull();
+    expect(scanner.readsInto).toHaveLength(3);
+  });
+
   it("opens no camera on the square while the lookup runs", async () => {
     // Given
     const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));
