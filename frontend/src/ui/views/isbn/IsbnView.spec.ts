@@ -57,7 +57,7 @@ import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
-import { onePiece1, onePiece2 } from "../../../fixture/SourceEditions";
+import { onePiece1 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
 import type { Reading } from "../../../domain/Reading";
@@ -1055,6 +1055,27 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole("button", { name: "Scanner le code-barres" }),
     ).toBeDefined();
+  });
+
+  it("opens no camera on the square while the lookup runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(new Promise<IsbnAnswer>(() => {}));
+    const scanner = new FakeBarcodeScanner(true, null);
+    const screen = open(api, scanner);
+    await flushPromises();
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Scanner le code-barres",
+      }).disabled,
+    ).toBe(true);
+    expect(scanner.readsInto).toHaveLength(1);
+    expect(api.asked).toEqual(["9782723488525"]);
   });
 
   it("offers to add the ouvrage under the card", async () => {
@@ -2129,72 +2150,6 @@ describe("IsbnView", () => {
 
     // Then
     expect(pressedStates(screen)).toEqual(["À lire"]);
-  });
-
-  it("never shows the reading of an ISBN whose lookup answers after the next scan", async () => {
-    // Given
-    let answerFirstLookup: (answer: IsbnAnswer) => void = () => {};
-    const firstLookup = new Promise<IsbnAnswer>((resolve) => {
-      answerFirstLookup = resolve;
-    });
-    let readSecondIsbn: (code: string) => void = () => {};
-    const secondIsbn = new Promise<string>((resolve) => {
-      readSecondIsbn = resolve;
-    });
-    const catalogueApi = new FindsAnsweredByHand();
-    const screen = openCard(
-      new FakeIsbnApi([firstLookup, { ...heldOnChambre, id: romanceDawn.id }]),
-      {
-        readings: new FakeReadingsApi(),
-        catalogueApi,
-        scanner: new FakeBarcodeScanner(true, secondIsbn),
-      },
-    );
-    await flushPromises();
-    await ask(screen, "9782723488525");
-    await press(screen, "Scanner le code-barres");
-    readSecondIsbn("9782723488532");
-    await flushPromises();
-
-    // When
-    answerFirstLookup(heldOnChambre);
-    await flushPromises();
-    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
-
-    // Then
-    expect(pressedStates(screen)).toEqual(["À lire"]);
-  });
-
-  it("never shows the edition of an ISBN whose lookup answers after the next scan", async () => {
-    // Given
-    let answerFirstLookup: (answer: IsbnAnswer) => void = () => {};
-    const firstLookup = new Promise<IsbnAnswer>((resolve) => {
-      answerFirstLookup = resolve;
-    });
-    let readSecondIsbn: (code: string) => void = () => {};
-    const secondIsbn = new Promise<string>((resolve) => {
-      readSecondIsbn = resolve;
-    });
-    const screen = openCard(
-      new FakeIsbnApi([firstLookup, { ...found, edition: onePiece2 }]),
-      {
-        readings: new FakeReadingsApi(),
-        scanner: new FakeBarcodeScanner(true, secondIsbn),
-      },
-    );
-    await flushPromises();
-    await ask(screen, "9782723488525");
-    await press(screen, "Scanner le code-barres");
-    readSecondIsbn("9782723489898");
-    await flushPromises();
-
-    // When
-    answerFirstLookup(heldOnChambre);
-    await flushPromises();
-
-    // Then
-    expect(screen.getByText(onePiece2.title)).toBeDefined();
-    expect(screen.queryByText(onePiece1.title)).toBeNull();
   });
 
   it("asks for no reading once the copy just added is removed", async () => {

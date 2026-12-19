@@ -176,7 +176,7 @@ async function openCamera() {
 }
 
 async function toggleCamera() {
-  if (adding.value) return;
+  if (searching.value || adding.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
     return;
@@ -345,7 +345,7 @@ async function send(edition: SourceEdition) {
           v-if="canScan"
           type="button"
           :aria-label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
-          :disabled="adding"
+          :disabled="searching || adding"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
           :class="
             scanning
