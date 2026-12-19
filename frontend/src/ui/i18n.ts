@@ -69,6 +69,8 @@ const fr = {
     search: "Chercher",
     scan: "Scanner le code-barres",
     closeCamera: "Fermer la caméra",
+    cameraRefused:
+      "Caméra refusée. Autorisez-la dans les réglages du navigateur.",
     edit: "Modifier",
     cancelEdit: "Annuler les modifications",
     searching: "Recherche en cours…",

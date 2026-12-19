@@ -196,6 +196,8 @@ class FindsAnsweredByHand implements CatalogueApi {
 }
 
 const neverRead = new Promise<string | null>(() => {});
+const cameraRefusedSentence =
+  "Caméra refusée. Autorisez-la dans les réglages du navigateur.";
 
 describe("IsbnView", () => {
   afterEach(() => {
@@ -1055,6 +1057,30 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole("button", { name: "Scanner le code-barres" }),
     ).toBeDefined();
+  });
+
+  it("says over the card that the camera is refused on a tap of the square", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(found), refusingCamera());
+    await flushPromises();
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    const sentence = screen.getByText(cameraRefusedSentence);
+    const heading = screen.getByRole("heading", { name: "Romance dawn" });
+    expect(
+      sentence.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Scanner le code-barres" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
   });
 
   it("opens no camera on the square while the lookup runs", async () => {
@@ -2410,6 +2436,10 @@ describe("IsbnView", () => {
     await press(screen, "Fermer la caméra");
     await ask(screen, "9782723488525");
     return screen;
+  }
+
+  function refusingCamera() {
+    return new FakeBarcodeScanner(true, neverRead).cameraRefused();
   }
 
   function mountView(

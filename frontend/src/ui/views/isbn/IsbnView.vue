@@ -125,6 +125,7 @@ const readingsFailed = computed(() => {
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
+const cameraRefused = ref(false);
 const answerShown = computed(() => {
   if (scanning.value) {
     return null;
@@ -174,6 +175,7 @@ async function openCamera() {
     typed.value = scanned.isbn13;
     await search();
   }
+  return scanned;
 }
 
 async function toggleCamera() {
@@ -182,7 +184,10 @@ async function toggleCamera() {
     barcodeScanner.stop();
     return;
   }
-  await openCamera();
+  const scanned = await openCamera();
+  if (scanned.outcome === "refused") {
+    cameraRefused.value = true;
+  }
 }
 
 async function search() {
@@ -352,6 +357,12 @@ async function send(edition: SourceEdition) {
         </button>
       </form>
     </div>
+
+    <FailureMessage
+      v-if="cameraRefused"
+      class="mt-5"
+      :sentence="t('isbn.cameraRefused')"
+    />
 
     <div
       v-if="scanning"
