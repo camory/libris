@@ -1038,13 +1038,14 @@ describe("IsbnView", () => {
 
   it("says nothing when the reader refuses the camera", async () => {
     // Given
-    const scanner = new FakeBarcodeScanner(true, null);
+    const scanner = refusingCamera();
 
     // When
     const screen = open(new FakeIsbnApi(unknownIsbn), scanner);
     await flushPromises();
 
     // Then
+    expect(screen.queryByText(cameraRefusedSentence)).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Fermer la caméra" }),
     ).toBeNull();
