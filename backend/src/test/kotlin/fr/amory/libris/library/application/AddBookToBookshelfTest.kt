@@ -70,9 +70,7 @@ class AddBookToBookshelfTest {
       holdEdition,
       copies,
       bookshelves,
-      readings,
-      readers,
-      readerTagsRepository,
+      ReadersViewOf(readings, readers, readerTagsRepository),
       withoutTransaction(),
       coverWorker,
       clock,
@@ -95,9 +93,7 @@ class AddBookToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
-      null,
-      emptyList(),
-      emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
     )
   }
 
@@ -150,7 +146,7 @@ class AddBookToBookshelfTest {
     val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
-    result.shouldBeInstanceOf<Added>().readersReading shouldBe reading
+    result.shouldBeInstanceOf<Added>().readersView.reading shouldBe reading
   }
 
   @Test
@@ -168,7 +164,7 @@ class AddBookToBookshelfTest {
     val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
-    result.shouldBeInstanceOf<Added>().householdReadings shouldBe
+    result.shouldBeInstanceOf<Added>().readersView.householdReadings shouldBe
       listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
   }
 
@@ -188,7 +184,7 @@ class AddBookToBookshelfTest {
     val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
-    result.shouldBeInstanceOf<Added>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.shouldBeInstanceOf<Added>().readersView.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
   @Test
@@ -256,9 +252,7 @@ class AddBookToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        readings,
-        readers,
-        readerTagsRepository,
+        ReadersViewOf(readings, readers, readerTagsRepository),
         transactions,
         coverWorker,
         clock,
@@ -298,9 +292,7 @@ class AddBookToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        readings,
-        readers,
-        readerTagsRepository,
+        ReadersViewOf(readings, readers, readerTagsRepository),
         transactions,
         coverWorker,
         clock,
