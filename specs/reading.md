@@ -194,14 +194,13 @@ Then the screen says to try again later
 	And nothing changes
 ```
 
-Four cases: choosing a state, choosing the stars, the readings of the
-card of an ISBN, the home page's readings. On a card the message sits
-under the stars and the reading shows as it was. On the card of an ISBN
-whose readings Libris does not answer, the message takes the place of the
-states, the stars and the household's lines, and the rest of the card
-shows as it does without them. On the home page one message takes the
-place of the two strips, and *Mes bibliothèques* shows as it does without
-them. A refusal the
+Three cases: choosing a state, choosing the stars, the home page's
+readings. On a card the message sits under the stars and the reading
+shows as it was. On the home page one message takes the place of the two
+strips, and *Mes bibliothèques* shows as it does without them. Since
+`specs/card-answers.md` the card of an ISBN asks nothing for its readings,
+which come with its lookup: a lookup Libris does not answer is lookup
+page S2. A refusal the
 screen never provokes (S3, S4) reads the same way. Proof: frontend
 scenario test with the API failing, one per case.
 
@@ -252,10 +251,6 @@ States:
   now those of `specs/home.md`.
 - **Home unavailable** (S9): *Erreur lors du chargement, veuillez
   réessayer plus tard.* above *Mes bibliothèques*.
-
-Not drawn: the card of an ISBN whose readings Libris does not answer (S9),
-the message of the home page in the place of the states, the stars and the
-household's lines.
 
 ## Contract
 

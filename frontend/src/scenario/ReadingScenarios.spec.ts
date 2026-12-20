@@ -254,41 +254,6 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
   });
 
-  it("S9 Libris unavailable, the readings of the card of an ISBN", async () => {
-    // Given
-    const readings = new FakeReadingsApi([romanceDawn])
-      .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
-      .householdHasSet(
-        [{ reader: tom, state: "FINISHED", rating: 5 }],
-        romanceDawn,
-      );
-    const screen = open("/isbn", {
-      catalogue: [romanceDawn],
-      find: new TypeError("Failed to fetch"),
-      readings,
-      lookup: {
-        outcome: "found",
-        id: romanceDawn.id,
-        edition: onePiece1,
-        copies: romanceDawn.copies,
-        covers: [],
-      },
-    });
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    await screen.findByText("Romance dawn");
-    await screen.findByText(
-      "Erreur lors du chargement, veuillez réessayer plus tard.",
-    );
-    screen.getByText("Dans Bibliothèque de Léa");
-    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-    expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual([]);
-    expect(householdLines(screen)).toEqual([]);
-  });
-
   it("S8 A reading set from the card of an ISBN, an ouvrage already there", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
@@ -306,6 +271,10 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: romanceDawn.copies,
         covers: [],
+        readings: {
+          mine: { state: "TO_READ", rating: 3 },
+          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+        },
       },
     });
 
@@ -336,6 +305,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [],
           covers: [],
+          readings: { mine: null, household: [] },
         },
         {
           outcome: "found",
@@ -343,6 +313,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [copy],
           covers: [],
+          readings: { mine: null, household: [] },
         },
       ],
       add: new FakeBookshelfApi({ outcome: "added", copy }),
@@ -385,6 +356,7 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: [],
         covers: [],
+        readings: { mine: null, household: [] },
       },
     });
 
@@ -478,7 +450,6 @@ describe("Reading", () => {
     path: string,
     world: {
       catalogue: Book[];
-      find?: Error;
       readings: FakeReadingsApi;
       lookup?: IsbnAnswer | IsbnAnswer[];
       add?: BookshelfApi;
@@ -506,8 +477,7 @@ describe("Reading", () => {
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
           [{ books: world.catalogue, next: null }],
-          world.find ??
-            world.catalogue.map((book) => ({ outcome: "found", book })),
+          world.catalogue.map((book) => ({ outcome: "found", book })),
           world.readings,
         ),
         bookshelvesApi: new FakeBookshelvesApi({
