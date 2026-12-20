@@ -19,6 +19,7 @@ describe("ServiceWorkerAppUpdate", () => {
   let fakeNavigator: { serviceWorker?: FakeContainer };
 
   beforeEach(() => {
+    vi.useFakeTimers();
     fakeNavigator = {};
     page = Object.assign(new EventTarget(), {
       visibilityState: "visible" as DocumentVisibilityState,
@@ -191,7 +192,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks for a newer version an hour after it registered", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(0);
@@ -205,7 +205,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks nothing before the hour is up", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(0);
@@ -219,7 +218,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks again an hour after the last check", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(0);
@@ -233,7 +231,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks the server when the app comes back to the foreground", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(0);
@@ -249,7 +246,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("starts the hour again when it checks on coming back", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(betweenChecks / 2);
@@ -269,7 +265,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks nothing while the app is hidden", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     await vi.advanceTimersByTimeAsync(0);
@@ -284,7 +279,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("asks nothing while the app has been hidden since it started", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     theAppIs("hidden");
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
@@ -299,7 +293,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("keeps asking when a check fails", async () => {
     // Given
-    vi.useFakeTimers();
     const browser = browserRunningAWorker();
     browser.theServerCannotBeReached();
     new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
@@ -314,7 +307,6 @@ describe("ServiceWorkerAppUpdate", () => {
 
   it("announces nothing when time passes without a service worker", async () => {
     // Given
-    vi.useFakeTimers();
     const update = new ServiceWorkerAppUpdate(vi.fn(), page, fakeNavigator);
     const announced = vi.fn();
     update.onNewVersion(announced);
@@ -435,7 +427,7 @@ describe("ServiceWorkerAppUpdate", () => {
     return worker;
   }
 
-  function settled(): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, 0));
+  async function settled(): Promise<void> {
+    await vi.advanceTimersByTimeAsync(0);
   }
 });
