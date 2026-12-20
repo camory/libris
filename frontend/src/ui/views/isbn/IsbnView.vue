@@ -231,6 +231,10 @@ async function search() {
   }
 }
 
+function bookHolder() {
+  return { book: ref<BookOfCard | null>(null) };
+}
+
 function cardHolders() {
   return {
     setting: setReading.value,
@@ -296,10 +300,6 @@ async function send(edition: SourceEdition) {
     shownCopies.value.length > 0
   )
     showOn(card, answer.id, answer);
-}
-
-function bookHolder() {
-  return { book: ref<BookOfCard | null>(null) };
 }
 
 interface BookOfCard {
