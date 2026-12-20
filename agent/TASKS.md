@@ -127,7 +127,7 @@ come with the reader's copies, under the gate of the ouvrage's page
       of a whole lookup gains them, declared in the PR (D07). Walking
       skeleton; realises S1; un-skips its test, its directive removed (#552).
 
-- [ ] T254 Frontend: the card after an add whole from the add's answer.
+- [x] T254 Frontend: the card after an add whole from the add's answer.
       The add's client reads the edition's id, the reader's reading, the
       household's readings and the tags, every mock response (D07). After
       an add the card shows the copy and them from the add's answer alone,

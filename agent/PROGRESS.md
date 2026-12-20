@@ -372,3 +372,27 @@ Format:
   tags of an earlier ISBN* at step 6, the last two at step 7. S1 turned
   green at step 6.
 - Left over: the add's answer and the end of the look-up again (T254).
+
+## 2026-12-20 — T254 The card after an add whole from its answer — done
+- Did: `FetchBookshelfApi` reads the 201's `bookId`, `myReading`,
+  `readings` and `tags`, required on an added `AddAnswer` and carried by
+  the added state; `IsbnView`'s card after an add takes them and looks
+  nothing up again. *CardAnswers S3* and *S4* run.
+- Decided: `send` reads the added state of the addition it took before
+  the await and writes it through `showOn` into the holders taken there,
+  so the card is never another lookup's. The client's 201 body is
+  `AddedCopyResponse`, a `CopyResponse` and a `ReadingsResponse` with
+  `bookId` and `tags`, above the class as every response type of
+  `infra/api`. `IsbnView.spec.ts`' `added` takes `held.id!`: `held` is an
+  `IsbnAnswer`, whose `id` may be null. The step 6 guard asserts the id as
+  a literal, as its neighbour of the lookup does.
+- Deviations from the brief: a commit beyond the plan. Once the card
+  after an add showed its reading, removing its only copy reddened the
+  gate with four *Unhandled Rejection*s (`shownBook.household` of null):
+  the added card, cached by `KeepAlive`, re-renders once more with the
+  slot its last render was given. The `v-if` went inside the `reading`
+  slot. Step 5's commit is red under the gate, green from that fix on.
+- Left over: the second lookup answers of Reading S8's and Tags S12's
+  Givens, never asked since this task, stay: D07 lets a task add a field
+  to another spec's Given, not trim it (written in `frontend.md`, the
+  `FakeIsbnApi` item).
