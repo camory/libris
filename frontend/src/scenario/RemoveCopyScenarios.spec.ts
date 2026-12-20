@@ -293,7 +293,13 @@ describe("Remove a copy", () => {
     const removal = librisRemoves();
     const screen = open("/isbn", {
       isbn: aSourceKnows(onePiece1),
-      add: new FakeBookshelfApi({ outcome: "added", copy: added }),
+      add: new FakeBookshelfApi({
+        outcome: "added",
+        copy: added,
+        bookId: "0199c0de-2000-7000-8000-0000000000b1",
+        readings: { mine: null, household: [] },
+        tags: [],
+      }),
       copies: removal,
     });
     await ask(screen, "9782723488525");

@@ -5,9 +5,9 @@ import {
   within,
   type BoundFunctions,
 } from "@testing-library/dom";
-import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
-import type { AddAnswer, BookshelfApi } from "../application/BookshelfApi";
+import type { BookshelfApi } from "../application/BookshelfApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
 import type { KnownReader } from "../domain/KnownReader";
@@ -33,8 +33,6 @@ import { lea } from "../fixture/Readers";
 import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
-
-type Added = Extract<AddAnswer, { outcome: "added" }>;
 
 const tom: KnownReader = {
   id: "0199c0de-1000-7000-8000-000000000003",
@@ -90,7 +88,7 @@ describe("Card answers", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S3 The add answers the edition it stored, the card whole", async () => {
+  it("S3 The add answers the edition it stored, the card whole", async () => {
     // Given
     const isbn = theHouseDoesNotHoldOnePiece1();
     const screen = open({ isbn, add: theAddStoresRomanceDawn() });
@@ -109,11 +107,9 @@ describe("Card answers", () => {
     expect(shownTags(screen)).toEqual([]);
     expect(screen.queryByText(loadFailedSentence)).toBeNull();
     expect(isbn.asked).toEqual(["9782723488525"]);
-    // @ts-expect-error card-answers
-    expectTypeOf<Added>().toEqualTypeOf<Required<Added>>();
   });
 
-  it.skip("S3 The add answers the edition it stored, a state chosen on the card", async () => {
+  it("S3 The add answers the edition it stored, a state chosen on the card", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn]);
     const screen = open({
@@ -140,7 +136,7 @@ describe("Card answers", () => {
     await waitFor(() => expect(chosenStates(page)).toEqual(["À lire"]));
   });
 
-  it.skip("S4 The add of a held edition answers its readings and its tags", async () => {
+  it("S4 The add of a held edition answers its readings and its tags", async () => {
     // Given
     const isbn = new FakeIsbnApi({
       outcome: "found",

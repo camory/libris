@@ -319,7 +319,13 @@ describe("Reading", () => {
           tags: [],
         },
       ],
-      add: new FakeBookshelfApi({ outcome: "added", copy }),
+      add: new FakeBookshelfApi({
+        outcome: "added",
+        copy,
+        bookId: romanceDawn.id,
+        readings: { mine: null, household: [] },
+        tags: [],
+      }),
     });
     await ask(screen, "9782723488525");
     await fireEvent.click(

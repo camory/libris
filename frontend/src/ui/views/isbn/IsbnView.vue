@@ -286,20 +286,13 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(edition: SourceEdition) {
-  const isbn13 = shownIsbn13.value!;
   const addition = addBookToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
-  if (addition.state.value.status !== "added") return;
-  const answer = await isbnApi.lookUp(isbn13).catch(() => null);
-  if (
-    answer?.outcome === "found" &&
-    answer.id !== null &&
-    shownCopies.value.length > 0
-  )
-    showOn(card, answer.id, answer);
+  const answer = addition.state.value;
+  if (answer.status === "added") showOn(card, answer.bookId, answer);
 }
 
 interface BookOfCard {
@@ -451,27 +444,29 @@ interface BookOfCard {
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
           </template>
-          <template v-if="reading && shownBook" #reading>
-            <CardReading
-              :reading="reading.reading"
-              :choosing="reading.choosing"
-              :giving="reading.giving"
-              :failed="reading.failed"
-              :household="shownBook.household"
-              @choose="chooseOnCard({ state: $event })"
-              @rate="chooseOnCard({ rating: $event })"
-            />
-            <CardTags
-              v-if="tags"
-              :tags="tags.tags"
-              :putting="tags.putting"
-              :removing="tags.removing"
-              :failed="tags.failed"
-              :names="tagNames"
-              @put="putOnCard"
-              @remove="removeFromCard"
-              @open="listTagNames"
-            />
+          <template #reading>
+            <template v-if="reading && shownBook">
+              <CardReading
+                :reading="reading.reading"
+                :choosing="reading.choosing"
+                :giving="reading.giving"
+                :failed="reading.failed"
+                :household="shownBook.household"
+                @choose="chooseOnCard({ state: $event })"
+                @rate="chooseOnCard({ rating: $event })"
+              />
+              <CardTags
+                v-if="tags"
+                :tags="tags.tags"
+                :putting="tags.putting"
+                :removing="tags.removing"
+                :failed="tags.failed"
+                :names="tagNames"
+                @put="putOnCard"
+                @remove="removeFromCard"
+                @open="listTagNames"
+              />
+            </template>
           </template>
         </SourceEditionCard>
       </KeepAlive>

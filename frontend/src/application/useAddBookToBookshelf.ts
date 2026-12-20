@@ -1,13 +1,21 @@
 import { ref, type Ref } from "vue";
 import type { Copy } from "../domain/Copy";
+import type { BookReadings } from "../domain/Reading";
 import type { SourceEdition } from "../domain/SourceEdition";
+import type { Tag } from "../domain/Tag";
 import type { BookshelfApi } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
 
 export type AddState =
   | { status: "ready" }
   | { status: "adding" }
-  | { status: "added"; copy: Copy }
+  | {
+      status: "added";
+      copy: Copy;
+      bookId: string;
+      readings: BookReadings;
+      tags: Tag[];
+    }
   | { status: "notAdded" };
 
 export function useAddBookToBookshelf(
@@ -30,7 +38,13 @@ export function useAddBookToBookshelf(
       );
       state.value =
         answer.outcome === "added"
-          ? { status: "added", copy: answer.copy }
+          ? {
+              status: "added",
+              copy: answer.copy,
+              bookId: answer.bookId,
+              readings: answer.readings,
+              tags: answer.tags,
+            }
           : { status: "notAdded" };
     } catch {
       state.value = { status: "notAdded" };

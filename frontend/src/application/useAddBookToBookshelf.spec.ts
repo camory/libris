@@ -14,7 +14,13 @@ const copy: Copy = {
   bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
 };
 
-const added: AddAnswer = { outcome: "added", copy };
+const added: AddAnswer = {
+  outcome: "added",
+  copy,
+  bookId: "0199c0de-2000-7000-8000-0000000000b1",
+  readings: { mine: { state: "READING", rating: 4 }, household: [] },
+  tags: [{ name: "manga", mine: true }],
+};
 
 describe("useAddBookToBookshelf", () => {
   it("is ready before any add", () => {
@@ -72,7 +78,13 @@ describe("useAddBookToBookshelf", () => {
     await add(onePiece1, null);
 
     // Then
-    expect(state.value).toEqual({ status: "added", copy });
+    expect(state.value).toEqual({
+      status: "added",
+      copy,
+      bookId: "0199c0de-2000-7000-8000-0000000000b1",
+      readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      tags: [{ name: "manga", mine: true }],
+    });
   });
 
   it("is not added when Libris refuses the add", async () => {

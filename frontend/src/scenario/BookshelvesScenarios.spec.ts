@@ -459,7 +459,13 @@ describe("Bookshelves", () => {
       const bookshelf = bookshelves.find(({ id }) => id === bookshelfId);
       return bookshelf === undefined
         ? { outcome: "problem", type: "/problems/not-found" }
-        : { outcome: "added", copy: copyOn(bookshelf) };
+        : {
+            outcome: "added",
+            copy: copyOn(bookshelf),
+            bookId: "0199c0de-2000-7000-8000-0000000000b1",
+            readings: { mine: null, household: [] },
+            tags: [],
+          };
     });
   }
 

@@ -1,7 +1,14 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
 import type { SourceEdition } from "../../domain/SourceEdition";
+import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
+import { readingsOf, type ReadingsResponse } from "./readingsOf";
+
+interface AddedCopyResponse extends CopyResponse, ReadingsResponse {
+  bookId: string;
+  tags: Tag[];
+}
 
 export class FetchBookshelfApi implements BookshelfApi {
   constructor(private readonly baseUrl: string) {}
@@ -38,10 +45,13 @@ export class FetchBookshelfApi implements BookshelfApi {
       },
     );
     if (response.status === 201) {
-      const body = (await response.json()) as CopyResponse;
+      const body = (await response.json()) as AddedCopyResponse;
       return {
         outcome: "added",
         copy: copyOf(body),
+        bookId: body.bookId,
+        readings: readingsOf(body),
+        tags: body.tags,
       };
     }
     return problemOf(response, validationOrNotFound);

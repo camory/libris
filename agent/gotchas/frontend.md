@@ -185,10 +185,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `useListCurrentReadings`, fake `FakeReadingsApi` (Givens `readerHasSet`,
   `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
   `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
-- In `IsbnView` a holder read through `.value` after an await may be the
-  next lookup's: once an add answers, the line of the field accepts again
-  while the add's look-up again still waits. Take the holders into locals
-  before the await (`cardHolders()`, since T253).
+- In `IsbnView` a holder read through `.value` after an await may be
+  another lookup's: `search` replaces them all, `dropRemovedCopy` the
+  add's alone. Take the holders into locals before the await
+  (`cardHolders()`, since T253), as `send` does before the add.
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ book: ref(null) })` (`IsbnView`'s `bookHolder`, T253).
@@ -196,8 +196,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   page: a case counting the page's buttons reads
   `buttonsBesideTheReading(screen)`.
 - `FakeIsbnApi` takes one answer, given at every lookup, or a list answered
-  in order, whose last answer then repeats: the lookup before an add, then
-  after it.
+  in order, whose last answer then repeats. Since T254 an add looks nothing
+  up: the card just added is the add's answer alone, so a second lookup
+  answer in a Given of an add (Reading S8, Tags S12) is never asked.
 - A fake built with `Promise.reject(...)` in a Given is an unhandled
   rejection by the time the When awaits it: the test passes, and Vitest
   reports an *Unhandled Rejection* that fails the run (measured 2026-09-25).
@@ -384,11 +385,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   bookshelf rows or its absence row (`BookshelvesHolding`), so the cover's
   stand-in is proven by counting, `findAllComponents(BookOpen)`, never by
   `exists()`.
-- A scenario's type directive, `// @ts-expect-error card-answers` and the
+- A scenario's type directive, `// @ts-expect-error <spec>` and the
   `expectTypeOf<…>()` line under it, is the only user of the type alias
-  it names (`Found`, `Added` in `CardAnswersScenarios.spec.ts`): deleting
-  the two lines leaves the alias, and its import, to
-  `@typescript-eslint/no-unused-vars`, which reds the gate (T253).
+  it names (`Found` and `Added`, gone from `CardAnswersScenarios.spec.ts`
+  with T253 and T254): deleting the two lines leaves the alias, and its
+  import, to `@typescript-eslint/no-unused-vars`, which reds the gate.
 - A spec importing a component that does not exist yet fails the whole file
   at load (`Failed to resolve import`, `Tests no tests`), not the one case:
   write the component first, drawing nothing the case asserts, and the red is
@@ -436,6 +437,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   done.
 - The form's fields hold their text as values: a `getByText` for the
   title finds it on the card and no longer once the pencil is pressed.
+- A component `KeepAlive` deactivates as its key changes still runs a
+  render already queued, with the slots its parent last gave it: a slot
+  whose `v-if` sits on its `<template #name>` then reads values that are
+  gone (`IsbnView`'s card just added, its only copy removed, T254). The
+  condition goes inside the slot, read when the slot renders.
 - `IsbnView` draws its answer inside `<KeepAlive :max="1">` as two
   branches: the form, then one `SourceEditionCard` for the card and the
   card just added, keyed by `answerShown` and bound through `cardShown`,

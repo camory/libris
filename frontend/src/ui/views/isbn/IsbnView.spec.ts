@@ -126,6 +126,9 @@ const added: AddAnswer = {
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
   },
+  bookId: held.id!,
+  readings: { mine: null, household: [] },
+  tags: [],
 };
 
 const leasBookshelf = { ...lea.defaultBookshelf, role: "OWNER" as const };
@@ -1998,17 +2001,13 @@ describe("IsbnView", () => {
 
   it("shows the reading on the card of the copy just added", async () => {
     // Given
-    const isbnApi = new FakeIsbnApi([
-      found,
-      {
-        ...held,
-        copies: [added.copy],
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
-      },
-    ]);
+    const isbnApi = new FakeIsbnApi(found);
     const screen = openCard(isbnApi, {
       readings: new FakeReadingsApi(),
-      bookshelfApi: new FakeBookshelfApi(added),
+      bookshelfApi: new FakeBookshelfApi({
+        ...added,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
     });
     await ask(screen, "9782723488525");
 
@@ -2017,20 +2016,12 @@ describe("IsbnView", () => {
 
     // Then
     expect(pressedStates(screen)).toEqual(["En cours"]);
-    expect(isbnApi.asked).toEqual(["9782723488525", "9782723488525"]);
+    expect(isbnApi.asked).toEqual(["9782723488525"]);
   });
 
   it("keeps one row of the copy just added", async () => {
     // Given
-    const isbnApi = new FakeIsbnApi([
-      found,
-      {
-        ...held,
-        copies: [added.copy],
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
-      },
-    ]);
-    const screen = openCard(isbnApi, {
+    const screen = openCard(new FakeIsbnApi(found), {
       readings: new FakeReadingsApi(),
       bookshelfApi: new FakeBookshelfApi(added),
     });
@@ -2042,6 +2033,28 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getAllByText("Dans Bibliothèque de Léa")).toHaveLength(1);
     expect(screen.queryByText("2 exemplaires")).toBeNull();
+  });
+
+  it("saves the state chosen on the card of the copy just added for the ouvrage the add named", async () => {
+    // Given
+    const readings = new FakeReadingsApi();
+    const screen = openCard(new FakeIsbnApi(found), {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await tapState(screen, "Lu");
+
+    // Then
+    expect(readings.asked).toEqual([
+      {
+        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        reading: { state: "FINISHED", rating: null },
+      },
+    ]);
   });
 
   it("takes the reading away with the last copy removed from the card", async () => {
@@ -2063,44 +2076,6 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-  });
-
-  it("never writes a late look-up again into the next card", async () => {
-    // Given
-    let answerLookUpAgain: (answer: IsbnAnswer) => void = () => {};
-    const lookUpAgain = new Promise<IsbnAnswer>((resolve) => {
-      answerLookUpAgain = resolve;
-    });
-    const nextHeld: IsbnAnswer = {
-      ...heldOnChambre,
-      readings: { mine: { state: "TO_READ", rating: null }, household: [] },
-      tags: [{ name: "pirates", mine: false }],
-    };
-    const screen = openCard(new FakeIsbnApi([found, lookUpAgain, nextHeld]), {
-      readings: new FakeReadingsApi(),
-      bookshelfApi: new FakeBookshelfApi(added),
-    });
-    await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
-    await ask(screen, "9782723488532");
-    await screen.findByText("Dans Chambre");
-
-    // When
-    answerLookUpAgain({
-      ...held,
-      copies: [added.copy],
-      readings: {
-        mine: { state: "READING", rating: 4 },
-        household: [{ reader: tom, state: "FINISHED", rating: 5 }],
-      },
-      tags: [{ name: "manga", mine: true }],
-    });
-    await flushPromises();
-
-    // Then
-    expect(pressedStates(screen)).toEqual(["À lire"]);
-    expect(householdLines(screen)).toEqual([]);
-    expect(shownTags(screen)).toEqual(["pirates"]);
   });
 
   it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
@@ -2163,18 +2138,13 @@ describe("IsbnView", () => {
 
   it("shows the tags on the card of the copy just added", async () => {
     // Given
-    const isbnApi = new FakeIsbnApi([
-      found,
-      {
-        ...held,
-        copies: [added.copy],
-        tags: [{ name: "manga", mine: true }],
-      },
-    ]);
-    const screen = openCard(isbnApi, {
+    const screen = openCard(new FakeIsbnApi(found), {
       readings: new FakeReadingsApi(),
       tags: new FakeTagsApi(),
-      bookshelfApi: new FakeBookshelfApi(added),
+      bookshelfApi: new FakeBookshelfApi({
+        ...added,
+        tags: [{ name: "manga", mine: true }],
+      }),
     });
     await ask(screen, "9782723488525");
 
