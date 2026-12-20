@@ -20,6 +20,7 @@ import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.AddBookResult.Added
 import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddBookResult.NotAnOwner
+import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
@@ -28,9 +29,11 @@ import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
@@ -50,12 +53,13 @@ class AddBookToBookshelfTest {
   private val copies = CopiesInMemory()
   private val bookshelves = BookshelvesInMemory()
   private val readings = ReadingsInMemory()
+  private val readers = ReadersInMemory()
   private val coverWorker = CoverWorkerObserving {}
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
-    AddBookToBookshelf(holdEdition, copies, bookshelves, readings, withoutTransaction(), coverWorker, clock)
+    AddBookToBookshelf(holdEdition, copies, bookshelves, readings, readers, withoutTransaction(), coverWorker, clock)
 
   @Test
   fun `the house lacking the ISBN gains the edition and the copy, added by the reader, now`() {
@@ -75,6 +79,7 @@ class AddBookToBookshelfTest {
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
       null,
+      emptyList(),
     )
   }
 
@@ -128,6 +133,25 @@ class AddBookToBookshelfTest {
 
     // Then
     result.shouldBeInstanceOf<Added>().readersReading shouldBe reading
+  }
+
+  @Test
+  fun `another reader's reading of the edition added comes as the household's`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val now = clock.instant()
+    readings.insert(Reading(ReadingId.new(), tom.id, editions.stored.single().id, FINISHED, null, now, now))
+
+    // When
+    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    result.shouldBeInstanceOf<Added>().householdReadings shouldBe
+      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
   }
 
   @Test
@@ -191,7 +215,7 @@ class AddBookToBookshelfTest {
       Triple(editions.stored.size, awaitedCovers.stored.size, copies.stored.size)
     }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, transactions, coverWorker, clock)
+      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, readers, transactions, coverWorker, clock)
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
@@ -223,7 +247,7 @@ class AddBookToBookshelfTest {
     val transactions = TransactionsObserving {}
     val coverWorker = CoverWorkerObserving { transactions.recorded.size }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, transactions, coverWorker, clock)
+      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, readers, transactions, coverWorker, clock)
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
