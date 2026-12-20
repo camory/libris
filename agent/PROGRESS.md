@@ -318,3 +318,21 @@ Format:
 - Deviations from the brief: none.
 - Left over: the readings and tags of the lookup (T251) and of the add
   (T252); the frontend's pin and its use of `bookId` (T253, T254).
+
+## 2026-12-20 — T251 The lookup of a held edition answers its readings and tags — done
+- Did: `LookupIsbnForReader` answers, beside the reader's copies, their
+  reading, the household's readings and the edition's tags; an edition the
+  reader holds no copy of answers none of them. *CardAnswers S1* runs.
+- Decided: `IsbnResponse.from` takes the whole `IsbnLookup` beside the
+  answer it unpacks, so the controller maps nothing. `invoke` returns
+  `withoutCopy(answer)`, a private step, for an answer that is not held or
+  lists no copy, which kept the gate's line within detekt's 120 columns.
+  `copiesVisibleTo(readerId, answer)` came back for that gate after step 3
+  had folded it into `invoke`.
+- Deviations from the brief: none. As the plan's smallest greens
+  foresaw, S2 was red from step 3 to step 5 (Tom's reading among
+  Léa's household's), committed so, and green again at step 5.
+- Left over: S4, the add's readings and tags (T252); the frontend's use of
+  them (T253); `copiesVisibleTo` beside `readersCopiesOf`, in
+  `agent/PROPOSED.md`.
+

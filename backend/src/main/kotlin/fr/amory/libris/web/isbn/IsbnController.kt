@@ -12,7 +12,7 @@ import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
+import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.CopyResponse
@@ -41,8 +41,8 @@ class IsbnController(private val lookupIsbnForReader: LookupIsbnForReader) {
     val isbn = isbn13Of(text) ?: return notAnIsbn().asResponse()
     val lookup = lookupIsbnForReader(reader.id, isbn)
     return when (val result = lookup.answer) {
-      is Held            -> ResponseEntity.ok(IsbnResponse.from(result, lookup.copies))
-      is Found           -> ResponseEntity.ok(IsbnResponse.from(result, lookup.copies))
+      is Held            -> ResponseEntity.ok(IsbnResponse.from(result, lookup))
+      is Found           -> ResponseEntity.ok(IsbnResponse.from(result, lookup))
       UnknownIsbn        -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
       SourcesUnavailable -> problem(SERVICE_UNAVAILABLE, SOURCES_UNAVAILABLE_PROBLEM).asResponse()
     }
@@ -72,17 +72,17 @@ data class IsbnResponse(
   val readings: List<HouseholdReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
-    fun from(held: Held, copies: List<CopyOnBookshelf>): IsbnResponse =
-      from(held.id, held.preview, listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }), copies)
+    fun from(held: Held, lookup: IsbnLookup): IsbnResponse =
+      from(held.id, held.preview, listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }), lookup)
 
-    fun from(found: Found, copies: List<CopyOnBookshelf>): IsbnResponse =
-      from(null, found.preview, found.covers.map { CoverCandidateResponse.from(it) }, copies)
+    fun from(found: Found, lookup: IsbnLookup): IsbnResponse =
+      from(null, found.preview, found.covers.map { CoverCandidateResponse.from(it) }, lookup)
 
     private fun from(
       id: EditionId?,
       preview: EditionPreview,
       covers: List<CoverCandidateResponse>,
-      copies: List<CopyOnBookshelf>): IsbnResponse =
+      lookup: IsbnLookup): IsbnResponse =
       IsbnResponse(
         id = id?.value?.toString(),
         isbn13 = preview.isbn.digits,
@@ -98,10 +98,10 @@ data class IsbnResponse(
         pageCount = preview.pageCount,
         summary = preview.summary,
         covers = covers,
-        copies = copies.map { CopyResponse.from(it) },
-        myReading = null,
-        readings = emptyList(),
-        tags = emptyList(),
+        copies = lookup.copies.map { CopyResponse.from(it) },
+        myReading = lookup.readersReading?.let { ReadingResponse.from(it) },
+        readings = lookup.householdReadings.map { HouseholdReadingResponse.from(it) },
+        tags = lookup.tags.map { TagResponse.from(it) },
       )
   }
 }

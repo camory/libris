@@ -33,20 +33,8 @@ class FindCatalogueEdition(
     return Found(
       HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
       readings.findByReaderAndEdition(readerId, editionId),
-      householdReadingsOf(readerId, editionId),
+      householdReadingsOf(readings, readers, readerId, editionId),
       householdTagsOf(readerTagsRepository, readerId, editionId),
     )
-  }
-
-  private fun householdReadingsOf(readerId: ReaderId, editionId: EditionId): List<HouseholdReading> {
-    val editionsReadings = readings
-      .findByEditionId(editionId)
-      .filter { it.readerId != readerId }
-    val readersById = readers
-      .findByIds(editionsReadings.map { it.readerId })
-      .associateBy { it.id }
-    return editionsReadings.mapNotNull { reading ->
-      readersById[reading.readerId]?.let { HouseholdReading(it.id, it.displayName, reading.state, reading.rating) }
-    }
   }
 }

@@ -564,8 +564,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `ReaderRepository` has a second test double besides `ReadersInMemory`:
   `ReadersLosingTheRace`, private to `WelcomeReaderTest`. A method the port
   gains fails `compileTestKotlin` there until that double implements it.
-- `FindCatalogueEdition` answers a household reading only for a reader
-  `ReaderRepository.findByIds` answers, so its tests store each reader of a
+- `householdReadingsOf`, in `library.application.catalogue.HouseholdReadingReads.kt`,
+  shared by `FindCatalogueEdition` and `LookupIsbnForReader` (T251),
+  answers a household reading only for a reader
+  `ReaderRepository.findByIds` answers, so their tests store each reader of a
   reading in `ReadersInMemory`, the viewer too when a case is about their
   own reading: a viewer left out of the store is dropped from the
   household's by that join alone, and a case about leaving them out passes
@@ -578,8 +580,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `householdTagsOf`, in `library.application.tag.HouseholdTagReads.kt`,
   answers every reader's tags on an edition, each name once, `mine` when
   one of the reader's, whatever copies the other readers hold:
-  `FindCatalogueEdition` and both branches of `SetTags` answer it, the set
-  reading it back after its write (T214).
+  `FindCatalogueEdition`, `LookupIsbnForReader` and both branches of
+  `SetTags` answer it, the set reading it back after its write (T214).
 - `JdbcReaderTagsRepository`'s `insert` opens with `LOCK TABLE tag_name IN
   SHARE ROW EXCLUSIVE MODE` (`LOCK_TAG_NAMES`), and so does `removingTags`,
   so the house's tag writes go one at a time while reads never wait; the
