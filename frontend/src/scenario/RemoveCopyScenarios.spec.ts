@@ -347,6 +347,8 @@ describe("Remove a copy", () => {
       edition,
       copies,
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 
@@ -357,6 +359,8 @@ describe("Remove a copy", () => {
       edition,
       copies: [],
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

@@ -449,6 +449,8 @@ describe("Bookshelves", () => {
       edition,
       copies: [],
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

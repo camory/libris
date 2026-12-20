@@ -279,6 +279,8 @@ describe("Covers", () => {
       edition,
       copies: [],
       covers,
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 
@@ -293,6 +295,8 @@ describe("Covers", () => {
       edition,
       copies,
       covers,
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

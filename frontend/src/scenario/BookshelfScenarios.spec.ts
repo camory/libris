@@ -128,6 +128,8 @@ describe("Bookshelf", () => {
       edition,
       copies,
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 
@@ -138,6 +140,8 @@ describe("Bookshelf", () => {
       edition,
       copies: [],
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

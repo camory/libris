@@ -76,6 +76,8 @@ const found: IsbnAnswer = {
   edition: onePiece1,
   copies: [],
   covers: [],
+  readings: { mine: null, household: [] },
+  tags: [],
 };
 
 const covered: IsbnAnswer = {
@@ -113,6 +115,8 @@ const onLeasBookshelf: IsbnAnswer = {
     },
   ],
   covers: [],
+  readings: { mine: null, household: [] },
+  tags: [],
 };
 
 const unknownIsbn: IsbnAnswer = {
@@ -526,6 +530,8 @@ describe("IsbnView", () => {
         },
       ],
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     };
     const screen = open(new FakeIsbnApi(shelved));
 

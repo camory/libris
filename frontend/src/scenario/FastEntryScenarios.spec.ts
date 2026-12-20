@@ -184,6 +184,8 @@ describe("Fast entry", () => {
           url: "https://covers.openlibrary.org/b/isbn/9782723488525-L.jpg",
         },
       ],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

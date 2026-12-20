@@ -275,6 +275,7 @@ describe("Reading", () => {
           mine: { state: "TO_READ", rating: 3 },
           household: [{ reader: tom, state: "FINISHED", rating: 5 }],
         },
+        tags: [],
       },
     });
 
@@ -306,6 +307,7 @@ describe("Reading", () => {
           copies: [],
           covers: [],
           readings: { mine: null, household: [] },
+          tags: [],
         },
         {
           outcome: "found",
@@ -314,6 +316,7 @@ describe("Reading", () => {
           copies: [copy],
           covers: [],
           readings: { mine: null, household: [] },
+          tags: [],
         },
       ],
       add: new FakeBookshelfApi({ outcome: "added", copy }),
@@ -357,6 +360,7 @@ describe("Reading", () => {
         copies: [],
         covers: [],
         readings: { mine: null, household: [] },
+        tags: [],
       },
     });
 
