@@ -186,9 +186,7 @@ class ApiContractTest @Autowired constructor(
         IsbnLookup(
           Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
           listOf(COPY_OF_ASTERIX_1),
-          CONTRACTEERS_READING,
-          listOf(EVES_READING),
-          CONTRACTEERS_AND_EVES_TAGS,
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
   }
@@ -337,7 +335,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun noCopy(answer: EditionLookupResult) =
-    IsbnLookup(answer, emptyList(), null, emptyList(), emptyList())
+    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
   @TestConfiguration
   class FixedReaderHeaders {

@@ -22,6 +22,8 @@ import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.ReadersView
+import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
@@ -76,9 +78,7 @@ class LookupIsbnForReaderTest {
     result shouldBe IsbnLookup(
       Found(A_PREVIEW.copy(title = "Romance dawn"), CoverCandidates.of(emptyList())),
       emptyList(),
-      null,
-      emptyList(),
-      emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
     )
   }
 
@@ -91,7 +91,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), null, emptyList(), emptyList())
+    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), ReadersView(null, emptyList(), emptyList()))
   }
 
   @Test
@@ -103,7 +103,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), null, emptyList(), emptyList())
+    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), ReadersView(null, emptyList(), emptyList()))
   }
 
   @Test
@@ -154,7 +154,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersReading shouldBe reading
+    result.readersView.reading shouldBe reading
   }
 
   @Test
@@ -170,7 +170,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.householdReadings shouldBe listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
+    result.readersView.householdReadings shouldBe listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
   }
 
   @Test
@@ -187,7 +187,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.readersView.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
   @Test
@@ -206,9 +206,9 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersReading shouldBe null
-    result.householdReadings shouldBe emptyList()
-    result.tags shouldBe emptyList()
+    result.readersView.reading shouldBe null
+    result.readersView.householdReadings shouldBe emptyList()
+    result.readersView.tags shouldBe emptyList()
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
@@ -224,9 +224,7 @@ class LookupIsbnForReaderTest {
       LookupEditionByIsbn(house, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
-      readings,
-      readers,
-      readerTagsRepository,
+      ReadersViewOf(readings, readers, readerTagsRepository),
     )
 }
 
