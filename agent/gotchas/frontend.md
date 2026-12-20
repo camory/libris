@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v0.22.0` since the home page's scenario tests); it
+  `camory/libris-api` (`v0.23.0` since T253); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -186,9 +186,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
   `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
 - In `IsbnView` a holder read through `.value` after an await may be the
-  next lookup's: once an add or a lookup answers, the line of the field
-  accepts again while the readings' find and the add's look-up again still
-  wait. Take the holders into locals before the await.
+  next lookup's: once an add answers, the line of the field accepts again
+  while the add's look-up again still waits. Take the holders into locals
+  before the await (`cardHolders()`, since T253).
+- `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
+  a per-lookup ref held in a `shallowRef` sits in an object,
+  `shallowRef({ book: ref(null) })` (`IsbnView`'s `bookHolder`, T253).
 - Chips, stars, *Ajouter un tag* and the tags' crosses are on every found
   page: a case counting the page's buttons reads
   `buttonsBesideTheReading(screen)`.
@@ -381,6 +384,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   bookshelf rows or its absence row (`BookshelvesHolding`), so the cover's
   stand-in is proven by counting, `findAllComponents(BookOpen)`, never by
   `exists()`.
+- A scenario's type directive, `// @ts-expect-error card-answers` and the
+  `expectTypeOf<…>()` line under it, is the only user of the type alias
+  it names (`Found`, `Added` in `CardAnswersScenarios.spec.ts`): deleting
+  the two lines leaves the alias, and its import, to
+  `@typescript-eslint/no-unused-vars`, which reds the gate (T253).
 - A spec importing a component that does not exist yet fails the whole file
   at load (`Failed to resolve import`, `Tests no tests`), not the one case:
   write the component first, drawing nothing the case asserts, and the red is

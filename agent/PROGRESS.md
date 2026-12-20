@@ -351,3 +351,24 @@ Format:
   `CardAnswersScenarios.kt:101`, not 102: the two lines removed sit above it.
 - Left over: the frontend's pin and its use of the card's answers (T253,
   T254).
+
+## 2026-12-20 — T253 The card of a lookup whole from its answer — done
+- Did: the frontend pins `v0.23.0`; `FetchIsbnApi` reads `myReading`,
+  `readings` and `tags`, required on a found `IsbnAnswer`; `IsbnView`'s
+  card takes them from its lookup alone and asks for no ouvrage. *S1* runs.
+- Decided: the card's id and household sit in a per-lookup holder,
+  `bookHolder()`, beside `setReading` and `setTags`; `cardHolders()` takes
+  the three before an await and `showOn` writes an answer into them, for
+  the lookup and the add's look-up again alike. `IsbnResponse` extends
+  `ReadingsResponse`, an interface as before.
+- Deviations from the brief: deleting S1's two directive lines takes the
+  `expectTypeOf` line with them, so `vue-tsc` had no red at that line:
+  step 1's only red is the run's, line 84, and step 3 (the required
+  fields) was motivated by the type of S1's Given, not by a red. The
+  `Found` alias and its `IsbnAnswer` import, read by the directive alone,
+  left `CardAnswersScenarios.spec.ts` in a commit of their own: ESLint
+  reds the gate on an unused alias. The find cases went at the step whose
+  change reddened them: four at step 4, one at step 5, *never shows the
+  tags of an earlier ISBN* at step 6, the last two at step 7. S1 turned
+  green at step 6.
+- Left over: the add's answer and the end of the look-up again (T254).
