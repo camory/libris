@@ -12,12 +12,6 @@ import {
   type AuthorsApi,
 } from "../../../application/AuthorsApi";
 import { barcodeScannerKey } from "../../../application/BarcodeScanner";
-import {
-  catalogueApiKey,
-  type BookPage,
-  type CatalogueApi,
-  type FindBookAnswer,
-} from "../../../application/CatalogueApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
 import {
@@ -46,7 +40,6 @@ import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../../../fixture/FakeBeepSetting";
 import { FakeBeeper } from "../../../fixture/FakeBeeper";
 import { FakeBookshelfApi } from "../../../fixture/FakeBookshelfApi";
-import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
@@ -60,8 +53,6 @@ import { lea } from "../../../fixture/Readers";
 import { onePiece1 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { KnownReader } from "../../../domain/KnownReader";
-import type { Reading } from "../../../domain/Reading";
-import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -170,34 +161,6 @@ const tom: KnownReader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };
-
-class FindsAnsweredByHand implements CatalogueApi {
-  readonly asked: string[] = [];
-  private readonly finds = new Map<string, (answer: FindBookAnswer) => void>();
-
-  browse(): Promise<BookPage> {
-    return Promise.reject(Error("no browse in this case"));
-  }
-
-  find(id: string): Promise<FindBookAnswer> {
-    this.asked.push(id);
-    return new Promise((resolve) => this.finds.set(id, resolve));
-  }
-
-  latest(): Promise<Book[]> {
-    return Promise.reject(Error("no latest in this case"));
-  }
-
-  async answer(book: Book, mine: Reading, tags: Tag[] = []) {
-    this.finds.get(book.id)!({
-      outcome: "found",
-      book,
-      readings: { mine, household: [] },
-      tags,
-    });
-    await flushPromises();
-  }
-}
 
 const neverRead = new Promise<string | null>(() => {});
 
@@ -2015,32 +1978,6 @@ describe("IsbnView", () => {
     expect(pressedStates(screen)).toEqual(["En cours"]);
   });
 
-  it("takes the message away with the last copy removed from the card", async () => {
-    // Given
-    const readings = new FakeReadingsApi();
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings,
-      catalogueApi: new FakeCatalogueApi(
-        [],
-        new TypeError("Failed to fetch"),
-        readings,
-      ),
-      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
-    });
-    await ask(screen, "9782723488525");
-
-    // When
-    await removeCopy(screen);
-
-    // Then
-    expect(
-      screen.queryByText(
-        "Erreur lors du chargement, veuillez réessayer plus tard.",
-      ),
-    ).toBeNull();
-    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
-  });
-
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
     const screen = openCard(
@@ -2128,31 +2065,6 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
-  it("asks for no reading once the copy just added is removed", async () => {
-    // Given
-    let answerSecondLookup: (answer: IsbnAnswer) => void = () => {};
-    const secondLookup = new Promise<IsbnAnswer>((resolve) => {
-      answerSecondLookup = resolve;
-    });
-    const catalogueApi = new FindsAnsweredByHand();
-    const screen = openCard(new FakeIsbnApi([found, secondLookup]), {
-      readings: new FakeReadingsApi(),
-      catalogueApi,
-      bookshelfApi: new FakeBookshelfApi(added),
-      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
-    });
-    await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
-    await removeCopy(screen);
-
-    // When
-    answerSecondLookup({ ...held, copies: [added.copy] });
-    await flushPromises();
-
-    // Then
-    expect(catalogueApi.asked).toEqual([]);
-  });
-
   it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -2213,11 +2125,17 @@ describe("IsbnView", () => {
 
   it("shows the tags on the card of the copy just added", async () => {
     // Given
-    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
-    const isbnApi = new FakeIsbnApi([found, { ...held, copies: [added.copy] }]);
+    const isbnApi = new FakeIsbnApi([
+      found,
+      {
+        ...held,
+        copies: [added.copy],
+        tags: [{ name: "manga", mine: true }],
+      },
+    ]);
     const screen = openCard(isbnApi, {
       readings: new FakeReadingsApi(),
-      tags,
+      tags: new FakeTagsApi(),
       bookshelfApi: new FakeBookshelfApi(added),
     });
     await ask(screen, "9782723488525");
@@ -2336,19 +2254,12 @@ describe("IsbnView", () => {
     {
       readings,
       tags = new FakeTagsApi(),
-      catalogueApi = new FakeCatalogueApi(
-        [],
-        { outcome: "found", book: heldBook },
-        readings,
-        tags,
-      ),
       bookshelfApi,
       copiesApi,
       scanner,
     }: {
       readings: FakeReadingsApi;
       tags?: FakeTagsApi;
-      catalogueApi?: CatalogueApi;
       bookshelfApi?: FakeBookshelfApi;
       copiesApi?: CopiesApi;
       scanner?: FakeBarcodeScanner;
@@ -2363,7 +2274,7 @@ describe("IsbnView", () => {
         copiesApi,
         undefined,
         undefined,
-        { catalogueApi, readingsApi: readings, tagsApi: tags },
+        { readingsApi: readings, tagsApi: tags },
       ).element as HTMLElement,
     );
   }
@@ -2391,11 +2302,9 @@ describe("IsbnView", () => {
     beeper = new FakeBeeper(),
     authorsApi: AuthorsApi = new FakeAuthorsApi([]),
     {
-      catalogueApi = new FakeCatalogueApi([]),
       readingsApi = new FakeReadingsApi(),
       tagsApi = new FakeTagsApi(),
     }: {
-      catalogueApi?: CatalogueApi;
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
     } = {},
@@ -2413,7 +2322,6 @@ describe("IsbnView", () => {
           [beeperKey]: beeper,
           [beepSettingKey]: new FakeBeepSetting(),
           [authorsApiKey]: authorsApi,
-          [catalogueApiKey]: catalogueApi,
           [readingsApiKey]: readingsApi,
           [tagsApiKey]: tagsApi,
         },

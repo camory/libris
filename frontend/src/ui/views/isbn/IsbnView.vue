@@ -16,7 +16,6 @@ import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
 import { bookshelfApiKey } from "../../../application/BookshelfApi";
-import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
@@ -25,7 +24,6 @@ import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
 import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
-import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
@@ -54,7 +52,6 @@ const { beep, tap } = useBeepAtEachRead(beeper, beepSetting);
 const meApi = inject(meApiKey)!;
 const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
-const catalogueApi = inject(catalogueApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
 const tagsApi = inject(tagsApiKey)!;
 const { names: tagNames, list: listTagNames } = useListNames(() =>
@@ -106,20 +103,12 @@ const removing = computed(() => removalState.value.status === "removing");
 const removalFailed = computed(
   () => removalState.value.status === "unavailable",
 );
-const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const bookOfCard = shallowRef(bookHolder());
 const ouvrage = computed(() =>
   shownCopies.value.length > 0 ? bookOfCard.value.book.value : null,
 );
-const readingsFailed = computed(() => {
-  const { status } = findReadings.value.state.value;
-  return (
-    (status === "unavailable" || status === "notFound") &&
-    shownCopies.value.length > 0
-  );
-});
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
@@ -201,7 +190,6 @@ async function search() {
   coverSource.value = null;
   addBookToBookshelf.value = useAddBookToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
-  findReadings.value = useFindCatalogueEdition(catalogueApi);
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   bookOfCard.value = bookHolder();
@@ -243,17 +231,6 @@ async function search() {
   }
 }
 
-async function showTagsOf(
-  id: string,
-  finding: typeof findReadings.value,
-  tagging: typeof setTags.value,
-) {
-  await finding.find(id);
-  const found = finding.state.value;
-  if (found.status !== "found") return;
-  tagging.show(found.tags);
-}
-
 function chooseOnCard(change: ReadingChange) {
   setReading.value.set(ouvrage.value!.id, change);
 }
@@ -289,7 +266,6 @@ function dropRemovedCopy(copyId: string) {
 async function send(edition: SourceEdition) {
   const isbn13 = shownIsbn13.value!;
   const addition = addBookToBookshelf.value;
-  const finding = findReadings.value;
   const setting = setReading.value;
   const tagging = setTags.value;
   const { book } = bookOfCard.value;
@@ -305,7 +281,7 @@ async function send(edition: SourceEdition) {
   ) {
     book.value = { id: answer.id, household: answer.readings.household };
     setting.show(answer.readings.mine);
-    await showTagsOf(answer.id, finding, tagging);
+    tagging.show(answer.tags);
   }
 }
 
@@ -483,9 +459,6 @@ interface BookOfCard {
               @remove="removeFromCard"
               @open="listTagNames"
             />
-          </template>
-          <template v-else-if="readingsFailed" #reading>
-            <FailureMessage :sentence="t('isbn.readingsError')" />
           </template>
         </SourceEditionCard>
       </KeepAlive>
