@@ -286,20 +286,13 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(edition: SourceEdition) {
-  const isbn13 = shownIsbn13.value!;
   const addition = addBookToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
-  if (addition.state.value.status !== "added") return;
-  const answer = await isbnApi.lookUp(isbn13).catch(() => null);
-  if (
-    answer?.outcome === "found" &&
-    answer.id !== null &&
-    shownCopies.value.length > 0
-  )
-    showOn(card, answer.id, answer);
+  const answer = addition.state.value;
+  if (answer.status === "added") showOn(card, answer.bookId, answer);
 }
 
 interface BookOfCard {
