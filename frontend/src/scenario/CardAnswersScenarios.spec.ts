@@ -8,7 +8,6 @@ import {
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import type { App } from "vue";
 import type { AddAnswer, BookshelfApi } from "../application/BookshelfApi";
-import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
 import type { KnownReader } from "../domain/KnownReader";
@@ -35,8 +34,6 @@ import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
-type Found = Extract<IsbnAnswer, { outcome: "found" }>;
-
 type Added = Extract<AddAnswer, { outcome: "added" }>;
 
 const tom: KnownReader = {
@@ -57,7 +54,7 @@ describe("Card answers", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 The lookup of a held edition answers its readings and its tags", async () => {
+  it("S1 The lookup of a held edition answers its readings and its tags", async () => {
     // Given
     const isbn = new FakeIsbnApi({
       outcome: "found",
@@ -91,8 +88,6 @@ describe("Card answers", () => {
     expect(removableTags(screen)).toEqual(["manga"]);
     expect(screen.queryByText(loadFailedSentence)).toBeNull();
     expect(isbn.asked).toEqual(["9782723488525"]);
-    // @ts-expect-error card-answers
-    expectTypeOf<Found>().toEqualTypeOf<Required<Found>>();
   });
 
   it.skip("S3 The add answers the edition it stored, the card whole", async () => {

@@ -12,8 +12,8 @@ export type IsbnAnswer =
       edition: SourceEdition;
       copies: Copy[];
       covers: CoverCandidate[];
-      readings?: BookReadings;
-      tags?: Tag[];
+      readings: BookReadings;
+      tags: Tag[];
     }
   | { outcome: "problem"; type: string };
 

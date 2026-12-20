@@ -16,7 +16,6 @@ import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
 import { bookshelfApiKey } from "../../../application/BookshelfApi";
-import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
@@ -25,7 +24,6 @@ import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
 import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
-import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
@@ -33,8 +31,13 @@ import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import { Isbn } from "../../../domain/Isbn";
-import type { ReadingChange } from "../../../domain/Reading";
+import type {
+  BookReadings,
+  HouseholdReading,
+  ReadingChange,
+} from "../../../domain/Reading";
 import type { SourceEdition } from "../../../domain/SourceEdition";
+import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
@@ -54,7 +57,6 @@ const { beep, tap } = useBeepAtEachRead(beeper, beepSetting);
 const meApi = inject(meApiKey)!;
 const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
-const catalogueApi = inject(catalogueApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
 const tagsApi = inject(tagsApiKey)!;
 const { names: tagNames, list: listTagNames } = useListNames(() =>
@@ -106,22 +108,12 @@ const removing = computed(() => removalState.value.status === "removing");
 const removalFailed = computed(
   () => removalState.value.status === "unavailable",
 );
-const findReadings = shallowRef(useFindCatalogueEdition(catalogueApi));
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
-const ouvrage = computed(() => {
-  const found = findReadings.value.state.value;
-  return found.status === "found" && shownCopies.value.length > 0
-    ? found
-    : null;
-});
-const readingsFailed = computed(() => {
-  const { status } = findReadings.value.state.value;
-  return (
-    (status === "unavailable" || status === "notFound") &&
-    shownCopies.value.length > 0
-  );
-});
+const bookOfCard = shallowRef(bookHolder());
+const shownBook = computed(() =>
+  shownCopies.value.length > 0 ? bookOfCard.value.book.value : null,
+);
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
@@ -203,12 +195,10 @@ async function search() {
   coverSource.value = null;
   addBookToBookshelf.value = useAddBookToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
-  findReadings.value = useFindCatalogueEdition(catalogueApi);
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
-  const finding = findReadings.value;
-  const setting = setReading.value;
-  const tagging = setTags.value;
+  bookOfCard.value = bookHolder();
+  const card = cardHolders();
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
@@ -233,7 +223,7 @@ async function search() {
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.id !== null && answer.copies.length > 0)
-      await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
+      showOn(card, answer.id, answer);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -241,29 +231,38 @@ async function search() {
   }
 }
 
-async function showReadingsAndTagsOf(
+function bookHolder() {
+  return { book: ref<BookOfCard | null>(null) };
+}
+
+function cardHolders() {
+  return {
+    setting: setReading.value,
+    tagging: setTags.value,
+    book: bookOfCard.value.book,
+  };
+}
+
+function showOn(
+  card: ReturnType<typeof cardHolders>,
   id: string,
-  finding: typeof findReadings.value,
-  setting: typeof setReading.value,
-  tagging: typeof setTags.value,
+  { readings, tags }: { readings: BookReadings; tags: Tag[] },
 ) {
-  await finding.find(id);
-  const found = finding.state.value;
-  if (found.status !== "found") return;
-  setting.show(found.readings.mine);
-  tagging.show(found.tags);
+  card.book.value = { id, household: readings.household };
+  card.setting.show(readings.mine);
+  card.tagging.show(tags);
 }
 
 function chooseOnCard(change: ReadingChange) {
-  setReading.value.set(ouvrage.value!.book.id, change);
+  setReading.value.set(shownBook.value!.id, change);
 }
 
 function putOnCard(name: string) {
-  setTags.value.put(ouvrage.value!.book.id, name);
+  setTags.value.put(shownBook.value!.id, name);
 }
 
 function removeFromCard(name: string) {
-  setTags.value.remove(ouvrage.value!.book.id, name);
+  setTags.value.remove(shownBook.value!.id, name);
 }
 
 function copyRemoval() {
@@ -289,9 +288,7 @@ function dropRemovedCopy(copyId: string) {
 async function send(edition: SourceEdition) {
   const isbn13 = shownIsbn13.value!;
   const addition = addBookToBookshelf.value;
-  const finding = findReadings.value;
-  const setting = setReading.value;
-  const tagging = setTags.value;
+  const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
@@ -302,7 +299,12 @@ async function send(edition: SourceEdition) {
     answer.id !== null &&
     shownCopies.value.length > 0
   )
-    await showReadingsAndTagsOf(answer.id, finding, setting, tagging);
+    showOn(card, answer.id, answer);
+}
+
+interface BookOfCard {
+  id: string;
+  household: HouseholdReading[];
 }
 </script>
 
@@ -449,13 +451,13 @@ async function send(edition: SourceEdition) {
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
           </template>
-          <template v-if="reading && ouvrage" #reading>
+          <template v-if="reading && shownBook" #reading>
             <CardReading
               :reading="reading.reading"
               :choosing="reading.choosing"
               :giving="reading.giving"
               :failed="reading.failed"
-              :household="ouvrage.readings.household"
+              :household="shownBook.household"
               @choose="chooseOnCard({ state: $event })"
               @rate="chooseOnCard({ rating: $event })"
             />
@@ -470,9 +472,6 @@ async function send(edition: SourceEdition) {
               @remove="removeFromCard"
               @open="listTagNames"
             />
-          </template>
-          <template v-else-if="readingsFailed" #reading>
-            <FailureMessage :sentence="t('isbn.readingsError')" />
           </template>
         </SourceEditionCard>
       </KeepAlive>

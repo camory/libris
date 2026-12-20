@@ -318,6 +318,7 @@ describe("Tags", () => {
           { name: "manga", mine: true },
           { name: "pirates", mine: false },
         ],
+        readings: { mine: null, household: [] },
       },
     });
 
@@ -348,6 +349,7 @@ describe("Tags", () => {
           copies: [],
           covers: [],
           tags: [],
+          readings: { mine: null, household: [] },
         },
         {
           outcome: "found",
@@ -356,6 +358,7 @@ describe("Tags", () => {
           copies: [copy],
           covers: [],
           tags: [],
+          readings: { mine: null, household: [] },
         },
       ],
       add: new FakeBookshelfApi({ outcome: "added", copy }),
@@ -400,6 +403,7 @@ describe("Tags", () => {
         copies: [],
         covers: [],
         tags: [],
+        readings: { mine: null, household: [] },
       },
     });
 

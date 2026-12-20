@@ -492,6 +492,8 @@ describe("Edition form", () => {
       edition,
       copies: [],
       covers,
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

@@ -408,6 +408,8 @@ describe("Authors edit", () => {
       edition,
       copies: [],
       covers: [],
+      readings: { mine: null, household: [] },
+      tags: [],
     });
   }
 

@@ -1,9 +1,11 @@
 import type { IsbnApi, IsbnAnswer } from "../../application/IsbnApi";
 import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";
+import { readingsOf, type ReadingsResponse } from "./readingsOf";
 
-interface IsbnResponse {
+interface IsbnResponse extends ReadingsResponse {
   id: string | null;
   isbn13: string;
   kind: Kind;
@@ -19,6 +21,7 @@ interface IsbnResponse {
   summary: string | null;
   copies: CopyResponse[];
   covers: { source: string; url: string }[];
+  tags: Tag[];
 }
 
 const problems = new Map([
@@ -65,6 +68,8 @@ export class FetchIsbnApi implements IsbnApi {
           source: cover.source,
           url: cover.url,
         })),
+        readings: readingsOf(body),
+        tags: body.tags,
       };
     }
     return problemOf(response, problems);

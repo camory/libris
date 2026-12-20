@@ -117,7 +117,7 @@ come with the reader's copies, under the gate of the ouvrage's page
       house still answers none (S3). Realises S4; un-skips its backend
       test.
 
-- [ ] T253 Frontend: the card of a lookup whole from its answer, on `v0.23.0`.
+- [x] T253 Frontend: the card of a lookup whole from its answer, on `v0.23.0`.
       Precondition (human): T252 deployed (D04); reading S8 and S9 and tags
       S12's frontend tests of the card of an ISBN rewritten to these answers.
       `vitest.global-setup.ts` pins `v0.23.0`; the lookup's client reads the
