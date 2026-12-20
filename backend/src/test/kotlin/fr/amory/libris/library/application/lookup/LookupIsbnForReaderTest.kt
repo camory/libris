@@ -190,6 +190,27 @@ class LookupIsbnForReaderTest {
     result.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
+  @Test
+  fun `an edition whose copies sit only on bookshelves the reader is not a member of answers no reading and no tag`() {
+    // Given
+    val juliette = readerNamed("juliette", "Juliette").also { readers.insert(it) }
+    val juliettesBookshelf = bookshelfOf("Bibliothèque de Juliette", Membership(juliette.id, OWNER))
+    copyOf(ROMANCE_DAWN, juliettesBookshelf)
+    readings.insert(Reading(ReadingId.new(), lea, ROMANCE_DAWN.id, FINISHED, null, now, now))
+    readings.insert(Reading(ReadingId.new(), juliette.id, ROMANCE_DAWN.id, READING, null, now, now))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), juliette.id, ROMANCE_DAWN.id, names, now))
+    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+
+    // When
+    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
+
+    // Then
+    result.readersReading shouldBe null
+    result.householdReadings shouldBe emptyList()
+    result.tags shouldBe emptyList()
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 

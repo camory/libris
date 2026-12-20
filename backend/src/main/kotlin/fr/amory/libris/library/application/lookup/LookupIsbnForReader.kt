@@ -1,5 +1,6 @@
 package fr.amory.libris.library.application.lookup
 
+import fr.amory.libris.bibliography.application.lookup.EditionLookupResult
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.LookupEditionByIsbn
 import fr.amory.libris.bibliography.domain.Isbn
@@ -25,15 +26,19 @@ class LookupIsbnForReader(
   private val readerTagsRepository: ReaderTagsRepository) {
   operator fun invoke(readerId: ReaderId, isbn: Isbn): IsbnLookup {
     val answer = lookupEditionByIsbn(isbn)
-    if (answer !is Held) return IsbnLookup(answer, emptyList(), null, emptyList(), emptyList())
+    val readersCopies = copiesVisibleTo(readerId, answer)
+    if (answer !is Held || readersCopies.isEmpty()) return withoutCopy(answer)
     return IsbnLookup(
       answer,
-      copiesVisibleTo(readerId, answer.id),
+      readersCopies,
       readings.findByReaderAndEdition(readerId, answer.id),
       householdReadingsOf(readings, readers, readerId, answer.id),
       householdTagsOf(readerTagsRepository, readerId, answer.id),
     )
   }
+
+  private fun copiesVisibleTo(readerId: ReaderId, answer: EditionLookupResult): List<CopyOnBookshelf> =
+    if (answer is Held) copiesVisibleTo(readerId, answer.id) else emptyList()
 
   private fun copiesVisibleTo(readerId: ReaderId, editionId: EditionId): List<CopyOnBookshelf> {
     val copiesOfEdition = copies.findByEditionId(editionId)
@@ -48,4 +53,7 @@ class LookupIsbnForReader(
           .map { CopyOnBookshelf(it.id, bookshelf) }
       }
   }
+
+  private fun withoutCopy(answer: EditionLookupResult): IsbnLookup =
+    IsbnLookup(answer, emptyList(), null, emptyList(), emptyList())
 }
