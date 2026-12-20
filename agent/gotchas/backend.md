@@ -238,8 +238,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   variable (from `backend/.env`) beats the value a test sets for it. Measured
   2026-10-01; hence `libris.covers.directory`.
 - A scenario class boots the whole application and commits what its
-  requests write; `FreshSchema` on `JdbcSliceTest` and `ScenarioTest` cleans
-  and migrates before each case, so no case meets a row another case wrote
+  requests write; `FreshSchema` on `JdbcSliceTest` and `ScenarioTest` empties
+  every table before each case, so no case meets a row another case wrote
   (JUnit's method order is not alphabetical: *S10* ran before *S1*).
   `CleanSchema`, in the root `fixture`, imported by `JdbcSliceTest`,
   `ScenarioTest` and `LibrisApplicationTest`, is a `FlywayMigrationStrategy`
@@ -517,9 +517,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   context per JDBC slice class, each with its own `@Import`, T142's ninth
   slice failed the gate with `FATAL: sorry, too many clients already`
   (2026-11-08). Every JDBC slice test now shares one context: the suite
-  starts six, four with a pool (the JDBC slices, `ScenarioTest`,
-  `StoredSummaryScenarios`, `LibrisApplicationTest`), 40 connections at
-  peak. An annotation or a property added to one slice class alone makes a
+  starts five, three with a pool (the JDBC slices, `ScenarioTest`,
+  `LibrisApplicationTest`), 30 connections at peak. An annotation or a property added to one slice class alone makes a
   context of its own, with ten more connections.
 - `@JdbcSliceTest` lives in `fr.amory.libris.fixture` beside `FreshSchema` and
   `WebSliceTest`, and serves both contexts. It imports every `Jdbc…` adapter

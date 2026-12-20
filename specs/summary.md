@@ -106,11 +106,12 @@ The editions stored before this spec were stored without the BnF's
 summary, in production too. They ask the BnF once, as a migration, the
 first that reaches the network: an edition the BnF has no summary for,
 or fails on, keeps none, and is not asked again. Three cases: the BnF
-gives a summary, the BnF has none, the BnF fails. Proof: a test of the
-migration against the PostgreSQL of D08, the schema migrated to the
-version before it, the editions inserted, then migrated with the BnF
-stubbed by WireMock, one per case; checked on staging with its stored
-editions.
+gives a summary, the BnF has none, the BnF fails. Proof, at the release:
+a test of the migration against the PostgreSQL of D08, the schema
+migrated to the version before it, the editions inserted, then migrated
+with the BnF stubbed by WireMock, one per case; checked on staging with
+its stored editions. The migration has run everywhere and never runs
+again: that test is removed, the migration's own test stays.
 
 ## Screen
 
