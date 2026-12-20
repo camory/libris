@@ -314,6 +314,10 @@ describe("Tags", () => {
         edition: onePiece1,
         copies: romanceDawn.copies,
         covers: [],
+        tags: [
+          { name: "manga", mine: true },
+          { name: "pirates", mine: false },
+        ],
       },
     });
 
