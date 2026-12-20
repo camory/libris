@@ -90,7 +90,7 @@ describe("Card answers", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S3 The add answers the edition it stored, the card whole", async () => {
+  it("S3 The add answers the edition it stored, the card whole", async () => {
     // Given
     const isbn = theHouseDoesNotHoldOnePiece1();
     const screen = open({ isbn, add: theAddStoresRomanceDawn() });
@@ -113,7 +113,7 @@ describe("Card answers", () => {
     expectTypeOf<Added>().toEqualTypeOf<Required<Added>>();
   });
 
-  it.skip("S3 The add answers the edition it stored, a state chosen on the card", async () => {
+  it("S3 The add answers the edition it stored, a state chosen on the card", async () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn]);
     const screen = open({
@@ -140,7 +140,7 @@ describe("Card answers", () => {
     await waitFor(() => expect(chosenStates(page)).toEqual(["À lire"]));
   });
 
-  it.skip("S4 The add of a held edition answers its readings and its tags", async () => {
+  it("S4 The add of a held edition answers its readings and its tags", async () => {
     // Given
     const isbn = new FakeIsbnApi({
       outcome: "found",
