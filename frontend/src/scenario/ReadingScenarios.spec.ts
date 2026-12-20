@@ -389,6 +389,7 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: [],
         covers: [],
+        readings: { mine: null, household: [] },
       },
     });
 
