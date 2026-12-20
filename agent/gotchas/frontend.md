@@ -213,6 +213,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   Vitest 5: it is how one `toEqual` over a whole object asserts a nullable
   field (`value === null || typeof value === "string"`) against the values
   the mock generates.
+- The specs of `src/domain`, `src/application`, `src/infra/api` and
+  `src/infra/audio` run without a DOM (`withoutDom` in `vite.config.ts`,
+  2026-12-21): `document`, `window`, `localStorage` and `Element` do not
+  exist there. Every other spec runs in jsdom. A spec that needs the DOM
+  in one of those directories fails with `… is not defined`.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
   `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,

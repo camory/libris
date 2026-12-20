@@ -3,6 +3,11 @@ import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 
+const withoutDom = [
+  "src/{domain,application}/**/*.spec.ts",
+  "src/infra/{api,audio}/**/*.spec.ts",
+];
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     vue(),
@@ -60,8 +65,26 @@ export default defineConfig(({ mode }) => ({
     },
   },
   test: {
-    environment: "jsdom",
     globalSetup: ["./vitest.global-setup.ts"],
-    setupFiles: ["./vitest.setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "node",
+          environment: "node",
+          include: withoutDom,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "dom",
+          environment: "jsdom",
+          setupFiles: ["./vitest.setup.ts"],
+          include: ["src/**/*.spec.ts"],
+          exclude: withoutDom,
+        },
+      },
+    ],
   },
 }));
