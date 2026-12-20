@@ -31,8 +31,13 @@ import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import { Isbn } from "../../../domain/Isbn";
-import type { HouseholdReading, ReadingChange } from "../../../domain/Reading";
+import type {
+  BookReadings,
+  HouseholdReading,
+  ReadingChange,
+} from "../../../domain/Reading";
 import type { SourceEdition } from "../../../domain/SourceEdition";
+import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
@@ -193,9 +198,7 @@ async function search() {
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   bookOfCard.value = bookHolder();
-  const setting = setReading.value;
-  const tagging = setTags.value;
-  const { book } = bookOfCard.value;
+  const card = cardHolders();
   sent.value = undefined;
   editing.value = false;
   message.value = undefined;
@@ -219,16 +222,31 @@ async function search() {
     held.value = answer.id !== null;
     copies.value = answer.copies;
     covers.value = answer.covers;
-    if (answer.id !== null && answer.copies.length > 0) {
-      book.value = { id: answer.id, household: answer.readings.household };
-      setting.show(answer.readings.mine);
-      tagging.show(answer.tags);
-    }
+    if (answer.id !== null && answer.copies.length > 0)
+      showOn(card, answer.id, answer);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
     message.value = "isbn.error";
   }
+}
+
+function cardHolders() {
+  return {
+    setting: setReading.value,
+    tagging: setTags.value,
+    book: bookOfCard.value.book,
+  };
+}
+
+function showOn(
+  card: ReturnType<typeof cardHolders>,
+  id: string,
+  { readings, tags }: { readings: BookReadings; tags: Tag[] },
+) {
+  card.book.value = { id, household: readings.household };
+  card.setting.show(readings.mine);
+  card.tagging.show(tags);
 }
 
 function chooseOnCard(change: ReadingChange) {
@@ -266,9 +284,7 @@ function dropRemovedCopy(copyId: string) {
 async function send(edition: SourceEdition) {
   const isbn13 = shownIsbn13.value!;
   const addition = addBookToBookshelf.value;
-  const setting = setReading.value;
-  const tagging = setTags.value;
-  const { book } = bookOfCard.value;
+  const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
@@ -278,11 +294,8 @@ async function send(edition: SourceEdition) {
     answer?.outcome === "found" &&
     answer.id !== null &&
     shownCopies.value.length > 0
-  ) {
-    book.value = { id: answer.id, household: answer.readings.household };
-    setting.show(answer.readings.mine);
-    tagging.show(answer.tags);
-  }
+  )
+    showOn(card, answer.id, answer);
 }
 
 function bookHolder() {
