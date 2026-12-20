@@ -2065,6 +2065,44 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
+  it("never writes a late look-up again into the next card", async () => {
+    // Given
+    let answerLookUpAgain: (answer: IsbnAnswer) => void = () => {};
+    const lookUpAgain = new Promise<IsbnAnswer>((resolve) => {
+      answerLookUpAgain = resolve;
+    });
+    const nextHeld: IsbnAnswer = {
+      ...heldOnChambre,
+      readings: { mine: { state: "TO_READ", rating: null }, household: [] },
+      tags: [{ name: "pirates", mine: false }],
+    };
+    const screen = openCard(new FakeIsbnApi([found, lookUpAgain, nextHeld]), {
+      readings: new FakeReadingsApi(),
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+    await ask(screen, "9782723488532");
+    await screen.findByText("Dans Chambre");
+
+    // When
+    answerLookUpAgain({
+      ...held,
+      copies: [added.copy],
+      readings: {
+        mine: { state: "READING", rating: 4 },
+        household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+      },
+      tags: [{ name: "manga", mine: true }],
+    });
+    await flushPromises();
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["À lire"]);
+    expect(householdLines(screen)).toEqual([]);
+    expect(shownTags(screen)).toEqual(["pirates"]);
+  });
+
   it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
