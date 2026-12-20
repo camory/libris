@@ -3,7 +3,7 @@ import pluginVue from "eslint-plugin-vue";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "dev-dist", "coverage"] },
+  { ignores: ["dist", "dev-dist"] },
   tseslint.configs.recommended,
   pluginVue.configs["flat/essential"],
   {

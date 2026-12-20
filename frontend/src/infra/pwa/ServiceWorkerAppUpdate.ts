@@ -2,6 +2,11 @@ import type { AppUpdate } from "../../application/AppUpdate";
 
 export const betweenChecks = 3_600_000;
 
+type Page = {
+  readonly visibilityState: DocumentVisibilityState;
+  addEventListener(type: "visibilitychange", listener: () => void): void;
+};
+
 export class ServiceWorkerAppUpdate implements AppUpdate {
   private announce: (() => void) | null = null;
   private waiting: ServiceWorker | null = null;
@@ -9,15 +14,18 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
   private registration: ServiceWorkerRegistration | null = null;
   private pendingCheck: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private readonly reload: () => void) {
+  constructor(
+    private readonly reload: () => void,
+    private readonly page: Page,
+  ) {
     if (!("serviceWorker" in navigator)) {
       return;
     }
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       this.takeOver();
     });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
+    this.page.addEventListener("visibilitychange", () => {
+      if (this.page.visibilityState === "visible") {
         this.check();
       } else {
         this.cancelCheck();
@@ -77,7 +85,7 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
 
   private scheduleCheck(): void {
     this.cancelCheck();
-    if (document.visibilityState !== "visible") {
+    if (this.page.visibilityState !== "visible") {
       return;
     }
     this.pendingCheck = setTimeout(() => {

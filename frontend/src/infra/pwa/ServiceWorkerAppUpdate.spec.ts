@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   betweenChecks,
   ServiceWorkerAppUpdate,
@@ -7,17 +7,24 @@ import {
 const aMinute = 60_000;
 
 describe("ServiceWorkerAppUpdate", () => {
+  let page: FakePage;
+
+  beforeEach(() => {
+    page = Object.assign(new EventTarget(), {
+      visibilityState: "visible" as DocumentVisibilityState,
+    });
+  });
+
   afterEach(() => {
     vi.useRealTimers();
     Reflect.deleteProperty(navigator, "serviceWorker");
-    Reflect.deleteProperty(document, "visibilityState");
   });
 
   it("announces the version that becomes ready while the app runs", async () => {
     // Given
     const browser = browserRunningAWorker();
     const announced = vi.fn();
-    new ServiceWorkerAppUpdate(vi.fn()).onNewVersion(announced);
+    new ServiceWorkerAppUpdate(vi.fn(), page).onNewVersion(announced);
     await settled();
 
     // When
@@ -32,7 +39,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     browser.aVersionIsAlreadyWaiting();
-    const update = new ServiceWorkerAppUpdate(vi.fn());
+    const update = new ServiceWorkerAppUpdate(vi.fn(), page);
     await settled();
 
     // When
@@ -47,7 +54,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     const announced = vi.fn();
-    new ServiceWorkerAppUpdate(vi.fn()).onNewVersion(announced);
+    new ServiceWorkerAppUpdate(vi.fn(), page).onNewVersion(announced);
 
     // When
     await browser.aNewerVersionIsFound();
@@ -61,7 +68,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     const announced = vi.fn();
-    new ServiceWorkerAppUpdate(vi.fn()).onNewVersion(announced);
+    new ServiceWorkerAppUpdate(vi.fn(), page).onNewVersion(announced);
     await settled();
 
     // When
@@ -76,7 +83,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserInstallingItsFirstWorker();
     const announced = vi.fn();
-    new ServiceWorkerAppUpdate(vi.fn()).onNewVersion(announced);
+    new ServiceWorkerAppUpdate(vi.fn(), page).onNewVersion(announced);
     await settled();
 
     // When
@@ -91,7 +98,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     const reload = vi.fn();
-    const update = new ServiceWorkerAppUpdate(reload);
+    const update = new ServiceWorkerAppUpdate(reload, page);
     update.onNewVersion(vi.fn());
     await settled();
     const newWorker = await browser.aNewerVersionIsFound();
@@ -112,7 +119,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     const reload = vi.fn();
-    new ServiceWorkerAppUpdate(reload);
+    new ServiceWorkerAppUpdate(reload, page);
     await settled();
 
     // When
@@ -126,7 +133,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     const browser = browserRunningAWorker();
     const reload = vi.fn();
-    new ServiceWorkerAppUpdate(reload);
+    new ServiceWorkerAppUpdate(reload, page);
     await settled();
     browser.theNewWorkerTakesControl();
 
@@ -142,7 +149,7 @@ describe("ServiceWorkerAppUpdate", () => {
     const announced = vi.fn();
 
     // When
-    const update = new ServiceWorkerAppUpdate(vi.fn());
+    const update = new ServiceWorkerAppUpdate(vi.fn(), page);
     update.onNewVersion(announced);
     update.install();
 
@@ -156,7 +163,7 @@ describe("ServiceWorkerAppUpdate", () => {
     const announced = vi.fn();
 
     // When
-    new ServiceWorkerAppUpdate(vi.fn()).onNewVersion(announced);
+    new ServiceWorkerAppUpdate(vi.fn(), page).onNewVersion(announced);
     await settled();
 
     // Then
@@ -167,7 +174,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -181,7 +188,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -195,7 +202,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -209,7 +216,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
     theAppGoesToTheBackground();
 
@@ -225,7 +232,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(betweenChecks / 2);
     theAppGoesToTheBackground();
     theAppComesBackToTheForeground();
@@ -245,7 +252,7 @@ describe("ServiceWorkerAppUpdate", () => {
     // Given
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -261,7 +268,7 @@ describe("ServiceWorkerAppUpdate", () => {
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
     theAppIs("hidden");
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -276,7 +283,7 @@ describe("ServiceWorkerAppUpdate", () => {
     vi.useFakeTimers();
     const browser = browserRunningAWorker();
     browser.theServerCannotBeReached();
-    new ServiceWorkerAppUpdate(vi.fn());
+    new ServiceWorkerAppUpdate(vi.fn(), page);
     await vi.advanceTimersByTimeAsync(0);
 
     // When
@@ -289,7 +296,7 @@ describe("ServiceWorkerAppUpdate", () => {
   it("announces nothing when time passes without a service worker", async () => {
     // Given
     vi.useFakeTimers();
-    const update = new ServiceWorkerAppUpdate(vi.fn());
+    const update = new ServiceWorkerAppUpdate(vi.fn(), page);
     const announced = vi.fn();
     update.onNewVersion(announced);
 
@@ -311,16 +318,13 @@ describe("ServiceWorkerAppUpdate", () => {
     theAppBecomes("visible");
   }
 
-  function theAppBecomes(visibility: string) {
+  function theAppBecomes(visibility: DocumentVisibilityState) {
     theAppIs(visibility);
-    document.dispatchEvent(new Event("visibilitychange"));
+    page.dispatchEvent(new Event("visibilitychange"));
   }
 
-  function theAppIs(visibility: string) {
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      get: () => visibility,
-    });
+  function theAppIs(visibility: DocumentVisibilityState) {
+    page.visibilityState = visibility;
   }
 
   function browserRefusingToRegister() {
@@ -392,6 +396,8 @@ describe("ServiceWorkerAppUpdate", () => {
       },
     };
   }
+
+  type FakePage = EventTarget & { visibilityState: DocumentVisibilityState };
 
   type FakeWorker = EventTarget & {
     state: string;
