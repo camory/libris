@@ -64,7 +64,10 @@ class AddBookToBookshelfTest {
     val edition = editions.stored.single()
     val copy = copies.stored.single()
     copy shouldBe Copy(copy.id, edition.id, bookshelf.id, lea.id, clock.instant())
-    result shouldBe Added(CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)))
+    result shouldBe Added(
+      CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
+      edition.id,
+    )
   }
 
   @Test
