@@ -394,6 +394,8 @@ TagName: string, pattern ^\S(.{0,28}\S)?$
 The search's operation is unchanged, and so are the lookup and the add:
 the card of an ISBN asks `GET /api/v1/books/{id}` for the tags of the
 ouvrage it shows, as it does for its readings.
+Since `specs/card-answers.md` the lookup and the add answer the tags: the
+card no longer asks.
 
 ## Done
 
