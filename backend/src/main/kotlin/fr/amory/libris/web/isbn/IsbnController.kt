@@ -16,12 +16,15 @@ import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.CopyResponse
+import fr.amory.libris.web.catalogue.HouseholdReadingResponse
 import fr.amory.libris.web.cover.coverPathOf
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
+import fr.amory.libris.web.reading.ReadingResponse
+import fr.amory.libris.web.tag.TagResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
 import org.springframework.http.ProblemDetail
@@ -64,7 +67,10 @@ data class IsbnResponse(
   val pageCount: Int?,
   val summary: String?,
   val covers: List<CoverCandidateResponse>,
-  val copies: List<CopyResponse>) {
+  val copies: List<CopyResponse>,
+  val myReading: ReadingResponse?,
+  val readings: List<HouseholdReadingResponse>,
+  val tags: List<TagResponse>) {
   companion object {
     fun from(held: Held, copies: List<CopyOnBookshelf>): IsbnResponse =
       from(held.id, held.preview, listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }), copies)
@@ -93,6 +99,9 @@ data class IsbnResponse(
         summary = preview.summary,
         covers = covers,
         copies = copies.map { CopyResponse.from(it) },
+        myReading = null,
+        readings = emptyList(),
+        tags = emptyList(),
       )
   }
 }
