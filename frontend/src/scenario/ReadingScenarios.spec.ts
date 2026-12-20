@@ -306,6 +306,10 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: romanceDawn.copies,
         covers: [],
+        readings: {
+          mine: { state: "TO_READ", rating: 3 },
+          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+        },
       },
     });
 
