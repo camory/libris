@@ -17,11 +17,13 @@ import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.fixture.AwaitedCoversInMemory
+import fr.amory.libris.bibliography.fixture.CoverWorkerObserving
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.Transaction
 import fr.amory.libris.fixture.TransactionsObserving
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
@@ -31,8 +33,10 @@ class HoldEditionTest {
   private val editions = EditionsInMemory()
   private val seriesRepository = SeriesInMemory()
   private val awaitedCovers = AwaitedCoversInMemory()
+  private val coverWorker = CoverWorkerObserving {}
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
-  private val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, withoutTransaction(), editEdition)
+  private val holdEdition =
+    HoldEdition(editions, seriesRepository, awaitedCovers, coverWorker, withoutTransaction(), editEdition)
 
   @Test
   fun `the house lacking the ISBN gains the edition`() {
@@ -191,13 +195,43 @@ class HoldEditionTest {
     val transactions = TransactionsObserving {
       Triple(seriesRepository.stored.size, editions.stored.size, awaitedCovers.stored.size)
     }
-    val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, transactions, editEdition)
+    val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, coverWorker, transactions, editEdition)
 
     // When
     holdEdition(onePieceTomeOne())
 
     // Then
     transactions.recorded shouldBe listOf(Transaction(before = Triple(0, 0, 0), after = Triple(1, 1, 1)))
+  }
+
+  @Test
+  fun `the edition the house gains wakes the worker`() {
+    // When
+    holdEdition(onePieceTomeOne())
+
+    // Then
+    coverWorker.wakings.size shouldBe 1
+  }
+
+  @Test
+  fun `an ISBN the house holds wakes no worker`() {
+    // Given
+    holdEdition(onePieceTomeOne())
+
+    // When
+    holdEdition(onePieceTomeOne())
+
+    // Then
+    coverWorker.wakings.size shouldBe 1
+  }
+
+  @Test
+  fun `the ouvrage without an ISBN wakes no worker`() {
+    // When
+    holdEdition(onePieceTomeOne().copy(isbn = null))
+
+    // Then
+    coverWorker.wakings.shouldBeEmpty()
   }
 
   private fun onePieceTomeOne(series: SeriesEntry = SeriesEntry("One piece", 1)): NewEdition =

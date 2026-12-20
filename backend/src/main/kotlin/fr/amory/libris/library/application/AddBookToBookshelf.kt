@@ -1,6 +1,5 @@
 package fr.amory.libris.library.application
 
-import fr.amory.libris.bibliography.application.cover.CoverWorker
 import fr.amory.libris.bibliography.application.edition.HoldEdition
 import fr.amory.libris.bibliography.application.edition.NewEdition
 import fr.amory.libris.library.application.AddBookResult.Added
@@ -20,14 +19,12 @@ import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
 
 @Service
-@Suppress("LongParameterList")
 class AddBookToBookshelf(
   private val holdEdition: HoldEdition,
   private val copies: CopyRepository,
   private val bookshelves: BookshelfRepository,
   private val readersViewOf: ReadersViewOf,
   private val transactions: TransactionOperations,
-  private val coverWorker: CoverWorker,
   private val clock: Clock) {
   operator fun invoke(readerId: ReaderId, bookshelfId: BookshelfId, newEdition: NewEdition): AddBookResult {
     val bookshelf = bookshelves.findById(bookshelfId)?.takeIf { it.hasMember(readerId) }
@@ -43,7 +40,6 @@ class AddBookToBookshelf(
       val edition = holdEdition(newEdition)
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }
     }
-    coverWorker.wake()
     return Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)),
       copy.editionId,

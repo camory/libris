@@ -14,16 +14,23 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
+import fr.amory.libris.fixture.JdbcSliceTest
 import fr.amory.libris.fixture.MutableClock
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionOperations
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
 import java.util.concurrent.Executor
 
 private const val ONE_PIECE = "9782723488525"
 
-class ExecutorCoverWorkerTest {
+@JdbcSliceTest
+@Transactional(propagation = NOT_SUPPORTED)
+class ExecutorCoverWorkerTest @Autowired constructor(private val transactions: TransactionOperations) {
   private val editions = EditionsInMemory()
   private val awaitedCovers = AwaitedCoversInMemory()
   private val coverFetch = CoverFetchAnswering(INVENTAIRE, coverOf("image/webp", recordedBytes("covers/small.webp")))
@@ -60,6 +67,40 @@ class ExecutorCoverWorkerTest {
 
     // When
     coverWorker.wake()
+
+    // Then
+    coverFetch.asked.shouldBeEmpty()
+  }
+
+  @Test
+  fun `a waking inside a transaction runs the fetch once the transaction commits`() {
+    // Given
+    awaitingOnePiece()
+    val coverWorker = ExecutorCoverWorker(fetchAwaitedCovers, Runnable::run)
+
+    // When
+    val askedBeforeTheCommit =
+      transactions.execute {
+        coverWorker.wake()
+        coverFetch.asked
+      }
+
+    // Then
+    askedBeforeTheCommit.shouldBeEmpty()
+    coverFetch.asked shouldBe listOf(isbnOf(ONE_PIECE))
+  }
+
+  @Test
+  fun `a waking inside a transaction that rolls back runs no fetch`() {
+    // Given
+    awaitingOnePiece()
+    val coverWorker = ExecutorCoverWorker(fetchAwaitedCovers, Runnable::run)
+
+    // When
+    transactions.executeWithoutResult {
+      coverWorker.wake()
+      it.setRollbackOnly()
+    }
 
     // Then
     coverFetch.asked.shouldBeEmpty()
