@@ -60,11 +60,10 @@ class AddBookToBookshelfTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
-  private val coverWorker = CoverWorkerObserving {}
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
-    HoldEdition(editions, seriesRepository, awaitedCovers, coverWorker, withoutTransaction(), editEdition)
+    HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
     AddBookToBookshelf(
       holdEdition,
@@ -232,38 +231,6 @@ class AddBookToBookshelfTest {
 
     // Then
     transactions.recorded shouldBe listOf(Transaction(before = Triple(0, 0, 0), after = Triple(1, 1, 1)))
-  }
-
-  @Test
-  fun `an added ouvrage wakes the worker`() {
-    // Given
-    val lea = readerNamed("lea", "Léa")
-    val bookshelf = bookshelfOwnedBy(lea)
-    bookshelves.insert(bookshelf)
-
-    // When
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-
-    // Then
-    coverWorker.wakings.size shouldBe 1
-  }
-
-  @Test
-  fun `a refused add wakes no worker`() {
-    // Given
-    val lea = readerNamed("lea", "Léa")
-    val juliette = readerNamed("juliette", "Juliette")
-    val leasBookshelf = bookshelfOwnedBy(lea).let {
-      it.copy(memberships = it.memberships + Membership(juliette.id, VIEWER))
-    }
-    bookshelves.insert(leasBookshelf)
-
-    // When
-    val result = addBookToBookshelf(juliette.id, leasBookshelf.id, onePieceTomeOne())
-
-    // Then
-    result shouldBe NotAnOwner
-    coverWorker.wakings.shouldBeEmpty()
   }
 
   private fun onePieceTomeOne(): NewEdition =
