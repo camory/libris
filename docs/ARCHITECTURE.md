@@ -336,8 +336,7 @@ session, no BCrypt.
   application.
 - Frontend, `cd frontend && npm test`: `vue-tsc` type check; ESLint with the
   boundaries rules; Vitest unit tests plus `infra/api` against
-  `contracteer mock`, started by the global setup; a V8 coverage report
-  (LCOV).
+  `contracteer mock`, started by the global setup.
 - Each layer is tested in isolation, and a test asserts what its layer
   owns. `domain` and `application` own the behaviour and the values:
   `application` runs plain JUnit over the fakes of its ports. A value is
@@ -417,9 +416,8 @@ session, no BCrypt.
   Then, marked by those three comments, an empty line between the blocks,
   unless it is a single statement. A test of framework or library wiring
   may be written while learning and is deleted before the pull request.
-- Coverage: the frontend gate writes a V8 report that nothing reads; the
-  backend has none. No threshold and no gate until the loop runs without
-  human review.
+- Coverage: neither gate measures it. No threshold and no gate until the
+  loop runs without human review.
 - No end-to-end tests. The feature-level check is the *Done* of each spec,
   made by Tophe on the Pixel.
 

@@ -43,7 +43,7 @@ npm test
 ```
 
 It runs the `vue-tsc` type check, ESLint with the architecture boundary rules,
-and the Vitest suite with a V8 coverage report written to `coverage/lcov.info`.
+and the Vitest suite.
 
 It needs the `contracteer` binary on the PATH and access to GitHub: the suite
 starts a mock of the contract release pinned in `vitest.global-setup.ts` (see

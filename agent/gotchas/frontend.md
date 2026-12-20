@@ -214,7 +214,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   field (`value === null || typeof value === "string"`) against the values
   the mock generates.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
-  rewrites `dist/` and `coverage/`; `prettier --check` cannot parse
+  rewrites `dist/`; `prettier --check` cannot parse
   `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
   `src/scenario/CoversScenarios.spec.ts` and three calls of
   `src/ui/components/SourceEditionCard.spec.ts`, which `main` holds

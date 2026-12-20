@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:mock": "vite --mode mock",
     "build": "vite build",
-    "test": "vue-tsc --build && eslint . && vitest run --coverage",
+    "test": "vue-tsc --build && eslint . && vitest run",
     "format": "prettier --write --ignore-path ../.gitignore ."
   },
   "dependencies": {
@@ -22,7 +22,6 @@
     "@testing-library/dom": "10.4.1",
     "@types/node": "22.20.2",
     "@vitejs/plugin-vue": "6.0.8",
-    "@vitest/coverage-v8": "5.0.0",
     "@vue/test-utils": "2.5.0",
     "eslint": "10.10.0",
     "eslint-plugin-boundaries": "7.2.0",
