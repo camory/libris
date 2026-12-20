@@ -186,9 +186,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
   `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
 - In `IsbnView` a holder read through `.value` after an await may be
-  another lookup's: `search` and `dropRemovedCopy` replace them. Take the
-  holders into locals before the await (`cardHolders()`, since T253), as
-  `send` does before the add.
+  another lookup's: `search` replaces them all, `dropRemovedCopy` the
+  add's alone. Take the holders into locals before the await
+  (`cardHolders()`, since T253), as `send` does before the add.
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ book: ref(null) })` (`IsbnView`'s `bookHolder`, T253).
