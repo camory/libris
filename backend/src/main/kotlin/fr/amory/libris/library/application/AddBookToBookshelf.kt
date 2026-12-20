@@ -8,6 +8,7 @@ import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddBookResult.NotAnOwner
 import fr.amory.libris.library.application.catalogue.householdReadingsOf
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
+import fr.amory.libris.library.application.tag.householdTagsOf
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
@@ -18,6 +19,7 @@ import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
+import fr.amory.libris.library.domain.tag.ReaderTagsRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
@@ -30,6 +32,7 @@ class AddBookToBookshelf(
   private val bookshelves: BookshelfRepository,
   private val readings: ReadingRepository,
   private val readers: ReaderRepository,
+  private val readerTagsRepository: ReaderTagsRepository,
   private val transactions: TransactionOperations,
   private val coverWorker: CoverWorker,
   private val clock: Clock) {
@@ -53,6 +56,7 @@ class AddBookToBookshelf(
       copy.editionId,
       readings.findByReaderAndEdition(readerId, copy.editionId),
       householdReadingsOf(readings, readers, readerId, copy.editionId),
+      householdTagsOf(readerTagsRepository, readerId, copy.editionId),
     )
   }
 }

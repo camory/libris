@@ -194,7 +194,15 @@ class ApiContractTest @Autowired constructor(
 
   private fun addingABookAnswers() {
     given(addBookToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
-      .willReturn(Added(CONTRACTEER_COPY, EditionId.new(), CONTRACTEERS_READING, listOf(EVES_READING)))
+      .willReturn(
+        Added(
+          CONTRACTEER_COPY,
+          EditionId.new(),
+          CONTRACTEERS_READING,
+          listOf(EVES_READING),
+          CONTRACTEERS_AND_EVES_TAGS,
+        ),
+      )
     given(addBookToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
       .willReturn(NotAnOwner)
   }
