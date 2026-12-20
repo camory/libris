@@ -2035,6 +2035,28 @@ describe("IsbnView", () => {
     expect(screen.queryByText("2 exemplaires")).toBeNull();
   });
 
+  it("saves the state chosen on the card of the copy just added for the ouvrage the add named", async () => {
+    // Given
+    const readings = new FakeReadingsApi();
+    const screen = openCard(new FakeIsbnApi(found), {
+      readings,
+      bookshelfApi: new FakeBookshelfApi(added),
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await tapState(screen, "Lu");
+
+    // Then
+    expect(readings.asked).toEqual([
+      {
+        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        reading: { state: "FINISHED", rating: null },
+      },
+    ]);
+  });
+
   it("takes the reading away with the last copy removed from the card", async () => {
     // Given
     const screen = openCard(
