@@ -1,6 +1,7 @@
 package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.catalogue.householdReadingsOf
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
@@ -13,5 +14,9 @@ class ReadersViewOf(
   private val readers: ReaderRepository,
   private val readerTagsRepository: ReaderTagsRepository) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): ReadersView =
-    ReadersView(readings.findByReaderAndEdition(readerId, editionId), emptyList(), emptyList())
+    ReadersView(
+      readings.findByReaderAndEdition(readerId, editionId),
+      householdReadingsOf(readings, readers, readerId, editionId),
+      emptyList(),
+    )
 }
