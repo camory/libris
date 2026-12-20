@@ -59,6 +59,23 @@ class ReadersViewOfTest {
   }
 
   @Test
+  fun `the reader's own reading is not among the household's`() {
+    // Given
+    val lea = readerNamed("lea", "Léa").also { readers.insert(it) }
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val onePiece = EditionId.new()
+    val leasReading = Reading(ReadingId.new(), lea.id, onePiece, FINISHED, null, NOW, NOW)
+    readings.insert(leasReading)
+    readings.insert(Reading(ReadingId.new(), tom.id, onePiece, READING, null, NOW, NOW))
+
+    // When
+    val view = readersViewOf(lea.id, onePiece)
+
+    // Then
+    view shouldBe ReadersView(leasReading, listOf(HouseholdReading(tom.id, "Tom", READING, null)), emptyList())
+  }
+
+  @Test
   fun `the tags of the edition are in the view, the reader's own marked theirs`() {
     // Given
     val lea = ReaderId.new()
@@ -76,6 +93,22 @@ class ReadersViewOfTest {
       emptyList(),
       listOf(HouseholdTag(TagName("pirates"), mine = true), HouseholdTag(TagName("aventure"), mine = false)),
     )
+  }
+
+  @Test
+  fun `a name the reader and another reader put is in the view once, theirs`() {
+    // Given
+    val lea = ReaderId.new()
+    val tom = ReaderId.new()
+    val onePiece = EditionId.new()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, onePiece, namesOf("manga"), NOW))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, onePiece, namesOf("manga"), NOW))
+
+    // When
+    val view = readersViewOf(lea, onePiece)
+
+    // Then
+    view shouldBe ReadersView(null, emptyList(), listOf(HouseholdTag(TagName("manga"), mine = true)))
   }
 
   private fun namesOf(name: String): TagNames =
