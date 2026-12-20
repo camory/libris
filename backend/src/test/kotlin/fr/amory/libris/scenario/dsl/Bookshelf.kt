@@ -25,3 +25,14 @@ fun Reader.hasAdded(book: NewBook, to: Bookshelf): Copy =
 
 fun Reader.hasAdded(vararg books: NewBook, to: Bookshelf): List<Copy> =
   books.map { hasAdded(it, to) }
+
+data class AddedCopy(
+  val id: String,
+  val bookshelf: Bookshelf,
+  val bookId: String,
+  val myReading: Reading?,
+  val readings: List<HouseholdReading>,
+  val tags: List<Tag>)
+
+fun Reader.addsFromCard(book: NewBook, to: Bookshelf): Answer<AddedCopy> =
+  libris.post(this, "/api/v1/bookshelves/${to.id}/books", book) { read<AddedCopy>(it) }
