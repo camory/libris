@@ -52,7 +52,6 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
   }
 
   @Test
-  @Disabled("card-answers")
   fun `S2 The lookup of an edition held elsewhere answers no reading and no tag`() {
     // Given
     tom.hasAdded(ONE_PIECE_1, to = tom.defaultBookshelf)
@@ -68,7 +67,6 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
   }
 
   @Test
-  @Disabled("card-answers")
   fun `S3 The add answers the edition it stored`() {
     // When
     val added = lea.addsFromCard(ONE_PIECE_1, to = lea.defaultBookshelf).value
