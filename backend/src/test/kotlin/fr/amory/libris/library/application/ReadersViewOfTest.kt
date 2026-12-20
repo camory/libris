@@ -2,16 +2,22 @@ package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.application.catalogue.HouseholdReading
+import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -51,6 +57,29 @@ class ReadersViewOfTest {
     // Then
     view shouldBe ReadersView(null, listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)), emptyList())
   }
+
+  @Test
+  fun `the tags of the edition are in the view, the reader's own marked theirs`() {
+    // Given
+    val lea = ReaderId.new()
+    val tom = ReaderId.new()
+    val onePiece = EditionId.new()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, onePiece, namesOf("pirates"), NOW))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, onePiece, namesOf("aventure"), NOW))
+
+    // When
+    val view = readersViewOf(lea, onePiece)
+
+    // Then
+    view shouldBe ReadersView(
+      null,
+      emptyList(),
+      listOf(HouseholdTag(TagName("pirates"), mine = true), HouseholdTag(TagName("aventure"), mine = false)),
+    )
+  }
+
+  private fun namesOf(name: String): TagNames =
+    TagNames.of(listOf(TagName(name))).shouldNotBeNull()
 }
 
 private val NOW = Instant.parse("2026-12-20T10:00:00Z")
