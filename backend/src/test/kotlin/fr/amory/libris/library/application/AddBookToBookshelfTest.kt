@@ -25,13 +25,19 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
 
@@ -43,12 +49,13 @@ class AddBookToBookshelfTest {
   private val awaitedCovers = AwaitedCoversInMemory()
   private val copies = CopiesInMemory()
   private val bookshelves = BookshelvesInMemory()
+  private val readings = ReadingsInMemory()
   private val coverWorker = CoverWorkerObserving {}
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
-    AddBookToBookshelf(holdEdition, copies, bookshelves, withoutTransaction(), coverWorker, clock)
+    AddBookToBookshelf(holdEdition, copies, bookshelves, readings, withoutTransaction(), coverWorker, clock)
 
   @Test
   fun `the house lacking the ISBN gains the edition and the copy, added by the reader, now`() {
@@ -67,6 +74,7 @@ class AddBookToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
+      null,
     )
   }
 
@@ -102,6 +110,24 @@ class AddBookToBookshelfTest {
     first shouldBe Copy(first.id, edition.id, bookshelf.id, lea.id, clock.instant())
     second shouldBe Copy(second.id, edition.id, bookshelf.id, lea.id, clock.instant())
     second.id shouldNotBe first.id
+  }
+
+  @Test
+  fun `the reader's reading of an edition the house holds comes with the add`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val now = clock.instant()
+    val reading = Reading(ReadingId.new(), lea.id, editions.stored.single().id, READING, Rating(4), now, now)
+    readings.insert(reading)
+
+    // When
+    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    result.shouldBeInstanceOf<Added>().readersReading shouldBe reading
   }
 
   @Test
@@ -165,7 +191,7 @@ class AddBookToBookshelfTest {
       Triple(editions.stored.size, awaitedCovers.stored.size, copies.stored.size)
     }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, transactions, coverWorker, clock)
+      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, transactions, coverWorker, clock)
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
@@ -197,7 +223,7 @@ class AddBookToBookshelfTest {
     val transactions = TransactionsObserving {}
     val coverWorker = CoverWorkerObserving { transactions.recorded.size }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, transactions, coverWorker, clock)
+      AddBookToBookshelf(holdEdition, copies, bookshelves, readings, transactions, coverWorker, clock)
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())

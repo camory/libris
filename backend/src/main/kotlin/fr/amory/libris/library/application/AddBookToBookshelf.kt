@@ -15,15 +15,18 @@ import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.copy.CopyId
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.ReadingRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
 
 @Service
+@Suppress("LongParameterList")
 class AddBookToBookshelf(
   private val holdEdition: HoldEdition,
   private val copies: CopyRepository,
   private val bookshelves: BookshelfRepository,
+  private val readings: ReadingRepository,
   private val transactions: TransactionOperations,
   private val coverWorker: CoverWorker,
   private val clock: Clock) {
@@ -42,6 +45,10 @@ class AddBookToBookshelf(
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }
     }
     coverWorker.wake()
-    return Added(CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)), copy.editionId)
+    return Added(
+      CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)),
+      copy.editionId,
+      readings.findByReaderAndEdition(readerId, copy.editionId),
+    )
   }
 }
