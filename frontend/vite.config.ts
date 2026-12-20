@@ -66,6 +66,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     globalSetup: ["./vitest.global-setup.ts"],
+    pool: "threads",
+    isolate: false,
     projects: [
       {
         extends: true,

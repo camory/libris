@@ -218,6 +218,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   2026-12-21): `document`, `window`, `localStorage` and `Element` do not
   exist there. Every other spec runs in jsdom. A spec that needs the DOM
   in one of those directories fails with `… is not defined`.
+- The spec files of a group share their workers (`pool: "threads"`,
+  `isolate: false` in `vite.config.ts`, 2026-12-21): one jsdom, one
+  `document`, one `navigator` and one module registry serve many files.
+  What a spec leaves on them reaches the specs after it: a listener on
+  `document` or `window`, a property defined on `navigator`, a pending
+  real timer, state at a module's top level. A leak shows as an unhandled
+  error or a failure in another file, often only in the whole run.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
   `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
