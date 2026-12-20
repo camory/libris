@@ -23,6 +23,7 @@ import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.Transaction
 import fr.amory.libris.fixture.TransactionsObserving
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
@@ -222,6 +223,15 @@ class HoldEditionTest {
 
     // Then
     coverWorker.wakings.size shouldBe 1
+  }
+
+  @Test
+  fun `the ouvrage without an ISBN wakes no worker`() {
+    // When
+    holdEdition(onePieceTomeOne().copy(isbn = null))
+
+    // Then
+    coverWorker.wakings.shouldBeEmpty()
   }
 
   private fun onePieceTomeOne(series: SeriesEntry = SeriesEntry("One piece", 1)): NewEdition =
