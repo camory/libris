@@ -8,7 +8,6 @@ import {
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import type { App } from "vue";
 import type { AddAnswer, BookshelfApi } from "../application/BookshelfApi";
-import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
 import type { KnownReader } from "../domain/KnownReader";
@@ -34,8 +33,6 @@ import { lea } from "../fixture/Readers";
 import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
-
-type Found = Extract<IsbnAnswer, { outcome: "found" }>;
 
 type Added = Extract<AddAnswer, { outcome: "added" }>;
 
