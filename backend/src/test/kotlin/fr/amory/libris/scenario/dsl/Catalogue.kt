@@ -7,7 +7,7 @@ data class Book(
   val isbn13: String?,
   val title: String,
   val subtitle: String?,
-  val authors: List<Author>,
+  val authors: Set<Author>,
   val series: SeriesEntry?,
   val copies: List<Copy>,
   val coverUrl: String?)
@@ -45,7 +45,7 @@ fun Libris.unknownBook() =
     isbn13 = null,
     title = "Inconnu",
     subtitle = null,
-    authors = emptyList(),
+    authors = emptySet(),
     series = null,
     copies = emptyList(),
     coverUrl = null,

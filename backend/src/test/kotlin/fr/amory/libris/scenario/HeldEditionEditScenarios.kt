@@ -65,7 +65,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     page.title shouldBe "Astérix le Gaulois"
     page.subtitle shouldBe "Une aventure d'Astérix"
     page.series shouldBe SeriesEntry("Astérix", 1)
-    page.authors shouldBe listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
+    page.authors shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
     answer.value shouldBe page
   }
 
@@ -86,7 +86,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     card.title shouldBe "Astérix le Gaulois"
     card.subtitle shouldBe "Une aventure d'Astérix"
     card.series shouldBe SeriesEntry("Astérix", 1)
-    card.authors shouldBe listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
+    card.authors shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
   }
 
   @Test
@@ -128,7 +128,7 @@ class HeldEditionEditScenarios @Autowired constructor(
 
     // Then
     lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.authors shouldBe
-      listOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))
+      setOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))
     lea.authorNames() shouldBe listOf("herge")
   }
 
@@ -142,7 +142,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     lea.saves(book, LA_SERPE_D_OR.details.copy(authors = listOf(Author("rene goscinny", "WRITER"))))
 
     // Then
-    lea.asks(LA_SERPE_D_OR.isbn13).value.authors shouldBe listOf(Author("René Goscinny", "WRITER"))
+    lea.asks(LA_SERPE_D_OR.isbn13).value.authors shouldBe setOf(Author("René Goscinny", "WRITER"))
   }
 
   @Test

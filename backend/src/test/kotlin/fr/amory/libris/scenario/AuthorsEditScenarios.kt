@@ -25,7 +25,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
     lea.adds(LE_SCEPTRE_D_OTTOKAR.copy(authors = listOf(Author("herge ", "WRITER"))), to = lea.defaultBookshelf)
 
     // Then
-    lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.authors shouldBe listOf(Author("Hergé", "WRITER"))
+    lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.authors shouldBe setOf(Author("Hergé", "WRITER"))
     lea.authorNames() shouldBe listOf("Hergé")
   }
 

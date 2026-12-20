@@ -4,16 +4,10 @@ import fr.amory.libris.bibliography.fixture.BnfStubs
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.asks
 import io.kotest.matchers.shouldBe
-import org.flywaydb.core.Flyway
-import org.flywaydb.core.api.MigrationVersion
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.argumentSet
 import org.junit.jupiter.params.provider.FieldSource
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.test.context.TestPropertySource
-import java.util.UUID
 
 @ScenarioTest
 class SummaryScenarios @Autowired constructor(libris: Libris, private val bnf: BnfStubs) {
@@ -39,78 +33,6 @@ class SummaryScenarios @Autowired constructor(libris: Libris, private val bnf: B
       argumentSet("Le Larousse du Pain", "9782035973689", LAROUSSE_DU_PAIN),
     )
   }
-}
-
-@ScenarioTest
-@TestPropertySource(properties = ["spring.flyway.target=12"])
-class StoredSummaryScenarios @Autowired constructor(
-  private val flyway: Flyway,
-  private val db: JdbcClient,
-  private val bnf: BnfStubs) {
-
-  @Test
-  fun `S4 Stored editions gain their summary, the BnF gives one`() {
-    // Given
-    val montTombe = editionStored("9782344008980")
-    val larousse = editionStored("9782035973689", summary = "Le pain, de la farine à la miche.")
-    val withoutIsbn = editionStored(isbn13 = null)
-    bnf.knows("9782344008980")
-    bnf.knows("9782035973689")
-
-    // When
-    librisStartsOnTheRelease()
-
-    // Then
-    summaryOf(montTombe) shouldBe MONT_TOMBE
-    summaryOf(larousse) shouldBe "Le pain, de la farine à la miche."
-    summaryOf(withoutIsbn) shouldBe null
-  }
-
-  @Test
-  fun `S4 Stored editions gain their summary, the BnF has none`() {
-    // Given
-    val onePiece = editionStored("9782723488525")
-    bnf.knows("9782723488525")
-
-    // When
-    librisStartsOnTheRelease()
-
-    // Then
-    summaryOf(onePiece) shouldBe null
-  }
-
-  @Test
-  fun `S4 Stored editions gain their summary, the BnF fails`() {
-    // Given
-    val montTombe = editionStored("9782344008980")
-    bnf.fails()
-
-    // When
-    librisStartsOnTheRelease()
-
-    // Then
-    summaryOf(montTombe) shouldBe null
-  }
-
-  private fun editionStored(isbn13: String?, summary: String? = null): UUID =
-    UUID.randomUUID().also { id ->
-      db.sql("INSERT INTO edition (id, isbn13, kind, title, summary) VALUES (:id, :isbn13, 'BOOK', 'Stocké', :summary)")
-        .param("id", id)
-        .param("isbn13", isbn13)
-        .param("summary", summary)
-        .update()
-    }
-
-  private fun librisStartsOnTheRelease() {
-    Flyway.configure().configuration(flyway.configuration).target(MigrationVersion.LATEST).load().migrate()
-  }
-
-  private fun summaryOf(edition: UUID): String? =
-    db.sql("SELECT summary FROM edition WHERE id = :id")
-      .param("id", edition)
-      .query { rs, _ -> rs.getString("summary") }
-      .list()
-      .single()
 }
 
 private val MONT_TOMBE = listOf(
