@@ -140,3 +140,9 @@ ouvrage you do not have, rate it and tag it; on yours, scan its ISBN:
 and the tag show.
 
 ## Tasks
+
+- T250 — S2, S3 — backend
+- T251 — S1 — backend
+- T252 — S4 — backend
+- T253 — S1 — frontend
+- T254 — S3, S4 — frontend

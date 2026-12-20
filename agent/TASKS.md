@@ -77,6 +77,75 @@ knows, change the form's title, tap the square: the sentence over the
 form, the title still changed. Allow the camera again, tap the square: the
 camera opens.*
 
+## Card answers — specs/card-answers.md
+
+Contract: release `v0.23.0` of `camory/libris-api`, after `v0.22.0`: the
+lookup's answer gains the reader's reading, the household's readings and
+the tags, and the add answers an `AddedCopy`, its copy with the id of the
+edition stored and the same three. Response fields are added, so the
+backend goes first: its pin moves in T250 with the thinnest answer, then
+T251 fills the lookup's and T252 the add's. The frontend pin moves in
+T253, once T252 is deployed: the card of a lookup, then the card after an
+add. No other task touches the contract (D04). The readings and the tags
+come with the reader's copies, under the gate of the ouvrage's page
+(PRD §3).
+
+- [ ] T250 Backend: the card answers on `v0.23.0`, the thinnest answer.
+      `ApiContractTest` pins `v0.23.0` (D04). The lookup answers no
+      reading and no tag; the add answers its copy, the id of the edition
+      stored, which the ouvrage's page then answers, and no reading and no
+      tag; every case verified by Contracteer (D07). The steps of the whole
+      card and of the add fold into the card's and the add's, as pull
+      request #551 says; another spec's scenario comparing a lookup or an
+      add whole gains the fields, declared in the PR (D07). Walking
+      skeleton; realises S2, S3; un-skips their backend tests.
+
+- [ ] T251 Backend: the lookup of a held edition answers its readings and tags.
+      When the lookup lists a copy on a bookshelf the reader belongs to,
+      it answers the reader's reading or none, the other readers'
+      readings and the edition's tags, the reader's `mine`, as the
+      ouvrage's page answers them; when it lists none, none of them, as
+      T250 left it (PRD §3). The library answers them beside the copies;
+      the bibliography never asks it (D02). Realises S1, S2 kept; un-skips
+      S1's backend test.
+
+- [ ] T252 Backend: the add of a held edition answers its readings and tags.
+      The add answers, with its copy and the edition's id, the reader's
+      reading kept from a copy since removed (reading S6), the other
+      readers' readings and the edition's tags, as the lookup answers
+      them once the copy is there (PRD §3, D02). An edition new to the
+      house still answers none (S3). Realises S4; un-skips its backend
+      test.
+
+- [ ] T253 Frontend: the card of a lookup whole from its answer, on `v0.23.0`.
+      Precondition (human): T252 deployed (D04); reading S8 and S9 and tags
+      S12's frontend tests of the card of an ISBN rewritten to these answers.
+      `vitest.global-setup.ts` pins `v0.23.0`; the lookup's client reads the
+      reading, the household's readings and the tags, every mock response
+      (D05, D07). The card shows them from the lookup alone, as the
+      ouvrage's page does, asking nothing more (U06); another spec's Given
+      of a whole lookup gains them, declared in the PR (D07). Walking
+      skeleton; realises S1; un-skips its test, its directive removed (#552).
+
+- [ ] T254 Frontend: the card after an add whole from the add's answer.
+      The add's client reads the edition's id, the reader's reading, the
+      household's readings and the tags, every mock response (D07). After
+      an add the card shows the copy and them from the add's answer alone,
+      no longer looking its ISBN up again; a state, stars or a tag chosen
+      there are set on the id answered (U06). Another spec's Given of a
+      whole add gains them, declared in the PR (D07). Realises S3, S4;
+      un-skips their three frontend tests, S3's directive removed (#552).
+
+*Done (Tophe, on the Pixel, from the installed app on staging): scan an
+ouvrage on one of your bookshelves, rated, tagged and read by the second
+account: the copy, your stars, their line and the tags show at once. Scan
+an ISBN the house does not hold and add it: the copy; choose *En cours*,
+open the ouvrage from the catalogue and read *En cours*. Scan it again,
+remove the copy from the card, scan once more: *Dans aucune de vos
+bibliothèques*, no state; add it: *En cours* is back. On the second
+account, add an ouvrage you do not have, rate it and tag it; on yours,
+scan its ISBN: no stars, no tag; add it: their line and the tag show.*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -240,9 +309,23 @@ camera opens.*
 
 ## Questions for the human
 
+- **Photo scan, not planned**: `specs/photo-scan.md` keeps under *Open*
+  that the card answers ship before it is planned (its S13 stands on the
+  add's id), and its scenario tests are not committed yet. It is planned
+  once T254 is done and the point leaves *Open*.
+- **Reading S9 on the card of an ISBN**: once the card asks once (S1),
+  no request is left whose failure reading S9's case *the readings of the
+  card of an ISBN* describes. Does the case leave reading S9, or become
+  the lookup's own failure? Tophe's rewrite of that test, with reading S8
+  and tags S12 whose Givens put the readings and tags on the ouvrage or
+  look the ISBN up again after an add, is T253's precondition.
+- **Other specs' frontend Givens**: some twenty lookup answers and nine
+  add answers in other specs' scenario tests lack the fields T253 and
+  T254 make required. The plan treats them gaining the fields, empty, as
+  D07's exception for a whole answer, declared in the PR; if they are
+  Tophe's instead, they join T253's precondition.
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,
-  changing a member's role, renaming a series, the photo scan as a third
-  way in beside the field (artboards 8 to 10 of `specs/lookup-page.md`),
-  the camera opening again after an add.
+  changing a member's role, renaming a series, the camera opening again
+  after an add.
