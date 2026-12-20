@@ -63,7 +63,8 @@ class AddBookToBookshelfTest {
   private val coverWorker = CoverWorkerObserving {}
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
-  private val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, withoutTransaction(), editEdition)
+  private val holdEdition =
+    HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
     AddBookToBookshelf(
       holdEdition,

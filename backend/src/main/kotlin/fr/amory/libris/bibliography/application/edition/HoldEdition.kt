@@ -1,5 +1,6 @@
 package fr.amory.libris.bibliography.application.edition
 
+import fr.amory.libris.bibliography.application.cover.CoverWorker
 import fr.amory.libris.bibliography.application.edition.EditEditionResult.Edited
 import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.SeriesEntry
@@ -20,6 +21,7 @@ class HoldEdition(
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository,
   private val awaitedCovers: AwaitedCoverRepository,
+  private val coverWorker: CoverWorker,
   private val transactions: TransactionOperations,
   private val editEdition: EditEdition) {
   operator fun invoke(newEdition: NewEdition): Edition =
@@ -34,10 +36,15 @@ class HoldEdition(
         val details = newEdition.details
         val edition = editionOf(newEdition.isbn, details, details.series?.let { seriesVolumeOf(it) })
         editions.insert(edition)
-        edition.isbn?.let { awaitedCovers.insert(AwaitedCover(it, newEdition.coverSource)) }
+        edition.isbn?.let { await(AwaitedCover(it, newEdition.coverSource)) }
         edition
       },
     )
+
+  private fun await(cover: AwaitedCover) {
+    awaitedCovers.insert(cover)
+    coverWorker.wake()
+  }
 
   private fun seriesVolumeOf(seriesEntry: SeriesEntry): SeriesVolume =
     SeriesVolume(
