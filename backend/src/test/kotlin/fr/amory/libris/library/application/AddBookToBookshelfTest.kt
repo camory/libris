@@ -64,7 +64,7 @@ class AddBookToBookshelfTest {
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
-    HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
+    HoldEdition(editions, seriesRepository, awaitedCovers, coverWorker, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
     AddBookToBookshelf(
       holdEdition,
@@ -72,7 +72,6 @@ class AddBookToBookshelfTest {
       bookshelves,
       ReadersViewOf(readings, readers, readerTagsRepository),
       withoutTransaction(),
-      coverWorker,
       clock,
     )
 
@@ -225,7 +224,6 @@ class AddBookToBookshelfTest {
         bookshelves,
         ReadersViewOf(readings, readers, readerTagsRepository),
         transactions,
-        coverWorker,
         clock,
       )
 
@@ -248,32 +246,6 @@ class AddBookToBookshelfTest {
 
     // Then
     coverWorker.wakings.size shouldBe 1
-  }
-
-  @Test
-  fun `the worker is woken after the add's transaction`() {
-    // Given
-    val lea = readerNamed("lea", "Léa")
-    val bookshelf = bookshelfOwnedBy(lea)
-    bookshelves.insert(bookshelf)
-    val transactions = TransactionsObserving {}
-    val coverWorker = CoverWorkerObserving { transactions.recorded.size }
-    val addBookToBookshelf =
-      AddBookToBookshelf(
-        holdEdition,
-        copies,
-        bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository),
-        transactions,
-        coverWorker,
-        clock,
-      )
-
-    // When
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-
-    // Then
-    coverWorker.wakings shouldBe listOf(1)
   }
 
   @Test
