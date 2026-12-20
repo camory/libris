@@ -397,6 +397,7 @@ describe("Tags", () => {
         edition: onePiece1,
         copies: [],
         covers: [],
+        tags: [],
       },
     });
 
