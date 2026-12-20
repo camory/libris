@@ -35,6 +35,7 @@ describe("Update", () => {
   let fakeNavigator: { serviceWorker?: FakeContainer };
 
   beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     fakeNavigator = {};
   });
 
@@ -42,6 +43,7 @@ describe("Update", () => {
     app.unmount();
     window.history.replaceState(null, "", "/");
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it("S1 A new version is ready", async () => {
