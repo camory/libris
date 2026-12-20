@@ -205,7 +205,6 @@ async function search() {
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   bookOfCard.value = bookHolder();
-  const finding = findReadings.value;
   const setting = setReading.value;
   const tagging = setTags.value;
   const { book } = bookOfCard.value;
@@ -235,7 +234,7 @@ async function search() {
     if (answer.id !== null && answer.copies.length > 0) {
       book.value = { id: answer.id, household: answer.readings.household };
       setting.show(answer.readings.mine);
-      await showTagsOf(answer.id, finding, tagging);
+      tagging.show(answer.tags);
     }
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;

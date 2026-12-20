@@ -2155,13 +2155,16 @@ describe("IsbnView", () => {
 
   it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
     // Given
-    const tags = new FakeTagsApi()
-      .readerHasPut(["manga"], heldBook)
-      .householdHasPut(["pirates"], heldBook);
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings: new FakeReadingsApi(),
-      tags,
-    });
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        tags: [
+          { name: "manga", mine: true },
+          { name: "pirates", mine: false },
+        ],
+      }),
+      { readings: new FakeReadingsApi(), tags: new FakeTagsApi() },
+    );
 
     // When
     await ask(screen, "9782723488525");
@@ -2190,11 +2193,14 @@ describe("IsbnView", () => {
 
   it("removes the reader's tag from the card", async () => {
     // Given
-    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings: new FakeReadingsApi(),
-      tags,
-    });
+    const tags = new FakeTagsApi();
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        tags: [{ name: "manga", mine: true }],
+      }),
+      { readings: new FakeReadingsApi(), tags },
+    );
     await ask(screen, "9782723488525");
 
     // When
@@ -2245,11 +2251,14 @@ describe("IsbnView", () => {
 
   it("says the tag was not saved on the card", async () => {
     // Given
-    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings: new FakeReadingsApi(),
-      tags,
-    });
+    const tags = new FakeTagsApi();
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        tags: [{ name: "manga", mine: true }],
+      }),
+      { readings: new FakeReadingsApi(), tags },
+    );
     await ask(screen, "9782723488525");
     tags.doesNotAnswer();
 
@@ -2265,40 +2274,19 @@ describe("IsbnView", () => {
     expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
   });
 
-  it("never shows the tags of an earlier ISBN", async () => {
-    // Given
-    const catalogueApi = new FindsAnsweredByHand();
-    const isbnApi = new FakeIsbnApi([
-      heldOnChambre,
-      { ...heldOnChambre, id: romanceDawn.id },
-    ]);
-    const screen = openCard(isbnApi, {
-      readings: new FakeReadingsApi(),
-      catalogueApi,
-    });
-    await ask(screen, "9782723488525");
-    await ask(screen, "9782723488532");
-
-    // When
-    await catalogueApi.answer(romanceDawn, { state: null, rating: null }, [
-      { name: "pirates", mine: false },
-    ]);
-    await catalogueApi.answer(heldBook, { state: null, rating: null }, [
-      { name: "manga", mine: true },
-    ]);
-
-    // Then
-    expect(shownTags(screen)).toEqual(["pirates"]);
-  });
-
   it("takes the tags away with the last copy removed from the card", async () => {
     // Given
-    const tags = new FakeTagsApi().readerHasPut(["manga"], heldBook);
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings: new FakeReadingsApi(),
-      tags,
-      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
-    });
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        tags: [{ name: "manga", mine: true }],
+      }),
+      {
+        readings: new FakeReadingsApi(),
+        tags: new FakeTagsApi(),
+        copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+      },
+    );
     await ask(screen, "9782723488525");
 
     // When
