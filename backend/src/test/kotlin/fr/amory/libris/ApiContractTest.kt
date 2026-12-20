@@ -54,6 +54,7 @@ import fr.amory.libris.library.application.FindDefaultBookshelf
 import fr.amory.libris.library.application.ListReaderBookshelves
 import fr.amory.libris.library.application.ListReaders
 import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.RemoveCopy
 import fr.amory.libris.library.application.RemoveCopyResult.NoSuchCopy
 import fr.amory.libris.library.application.RemoveCopyResult.Removed
@@ -273,9 +274,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         FindCatalogueEditionResult.Found(
           ASTERIX_1_HELD,
-          null,
-          listOf(EVES_READING),
-          CONTRACTEERS_AND_EVES_TAGS,
+          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))

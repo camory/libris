@@ -13,6 +13,8 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.ReadersView
+import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
@@ -64,7 +66,13 @@ class FindCatalogueEditionTest {
   private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
-    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers, readerTagsRepository)
+    FindCatalogueEdition(
+      bookshelves,
+      copies,
+      editions,
+      seriesRepository,
+      ReadersViewOf(readings, readers, readerTagsRepository),
+    )
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -83,9 +91,7 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
-      readersReading = null,
-      householdReadings = emptyList(),
-      tags = emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
     )
   }
 
@@ -101,7 +107,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().readersReading shouldBe reading
+    result.shouldBeInstanceOf<Found>().readersView.reading shouldBe reading
   }
 
   @Test
@@ -116,7 +122,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+    result.shouldBeInstanceOf<Found>().readersView.householdReadings shouldBe listOf(
       HouseholdReading(tom.id, "Tom", READING, Rating(4)),
     )
   }
@@ -135,7 +141,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+    result.shouldBeInstanceOf<Found>().readersView.householdReadings shouldBe listOf(
       HouseholdReading(tom.id, "Tom", READING, null),
     )
   }
@@ -152,7 +158,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
+    result.shouldBeInstanceOf<Found>().readersView.householdReadings shouldBe listOf(
       HouseholdReading(tom.id, "Tom", READING, null),
     )
   }
@@ -219,7 +225,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
+    result.shouldBeInstanceOf<Found>().readersView.tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
   }
 
   @Test
@@ -235,7 +241,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.shouldBeInstanceOf<Found>().readersView.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
   @Test
@@ -252,7 +258,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
+    result.shouldBeInstanceOf<Found>().readersView.tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
   }
 
   @Test
@@ -268,7 +274,7 @@ class FindCatalogueEditionTest {
     val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.shouldBeInstanceOf<Found>().readersView.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
