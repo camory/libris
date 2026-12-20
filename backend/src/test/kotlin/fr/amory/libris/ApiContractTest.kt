@@ -181,7 +181,13 @@ class ApiContractTest @Autowired constructor(
     given(lookupIsbnForReader(CONTRACTEER.id, isbnOf("9782000000013"))).willReturn(noCopy(UnknownIsbn))
     given(lookupIsbnForReader(CONTRACTEER.id, isbnOf("9791000000008"))).willReturn(noCopy(SourcesUnavailable))
     given(lookupIsbnForReader(CONTRACTEER.id, isbnOf("9782723489898")))
-      .willReturn(IsbnLookup(Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER), listOf(COPY_OF_ASTERIX_1)))
+      .willReturn(
+        IsbnLookup(
+          Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          listOf(COPY_OF_ASTERIX_1),
+          CONTRACTEERS_READING,
+        ),
+      )
   }
 
   private fun addingABookAnswers() {
@@ -322,7 +328,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun noCopy(answer: EditionLookupResult) =
-    IsbnLookup(answer, emptyList())
+    IsbnLookup(answer, emptyList(), null)
 
   @TestConfiguration
   class FixedReaderHeaders {

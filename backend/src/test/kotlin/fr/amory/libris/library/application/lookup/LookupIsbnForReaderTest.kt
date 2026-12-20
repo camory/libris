@@ -20,6 +20,7 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.LookupAnswering
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
+import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
@@ -29,8 +30,13 @@ import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -42,6 +48,8 @@ class LookupIsbnForReaderTest {
   private val lea = ReaderId.new()
   private val copies = CopiesInMemory()
   private val bookshelves = BookshelvesInMemory()
+  private val readings = ReadingsInMemory()
+  private val now = MutableClock().instant()
 
   @Test
   fun `an ISBN the house lacks is answered by the sources, with no copy`() {
@@ -55,6 +63,7 @@ class LookupIsbnForReaderTest {
     result shouldBe IsbnLookup(
       Found(A_PREVIEW.copy(title = "Romance dawn"), CoverCandidates.of(emptyList())),
       emptyList(),
+      null,
     )
   }
 
@@ -67,7 +76,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(UnknownIsbn, emptyList())
+    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), null)
   }
 
   @Test
@@ -79,7 +88,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(SourcesUnavailable, emptyList())
+    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), null)
   }
 
   @Test
@@ -117,6 +126,22 @@ class LookupIsbnForReaderTest {
     result.copies shouldBe emptyList()
   }
 
+  @Test
+  fun `the reader's reading of an edition on their bookshelf comes with it`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copyOf(ROMANCE_DAWN, leasBookshelf)
+    val reading = Reading(ReadingId.new(), lea, ROMANCE_DAWN.id, READING, Rating(4), now, now)
+    readings.insert(reading)
+    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+
+    // When
+    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
+
+    // Then
+    result.readersReading shouldBe reading
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 
@@ -130,6 +155,7 @@ class LookupIsbnForReaderTest {
       LookupEditionByIsbn(house, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
+      readings,
     )
 }
 

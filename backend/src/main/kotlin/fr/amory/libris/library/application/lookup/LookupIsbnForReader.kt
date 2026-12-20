@@ -9,16 +9,19 @@ import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingRepository
 import org.springframework.stereotype.Service
 
 @Service
 class LookupIsbnForReader(
   private val lookupEditionByIsbn: LookupEditionByIsbn,
   private val copies: CopyRepository,
-  private val bookshelves: BookshelfRepository) {
+  private val bookshelves: BookshelfRepository,
+  private val readings: ReadingRepository) {
   operator fun invoke(readerId: ReaderId, isbn: Isbn): IsbnLookup {
     val answer = lookupEditionByIsbn(isbn)
-    return IsbnLookup(answer, copiesVisibleTo(readerId, answer))
+    return IsbnLookup(answer, copiesVisibleTo(readerId, answer), readersReadingOf(readerId, answer))
   }
 
   private fun copiesVisibleTo(readerId: ReaderId, answer: EditionLookupResult): List<CopyOnBookshelf> =
@@ -37,4 +40,7 @@ class LookupIsbnForReader(
           .map { CopyOnBookshelf(it.id, bookshelf) }
       }
   }
+
+  private fun readersReadingOf(readerId: ReaderId, answer: EditionLookupResult): Reading? =
+    if (answer is Held) readings.findByReaderAndEdition(readerId, answer.id) else null
 }
