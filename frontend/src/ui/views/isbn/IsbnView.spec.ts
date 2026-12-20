@@ -1917,13 +1917,16 @@ describe("IsbnView", () => {
 
   it("shows the reader's reading and the household's on the card of a copy of theirs", async () => {
     // Given
-    const readings = new FakeReadingsApi()
-      .readerHasSet({ state: "READING", rating: 4 }, heldBook)
-      .householdHasSet(
-        [{ reader: tom, state: "FINISHED", rating: 5 }],
-        heldBook,
-      );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        readings: {
+          mine: { state: "READING", rating: 4 },
+          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+        },
+      }),
+      { readings: new FakeReadingsApi() },
+    );
 
     // When
     await ask(screen, "9782723488525");
@@ -1939,11 +1942,14 @@ describe("IsbnView", () => {
 
   it("saves the state chosen on the card for the ouvrage the lookup named", async () => {
     // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
+    const readings = new FakeReadingsApi();
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
+      { readings },
     );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
     await ask(screen, "9782723488525");
 
     // When
@@ -1961,11 +1967,14 @@ describe("IsbnView", () => {
 
   it("clears the stars tapped again on the card", async () => {
     // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
+    const readings = new FakeReadingsApi();
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
+      { readings },
     );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
     await ask(screen, "9782723488525");
 
     // When
@@ -1983,11 +1992,14 @@ describe("IsbnView", () => {
 
   it("says the reading was not saved under the stars of the card", async () => {
     // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
+    const readings = new FakeReadingsApi();
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
+      { readings },
     );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), { readings });
     await ask(screen, "9782723488525");
     readings.doesNotAnswer();
 
@@ -2001,84 +2013,6 @@ describe("IsbnView", () => {
       ),
     ).toBeDefined();
     expect(pressedStates(screen)).toEqual(["En cours"]);
-  });
-
-  it("says the readings cannot load on the card of a copy of the reader's when Libris does not answer them", async () => {
-    // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
-    );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings,
-      catalogueApi: new FakeCatalogueApi(
-        [],
-        new TypeError("Failed to fetch"),
-        readings,
-      ),
-    });
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    expect(
-      screen.getByText(
-        "Erreur lors du chargement, veuillez réessayer plus tard.",
-      ),
-    ).toBeDefined();
-    expect(screen.getByText("Dans Chambre")).toBeDefined();
-    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-    expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual(
-      [],
-    );
-    expect(householdLines(screen)).toEqual([]);
-  });
-
-  it("says the same when Libris finds the ouvrage of the card no more", async () => {
-    // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
-    );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings,
-      catalogueApi: new FakeCatalogueApi(
-        [],
-        { outcome: "problem", type: "/problems/not-found" },
-        readings,
-      ),
-    });
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    expect(
-      screen.getByText(
-        "Erreur lors du chargement, veuillez réessayer plus tard.",
-      ),
-    ).toBeDefined();
-    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-  });
-
-  it("draws nothing in the place of the reading while its find runs", async () => {
-    // Given
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings: new FakeReadingsApi(),
-      catalogueApi: new FindsAnsweredByHand(),
-    });
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    expect(
-      screen.queryByText(
-        "Erreur lors du chargement, veuillez réessayer plus tard.",
-      ),
-    ).toBeNull();
-    expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
   it("says the readings cannot load on the card of the copy just added", async () => {
@@ -2139,11 +2073,13 @@ describe("IsbnView", () => {
 
   it("carries no reading on a card with no copy of the reader's", async () => {
     // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...held,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
+      { readings: new FakeReadingsApi() },
     );
-    const screen = openCard(new FakeIsbnApi(held), { readings });
 
     // When
     await ask(screen, "9782723488525");
@@ -2197,14 +2133,16 @@ describe("IsbnView", () => {
 
   it("takes the reading away with the last copy removed from the card", async () => {
     // Given
-    const readings = new FakeReadingsApi().readerHasSet(
-      { state: "READING", rating: 4 },
-      heldBook,
+    const screen = openCard(
+      new FakeIsbnApi({
+        ...heldOnChambre,
+        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      }),
+      {
+        readings: new FakeReadingsApi(),
+        copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+      },
     );
-    const screen = openCard(new FakeIsbnApi(heldOnChambre), {
-      readings,
-      copiesApi: new FakeCopiesApi({ outcome: "removed" }),
-    });
     await ask(screen, "9782723488525");
 
     // When
@@ -2212,28 +2150,6 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
-  });
-
-  it("never shows the reading of an earlier ISBN", async () => {
-    // Given
-    const catalogueApi = new FindsAnsweredByHand();
-    const isbnApi = new FakeIsbnApi([
-      heldOnChambre,
-      { ...heldOnChambre, id: romanceDawn.id },
-    ]);
-    const screen = openCard(isbnApi, {
-      readings: new FakeReadingsApi(),
-      catalogueApi,
-    });
-    await ask(screen, "9782723488525");
-    await ask(screen, "9782723488532");
-
-    // When
-    await catalogueApi.answer(romanceDawn, { state: "TO_READ", rating: null });
-    await catalogueApi.answer(heldBook, { state: "READING", rating: 4 });
-
-    // Then
-    expect(pressedStates(screen)).toEqual(["À lire"]);
   });
 
   it("asks for no reading once the copy just added is removed", async () => {
