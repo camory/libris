@@ -8,6 +8,8 @@ import {
   candidatesWithSourceAndUrl,
   copiesWithIdAndReaderBookshelf,
 } from "../../fixture/EditionShapes";
+import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
+import { someTags } from "../../fixture/TagShapes";
 import { FetchIsbnApi } from "./FetchIsbnApi";
 
 describe("FetchIsbnApi", () => {
@@ -53,6 +55,22 @@ describe("FetchIsbnApi", () => {
     assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
     expect(answer.copies).not.toEqual([]);
     expect(answer.copies).toEqual(copiesWithIdAndReaderBookshelf);
+  });
+
+  it("answers the reader's reading, the household's and the tags beside the copies", async () => {
+    // Given
+    const api = new FetchIsbnApi(inject("mockBaseUrl"), () => {});
+
+    // When
+    const answer = await api.lookUp("9782723489898");
+
+    // Then
+    assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
+    expect(answer.readings).toEqual({
+      mine: aReadingOrNull,
+      household: householdReadings,
+    });
+    expect(answer.tags).toEqual(someTags);
   });
 
   it("answers a problem when no source knows the ISBN", async () => {
@@ -153,6 +171,9 @@ describe("FetchIsbnApi", () => {
       id: null,
       covers: [],
       sources: ["BNF", "OPEN_LIBRARY"],
+      myReading: null,
+      readings: [],
+      tags: [],
     };
     vi.stubGlobal("fetch", () =>
       Promise.resolve(new Response(JSON.stringify(body), { status: 200 })),
