@@ -23,6 +23,7 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.catalogue.HouseholdReading
+import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -36,14 +37,20 @@ import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
 import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -54,6 +61,7 @@ class LookupIsbnForReaderTest {
   private val bookshelves = BookshelvesInMemory()
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
 
   @Test
@@ -70,6 +78,7 @@ class LookupIsbnForReaderTest {
       emptyList(),
       null,
       emptyList(),
+      emptyList(),
     )
   }
 
@@ -82,7 +91,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), null, emptyList())
+    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), null, emptyList(), emptyList())
   }
 
   @Test
@@ -94,7 +103,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), null, emptyList())
+    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), null, emptyList(), emptyList())
   }
 
   @Test
@@ -164,6 +173,23 @@ class LookupIsbnForReaderTest {
     result.householdReadings shouldBe listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
   }
 
+  @Test
+  fun `another reader's tag on an edition on the reader's bookshelf comes, not theirs`() {
+    // Given
+    val tom = ReaderId.new()
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
+    copyOf(ROMANCE_DAWN, leasBookshelf)
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+
+    // When
+    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
+
+    // Then
+    result.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 
@@ -179,6 +205,7 @@ class LookupIsbnForReaderTest {
       bookshelves,
       readings,
       readers,
+      readerTagsRepository,
     )
 }
 
@@ -200,3 +227,5 @@ private val ROMANCE_DAWN = Edition(
   summary = null,
   coverName = null,
 )
+
+private val PIRATES_TAG = TagName("pirates")
