@@ -416,6 +416,10 @@ session, no BCrypt.
   Then, marked by those three comments, an empty line between the blocks,
   unless it is a single statement. A test of framework or library wiring
   may be written while learning and is deleted before the pull request.
+- A test leaves nothing behind it. On the frontend the spec files share
+  their workers, so a test hands its subject the browser objects it listens
+  to or writes on, built for that test, and undoes in an `afterEach`
+  whatever it had to set on a global.
 - Coverage: neither gate measures it. No threshold and no gate until the
   loop runs without human review.
 - No end-to-end tests. The feature-level check is the *Done* of each spec,
