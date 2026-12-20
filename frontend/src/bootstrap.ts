@@ -26,7 +26,10 @@ export function bootstrap(origin: string, revision: string): App {
       isbnApi: new FetchIsbnApi(origin, onUnauthenticated),
       bookshelfApi: new FetchBookshelfApi(origin),
       barcodeScanner: new CameraBarcodeScanner(),
-      appUpdate: new ServiceWorkerAppUpdate(() => window.location.reload()),
+      appUpdate: new ServiceWorkerAppUpdate(
+        () => window.location.reload(),
+        document,
+      ),
       catalogueApi,
       bookshelvesApi: new FetchBookshelvesApi(origin),
       readersApi: new FetchReadersApi(origin),

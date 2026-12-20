@@ -137,6 +137,12 @@ describe("Update", () => {
     return worker;
   }
 
+  function aVisiblePage() {
+    return Object.assign(new EventTarget(), {
+      visibilityState: "visible" as const,
+    });
+  }
+
   function open(path: string) {
     window.history.replaceState(null, "", path);
     app = createLibrisApp(
@@ -150,7 +156,7 @@ describe("Update", () => {
           new Error("no add in this scenario"),
         ),
         barcodeScanner: new FakeBarcodeScanner(false),
-        appUpdate: new ServiceWorkerAppUpdate(() => {}),
+        appUpdate: new ServiceWorkerAppUpdate(() => {}, aVisiblePage()),
         catalogueApi: new FakeCatalogueApi([]),
         bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
         readersApi: new FakeReadersApi([]),
