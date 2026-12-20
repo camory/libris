@@ -37,7 +37,7 @@ class FastEntryScenarios @Autowired constructor(
       kind = "MANGA",
       title = "Romance dawn",
       subtitle = "à l'aube d'une grande aventure",
-      authors = listOf(Author("Eiichirō Oda", "WRITER")),
+      authors = setOf(Author("Eiichirō Oda", "WRITER")),
       series = SeriesEntry("One piece", 1),
       collection = "Shonen manga",
       publisher = "Glénat",
