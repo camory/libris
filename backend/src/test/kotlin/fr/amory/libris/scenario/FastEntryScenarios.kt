@@ -47,6 +47,9 @@ class FastEntryScenarios @Autowired constructor(
       summary = null,
       covers = listOf(Cover("BnF", ONE_PIECE_COVER)),
       copies = emptyList(),
+      myReading = null,
+      readings = emptyList(),
+      tags = emptyList(),
     )
   }
 

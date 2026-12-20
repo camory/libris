@@ -42,6 +42,6 @@ class AddBookToBookshelf(
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }
     }
     coverWorker.wake()
-    return Added(CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)))
+    return Added(CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)), copy.editionId)
   }
 }

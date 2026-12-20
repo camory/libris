@@ -25,12 +25,15 @@ import fr.amory.libris.library.domain.bookshelf.MembershipRole
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.NewBookValidation.Accepted
 import fr.amory.libris.web.bookshelf.NewBookValidation.Refused
+import fr.amory.libris.web.catalogue.HouseholdReadingResponse
 import fr.amory.libris.web.problem.CONFLICT_PROBLEM
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
+import fr.amory.libris.web.reading.ReadingResponse
+import fr.amory.libris.web.tag.TagResponse
 import org.springframework.http.HttpStatus.CONFLICT
 import org.springframework.http.HttpStatus.CREATED
 import org.springframework.http.HttpStatus.NOT_FOUND
@@ -101,7 +104,7 @@ class BookshelfController(
 
   private fun responseOf(result: AddBookResult): ResponseEntity<Any> =
     when (result) {
-      is Added                    -> ResponseEntity.status(CREATED).body(CopyResponse.from(result.copy))
+      is Added                    -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
       NoSuchBookshelf, NotAnOwner -> notFound()
     }
 
@@ -149,6 +152,26 @@ data class MemberResponse(
   companion object {
     fun from(member: BookshelfMember): MemberResponse =
       MemberResponse(member.readerId.value.toString(), member.displayName, member.role)
+  }
+}
+
+data class AddedCopyResponse(
+  val id: String,
+  val bookshelf: ReaderBookshelfResponse,
+  val bookId: String,
+  val myReading: ReadingResponse?,
+  val readings: List<HouseholdReadingResponse>,
+  val tags: List<TagResponse>) {
+  companion object {
+    fun from(added: Added): AddedCopyResponse =
+      AddedCopyResponse(
+        id = added.copy.copyId.value.toString(),
+        bookshelf = ReaderBookshelfResponse.from(added.copy.bookshelf),
+        bookId = added.editionId.value.toString(),
+        myReading = null,
+        readings = emptyList(),
+        tags = emptyList(),
+      )
   }
 }
 

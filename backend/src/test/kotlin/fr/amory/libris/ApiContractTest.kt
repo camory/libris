@@ -143,7 +143,7 @@ class ApiContractTest @Autowired constructor(
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
   private val listLatestEditions: ListLatestEditions) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.22.0/openapi.yaml")
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.23.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -186,7 +186,7 @@ class ApiContractTest @Autowired constructor(
 
   private fun addingABookAnswers() {
     given(addBookToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
-      .willReturn(Added(CONTRACTEER_COPY))
+      .willReturn(Added(CONTRACTEER_COPY, EditionId.new()))
     given(addBookToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
       .willReturn(NotAnOwner)
   }

@@ -90,7 +90,7 @@ add. No other task touches the contract (D04). The readings and the tags
 come with the reader's copies, under the gate of the ouvrage's page
 (PRD §3).
 
-- [ ] T250 Backend: the card answers on `v0.23.0`, the thinnest answer.
+- [x] T250 Backend: the card answers on `v0.23.0`, the thinnest answer.
       `ApiContractTest` pins `v0.23.0` (D04). The lookup answers no
       reading and no tag; the add answers its copy, the id of the edition
       stored, which the ouvrage's page then answers, and no reading and no
