@@ -340,6 +340,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [],
           covers: [],
+          readings: { mine: null, household: [] },
         },
         {
           outcome: "found",
@@ -347,6 +348,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [copy],
           covers: [],
+          readings: { mine: null, household: [] },
         },
       ],
       add: new FakeBookshelfApi({ outcome: "added", copy }),
