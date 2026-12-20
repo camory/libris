@@ -21,3 +21,12 @@ data class Cover(val source: String, val url: String)
 
 fun Reader.asks(isbn: String): Answer<Card> =
   libris.get(this, "/api/v1/isbn/$isbn") { read<Card>(it) }
+
+data class WholeCard(
+  val copies: List<Copy>,
+  val myReading: Reading?,
+  val readings: List<HouseholdReading>,
+  val tags: List<Tag>)
+
+fun Reader.asksWhole(isbn: String): Answer<WholeCard> =
+  libris.get(this, "/api/v1/isbn/$isbn") { read<WholeCard>(it) }
