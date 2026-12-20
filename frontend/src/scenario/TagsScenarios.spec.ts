@@ -347,6 +347,7 @@ describe("Tags", () => {
           edition: onePiece1,
           copies: [],
           covers: [],
+          tags: [],
         },
         {
           outcome: "found",
@@ -354,6 +355,7 @@ describe("Tags", () => {
           edition: onePiece1,
           copies: [copy],
           covers: [],
+          tags: [],
         },
       ],
       add: new FakeBookshelfApi({ outcome: "added", copy }),
