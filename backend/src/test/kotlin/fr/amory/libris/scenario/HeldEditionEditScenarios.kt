@@ -3,6 +3,7 @@ package fr.amory.libris.scenario
 import fr.amory.libris.bibliography.fixture.OpenLibraryStubs
 import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.scenario.dsl.Author
+import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Cover
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
@@ -47,7 +48,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     val card = lea.asks(ONE_PIECE_1.isbn13).value
     card.title shouldBe "À l'aube d'une grande aventure"
     card.covers shouldBe listOf(Cover("Libris", cover))
-    card.copies shouldBe listOf(answer.value)
+    card.copies shouldBe listOf(Copy(answer.value.id, answer.value.bookshelf))
   }
 
   @Test

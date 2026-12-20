@@ -57,7 +57,7 @@ class BookshelfScenarios @Autowired constructor(
     copy.bookshelf shouldBe Bookshelf(bookshelf.id, "Bibliothèque de Juliette")
     val card = juliette.asks("9782723488525").value
     card.kind shouldBe "MANGA"
-    card.copies shouldBe listOf(copy)
+    card.copies shouldBe listOf(Copy(copy.id, copy.bookshelf))
   }
 
   @Test
@@ -75,7 +75,7 @@ class BookshelfScenarios @Autowired constructor(
     copy.bookshelf.name shouldBe "Bibliothèque de Nina"
     val card = nina.asks("9782723489898").value
     card.title shouldBe "Aux prises avec Baggy et ses hommes"
-    card.copies shouldBe listOf(copy)
+    card.copies shouldBe listOf(Copy(copy.id, copy.bookshelf))
   }
 
   @Test

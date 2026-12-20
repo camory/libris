@@ -1,6 +1,7 @@
 package fr.amory.libris.scenario
 
 import fr.amory.libris.bibliography.fixture.BnfStubs
+import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NewBook
 import fr.amory.libris.scenario.dsl.SeriesEntry
@@ -33,7 +34,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
     val card = lea.asks(MONT_TOMBE).value
     card.title shouldBe "La dernière légende du Mont-Saint-Michel"
     card.series shouldBe SeriesEntry("Mont Tombe", 1)
-    card.copies shouldBe listOf(copy)
+    card.copies shouldBe listOf(Copy(copy.id, copy.bookshelf))
   }
 
   @Test

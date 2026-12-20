@@ -5,9 +5,9 @@ import fr.amory.libris.bibliography.fixture.InventaireStubs
 import fr.amory.libris.bibliography.fixture.OpenLibraryStubs
 import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.scenario.dsl.AddedCopy
 import fr.amory.libris.scenario.dsl.Answer
 import fr.amory.libris.scenario.dsl.Author
-import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Cover
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
@@ -79,7 +79,7 @@ class CoversScenarios @Autowired constructor(
     inventaire.knowsButThePictureNeverComes(ONE_PIECE_1)
 
     // When
-    val answer: Answer<Copy>
+    val answer: Answer<AddedCopy>
     val elapsed = measureTime { answer = juliette.adds(onePiece1(coverSource = "inventaire.io"), to = bookshelf) }
 
     // Then

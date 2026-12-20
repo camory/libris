@@ -10,9 +10,8 @@ import fr.amory.libris.scenario.dsl.Reading
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.Tag
-import fr.amory.libris.scenario.dsl.WholeCard
-import fr.amory.libris.scenario.dsl.addsFromCard
-import fr.amory.libris.scenario.dsl.asksWhole
+import fr.amory.libris.scenario.dsl.adds
+import fr.amory.libris.scenario.dsl.asks
 import fr.amory.libris.scenario.dsl.bookOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasSet
@@ -43,7 +42,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     tom.hasSetTags("pirates", on = book)
 
     // When
-    val card = lea.asksWhole(ONE_PIECE_1.isbn13).value
+    val card = lea.asks(ONE_PIECE_1.isbn13).value
 
     // Then
     card.myReading shouldBe Reading(state = "READING", rating = 4)
@@ -60,16 +59,19 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     tom.hasSetTags("pirates", on = book)
 
     // When
-    val card = lea.asksWhole(ONE_PIECE_1.isbn13).value
+    val card = lea.asks(ONE_PIECE_1.isbn13).value
 
     // Then
-    card shouldBe WholeCard(copies = emptyList(), myReading = null, readings = emptyList(), tags = emptyList())
+    card.copies.shouldBeEmpty()
+    card.myReading.shouldBeNull()
+    card.readings.shouldBeEmpty()
+    card.tags.shouldBeEmpty()
   }
 
   @Test
   fun `S3 The add answers the edition it stored`() {
     // When
-    val added = lea.addsFromCard(ONE_PIECE_1, to = lea.defaultBookshelf).value
+    val added = lea.adds(ONE_PIECE_1, to = lea.defaultBookshelf).value
 
     // Then
     val book = lea.bookOf(ONE_PIECE_1.isbn13)
@@ -94,7 +96,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     lea.removes(removed)
 
     // When
-    val added = lea.addsFromCard(ONE_PIECE_1, to = lea.defaultBookshelf).value
+    val added = lea.adds(ONE_PIECE_1, to = lea.defaultBookshelf).value
 
     // Then
     added.bookshelf shouldBe lea.defaultBookshelf
