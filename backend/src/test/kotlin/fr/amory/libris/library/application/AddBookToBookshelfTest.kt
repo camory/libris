@@ -20,22 +20,37 @@ import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.AddBookResult.Added
 import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddBookResult.NotAnOwner
+import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
+import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
+import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReaderTagsInMemory
+import fr.amory.libris.library.fixture.ReadersInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
-
-private const val ONE_PIECE = "9782723488525"
 
 class AddBookToBookshelfTest {
   private val editions = EditionsInMemory()
@@ -43,12 +58,25 @@ class AddBookToBookshelfTest {
   private val awaitedCovers = AwaitedCoversInMemory()
   private val copies = CopiesInMemory()
   private val bookshelves = BookshelvesInMemory()
+  private val readings = ReadingsInMemory()
+  private val readers = ReadersInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val coverWorker = CoverWorkerObserving {}
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition = HoldEdition(editions, seriesRepository, awaitedCovers, withoutTransaction(), editEdition)
   private val addBookToBookshelf =
-    AddBookToBookshelf(holdEdition, copies, bookshelves, withoutTransaction(), coverWorker, clock)
+    AddBookToBookshelf(
+      holdEdition,
+      copies,
+      bookshelves,
+      readings,
+      readers,
+      readerTagsRepository,
+      withoutTransaction(),
+      coverWorker,
+      clock,
+    )
 
   @Test
   fun `the house lacking the ISBN gains the edition and the copy, added by the reader, now`() {
@@ -67,6 +95,9 @@ class AddBookToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
+      null,
+      emptyList(),
+      emptyList(),
     )
   }
 
@@ -102,6 +133,62 @@ class AddBookToBookshelfTest {
     first shouldBe Copy(first.id, edition.id, bookshelf.id, lea.id, clock.instant())
     second shouldBe Copy(second.id, edition.id, bookshelf.id, lea.id, clock.instant())
     second.id shouldNotBe first.id
+  }
+
+  @Test
+  fun `the reader's reading of an edition the house holds comes with the add`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val now = clock.instant()
+    val reading = Reading(ReadingId.new(), lea.id, editions.stored.single().id, READING, Rating(4), now, now)
+    readings.insert(reading)
+
+    // When
+    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    result.shouldBeInstanceOf<Added>().readersReading shouldBe reading
+  }
+
+  @Test
+  fun `another reader's reading of the edition added comes as the household's`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val now = clock.instant()
+    readings.insert(Reading(ReadingId.new(), tom.id, editions.stored.single().id, FINISHED, null, now, now))
+
+    // When
+    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    result.shouldBeInstanceOf<Added>().householdReadings shouldBe
+      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
+  }
+
+  @Test
+  fun `another reader's tag on the edition added comes, not theirs`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val tom = ReaderId.new()
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    val now = clock.instant()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, editions.stored.single().id, names, now))
+
+    // When
+    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    result.shouldBeInstanceOf<Added>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
   }
 
   @Test
@@ -165,7 +252,17 @@ class AddBookToBookshelfTest {
       Triple(editions.stored.size, awaitedCovers.stored.size, copies.stored.size)
     }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, transactions, coverWorker, clock)
+      AddBookToBookshelf(
+        holdEdition,
+        copies,
+        bookshelves,
+        readings,
+        readers,
+        readerTagsRepository,
+        transactions,
+        coverWorker,
+        clock,
+      )
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
@@ -197,7 +294,17 @@ class AddBookToBookshelfTest {
     val transactions = TransactionsObserving {}
     val coverWorker = CoverWorkerObserving { transactions.recorded.size }
     val addBookToBookshelf =
-      AddBookToBookshelf(holdEdition, copies, bookshelves, transactions, coverWorker, clock)
+      AddBookToBookshelf(
+        holdEdition,
+        copies,
+        bookshelves,
+        readings,
+        readers,
+        readerTagsRepository,
+        transactions,
+        coverWorker,
+        clock,
+      )
 
     // When
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
@@ -243,3 +350,7 @@ class AddBookToBookshelfTest {
       coverSource = null,
     )
 }
+
+private const val ONE_PIECE = "9782723488525"
+
+private val PIRATES_TAG = TagName("pirates")

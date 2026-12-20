@@ -21,7 +21,6 @@ import fr.amory.libris.scenario.dsl.removes
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
@@ -83,7 +82,6 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
   }
 
   @Test
-  @Disabled("card-answers")
   fun `S4 The add of a held edition answers its readings and its tags`() {
     // Given
     tom.hasAdded(ONE_PIECE_1, to = tom.defaultBookshelf)

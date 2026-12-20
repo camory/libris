@@ -109,7 +109,7 @@ come with the reader's copies, under the gate of the ouvrage's page
       the bibliography never asks it (D02). Realises S1, S2 kept; un-skips
       S1's backend test.
 
-- [ ] T252 Backend: the add of a held edition answers its readings and tags.
+- [x] T252 Backend: the add of a held edition answers its readings and tags.
       The add answers, with its copy and the edition's id, the reader's
       reading kept from a copy since removed (reading S6), the other
       readers' readings and the edition's tags, as the lookup answers
