@@ -303,23 +303,11 @@ async function send(edition: SourceEdition) {
     answer?.outcome === "found" &&
     answer.id !== null &&
     shownCopies.value.length > 0
-  )
-    await showFoundOf(answer.id, finding, setting, tagging, book);
-}
-
-async function showFoundOf(
-  id: string,
-  finding: typeof findReadings.value,
-  setting: typeof setReading.value,
-  tagging: typeof setTags.value,
-  book: typeof bookOfCard.value.book,
-) {
-  await finding.find(id);
-  const found = finding.state.value;
-  if (found.status !== "found") return;
-  book.value = { id, household: found.readings.household };
-  setting.show(found.readings.mine);
-  tagging.show(found.tags);
+  ) {
+    book.value = { id: answer.id, household: answer.readings.household };
+    setting.show(answer.readings.mine);
+    await showTagsOf(answer.id, finding, tagging);
+  }
 }
 
 function bookHolder() {
