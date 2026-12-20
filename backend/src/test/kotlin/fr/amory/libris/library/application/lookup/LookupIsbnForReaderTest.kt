@@ -142,52 +142,27 @@ class LookupIsbnForReaderTest {
   }
 
   @Test
-  fun `the reader's reading of an edition on their bookshelf comes with it`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copyOf(ROMANCE_DAWN, leasBookshelf)
-    val reading = Reading(ReadingId.new(), lea, ROMANCE_DAWN.id, READING, Rating(4), now, now)
-    readings.insert(reading)
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
-
-    // When
-    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
-
-    // Then
-    result.readersView.reading shouldBe reading
-  }
-
-  @Test
-  fun `another reader's reading of an edition on the reader's bookshelf comes as the household's`() {
+  fun `the reader's view of an edition on their bookshelf comes with it`() {
     // Given
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     copyOf(ROMANCE_DAWN, leasBookshelf)
+    val leasReading = Reading(ReadingId.new(), lea, ROMANCE_DAWN.id, READING, Rating(4), now, now)
+    readings.insert(leasReading)
     readings.insert(Reading(ReadingId.new(), tom.id, ROMANCE_DAWN.id, FINISHED, null, now, now))
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
-
-    // When
-    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
-
-    // Then
-    result.readersView.householdReadings shouldBe listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
-  }
-
-  @Test
-  fun `another reader's tag on an edition on the reader's bookshelf comes, not theirs`() {
-    // Given
-    val tom = ReaderId.new()
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
-    copyOf(ROMANCE_DAWN, leasBookshelf)
     val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom.id, ROMANCE_DAWN.id, names, now))
     val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
 
     // When
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersView.tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.readersView shouldBe ReadersView(
+      leasReading,
+      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
+      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+    )
   }
 
   @Test
@@ -206,9 +181,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersView.reading shouldBe null
-    result.readersView.householdReadings shouldBe emptyList()
-    result.readersView.tags shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
