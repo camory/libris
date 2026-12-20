@@ -212,6 +212,18 @@ class HoldEditionTest {
     coverWorker.wakings.size shouldBe 1
   }
 
+  @Test
+  fun `an ISBN the house holds wakes no worker`() {
+    // Given
+    holdEdition(onePieceTomeOne())
+
+    // When
+    holdEdition(onePieceTomeOne())
+
+    // Then
+    coverWorker.wakings.size shouldBe 1
+  }
+
   private fun onePieceTomeOne(series: SeriesEntry = SeriesEntry("One piece", 1)): NewEdition =
     NewEdition(
       isbn = isbnOf(ONE_PIECE),
