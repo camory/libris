@@ -173,11 +173,11 @@ describe("Card answers", () => {
     // Then
     await screen.findByText("Dans Bibliothèque de Léa");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["Lu"]));
-    expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
+    expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
     const [line] = householdLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("À lire");
-    within(line).getByRole("img", { name: "Note : 2 étoiles" });
+    within(line).getByRole("img", { name: "Note : 2 étoiles" });
     expect(shownTags(screen)).toEqual(["pirates"]);
     expect(removableTags(screen)).toEqual([]);
     expect(screen.queryByText(loadFailedSentence)).toBeNull();
