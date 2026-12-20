@@ -186,8 +186,8 @@ class ApiContractTest @Autowired constructor(
           Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
           listOf(COPY_OF_ASTERIX_1),
           CONTRACTEERS_READING,
-          listOf(HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)),
-          listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false)),
+          listOf(EVES_READING),
+          CONTRACTEERS_AND_EVES_TAGS,
         ),
       )
   }
@@ -266,8 +266,8 @@ class ApiContractTest @Autowired constructor(
         FindCatalogueEditionResult.Found(
           ASTERIX_1_HELD,
           null,
-          listOf(HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)),
-          listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false)),
+          listOf(EVES_READING),
+          CONTRACTEERS_AND_EVES_TAGS,
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
@@ -309,7 +309,7 @@ class ApiContractTest @Autowired constructor(
   private fun settingTagsAnswers() {
     val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
     given(setTags(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value), any()))
-      .willReturn(SetTagsResult.Kept(listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false))))
+      .willReturn(SetTagsResult.Kept(CONTRACTEERS_AND_EVES_TAGS))
     given(
       setTags(
         ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value),
@@ -510,9 +510,13 @@ private val CONTRACTEERS_READING = Reading(
   Instant.parse("2026-11-29T09:30:00Z"),
 )
 
+private val EVES_READING = HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)
+
 private val MANGA_TAG = TagName("manga")
 
 private val TO_LEND_TAG = TagName("à prêter")
+
+private val CONTRACTEERS_AND_EVES_TAGS = listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false))
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
