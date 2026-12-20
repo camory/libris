@@ -11,8 +11,7 @@ third way in, and the photo scan was measured on six books of the house.
 Named here, not guessed; each is Tophe's before planning.
 
 - **The add answering the id of the edition it stored**, which S13
-  stands on: a spec of its own, to write and to ship before this one is
-  planned.
+  stands on: `specs/card-answers.md`, to ship before this one is planned.
 
 ## Scenarios
 

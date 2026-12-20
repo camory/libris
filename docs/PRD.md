@@ -248,7 +248,7 @@ added in one step.
 Specs: `specs/fast-entry.md`, `specs/bookshelf.md`, `specs/kind.md`,
 `specs/covers.md`, `specs/edition-form.md`, `specs/authors-edit.md`,
 `specs/summary.md`, `specs/scan-beep.md`, `specs/lookup-page.md`,
-`specs/photo-scan.md`.
+`specs/photo-scan.md`, `specs/card-answers.md`.
 
 Still to spec:
 - A book whose BnF record comes back empty in UNIMARC but whole in

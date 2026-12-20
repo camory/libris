@@ -21,6 +21,9 @@
 - Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
   `EditionPreview`, `Contribution`) sit even in `Book`; use cases mix `Book`
   and `Edition`. Rename, the names Tophe's (photo scan walk, 2026-12-19).
+- Frontend: `application/useAddBookToBookshelf.ts` asks the current reader
+  before each add, for the default bookshelf's id alone; keep the reader
+  once asked, the default's change followed (card answers spec, 2026-12-20).
 
 ## Loop, CI and gate
 
@@ -47,10 +50,9 @@
   the client switches on", while since T060 both clients read the HTTP
   status and fall back on `type`; reword it at the next contract release
   (found on T060, 2026-10-06).
-- Contract and backend: the add's `201` answers a `Copy` with no id of its
-  edition, so the card of an ISBN looks the ISBN up again after an add to
-  set a reading; an edition id in the answer means reviewing the backend's
-  model of an add too (found writing reading's S8 with Tophe, 2026-11-29).
+- Contract and PRD §3: the API says `Book` for a stored edition, `Edition`
+  for its fields (`bookId`, `/books/{id}`); choose the words, then a
+  breaking release, a task per side (card answers spec, 2026-12-20).
 - Loop: `sandbox_down` runs `compose down`, which leaves the one-off `run`
   container, so an interrupted loop leaves the agent running and spending.
   Remove the run containers too (`docker compose rm -sf agent`, to verify),

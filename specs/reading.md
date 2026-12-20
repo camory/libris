@@ -291,6 +291,8 @@ lookup and the add are unchanged: the card of an ISBN asks
 `GET /api/v1/books/{id}` for the reading of the ouvrage it shows. The add
 answers a copy with no id of its ouvrage: after an add, the card looks its
 ISBN up again and reads the id there.
+Since `specs/card-answers.md` the lookup and the add answer the readings
+and the add the id: the card asks neither.
 The edit, `PUT /api/v1/books/{id}`, still answers a `Book`: the ouvrage's
 page keeps the readings it shows across an edit.
 
