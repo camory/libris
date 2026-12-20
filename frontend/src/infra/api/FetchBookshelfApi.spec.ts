@@ -1,6 +1,8 @@
 import { afterEach, assert, describe, expect, inject, it, vi } from "vitest";
 import { lea } from "../../fixture/Readers";
+import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
 import { onePiece1 } from "../../fixture/SourceEditions";
+import { someTags } from "../../fixture/TagShapes";
 import { FetchBookshelfApi } from "./FetchBookshelfApi";
 
 describe("FetchBookshelfApi", () => {
@@ -29,6 +31,27 @@ describe("FetchBookshelfApi", () => {
         role: expect.stringMatching(/^(OWNER|VIEWER)$/),
       },
     });
+  });
+
+  it("answers the edition's id, the reader's reading, the household's and the tags beside the copy", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.add(
+      lea.defaultBookshelf.id,
+      onePiece1,
+      "inventaire.io",
+    );
+
+    // Then
+    assert(answer.outcome === "added", `the answer is a ${answer.outcome}`);
+    expect(answer.bookId).toEqual(expect.any(String));
+    expect(answer.readings).toEqual({
+      mine: aReadingOrNull,
+      household: householdReadings,
+    });
+    expect(answer.tags).toEqual(someTags);
   });
 
   it("answers a problem when the API refuses a field", async () => {
@@ -94,6 +117,10 @@ describe("FetchBookshelfApi", () => {
           JSON.stringify({
             id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
             bookshelf: lea.defaultBookshelf,
+            bookId: "0199c0de-2000-7000-8000-000000000001",
+            myReading: null,
+            readings: [],
+            tags: [],
           }),
           { status: 201 },
         ),
@@ -120,6 +147,10 @@ describe("FetchBookshelfApi", () => {
           JSON.stringify({
             id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
             bookshelf: lea.defaultBookshelf,
+            bookId: "0199c0de-2000-7000-8000-000000000001",
+            myReading: null,
+            readings: [],
+            tags: [],
           }),
           { status: 201 },
         ),
