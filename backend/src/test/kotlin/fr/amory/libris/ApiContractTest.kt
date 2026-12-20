@@ -54,6 +54,7 @@ import fr.amory.libris.library.application.FindDefaultBookshelf
 import fr.amory.libris.library.application.ListReaderBookshelves
 import fr.amory.libris.library.application.ListReaders
 import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.RemoveCopy
 import fr.amory.libris.library.application.RemoveCopyResult.NoSuchCopy
 import fr.amory.libris.library.application.RemoveCopyResult.Removed
@@ -185,9 +186,7 @@ class ApiContractTest @Autowired constructor(
         IsbnLookup(
           Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
           listOf(COPY_OF_ASTERIX_1),
-          CONTRACTEERS_READING,
-          listOf(EVES_READING),
-          CONTRACTEERS_AND_EVES_TAGS,
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
   }
@@ -198,9 +197,7 @@ class ApiContractTest @Autowired constructor(
         Added(
           CONTRACTEER_COPY,
           EditionId.new(),
-          CONTRACTEERS_READING,
-          listOf(EVES_READING),
-          CONTRACTEERS_AND_EVES_TAGS,
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
     given(addBookToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
@@ -273,9 +270,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         FindCatalogueEditionResult.Found(
           ASTERIX_1_HELD,
-          null,
-          listOf(EVES_READING),
-          CONTRACTEERS_AND_EVES_TAGS,
+          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
@@ -338,7 +333,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun noCopy(answer: EditionLookupResult) =
-    IsbnLookup(answer, emptyList(), null, emptyList(), emptyList())
+    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
   @TestConfiguration
   class FixedReaderHeaders {

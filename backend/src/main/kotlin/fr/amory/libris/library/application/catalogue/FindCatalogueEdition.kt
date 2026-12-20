@@ -3,27 +3,21 @@ package fr.amory.libris.library.application.catalogue
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
+import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
-import fr.amory.libris.library.application.tag.householdTagsOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
-import fr.amory.libris.library.domain.reader.ReaderRepository
-import fr.amory.libris.library.domain.reading.ReadingRepository
-import fr.amory.libris.library.domain.tag.ReaderTagsRepository
 import org.springframework.stereotype.Service
 
 @Service
-@Suppress("LongParameterList")
 class FindCatalogueEdition(
   private val bookshelves: BookshelfRepository,
   private val copies: CopyRepository,
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository,
-  private val readings: ReadingRepository,
-  private val readers: ReaderRepository,
-  private val readerTagsRepository: ReaderTagsRepository) {
+  private val readersViewOf: ReadersViewOf) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): FindCatalogueEditionResult {
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     if (readersCopies.isEmpty()) return NoSuchEdition
@@ -32,9 +26,7 @@ class FindCatalogueEdition(
       .single()
     return Found(
       HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
-      readings.findByReaderAndEdition(readerId, editionId),
-      householdReadingsOf(readings, readers, readerId, editionId),
-      householdTagsOf(readerTagsRepository, readerId, editionId),
+      readersViewOf(readerId, editionId),
     )
   }
 }

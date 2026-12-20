@@ -87,10 +87,12 @@ class CatalogueController(
   private fun notATagName(): ProblemDetail =
     validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
 
-  private fun foundResponseOf(found: Found): ResponseEntity<Any> =
-    ResponseEntity
+  private fun foundResponseOf(found: Found): ResponseEntity<Any> {
+    val view = found.readersView
+    return ResponseEntity
       .status(OK)
-      .body(BookDetailsResponse.from(found.held, found.readersReading, found.householdReadings, found.tags))
+      .body(BookDetailsResponse.from(found.held, view.reading, view.householdReadings, view.tags))
+  }
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {

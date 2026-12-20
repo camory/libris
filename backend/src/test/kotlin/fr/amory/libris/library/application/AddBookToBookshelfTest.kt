@@ -27,7 +27,6 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
-import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
@@ -70,9 +69,7 @@ class AddBookToBookshelfTest {
       holdEdition,
       copies,
       bookshelves,
-      readings,
-      readers,
-      readerTagsRepository,
+      ReadersViewOf(readings, readers, readerTagsRepository),
       withoutTransaction(),
       coverWorker,
       clock,
@@ -95,9 +92,7 @@ class AddBookToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
-      null,
-      emptyList(),
-      emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
     )
   }
 
@@ -136,59 +131,30 @@ class AddBookToBookshelfTest {
   }
 
   @Test
-  fun `the reader's reading of an edition the house holds comes with the add`() {
+  fun `the reader's view of an edition the house holds comes with the add`() {
     // Given
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
     bookshelves.insert(bookshelf)
     addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-    val now = clock.instant()
-    val reading = Reading(ReadingId.new(), lea.id, editions.stored.single().id, READING, Rating(4), now, now)
-    readings.insert(reading)
-
-    // When
-    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-
-    // Then
-    result.shouldBeInstanceOf<Added>().readersReading shouldBe reading
-  }
-
-  @Test
-  fun `another reader's reading of the edition added comes as the household's`() {
-    // Given
-    val lea = readerNamed("lea", "Léa")
-    val bookshelf = bookshelfOwnedBy(lea)
-    bookshelves.insert(bookshelf)
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val onePiece = editions.stored.single().id
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val now = clock.instant()
-    readings.insert(Reading(ReadingId.new(), tom.id, editions.stored.single().id, FINISHED, null, now, now))
-
-    // When
-    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-
-    // Then
-    result.shouldBeInstanceOf<Added>().householdReadings shouldBe
-      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null))
-  }
-
-  @Test
-  fun `another reader's tag on the edition added comes, not theirs`() {
-    // Given
-    val lea = readerNamed("lea", "Léa")
-    val bookshelf = bookshelfOwnedBy(lea)
-    bookshelves.insert(bookshelf)
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
-    val tom = ReaderId.new()
+    val leasReading = Reading(ReadingId.new(), lea.id, onePiece, READING, Rating(4), now, now)
+    readings.insert(leasReading)
+    readings.insert(Reading(ReadingId.new(), tom.id, onePiece, FINISHED, null, now, now))
     val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    val now = clock.instant()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, editions.stored.single().id, names, now))
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom.id, onePiece, names, now))
 
     // When
     val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
-    result.shouldBeInstanceOf<Added>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
+    result.shouldBeInstanceOf<Added>().readersView shouldBe ReadersView(
+      leasReading,
+      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
+      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+    )
   }
 
   @Test
@@ -256,9 +222,7 @@ class AddBookToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        readings,
-        readers,
-        readerTagsRepository,
+        ReadersViewOf(readings, readers, readerTagsRepository),
         transactions,
         coverWorker,
         clock,
@@ -298,9 +262,7 @@ class AddBookToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        readings,
-        readers,
-        readerTagsRepository,
+        ReadersViewOf(readings, readers, readerTagsRepository),
         transactions,
         coverWorker,
         clock,

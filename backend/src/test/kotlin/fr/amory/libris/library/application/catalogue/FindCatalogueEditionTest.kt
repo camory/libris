@@ -13,6 +13,8 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.ReadersView
+import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.lookup.CopyOnBookshelf
@@ -64,7 +66,13 @@ class FindCatalogueEditionTest {
   private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
-    FindCatalogueEdition(bookshelves, copies, editions, seriesRepository, readings, readers, readerTagsRepository)
+    FindCatalogueEdition(
+      bookshelves,
+      copies,
+      editions,
+      seriesRepository,
+      ReadersViewOf(readings, readers, readerTagsRepository),
+    )
 
   @Test
   fun `an edition of the reader's catalogue is found with its series and its copies`() {
@@ -83,77 +91,30 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
-      readersReading = null,
-      householdReadings = emptyList(),
-      tags = emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
     )
   }
 
   @Test
-  fun `an edition of the reader's catalogue they have a reading of is found with that reading`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    val reading = Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, READING, Rating(4), now, now)
-    readings.insert(reading)
-
-    // When
-    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().readersReading shouldBe reading
-  }
-
-  @Test
-  fun `another reader's reading of an edition of the reader's catalogue is answered as the household's`() {
-    // Given
-    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
-    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, Rating(4), now, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
-      HouseholdReading(tom.id, "Tom", READING, Rating(4)),
-    )
-  }
-
-  @Test
-  fun `the reader's own reading is not among the household's`() {
-    // Given
-    readers.insert(readerNamed("lea", "Léa", id = lea))
-    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
-    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, FINISHED, null, now, now))
-    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, now, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
-      HouseholdReading(tom.id, "Tom", READING, null),
-    )
-  }
-
-  @Test
-  fun `another reader's reading shows when no copy sits on a bookshelf they belong to`() {
+  fun `an edition of the reader's catalogue is found with the reader's view of it`() {
     // Given
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
-    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, READING, null, now, now))
+    val leasReading = Reading(ReadingId.new(), lea, ASTERIX_LE_GAULOIS.id, READING, Rating(4), now, now)
+    readings.insert(leasReading)
+    readings.insert(Reading(ReadingId.new(), tom.id, ASTERIX_LE_GAULOIS.id, FINISHED, null, now, now))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom.id, ASTERIX_LE_GAULOIS.id, names, now))
 
     // When
     val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().householdReadings shouldBe listOf(
-      HouseholdReading(tom.id, "Tom", READING, null),
+    result.shouldBeInstanceOf<Found>().readersView shouldBe ReadersView(
+      leasReading,
+      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
+      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
     )
   }
 
@@ -207,70 +168,6 @@ class FindCatalogueEditionTest {
     result shouldBe NoSuchEdition
   }
 
-  @Test
-  fun `an edition of the reader's catalogue they put a tag on is found with that tag, theirs`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
-    val names = TagNames.of(listOf(MANGA_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
-  }
-
-  @Test
-  fun `another reader's tag on an edition of the reader's catalogue is found, not theirs`() {
-    // Given
-    val tom = ReaderId.new()
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
-    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
-  }
-
-  @Test
-  fun `a name the reader and another reader put is found once, theirs`() {
-    // Given
-    val tom = ReaderId.new()
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom, VIEWER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
-    val names = TagNames.of(listOf(MANGA_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, ROMANCE_DAWN.id, names, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(MANGA_TAG, mine = true))
-  }
-
-  @Test
-  fun `another reader's tag shows when no copy sits on a bookshelf they belong to`() {
-    // Given
-    val tom = ReaderId.new()
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
-    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom, ROMANCE_DAWN.id, names, now))
-
-    // When
-    val result = findCatalogueEdition(lea, ROMANCE_DAWN.id)
-
-    // Then
-    result.shouldBeInstanceOf<Found>().tags shouldBe listOf(HouseholdTag(PIRATES_TAG, mine = false))
-  }
-
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
@@ -302,7 +199,5 @@ private val ROMANCE_DAWN = ASTERIX_LE_GAULOIS.copy(
   title = "Romance dawn",
   seriesVolume = SeriesVolume(ONE_PIECE.id, 1),
 )
-
-private val MANGA_TAG = TagName("manga")
 
 private val PIRATES_TAG = TagName("pirates")
