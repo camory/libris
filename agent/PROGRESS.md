@@ -302,3 +302,19 @@ Format:
 - Deviations from the brief: none beyond the first run's.
 - Left over: the look of the state against mockup 5, and a camera blocked
   in the Pixel's browser settings, are Tophe's on the Pixel.
+
+## 2026-12-20 — T250 The card answers on v0.23.0, the thinnest answer — done
+- Did: `ApiContractTest` pins `v0.23.0`; the lookup answers `myReading`
+  null and `readings` and `tags` empty, the add an `AddedCopyResponse`,
+  its copy with `bookId`, the id of the edition stored, and the same three.
+  *CardAnswers S2, S3* run; S1 and S4 stay skipped for T251 and T252.
+- Decided: `AddBookToBookshelf` answers `copy.editionId`, the id of the
+  edition `holdEdition` answered inside the block, which the block already
+  hands out through the copy, so the block's answer did not change shape.
+  `AddedCopyResponse` sits after `MemberResponse`, the last response the
+  controller reaches before the add, and above `CopyResponse`, which only
+  the lookup and the catalogue now reach. In the scenario DSL `AddedCopy`
+  sits beside `Copy`, above `adds`, as `Card` above `asks`.
+- Deviations from the brief: none.
+- Left over: the readings and tags of the lookup (T251) and of the add
+  (T252); the frontend's pin and its use of `bookId` (T253, T254).
