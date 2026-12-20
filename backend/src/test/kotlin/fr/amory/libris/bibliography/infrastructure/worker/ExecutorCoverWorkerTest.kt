@@ -90,6 +90,22 @@ class ExecutorCoverWorkerTest @Autowired constructor(private val transactions: T
     coverFetch.asked shouldBe listOf(isbnOf(ONE_PIECE))
   }
 
+  @Test
+  fun `a waking inside a transaction that rolls back runs no fetch`() {
+    // Given
+    awaitingOnePiece()
+    val coverWorker = ExecutorCoverWorker(fetchAwaitedCovers, Runnable::run)
+
+    // When
+    transactions.executeWithoutResult {
+      coverWorker.wake()
+      it.setRollbackOnly()
+    }
+
+    // Then
+    coverFetch.asked.shouldBeEmpty()
+  }
+
   private fun awaitingOnePiece() {
     editions.insert(
       Edition(
