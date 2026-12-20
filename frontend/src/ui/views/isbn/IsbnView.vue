@@ -111,7 +111,7 @@ const removalFailed = computed(
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const bookOfCard = shallowRef(bookHolder());
-const ouvrage = computed(() =>
+const shownBook = computed(() =>
   shownCopies.value.length > 0 ? bookOfCard.value.book.value : null,
 );
 const reading = computed(() => setReading.value.state.value);
@@ -254,15 +254,15 @@ function showOn(
 }
 
 function chooseOnCard(change: ReadingChange) {
-  setReading.value.set(ouvrage.value!.id, change);
+  setReading.value.set(shownBook.value!.id, change);
 }
 
 function putOnCard(name: string) {
-  setTags.value.put(ouvrage.value!.id, name);
+  setTags.value.put(shownBook.value!.id, name);
 }
 
 function removeFromCard(name: string) {
-  setTags.value.remove(ouvrage.value!.id, name);
+  setTags.value.remove(shownBook.value!.id, name);
 }
 
 function copyRemoval() {
@@ -451,13 +451,13 @@ interface BookOfCard {
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
           </template>
-          <template v-if="reading && ouvrage" #reading>
+          <template v-if="reading && shownBook" #reading>
             <CardReading
               :reading="reading.reading"
               :choosing="reading.choosing"
               :giving="reading.giving"
               :failed="reading.failed"
-              :household="ouvrage.household"
+              :household="shownBook.household"
               @choose="chooseOnCard({ state: $event })"
               @rate="chooseOnCard({ rating: $event })"
             />
