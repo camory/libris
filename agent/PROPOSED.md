@@ -24,6 +24,9 @@
 - Frontend: `application/useAddBookToBookshelf.ts` asks the current reader
   before each add, for the default bookshelf's id alone; keep the reader
   once asked, the default's change followed (card answers spec, 2026-12-20).
+- Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
+  of an edition as `readersCopiesOf` in `HeldEditionReads.kt` does; call
+  the shared read (T251, 2026-12-20).
 
 ## Loop, CI and gate
 

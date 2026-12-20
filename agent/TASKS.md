@@ -100,7 +100,7 @@ come with the reader's copies, under the gate of the ouvrage's page
       add whole gains the fields, declared in the PR (D07). Walking
       skeleton; realises S2, S3; un-skips their backend tests.
 
-- [ ] T251 Backend: the lookup of a held edition answers its readings and tags.
+- [x] T251 Backend: the lookup of a held edition answers its readings and tags.
       When the lookup lists a copy on a bookshelf the reader belongs to,
       it answers the reader's reading or none, the other readers'
       readings and the edition's tags, the reader's `mine`, as the
