@@ -336,3 +336,18 @@ Format:
   them (T253); `copiesVisibleTo` beside `readersCopiesOf`, in
   `agent/PROPOSED.md`.
 
+
+## 2026-12-20 — T252 The add of a held edition answers its readings and tags — done
+- Did: `AddBookToBookshelf` answers in `Added`, beside the copy and the
+  edition's id, the reader's reading, the household's readings and the
+  edition's tags; `AddedCopyResponse.from` maps them. *CardAnswers S4* runs.
+- Decided: the three reads take `copy.editionId`, the id the block already
+  hands out, after the transaction and the worker's waking, so neither the
+  block nor the recorded transaction changed. The three constructions of
+  `AddBookToBookshelf` in its test went over one line per argument, since
+  nine arguments pass 120 columns. `ONE_PIECE` moved below the class with
+  `PIRATES_TAG`, in the order the class reaches them.
+- Deviations from the brief: none. The un-skip's red read at
+  `CardAnswersScenarios.kt:101`, not 102: the two lines removed sit above it.
+- Left over: the frontend's pin and its use of the card's answers (T253,
+  T254).
