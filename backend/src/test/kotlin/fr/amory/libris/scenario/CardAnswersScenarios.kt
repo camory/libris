@@ -31,7 +31,6 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
   private val tom = libris.reader("tom", "Tom")
 
   @Test
-  @Disabled("card-answers")
   fun `S1 The lookup of a held edition answers its readings and its tags`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
