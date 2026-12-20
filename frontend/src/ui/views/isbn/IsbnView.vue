@@ -444,27 +444,29 @@ interface BookOfCard {
               <Pencil :size="22" class="shrink-0" />
             </IconButton>
           </template>
-          <template v-if="reading && shownBook" #reading>
-            <CardReading
-              :reading="reading.reading"
-              :choosing="reading.choosing"
-              :giving="reading.giving"
-              :failed="reading.failed"
-              :household="shownBook.household"
-              @choose="chooseOnCard({ state: $event })"
-              @rate="chooseOnCard({ rating: $event })"
-            />
-            <CardTags
-              v-if="tags"
-              :tags="tags.tags"
-              :putting="tags.putting"
-              :removing="tags.removing"
-              :failed="tags.failed"
-              :names="tagNames"
-              @put="putOnCard"
-              @remove="removeFromCard"
-              @open="listTagNames"
-            />
+          <template #reading>
+            <template v-if="reading && shownBook">
+              <CardReading
+                :reading="reading.reading"
+                :choosing="reading.choosing"
+                :giving="reading.giving"
+                :failed="reading.failed"
+                :household="shownBook.household"
+                @choose="chooseOnCard({ state: $event })"
+                @rate="chooseOnCard({ rating: $event })"
+              />
+              <CardTags
+                v-if="tags"
+                :tags="tags.tags"
+                :putting="tags.putting"
+                :removing="tags.removing"
+                :failed="tags.failed"
+                :names="tagNames"
+                @put="putOnCard"
+                @remove="removeFromCard"
+                @open="listTagNames"
+              />
+            </template>
           </template>
         </SourceEditionCard>
       </KeepAlive>
