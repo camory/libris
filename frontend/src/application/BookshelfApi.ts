@@ -8,9 +8,9 @@ export type AddAnswer =
   | {
       outcome: "added";
       copy: Copy;
-      bookId?: string;
-      readings?: BookReadings;
-      tags?: Tag[];
+      bookId: string;
+      readings: BookReadings;
+      tags: Tag[];
     }
   | { outcome: "problem"; type: string };
 
