@@ -313,12 +313,12 @@ scan its ISBN: no stars, no tag; add it: their line and the tag show.*
   that the card answers ship before it is planned (its S13 stands on the
   add's id), and its scenario tests are not committed yet. It is planned
   once T254 is done and the point leaves *Open*.
-- **Reading S9 on the card of an ISBN**: once the card asks once (S1),
-  no request is left whose failure reading S9's case *the readings of the
-  card of an ISBN* describes. Does the case leave reading S9, or become
-  the lookup's own failure? Tophe's rewrite of that test, with reading S8
-  and tags S12 whose Givens put the readings and tags on the ouvrage or
-  look the ISBN up again after an add, is T253's precondition.
+- **Reading S9 on the card of an ISBN**, answered 2026-12-20: the case
+  *the readings of the card of an ISBN* left reading S9, a lookup Libris
+  does not answer being lookup page S2. Reading S8's and tags S12's cases
+  of the card of an ISBN carry the readings and the tags in their
+  lookups' answers, beside those on the ouvrage: that part of T253's
+  precondition is met.
 - **Other specs' frontend Givens**: some twenty lookup answers and nine
   add answers in other specs' scenario tests lack the fields T253 and
   T254 make required. The plan treats them gaining the fields, empty, as
