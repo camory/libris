@@ -1,5 +1,13 @@
 import { fireEvent, within } from "@testing-library/dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from "vitest";
 import type { App } from "vue";
 import { createLibrisApp } from "../createLibrisApp";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -24,12 +32,16 @@ import { ServiceWorkerAppUpdate } from "../infra/pwa/ServiceWorkerAppUpdate";
 describe("Update", () => {
   const host = document.createElement("div");
   let app: App;
+  let fakeNavigator: { serviceWorker?: FakeContainer };
+
+  beforeEach(() => {
+    fakeNavigator = {};
+  });
 
   afterEach(() => {
     app.unmount();
     window.history.replaceState(null, "", "/");
     vi.restoreAllMocks();
-    Reflect.deleteProperty(navigator, "serviceWorker");
   });
 
   it("S1 A new version is ready", async () => {
@@ -82,19 +94,14 @@ describe("Update", () => {
   });
 
   function browserRunsTheApp() {
-    const container = new EventTarget() as EventTarget & {
-      controller: FakeWorker | null;
-      register: () => Promise<FakeRegistration>;
-    };
+    const container = new EventTarget() as FakeContainer;
     container.controller = aWorker("activated");
     const registration = new EventTarget() as FakeRegistration;
     registration.installing = null;
     registration.waiting = null;
+    registration.update = () => Promise.resolve();
     container.register = () => Promise.resolve(registration);
-    Object.defineProperty(navigator, "serviceWorker", {
-      configurable: true,
-      value: container,
-    });
+    fakeNavigator.serviceWorker = container;
 
     return {
       async aNewerVersionIsFound() {
@@ -122,12 +129,18 @@ describe("Update", () => {
 
   type FakeWorker = EventTarget & {
     state: string;
-    postMessage: ReturnType<typeof vi.fn>;
+    postMessage: Mock<(message: { type: string }) => void>;
   };
 
   type FakeRegistration = EventTarget & {
     installing: FakeWorker | null;
     waiting: FakeWorker | null;
+    update: () => Promise<void>;
+  };
+
+  type FakeContainer = EventTarget & {
+    controller: FakeWorker | null;
+    register: () => Promise<FakeRegistration>;
   };
 
   function aWorker(state: string): FakeWorker {
@@ -156,7 +169,11 @@ describe("Update", () => {
           new Error("no add in this scenario"),
         ),
         barcodeScanner: new FakeBarcodeScanner(false),
-        appUpdate: new ServiceWorkerAppUpdate(() => {}, aVisiblePage()),
+        appUpdate: new ServiceWorkerAppUpdate(
+          () => {},
+          aVisiblePage(),
+          fakeNavigator,
+        ),
         catalogueApi: new FakeCatalogueApi([]),
         bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
         readersApi: new FakeReadersApi([]),
