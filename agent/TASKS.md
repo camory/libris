@@ -77,75 +77,6 @@ knows, change the form's title, tap the square: the sentence over the
 form, the title still changed. Allow the camera again, tap the square: the
 camera opens.*
 
-## Card answers — specs/card-answers.md
-
-Contract: release `v0.23.0` of `camory/libris-api`, after `v0.22.0`: the
-lookup's answer gains the reader's reading, the household's readings and
-the tags, and the add answers an `AddedCopy`, its copy with the id of the
-edition stored and the same three. Response fields are added, so the
-backend goes first: its pin moves in T250 with the thinnest answer, then
-T251 fills the lookup's and T252 the add's. The frontend pin moves in
-T253, once T252 is deployed: the card of a lookup, then the card after an
-add. No other task touches the contract (D04). The readings and the tags
-come with the reader's copies, under the gate of the ouvrage's page
-(PRD §3).
-
-- [x] T250 Backend: the card answers on `v0.23.0`, the thinnest answer.
-      `ApiContractTest` pins `v0.23.0` (D04). The lookup answers no
-      reading and no tag; the add answers its copy, the id of the edition
-      stored, which the ouvrage's page then answers, and no reading and no
-      tag; every case verified by Contracteer (D07). The steps of the whole
-      card and of the add fold into the card's and the add's, as pull
-      request #551 says; another spec's scenario comparing a lookup or an
-      add whole gains the fields, declared in the PR (D07). Walking
-      skeleton; realises S2, S3; un-skips their backend tests.
-
-- [x] T251 Backend: the lookup of a held edition answers its readings and tags.
-      When the lookup lists a copy on a bookshelf the reader belongs to,
-      it answers the reader's reading or none, the other readers'
-      readings and the edition's tags, the reader's `mine`, as the
-      ouvrage's page answers them; when it lists none, none of them, as
-      T250 left it (PRD §3). The library answers them beside the copies;
-      the bibliography never asks it (D02). Realises S1, S2 kept; un-skips
-      S1's backend test.
-
-- [x] T252 Backend: the add of a held edition answers its readings and tags.
-      The add answers, with its copy and the edition's id, the reader's
-      reading kept from a copy since removed (reading S6), the other
-      readers' readings and the edition's tags, as the lookup answers
-      them once the copy is there (PRD §3, D02). An edition new to the
-      house still answers none (S3). Realises S4; un-skips its backend
-      test.
-
-- [x] T253 Frontend: the card of a lookup whole from its answer, on `v0.23.0`.
-      Precondition (human): T252 deployed (D04); reading S8 and S9 and tags
-      S12's frontend tests of the card of an ISBN rewritten to these answers.
-      `vitest.global-setup.ts` pins `v0.23.0`; the lookup's client reads the
-      reading, the household's readings and the tags, every mock response
-      (D05, D07). The card shows them from the lookup alone, as the
-      ouvrage's page does, asking nothing more (U06); another spec's Given
-      of a whole lookup gains them, declared in the PR (D07). Walking
-      skeleton; realises S1; un-skips its test, its directive removed (#552).
-
-- [x] T254 Frontend: the card after an add whole from the add's answer.
-      The add's client reads the edition's id, the reader's reading, the
-      household's readings and the tags, every mock response (D07). After
-      an add the card shows the copy and them from the add's answer alone,
-      no longer looking its ISBN up again; a state, stars or a tag chosen
-      there are set on the id answered (U06). Another spec's Given of a
-      whole add gains them, declared in the PR (D07). Realises S3, S4;
-      un-skips their three frontend tests, S3's directive removed (#552).
-
-*Done (Tophe, on the Pixel, from the installed app on staging): scan an
-ouvrage on one of your bookshelves, rated, tagged and read by the second
-account: the copy, your stars, their line and the tags show at once. Scan
-an ISBN the house does not hold and add it: the copy; choose *En cours*,
-open the ouvrage from the catalogue and read *En cours*. Scan it again,
-remove the copy from the card, scan once more: *Dans aucune de vos
-bibliothèques*, no state; add it: *En cours* is back. On the second
-account, add an ouvrage you do not have, rate it and tag it; on yours,
-scan its ISBN: no stars, no tag; add it: their line and the tag show.*
-
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -306,6 +237,12 @@ scan its ISBN: no stars, no tag; add it: their line and the tag show.*
 - Tidy, T244 to T245, done 2026-12-14, `agent/PROPOSED.md`: the entries
   Tophe promoted on 2026-12-14, two refactors of the frontend; the
   refactors left behaviour as it was.
+- Card answers, T250 to T254, done 2026-12-21, `specs/card-answers.md`:
+  the lookup of an ISBN and the add answer, with the copies, the reader's
+  reading, the household's readings and the tags, so the card shows an
+  ouvrage whole from one answer and asks nothing more; an ouvrage with no
+  copy on the reader's bookshelves answers none of them; checked on the
+  Pixel from the installed app on staging.
 
 ## Questions for the human
 
@@ -313,17 +250,6 @@ scan its ISBN: no stars, no tag; add it: their line and the tag show.*
   that the card answers ship before it is planned (its S13 stands on the
   add's id), and its scenario tests are not committed yet. It is planned
   once T254 is done and the point leaves *Open*.
-- **Reading S9 on the card of an ISBN**, answered 2026-12-20: the case
-  *the readings of the card of an ISBN* left reading S9, a lookup Libris
-  does not answer being lookup page S2. Reading S8's and tags S12's cases
-  of the card of an ISBN carry the readings and the tags in their
-  lookups' answers, beside those on the ouvrage: that part of T253's
-  precondition is met.
-- **Other specs' frontend Givens**: some twenty lookup answers and nine
-  add answers in other specs' scenario tests lack the fields T253 and
-  T254 make required. The plan treats them gaining the fields, empty, as
-  D07's exception for a whole answer, declared in the PR; if they are
-  Tophe's instead, they join T253's precondition.
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,

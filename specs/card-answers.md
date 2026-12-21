@@ -6,7 +6,7 @@ thought of the ouvrage and its tags; and an ouvrage just added shows its
 card whole, with nothing asked again. Now, because the photo scan adds
 ouvrages without ISBN, whose card has no ISBN to look up again for the
 edition the add stored.
-**Status:** draft
+**Status:** done 2026-12-21
 
 ## Scenarios
 
@@ -138,6 +138,7 @@ cours* is back. On the second account, add to a bookshelf of its own an
 ouvrage you do not have, rate it and tag it; on yours, scan its ISBN:
 *Dans aucune de vos bibliothèques*, no stars, no tag; add it: their line
 and the tag show.
+Checked by Tophe on staging, recorded on 2026-12-21.
 
 ## Tasks
 

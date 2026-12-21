@@ -18,22 +18,19 @@
 
 ## Tidy
 
-- Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
-  `EditionPreview`, `Contribution`) sit even in `Book`; use cases mix `Book`
-  and `Edition`. Rename, the names Tophe's (photo scan walk, 2026-12-19).
-- Frontend: `application/useAddBookToBookshelf.ts` asks the current reader
-  before each add, for the default bookshelf's id alone; keep the reader
-  once asked, the default's change followed (card answers spec, 2026-12-20).
-- Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
-  of an edition as `readersCopiesOf` in `HeldEditionReads.kt` does; call
-  the shared read (T251, 2026-12-20).
-
 ## Loop, CI and gate
 
 ## Promoted
 
+- Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
+  of an edition as `readersCopiesOf` in `HeldEditionReads.kt` does; call
+  the shared read (T251, 2026-12-20).
+
 ## With Tophe
 
+- Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
+  `EditionPreview`, `Contribution`) sit even in `Book`; use cases mix `Book`
+  and `Edition`. Rename, the names Tophe's (photo scan walk, 2026-12-19).
 - Backend: `BnfSource` builds its cover candidate on the constant
   `https://catalogue.bnf.fr/couverture` while `libris.sources.bnf-covers-url`
   exists; build it on the setting, with `FastEntryScenarios` reading the
