@@ -1,7 +1,7 @@
 package fr.amory.libris.library.application.reading
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.catalogue.readersCopiesOf
+import fr.amory.libris.library.application.readersCopiesOf
 import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition

@@ -6,6 +6,7 @@ import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.NoSuchSeries
+import fr.amory.libris.library.application.readersBookshelvesOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CopyRepository
