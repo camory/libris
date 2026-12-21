@@ -262,8 +262,8 @@ Format:
   save, a reading and the tags do; its own walk over the copies is gone.
 - Decided: the private `copiesVisibleTo(readerId, answer)` stays, now one
   line calling the shared read for a held answer and none otherwise, so
-  `invoke` keeps its four lines within detekt's 120 columns, as T251 had
-  it. The copies come in the copy repository's order, no longer grouped
+  `invoke` reads as its four steps; inlined, the line would fit in
+  detekt's 120 columns. The copies come in the copy repository's order, no longer grouped
   by bookshelf; no test reads the order, and none is promised.
 - Deviations from the brief: none.
 - Left over: the import from `library.application.lookup` to
