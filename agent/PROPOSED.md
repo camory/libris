@@ -22,7 +22,7 @@
 
 ## Promoted
 
-- Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
+- T255 Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
   of an edition as `readersCopiesOf` in `HeldEditionReads.kt` does; call
   the shared read (T251, 2026-12-20).
 
