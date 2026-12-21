@@ -4,10 +4,9 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.LookupEditionByIsbn
 import fr.amory.libris.bibliography.domain.Isbn
-import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
+import fr.amory.libris.library.application.catalogue.readersCopiesOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -27,21 +26,7 @@ class LookupIsbnForReader(
   }
 
   private fun copiesVisibleTo(readerId: ReaderId, answer: EditionLookupResult): List<CopyOnBookshelf> =
-    if (answer is Held) copiesVisibleTo(readerId, answer.id) else emptyList()
-
-  private fun copiesVisibleTo(readerId: ReaderId, editionId: EditionId): List<CopyOnBookshelf> {
-    val copiesOfEdition = copies.findByEditionId(editionId)
-    return copiesOfEdition
-      .map { it.bookshelfId }
-      .distinct()
-      .mapNotNull { bookshelves.findById(it) }
-      .mapNotNull { ReaderBookshelf.of(it, readerId) }
-      .flatMap { bookshelf ->
-        copiesOfEdition
-          .filter { it.bookshelfId == bookshelf.id }
-          .map { CopyOnBookshelf(it.id, bookshelf) }
-      }
-  }
+    if (answer is Held) readersCopiesOf(bookshelves, copies, readerId, answer.id) else emptyList()
 
   private fun withoutCopy(answer: EditionLookupResult): IsbnLookup =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
