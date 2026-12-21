@@ -6,7 +6,7 @@ keyboard's key sends what they typed, the scan square opens and closes the
 camera, and the screen says so when Libris does not answer or the camera is
 refused. Now, because the photo scan brings a third way in, and the line
 of the field has to be ready for it.
-**Status:** draft
+**Status:** done 2026-12-21
 
 ## Scenarios
 
@@ -159,6 +159,7 @@ settings and come back to *Ajouter*: no camera, no message. Tap the square:
 ISBN no source knows, change the form's title, tap the square: the
 sentence over the form, the title still changed. Allow the camera again,
 tap the square: the camera opens.
+Checked by Tophe on staging, recorded on 2026-12-21.
 
 Known and left as is: with the beep on, a first scan after opening Libris
 straight on this screen is silent, no tap having readied the sound.
