@@ -1,7 +1,6 @@
 package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 
 sealed class AddBookResult {
   data class Added(

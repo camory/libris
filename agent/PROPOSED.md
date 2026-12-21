@@ -18,15 +18,13 @@
 
 ## Tidy
 
+- Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
+  import `catalogue` (`HouseholdReading`, `householdReadingsOf`) and `tag`,
+  which import the root back: a cycle in one layer (T256, 2026-12-21).
+
 ## Loop, CI and gate
 
 ## Promoted
-
-- T256 Backend: `lookup/CopyOnBookshelf.kt` and
-  `catalogue/HeldEditionReads.kt`'s `readersCopiesOf`,
-  `readersBookshelvesOf` serve several sub-packages of
-  `library.application`; move them there, by `ReaderBookshelf` (T255,
-  2026-12-21).
 
 ## With Tophe
 

@@ -21,7 +21,6 @@ import fr.amory.libris.library.application.AddBookResult.Added
 import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddBookResult.NotAnOwner
 import fr.amory.libris.library.application.catalogue.HouseholdReading
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER

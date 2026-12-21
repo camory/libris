@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.catalogue
 
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
+import fr.amory.libris.library.application.readersBookshelvesOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CopyRepository

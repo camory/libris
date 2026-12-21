@@ -21,6 +21,7 @@ import fr.amory.libris.bibliography.fixture.LookupAnswering
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf

@@ -9,6 +9,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
+import fr.amory.libris.library.application.readersCopiesOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId

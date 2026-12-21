@@ -1,7 +1,7 @@
 package fr.amory.libris.library.application.tag
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.catalogue.readersCopiesOf
+import fr.amory.libris.library.application.readersCopiesOf
 import fr.amory.libris.library.application.tag.SetTagsResult.Kept
 import fr.amory.libris.library.application.tag.SetTagsResult.NoSuchEdition
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
