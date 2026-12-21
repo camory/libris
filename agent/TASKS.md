@@ -190,6 +190,10 @@
   ouvrage whole from one answer and asks nothing more; an ouvrage with no
   copy on the reader's bookshelves answers none of them; checked on the
   Pixel from the installed app on staging.
+- Tidy, T255, done 2026-12-21, `agent/PROPOSED.md`: the entry Tophe
+  promoted on 2026-12-21, one refactor of the backend; the lookup of an
+  ISBN finds the reader's copies by the library's shared read; the
+  refactor left behaviour as it was.
 
 ## Tidy — agent/PROPOSED.md
 
@@ -198,16 +202,16 @@ the run that ticks the task removes its entry. A refactor of the backend's
 production code. It touches no contract (D04) and edits no scenario test:
 every scenario test running today stays green and guards it.
 
-- [x] T255 Backend: the lookup finds the reader's copies by the library's shared read.
-      Refactor, its entry T255: the lookup of an ISBN, in the library,
-      finds the copies of a held edition on the reader's bookshelves by
-      the one read the ouvrage's page, the save, a reading and the tags
-      already use, no longer by a walk of its own over the edition's
-      copies (D02, D12). Behaviour stays as it is: an edition with copies
-      on the reader's bookshelves answers them with the reader's view, one
-      held elsewhere answers none (card answers S1, S2), and the tests of
-      the lookup and the card answers, fast entry and bookshelf scenario
-      tests stay green unchanged.
+- [ ] T256 Backend: the reads of the reader's copies sit where the library's use cases share them.
+      Refactor, its entry T256: the reader's copy on a bookshelf, and the
+      reads of a held edition's copies and bookshelves the reader sees,
+      move out of the one concern of the library's application that
+      declares each, the lookup or the catalogue, to the layer the lookup,
+      the add, the ouvrage's page, a reading and the tags all import them
+      from (D02, D12). Behaviour stays as it is: the lookup and the
+      catalogue concerns no longer import each other, the architecture
+      tests and every scenario test stay green unchanged, and
+      `cd backend && ./gradlew check` passes.
 
 ## Questions for the human
 
