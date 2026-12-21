@@ -10,6 +10,7 @@ import fr.amory.libris.library.application.AddMemberResult.AlreadyAMember
 import fr.amory.libris.library.application.AddMemberResult.UnknownReader
 import fr.amory.libris.library.application.AddMemberToBookshelf
 import fr.amory.libris.library.application.BookshelfMember
+import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.CreateBookshelf
 import fr.amory.libris.library.application.CreateBookshelfResult.Created
 import fr.amory.libris.library.application.CreateBookshelfResult.NameTaken
@@ -18,7 +19,6 @@ import fr.amory.libris.library.application.FindBookshelfResult
 import fr.amory.libris.library.application.FindBookshelfResult.Found
 import fr.amory.libris.library.application.ListReaderBookshelves
 import fr.amory.libris.library.application.ReaderBookshelf
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.MembershipRole

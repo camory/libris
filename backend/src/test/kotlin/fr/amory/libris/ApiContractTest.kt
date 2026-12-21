@@ -45,6 +45,7 @@ import fr.amory.libris.library.application.BookshelfMember
 import fr.amory.libris.library.application.ChooseDefaultBookshelf
 import fr.amory.libris.library.application.ChooseDefaultResult
 import fr.amory.libris.library.application.ChooseDefaultResult.Chosen
+import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.CreateBookshelf
 import fr.amory.libris.library.application.CreateBookshelfResult.Created
 import fr.amory.libris.library.application.CreateBookshelfResult.NameTaken
@@ -72,7 +73,6 @@ import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
 import fr.amory.libris.library.application.catalogue.ListLatestEditions
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
-import fr.amory.libris.library.application.lookup.CopyOnBookshelf
 import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.application.reading.ListReadings

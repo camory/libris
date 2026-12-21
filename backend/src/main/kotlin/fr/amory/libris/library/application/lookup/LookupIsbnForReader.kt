@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.LookupEditionByIsbn
 import fr.amory.libris.bibliography.domain.Isbn
+import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.readersCopiesOf

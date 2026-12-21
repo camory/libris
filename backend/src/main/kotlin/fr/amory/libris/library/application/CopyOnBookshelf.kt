@@ -1,6 +1,5 @@
-package fr.amory.libris.library.application.lookup
+package fr.amory.libris.library.application
 
-import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.domain.copy.CopyId
 
 data class CopyOnBookshelf(
