@@ -22,14 +22,10 @@
 
 ## Promoted
 
-- T255 Backend: `LookupIsbnForReader.copiesVisibleTo` finds the reader's copies
-  of an edition as `readersCopiesOf` in `HeldEditionReads.kt` does; call
-  the shared read (T251, 2026-12-20).
 - Backend: `lookup/CopyOnBookshelf.kt` and `catalogue/HeldEditionReads.kt`'s
   `readersCopiesOf`, `readersBookshelvesOf` serve several sub-packages of
   `library.application`; move them there, by `ReaderBookshelf` (T255,
   2026-12-21).
-
 ## With Tophe
 
 - Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
