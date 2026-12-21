@@ -202,7 +202,7 @@ the run that ticks the task removes its entry. A refactor of the backend's
 production code. It touches no contract (D04) and edits no scenario test:
 every scenario test running today stays green and guards it.
 
-- [ ] T256 Backend: the reads of the reader's copies sit where the library's use cases share them.
+- [x] T256 Backend: the reads of the reader's copies sit where the library's use cases share them.
       Refactor, its entry T256: the reader's copy on a bookshelf, and the
       reads of a held edition's copies and bookshelves the reader sees,
       move out of the one concern of the library's application that

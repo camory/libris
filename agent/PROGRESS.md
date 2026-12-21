@@ -272,3 +272,14 @@ Format:
   green under `ArchitectureTest`; whether D02's rule 4 should read it
   more strictly is Tophe's, raised in the pull request. *Promoted* in
   `agent/PROPOSED.md` is empty.
+
+## 2026-12-21 — T256 The reads of the reader's copies shared — done
+- Did: `CopyOnBookshelf` and the reads `readersCopiesOf` and
+  `readersBookshelvesOf` sit in `library.application`, beside
+  `ReaderBookshelf`; the lookup and the catalogue no longer import each other.
+- Decided: nothing the brief left open; `./gradlew detekt --auto-correct`
+  sorted the imports each move added.
+- Deviations from the brief: none.
+- Left over: the root of `library.application` still imports `catalogue`
+  and `tag` through `ReadersView` and `ReadersViewOf`, which import the root
+  back; written under *Tidy* in `agent/PROPOSED.md`.
