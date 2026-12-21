@@ -255,3 +255,19 @@ Format:
   triage, the card answers' walk having emptied it the same day.
 - Left over: with the beep on, a first scan after opening Libris straight
   on the screen is silent, known and left as is in the spec.
+
+## 2026-12-21 — T255 The lookup finds the reader's copies by the shared read — done
+- Did: `LookupIsbnForReader` answers a held edition's copies from
+  `readersCopiesOf`, in `HeldEditionReads.kt`, as the ouvrage's page, the
+  save, a reading and the tags do; its own walk over the copies is gone.
+- Decided: the private `copiesVisibleTo(readerId, answer)` stays, now one
+  line calling the shared read for a held answer and none otherwise, so
+  `invoke` keeps its four lines within detekt's 120 columns, as T251 had
+  it. The copies come in the copy repository's order, no longer grouped
+  by bookshelf; no test reads the order, and none is promised.
+- Deviations from the brief: none.
+- Left over: the import from `library.application.lookup` to
+  `catalogue` closes a cycle between two sub-packages of one layer,
+  green under `ArchitectureTest`; whether D02's rule 4 should read it
+  more strictly is Tophe's, raised in the pull request. *Promoted* in
+  `agent/PROPOSED.md` is empty.

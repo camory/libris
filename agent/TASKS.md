@@ -198,7 +198,7 @@ the run that ticks the task removes its entry. A refactor of the backend's
 production code. It touches no contract (D04) and edits no scenario test:
 every scenario test running today stays green and guards it.
 
-- [ ] T255 Backend: the lookup finds the reader's copies by the library's shared read.
+- [x] T255 Backend: the lookup finds the reader's copies by the library's shared read.
       Refactor, its entry T255: the lookup of an ISBN, in the library,
       finds the copies of a held edition on the reader's bookshelves by
       the one read the ouvrage's page, the save, a reading and the tags
