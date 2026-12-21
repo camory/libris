@@ -29,6 +29,7 @@ export function bootstrap(origin: string, revision: string): App {
       appUpdate: new ServiceWorkerAppUpdate(
         () => window.location.reload(),
         document,
+        navigator,
       ),
       catalogueApi,
       bookshelvesApi: new FetchBookshelvesApi(origin),

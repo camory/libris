@@ -7,21 +7,44 @@ type Page = {
   addEventListener(type: "visibilitychange", listener: () => void): void;
 };
 
+type VersionWorker = {
+  readonly state: string;
+  postMessage(message: { type: "SKIP_WAITING" }): void;
+  addEventListener(type: "statechange", listener: () => void): void;
+};
+
+type Registration = {
+  readonly waiting: VersionWorker | null;
+  readonly installing: VersionWorker | null;
+  update(): Promise<unknown>;
+  addEventListener(type: "updatefound", listener: () => void): void;
+};
+
+type Workers = {
+  readonly controller: object | null;
+  register(url: string): Promise<Registration>;
+  addEventListener(type: "controllerchange", listener: () => void): void;
+};
+
+type Browser = { readonly serviceWorker?: Workers };
+
 export class ServiceWorkerAppUpdate implements AppUpdate {
   private announce: (() => void) | null = null;
-  private waiting: ServiceWorker | null = null;
+  private waiting: VersionWorker | null = null;
   private reloaded = false;
-  private registration: ServiceWorkerRegistration | null = null;
+  private registration: Registration | null = null;
   private pendingCheck: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly reload: () => void,
     private readonly page: Page,
+    private readonly browser: Browser,
   ) {
-    if (!("serviceWorker" in navigator)) {
+    const workers = this.browser.serviceWorker;
+    if (workers === undefined) {
       return;
     }
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
+    workers.addEventListener("controllerchange", () => {
       this.takeOver();
     });
     this.page.addEventListener("visibilitychange", () => {
@@ -31,7 +54,7 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
         this.cancelCheck();
       }
     });
-    navigator.serviceWorker
+    workers
       .register("/sw.js")
       .then((registration) => {
         this.watch(registration);
@@ -50,7 +73,7 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
     this.waiting?.postMessage({ type: "SKIP_WAITING" });
   }
 
-  private watch(registration: ServiceWorkerRegistration): void {
+  private watch(registration: Registration): void {
     this.registration = registration;
     this.found(registration.waiting);
     this.whenInstalled(registration.installing);
@@ -60,7 +83,7 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
     this.scheduleCheck();
   }
 
-  private whenInstalled(worker: ServiceWorker | null): void {
+  private whenInstalled(worker: VersionWorker | null): void {
     worker?.addEventListener("statechange", () => {
       if (worker.state === "installed") {
         this.found(worker);
@@ -98,8 +121,9 @@ export class ServiceWorkerAppUpdate implements AppUpdate {
     this.scheduleCheck();
   }
 
-  private found(worker: ServiceWorker | null): void {
-    if (worker === null || navigator.serviceWorker.controller === null) {
+  private found(worker: VersionWorker | null): void {
+    const controller = this.browser.serviceWorker?.controller ?? null;
+    if (worker === null || controller === null) {
       return;
     }
     this.waiting = worker;
