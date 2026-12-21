@@ -26,6 +26,7 @@
   `readersCopiesOf`, `readersBookshelvesOf` serve several sub-packages of
   `library.application`; move them there, by `ReaderBookshelf` (T255,
   2026-12-21).
+
 ## With Tophe
 
 - Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
