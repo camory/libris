@@ -191,12 +191,33 @@
   copy on the reader's bookshelves answers none of them; checked on the
   Pixel from the installed app on staging.
 
+## Tidy — agent/PROPOSED.md
+
+The entry of *Promoted*, prefixed with the ID of the task that takes it;
+the run that ticks the task removes its entry. A refactor of the backend's
+production code. It touches no contract (D04) and edits no scenario test:
+every scenario test running today stays green and guards it.
+
+- [ ] T255 Backend: the lookup finds the reader's copies by the library's shared read.
+      Refactor, its entry T255: the lookup of an ISBN, in the library,
+      finds the copies of a held edition on the reader's bookshelves by
+      the one read the ouvrage's page, the save, a reading and the tags
+      already use, no longer by a walk of its own over the edition's
+      copies (D02, D12). Behaviour stays as it is: an edition with copies
+      on the reader's bookshelves answers them with the reader's view, one
+      held elsewhere answers none (card answers S1, S2), and the tests of
+      the lookup and the card answers, fast entry and bookshelf scenario
+      tests stay green unchanged.
+
 ## Questions for the human
 
-- **Photo scan, not planned**: `specs/photo-scan.md` keeps under *Open*
-  that the card answers ship before it is planned (its S13 stands on the
-  add's id), and its scenario tests are not committed yet. It is planned
-  once T254 is done and the point leaves *Open*.
+- **Photo scan, not planned**: the card answers are done (T254, spec
+  done 2026-12-21), yet `specs/photo-scan.md` is still `draft` and keeps
+  that point under *Open*; its *Contract* names no release of
+  `camory/libris-api` for the first task of each side to pin; and its
+  scenario tests are not committed, so no task has one to un-skip. It is
+  planned once *Open* is empty, the release named and the tests
+  committed skipped.
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,
