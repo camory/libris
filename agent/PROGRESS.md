@@ -279,7 +279,9 @@ Format:
   `ReaderBookshelf`; the lookup and the catalogue no longer import each other.
 - Decided: nothing the brief left open; `./gradlew detekt --auto-correct`
   sorted the imports each move added.
-- Deviations from the brief: none.
+- Deviations from the brief: after the review, with Tophe,
+  `readersBookshelvesOf` left `CopyOnBookshelfReads.kt` for its own
+  `ReaderBookshelfReads.kt`, the file named after the type it answers.
 - Left over: the root of `library.application` still imports `catalogue`
   and `tag` through `ReadersView` and `ReadersViewOf`, which import the root
   back; written under *Tidy* in `agent/PROPOSED.md`.
