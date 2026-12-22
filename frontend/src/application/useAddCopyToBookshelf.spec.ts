@@ -7,7 +7,7 @@ import { FakeMeApi } from "../fixture/FakeMeApi";
 import { lea } from "../fixture/Readers";
 import type { AddAnswer } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
-import { useAddBookToBookshelf } from "./useAddBookToBookshelf";
+import { useAddCopyToBookshelf } from "./useAddCopyToBookshelf";
 
 const copy: Copy = {
   id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
@@ -22,10 +22,10 @@ const added: AddAnswer = {
   tags: [{ name: "manga", mine: true }],
 };
 
-describe("useAddBookToBookshelf", () => {
+describe("useAddCopyToBookshelf", () => {
   it("is ready before any add", () => {
     // When
-    const { state } = useAddBookToBookshelf(
+    const { state } = useAddCopyToBookshelf(
       new FakeMeApi(lea),
       new FakeBookshelfApi(added),
     );
@@ -36,7 +36,7 @@ describe("useAddBookToBookshelf", () => {
 
   it("is adding while the add runs", async () => {
     // Given
-    const { state, add } = useAddBookToBookshelf(
+    const { state, add } = useAddCopyToBookshelf(
       new FakeMeApi(lea),
       new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
     );
@@ -52,7 +52,7 @@ describe("useAddBookToBookshelf", () => {
   it("adds the edition, with the source of its cover, to the reader's default bookshelf", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
-    const { add } = useAddBookToBookshelf(new FakeMeApi(lea), bookshelfApi);
+    const { add } = useAddCopyToBookshelf(new FakeMeApi(lea), bookshelfApi);
 
     // When
     await add(onePiece1, "Open Library");
@@ -69,7 +69,7 @@ describe("useAddBookToBookshelf", () => {
 
   it("is added with the copy Libris answered", async () => {
     // Given
-    const { state, add } = useAddBookToBookshelf(
+    const { state, add } = useAddCopyToBookshelf(
       new FakeMeApi(lea),
       new FakeBookshelfApi(added),
     );
@@ -89,7 +89,7 @@ describe("useAddBookToBookshelf", () => {
 
   it("is not added when Libris refuses the add", async () => {
     // Given
-    const { state, add } = useAddBookToBookshelf(
+    const { state, add } = useAddCopyToBookshelf(
       new FakeMeApi(lea),
       new FakeBookshelfApi({
         outcome: "problem",
@@ -106,7 +106,7 @@ describe("useAddBookToBookshelf", () => {
 
   it("is not added when Libris does not answer the add", async () => {
     // Given
-    const { state, add } = useAddBookToBookshelf(
+    const { state, add } = useAddCopyToBookshelf(
       new FakeMeApi(lea),
       new FakeBookshelfApi(new TypeError("Failed to fetch")),
     );
@@ -124,7 +124,7 @@ describe("useAddBookToBookshelf", () => {
       currentReader: () => Promise.reject(new TypeError("Failed to fetch")),
     };
     const bookshelfApi = new FakeBookshelfApi(added);
-    const { state, add } = useAddBookToBookshelf(noReader, bookshelfApi);
+    const { state, add } = useAddCopyToBookshelf(noReader, bookshelfApi);
 
     // When
     await add(onePiece1, null);

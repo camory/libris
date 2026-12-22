@@ -18,7 +18,7 @@ export type AddState =
     }
   | { status: "notAdded" };
 
-export function useAddBookToBookshelf(
+export function useAddCopyToBookshelf(
   meApi: MeApi,
   bookshelfApi: BookshelfApi,
 ): {
