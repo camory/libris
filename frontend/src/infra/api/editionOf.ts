@@ -20,25 +20,25 @@ export interface BookResponse {
   copies: CopyResponse[];
 }
 
-export function bookOf(book: BookResponse): Edition {
+export function editionOf(edition: BookResponse): Edition {
   return {
-    id: book.id,
-    isbn13: book.isbn13,
-    kind: book.kind,
-    title: book.title,
-    subtitle: book.subtitle,
-    authors: book.authors.map((author) => ({
+    id: edition.id,
+    isbn13: edition.isbn13,
+    kind: edition.kind,
+    title: edition.title,
+    subtitle: edition.subtitle,
+    authors: edition.authors.map((author) => ({
       name: author.name,
       role: author.role,
     })),
-    series: book.series,
-    collection: book.collection,
-    publisher: book.publisher,
-    publicationYear: book.publicationYear,
-    language: book.language,
-    pageCount: book.pageCount,
-    summary: book.summary,
-    coverUrl: book.coverUrl,
-    copies: book.copies.map(copyOf),
+    series: edition.series,
+    collection: edition.collection,
+    publisher: edition.publisher,
+    publicationYear: edition.publicationYear,
+    language: edition.language,
+    pageCount: edition.pageCount,
+    summary: edition.summary,
+    coverUrl: edition.coverUrl,
+    copies: edition.copies.map(copyOf),
   };
 }

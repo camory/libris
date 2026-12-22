@@ -4,7 +4,7 @@ import type {
 } from "../../application/ReadingsApi";
 import type { Edition } from "../../domain/Edition";
 import type { Reading } from "../../domain/Reading";
-import { bookOf, type BookResponse } from "./bookOf";
+import { editionOf, type BookResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingOf, type ReadingResponse } from "./readingsOf";
 
@@ -36,7 +36,7 @@ export class FetchReadingsApi implements ReadingsApi {
     const body = await this.bodyAt<BookResponse[]>(
       `${this.baseUrl}/api/v1/me/readings?${query}`,
     );
-    return body.map(bookOf);
+    return body.map(editionOf);
   }
 
   private async bodyAt<Body>(address: string): Promise<Body> {

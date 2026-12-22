@@ -3,7 +3,7 @@ import type {
   EditionsApi,
   SaveAnswer,
 } from "../../application/EditionsApi";
-import { bookOf, type BookResponse } from "./bookOf";
+import { editionOf, type BookResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
 export class FetchEditionsApi implements EditionsApi {
@@ -25,6 +25,6 @@ export class FetchEditionsApi implements EditionsApi {
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
     const body = (await response.json()) as BookResponse;
-    return { outcome: "saved", book: bookOf(body) };
+    return { outcome: "saved", book: editionOf(body) };
   }
 }

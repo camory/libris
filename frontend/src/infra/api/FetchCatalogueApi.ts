@@ -6,7 +6,7 @@ import type {
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
 import type { Edition } from "../../domain/Edition";
 import type { Tag } from "../../domain/Tag";
-import { bookOf, type BookResponse } from "./bookOf";
+import { editionOf, type BookResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadingsResponse } from "./readingsOf";
 
@@ -55,7 +55,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
       ReadingsResponse & { tags: Tag[] };
     return {
       outcome: "found",
-      book: bookOf(body),
+      book: editionOf(body),
       readings: readingsOf(body),
       tags: body.tags,
     };
@@ -65,7 +65,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     const body = await this.bodyAt<BookResponse[]>(
       `${this.baseUrl}/api/v1/me/latest-books`,
     );
-    return body.map(bookOf);
+    return body.map(editionOf);
   }
 
   private async bodyAt<Body>(address: string): Promise<Body> {
@@ -80,5 +80,5 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
 }
 
 function pageOf(body: BookPageResponse): CataloguePage {
-  return { books: body.books.map(bookOf), next: body.next };
+  return { books: body.books.map(editionOf), next: body.next };
 }
