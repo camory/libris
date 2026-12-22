@@ -10,9 +10,9 @@ import type { BookshelfApi } from "../application/BookshelfApi";
 import type { CatalogueApi } from "../application/CatalogueApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
 import type { Copy } from "../domain/Copy";
 import type { CoverCandidate } from "../domain/Cover";
+import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
 import { asterixLeGaulois, bibliothequeDeLea } from "../fixture/Books";
 import { onePiece1 } from "../fixture/EditionPreviews";
@@ -243,8 +243,8 @@ describe("Covers", () => {
 
   it("S11 The catalogue shows the covers", async () => {
     // Given
-    const withCover: Book = { ...asterixLeGaulois, coverUrl: libris.url };
-    const withoutCover: Book = {
+    const withCover: Edition = { ...asterixLeGaulois, coverUrl: libris.url };
+    const withoutCover: Edition = {
       ...asterixLeGaulois,
       id: "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72",
       title: "La serpe d'or",
@@ -310,7 +310,7 @@ describe("Covers", () => {
     });
   }
 
-  function librisLists(...books: Book[]): CatalogueApi {
+  function librisLists(...books: Edition[]): CatalogueApi {
     return new FakeCatalogueApi([{ books, next: null }]);
   }
 

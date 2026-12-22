@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Reader } from "../domain/Reader";
 import { bibliothequeDeLea, romanceDawn } from "../fixture/Books";
 import { onePiece1 } from "../fixture/EditionPreviews";
@@ -203,7 +203,7 @@ describe("Card answers", () => {
     });
   }
 
-  async function theOuvrageOpen(book: Book, readings: FakeReadingsApi) {
+  async function theOuvrageOpen(book: Edition, readings: FakeReadingsApi) {
     const screen = open({
       path: `/catalogue/ouvrages/${book.id}`,
       isbn: new FakeIsbnApi(new Error("no lookup on this page")),

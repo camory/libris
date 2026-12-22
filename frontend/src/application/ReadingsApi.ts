@@ -1,5 +1,5 @@
 import type { InjectionKey } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Reading } from "../domain/Reading";
 
 export type SetReadingAnswer =
@@ -8,7 +8,7 @@ export type SetReadingAnswer =
 
 export interface ReadingsApi {
   set(bookId: string, reading: Reading): Promise<SetReadingAnswer>;
-  list(state: "READING" | "TO_READ"): Promise<Book[]>;
+  list(state: "READING" | "TO_READ"): Promise<Edition[]>;
 }
 
 export const readingsApiKey: InjectionKey<ReadingsApi> = Symbol("ReadingsApi");

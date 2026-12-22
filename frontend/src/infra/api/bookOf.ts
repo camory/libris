@@ -1,4 +1,4 @@
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 
@@ -20,7 +20,7 @@ export interface BookResponse {
   copies: CopyResponse[];
 }
 
-export function bookOf(book: BookResponse): Book {
+export function bookOf(book: BookResponse): Edition {
   return {
     id: book.id,
     isbn13: book.isbn13,

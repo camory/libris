@@ -1,14 +1,14 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import { searchQueryOf } from "../domain/SearchQuery";
 import type { SearchApi, SearchPage } from "./SearchApi";
 
 export type SearchState =
   | { status: "ready" }
-  | { status: "found"; books: Book[]; loadingMore: boolean }
-  | { status: "near"; query: string; books: Book[]; loadingMore: boolean }
+  | { status: "found"; books: Edition[]; loadingMore: boolean }
+  | { status: "near"; query: string; books: Edition[]; loadingMore: boolean }
   | { status: "nothing"; query: string }
-  | { status: "unavailable"; query: string; books: Book[]; near: boolean };
+  | { status: "unavailable"; query: string; books: Edition[]; near: boolean };
 
 export function useSearchCatalogue(searchApi: SearchApi): {
   state: Ref<SearchState>;

@@ -9,7 +9,7 @@ import type { App } from "vue";
 import type { CatalogueApi } from "../application/CatalogueApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
 import { bibliothequeDeLea } from "../fixture/Books";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
@@ -57,7 +57,7 @@ const montTombe: EditionPreview = {
   summary: lines.join("\n"),
 };
 
-const montTombeHeld: Book = {
+const montTombeHeld: Edition = {
   ...montTombe,
   id: "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
   coverUrl: null,
@@ -116,7 +116,7 @@ describe("Summary", () => {
     });
   }
 
-  function librisAnswers(book: Book): CatalogueApi {
+  function librisAnswers(book: Edition): CatalogueApi {
     return new FakeCatalogueApi([{ books: [book], next: null }], {
       outcome: "found",
       book,

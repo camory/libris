@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Contribution, Kind } from "../domain/EditionPreview";
 import type { SeriesWithBooks } from "../domain/Series";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
@@ -38,7 +38,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const laSerpeDOr: Book = {
+const laSerpeDOr: Edition = {
   id: "2d4e6f80-91a2-4b3c-8d4e-5f60718293a4",
   isbn13: null,
   kind: "BD",
@@ -297,7 +297,7 @@ describe("Series page", () => {
     title: string,
     publisher: string,
     authors: Contribution[],
-  ): Book {
+  ): Edition {
     return {
       id: crypto.randomUUID(),
       isbn13: null,

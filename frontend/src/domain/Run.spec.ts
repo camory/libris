@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Book } from "./Book";
+import type { Edition } from "./Edition";
 import { runsOf } from "./Run";
 
 describe("runsOf", () => {
@@ -77,7 +77,7 @@ describe("runsOf", () => {
   });
 });
 
-function tome(volumeNumber: number | null): Book {
+function tome(volumeNumber: number | null): Edition {
   return {
     id: crypto.randomUUID(),
     isbn13: null,

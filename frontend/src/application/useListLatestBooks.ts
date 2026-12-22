@@ -1,10 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { CatalogueApi } from "./CatalogueApi";
 
 export type LatestBooksState =
   | { status: "loading" }
-  | { status: "listed"; books: Book[] }
+  | { status: "listed"; books: Edition[] }
   | { status: "unavailable" };
 
 export function useListLatestBooks(catalogueApi: CatalogueApi): {

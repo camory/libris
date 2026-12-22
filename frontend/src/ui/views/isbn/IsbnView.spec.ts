@@ -51,7 +51,7 @@ import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
-import type { Book } from "../../../domain/Book";
+import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
 import BusySpinner from "../../components/BusySpinner.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
@@ -155,7 +155,7 @@ const heldOnChambre: IsbnAnswer = {
   ],
 };
 
-const heldBook: Book = {
+const heldBook: Edition = {
   ...romanceDawn,
   id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
 };

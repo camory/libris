@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { Book } from "../../domain/Book";
 import { bookshelvesHolding } from "../../domain/Copy";
+import type { Edition } from "../../domain/Edition";
 import { authorsInOrder } from "../../domain/EditionPreview";
 import RowCover from "./RowCover.vue";
 
-const props = defineProps<{ book: Book; withoutSeriesName?: boolean }>();
+const props = defineProps<{ book: Edition; withoutSeriesName?: boolean }>();
 
 const { t, locale } = useI18n();
 

@@ -1,4 +1,4 @@
-import type { Book } from "./Book";
+import type { Edition } from "./Edition";
 import type { Kind } from "./EditionPreview";
 import { nameOrder } from "./nameOrder";
 
@@ -11,7 +11,7 @@ export interface Series {
 }
 
 export interface SeriesWithBooks extends Series {
-  books: Book[];
+  books: Edition[];
 }
 
 export function seriesInOrder(series: Series[], locale: string): Series[] {

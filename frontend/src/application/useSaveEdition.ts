@@ -1,12 +1,12 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionDetails, EditionsApi } from "./EditionsApi";
 
 export type SaveState =
   | { status: "ready" }
   | { status: "saving" }
-  | { status: "saved"; book: Book }
+  | { status: "saved"; book: Edition }
   | { status: "notSaved" };
 
 export function useSaveEdition(editionsApi: EditionsApi): {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -70,7 +70,7 @@ describe("useListCurrentReadings", () => {
 });
 
 class ToReadNotAnswering extends FakeReadingsApi {
-  override list(state: "READING" | "TO_READ"): Promise<Book[]> {
+  override list(state: "READING" | "TO_READ"): Promise<Edition[]> {
     if (state === "TO_READ")
       return Promise.reject(new TypeError("Failed to fetch"));
     return super.list(state);

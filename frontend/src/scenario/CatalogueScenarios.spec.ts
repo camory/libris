@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { BookPage, CatalogueApi } from "../application/CatalogueApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
+import type { Edition } from "../domain/Edition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -143,7 +143,7 @@ describe("Catalogue", () => {
     expect(rows(screen)).toEqual([reads(asterix1), reads(asterixEtSesAmis)]);
   });
 
-  const asterix1: Book = book({
+  const asterix1: Edition = book({
     id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
     isbn13: "9782012101333",
     kind: "BD",
@@ -152,7 +152,7 @@ describe("Catalogue", () => {
     copies: [on(maBibliotheque)],
   });
 
-  const asterixEtSesAmis: Book = book({
+  const asterixEtSesAmis: Edition = book({
     id: "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72",
     isbn13: "9782226167859",
     kind: "BD",
@@ -161,7 +161,7 @@ describe("Catalogue", () => {
     copies: [on(salon)],
   });
 
-  const onePiece1: Book = book({
+  const onePiece1: Edition = book({
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     isbn13: "9782723488525",
     kind: "MANGA",
@@ -171,7 +171,9 @@ describe("Catalogue", () => {
     copies: [on(maBibliotheque)],
   });
 
-  function book(fields: Partial<Book> & Pick<Book, "id" | "title">): Book {
+  function book(
+    fields: Partial<Edition> & Pick<Edition, "id" | "title">,
+  ): Edition {
     return {
       isbn13: null,
       kind: "BOOK",
@@ -278,7 +280,7 @@ describe("Catalogue", () => {
       .map((row) => row.textContent?.replace(/\s+/g, " ").trim() ?? "");
   }
 
-  function reads(book: Book) {
+  function reads(book: Edition) {
     const overline =
       book.series === null
         ? []

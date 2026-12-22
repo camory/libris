@@ -12,8 +12,8 @@ import type { CatalogueApi } from "../application/CatalogueApi";
 import type { CopiesApi } from "../application/CopiesApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
 import type { Copy } from "../domain/Copy";
+import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
 import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import { onePiece1, onePiece2 } from "../fixture/EditionPreviews";
@@ -324,18 +324,18 @@ describe("Remove a copy", () => {
     return { id: copyId, bookshelf };
   }
 
-  function ouvrage(...copies: Copy[]): Book {
+  function ouvrage(...copies: Copy[]): Edition {
     return { ...asterixLeGaulois, copies };
   }
 
-  function heldTwice(): Book {
+  function heldTwice(): Edition {
     return ouvrage(
       on(owned, "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e"),
       on(owned, "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f"),
     );
   }
 
-  function found(book: Book): FindGiven {
+  function found(book: Edition): FindGiven {
     return { outcome: "found", book };
   }
 

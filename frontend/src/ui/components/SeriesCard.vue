@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { authorsOf, publishersOf } from "../../domain/Book";
+import { authorsOf, publishersOf } from "../../domain/Edition";
 import { runsOf, type Run } from "../../domain/Run";
 import type { SeriesWithBooks } from "../../domain/Series";
 

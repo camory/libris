@@ -1,5 +1,5 @@
-import type { Book } from "../domain/Book";
 import type { Bookshelf } from "../domain/Bookshelf";
+import type { Edition } from "../domain/Edition";
 
 export const bibliothequeDeLea: Bookshelf = {
   id: "0b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
@@ -11,7 +11,7 @@ export const salon: Bookshelf = {
   name: "Salon",
 };
 
-export const asterixLeGaulois: Book = {
+export const asterixLeGaulois: Edition = {
   id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
   isbn13: null,
   kind: "BD",
@@ -37,7 +37,7 @@ export const asterixLeGaulois: Book = {
   ],
 };
 
-export const asterixEtSesAmis: Book = {
+export const asterixEtSesAmis: Edition = {
   id: "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72",
   isbn13: null,
   kind: "BD",
@@ -63,7 +63,7 @@ export const asterixEtSesAmis: Book = {
   ],
 };
 
-export const lePetitPrince: Book = {
+export const lePetitPrince: Edition = {
   id: "d08e9dac-b12a-4fd6-b2e7-8d9eafb0c1d8",
   isbn13: null,
   kind: "BOOK",
@@ -86,7 +86,7 @@ export const lePetitPrince: Book = {
   ],
 };
 
-export const romanceDawn: Book = {
+export const romanceDawn: Edition = {
   id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
   isbn13: null,
   kind: "MANGA",

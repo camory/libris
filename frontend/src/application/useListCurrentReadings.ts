@@ -1,10 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { ReadingsApi } from "./ReadingsApi";
 
 export type CurrentReadingsState =
   | { status: "loading" }
-  | { status: "listed"; books: { READING: Book[]; TO_READ: Book[] } }
+  | { status: "listed"; books: { READING: Edition[]; TO_READ: Edition[] } }
   | { status: "unavailable" };
 
 export function useListCurrentReadings(readingsApi: ReadingsApi): {

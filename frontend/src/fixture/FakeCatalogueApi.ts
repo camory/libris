@@ -3,12 +3,12 @@ import type {
   CatalogueApi,
   FindBookAnswer,
 } from "../application/CatalogueApi";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import { FakeReadingsApi } from "./FakeReadingsApi";
 import { FakeTagsApi } from "./FakeTagsApi";
 
 export type FindGiven =
-  { outcome: "found"; book: Book } | { outcome: "problem"; type: string };
+  { outcome: "found"; book: Edition } | { outcome: "problem"; type: string };
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
@@ -16,7 +16,7 @@ export class FakeCatalogueApi implements CatalogueApi {
   readonly asked: (string | null)[] = [];
   private readonly finds: (FindGiven | Error)[];
   private readonly foundTimes = new Map<string, number>();
-  private latestBooks: Book[] = [];
+  private latestBooks: Edition[] = [];
   private latestAnswer = true;
 
   constructor(
@@ -30,7 +30,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     this.finds = Array.isArray(found) ? [...found] : [found];
   }
 
-  latestAre(books: Book[]): this {
+  latestAre(books: Edition[]): this {
     this.latestBooks = [...books];
     return this;
   }
@@ -49,7 +49,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     return page instanceof Error ? Promise.reject(page) : Promise.resolve(page);
   }
 
-  private carrying(tag: string): Book[] {
+  private carrying(tag: string): Edition[] {
     return this.pages
       .flatMap((page) => (page instanceof Error ? [] : page.books))
       .filter((book) =>
@@ -70,7 +70,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     });
   }
 
-  latest(): Promise<Book[]> {
+  latest(): Promise<Edition[]> {
     if (!this.latestAnswer)
       return Promise.reject(new TypeError("Failed to fetch"));
     return Promise.resolve([...this.latestBooks]);

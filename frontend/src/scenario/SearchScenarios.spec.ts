@@ -10,9 +10,9 @@ import type { App } from "vue";
 import type { CatalogueApi } from "../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../application/SearchApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
+import type { Edition } from "../domain/Edition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -406,7 +406,7 @@ describe("Search", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
-  const asterixLeGaulois: Book = book({
+  const asterixLeGaulois: Edition = book({
     id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
     isbn13: "9782012101333",
     kind: "BD",
@@ -414,7 +414,7 @@ describe("Search", () => {
     series: { name: "Astérix", volumeNumber: 1 },
   });
 
-  const laSerpeDOr: Book = book({
+  const laSerpeDOr: Edition = book({
     id: "8b3f4e5d-6c7b-4a81-9d92-3e4f5a6b7c83",
     isbn13: "9782012101340",
     kind: "BD",
@@ -422,7 +422,7 @@ describe("Search", () => {
     series: { name: "Astérix", volumeNumber: 2 },
   });
 
-  const romanceDawn: Book = book({
+  const romanceDawn: Edition = book({
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     isbn13: "9782723488525",
     kind: "MANGA",
@@ -437,7 +437,9 @@ describe("Search", () => {
     reads(romanceDawn),
   ];
 
-  function book(fields: Partial<Book> & Pick<Book, "id" | "title">): Book {
+  function book(
+    fields: Partial<Edition> & Pick<Edition, "id" | "title">,
+  ): Edition {
     return {
       isbn13: null,
       kind: "BOOK",
@@ -472,11 +474,11 @@ describe("Search", () => {
     return new FakeSearchApi(answers);
   }
 
-  function found(...books: Book[]): SearchPage {
+  function found(...books: Edition[]): SearchPage {
     return { books, next: null, near: false };
   }
 
-  function near(...books: Book[]): SearchPage {
+  function near(...books: Edition[]): SearchPage {
     return { books, next: null, near: true };
   }
 
@@ -623,7 +625,7 @@ describe("Search", () => {
       .map((row) => row.textContent?.replace(/\s+/g, " ").trim() ?? "");
   }
 
-  function reads(book: Book) {
+  function reads(book: Edition) {
     const overline =
       book.series === null
         ? []

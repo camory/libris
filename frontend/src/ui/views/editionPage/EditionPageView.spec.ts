@@ -29,7 +29,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
-import type { Book } from "../../../domain/Book";
+import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
 import {
   asterixEtSesAmis,
@@ -125,7 +125,7 @@ class LibrisAnsweringOnce implements CatalogueApi {
     return Promise.resolve(this.found);
   }
 
-  latest(): Promise<Book[]> {
+  latest(): Promise<Edition[]> {
     return Promise.reject(Error("no latest in this case"));
   }
 }
@@ -144,7 +144,7 @@ class LibrisRecordingAsks implements CatalogueApi {
     return Promise.resolve(this.found);
   }
 
-  latest(): Promise<Book[]> {
+  latest(): Promise<Edition[]> {
     return Promise.reject(Error("no latest in this case"));
   }
 }
@@ -1388,7 +1388,7 @@ async function routerOn(...paths: string[]) {
 }
 
 async function pageOf(
-  book: Book,
+  book: Edition,
   ports: {
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
@@ -1458,7 +1458,7 @@ const tom: Reader = {
   displayName: "Tom",
 };
 
-const romanceDawnOnlyViewed: Book = {
+const romanceDawnOnlyViewed: Edition = {
   ...romanceDawn,
   copies: romanceDawn.copies.map((copy) => ({
     ...copy,
@@ -1466,38 +1466,38 @@ const romanceDawnOnlyViewed: Book = {
   })),
 };
 
-const romanceDawnTwiceOnLea: Book = {
+const romanceDawnTwiceOnLea: Edition = {
   ...romanceDawn,
   copies: romanceDawn.copies.filter(
     (copy) => copy.bookshelf.id === bibliothequeDeLea.id,
   ),
 };
 
-const romanceDawnOnceOnLea: Book = {
+const romanceDawnOnceOnLea: Edition = {
   ...romanceDawn,
   copies: romanceDawnTwiceOnLea.copies.slice(1),
 };
 
 const romanceDawnPage = `/catalogue/ouvrages/${romanceDawn.id}`;
 
-const romanceDawnViewedOnSalon: Book = {
+const romanceDawnViewedOnSalon: Edition = {
   ...romanceDawn,
   copies: romanceDawn.copies
     .filter((copy) => copy.bookshelf.id === salon.id)
     .map((copy) => ({ ...copy, bookshelf: { ...salon, role: "VIEWER" } })),
 };
 
-const romanceDawnOnLeaAndViewedOnSalon: Book = {
+const romanceDawnOnLeaAndViewedOnSalon: Edition = {
   ...romanceDawn,
   copies: [...romanceDawnOnceOnLea.copies, ...romanceDawnViewedOnSalon.copies],
 };
 
-const asterixWithIsbn: Book = {
+const asterixWithIsbn: Edition = {
   ...asterixLeGaulois,
   isbn13: "9782012101333",
 };
 
-const asterixWithIsbnOnlyViewed: Book = {
+const asterixWithIsbnOnlyViewed: Edition = {
   ...asterixWithIsbn,
   copies: asterixWithIsbn.copies.map((copy) => ({
     ...copy,
@@ -1505,7 +1505,7 @@ const asterixWithIsbnOnlyViewed: Book = {
   })),
 };
 
-const romanceDawnWithIsbn: Book = {
+const romanceDawnWithIsbn: Edition = {
   ...romanceDawn,
   isbn13: "9782723488525",
 };

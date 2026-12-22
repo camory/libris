@@ -1,5 +1,5 @@
 import type { ReadingsApi, SetReadingAnswer } from "../application/ReadingsApi";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type {
   BookReadings,
   HouseholdReading,
@@ -12,14 +12,14 @@ export class FakeReadingsApi implements ReadingsApi {
   private readonly household = new Map<string, HouseholdReading[]>();
   private answering = true;
 
-  constructor(private readonly catalogue: Book[] = []) {}
+  constructor(private readonly catalogue: Edition[] = []) {}
 
-  readerHasSet(reading: Reading, of: Book): this {
+  readerHasSet(reading: Reading, of: Edition): this {
     this.keep(of.id, reading);
     return this;
   }
 
-  householdHasSet(readings: HouseholdReading[], of: Book): this {
+  householdHasSet(readings: HouseholdReading[], of: Edition): this {
     this.household.set(of.id, readings);
     return this;
   }
@@ -51,7 +51,7 @@ export class FakeReadingsApi implements ReadingsApi {
     return Promise.resolve({ outcome: "set", reading: { ...reading } });
   }
 
-  list(state: "READING" | "TO_READ"): Promise<Book[]> {
+  list(state: "READING" | "TO_READ"): Promise<Edition[]> {
     if (!this.answering)
       return Promise.reject(new TypeError("Failed to fetch"));
     const lastSetFirst = [...this.mine].reverse();

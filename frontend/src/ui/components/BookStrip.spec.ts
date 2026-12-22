@@ -3,7 +3,7 @@ import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import {
   asterixLeGaulois,
   lePetitPrince,
@@ -172,7 +172,7 @@ describe("BookStrip", () => {
     expect(screen.queryByText("Derniers ajouts")).toBeNull();
   });
 
-  async function show(books: Book[]) {
+  async function show(books: Edition[]) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
@@ -204,28 +204,28 @@ describe("BookStrip", () => {
   }
 });
 
-const harryPotter1: Book = {
+const harryPotter1: Edition = {
   ...lePetitPrince,
   id: "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d01",
   title: "Harry Potter à l'école des sorciers",
   series: { name: "Harry Potter", volumeNumber: 1 },
 };
 
-const colorWalk: Book = {
+const colorWalk: Edition = {
   ...romanceDawn,
   id: "c8d9e0f1-2a3b-4c4d-9e5f-6a7b8c9d0e12",
   title: "Color walk",
   series: { name: "One piece", volumeNumber: null },
 };
 
-const lePaysDesCerisiers: Book = {
+const lePaysDesCerisiers: Edition = {
   ...romanceDawn,
   id: "d9e0f1a2-3b4c-4d5e-8f6a-7b8c9d0e1f23",
   title: "Le Pays des cerisiers",
   series: null,
 };
 
-const lesCarnetsDeLApothicaire12: Book = {
+const lesCarnetsDeLApothicaire12: Edition = {
   ...romanceDawn,
   id: "e0f1a2b3-4c5d-4e6f-9a7b-8c9d0e1f2a34",
   title: "La Concubine",

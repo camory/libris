@@ -15,7 +15,7 @@ import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { searchApiKey } from "../../../application/SearchApi";
 import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
-import type { Book } from "../../../domain/Book";
+import type { Edition } from "../../../domain/Edition";
 import { searchQueryOf } from "../../../domain/SearchQuery";
 import { tagNameOf } from "../../../domain/Tag";
 import CatalogueRow from "../../components/CatalogueRow.vue";
@@ -84,7 +84,7 @@ function showAll() {
 interface Answer {
   sentence?: string;
   label?: string;
-  books?: Book[];
+  books?: Edition[];
   loadingMore?: boolean;
   error?: string;
 }
@@ -142,7 +142,7 @@ const message = computed(() => {
     : undefined;
 });
 
-function rowsShown(): Book[] {
+function rowsShown(): Edition[] {
   if (answer.value.books !== undefined) return answer.value.books;
   return "books" in state.value ? state.value.books : [];
 }

@@ -1,11 +1,11 @@
-import type { Book } from "./Book";
+import type { Edition } from "./Edition";
 
 export interface Run {
   first: number;
   last: number;
 }
 
-export function runsOf(books: Book[]): { owned: Run[]; missing: Run[] } {
+export function runsOf(books: Edition[]): { owned: Run[]; missing: Run[] } {
   const owned = new Set(
     books.flatMap((book) => book.series?.volumeNumber ?? []),
   );

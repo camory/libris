@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
-import type { Book } from "../../domain/Book";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
+import type { Edition } from "../../domain/Edition";
 import {
   authorRefusalsOf,
   editionOf,
@@ -32,7 +32,7 @@ import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
   isbn13: string;
-  edition?: EditionPreview | Book;
+  edition?: EditionPreview | Edition;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;

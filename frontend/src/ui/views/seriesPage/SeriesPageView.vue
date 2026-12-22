@@ -3,7 +3,7 @@ import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useFindCatalogueSeries } from "../../../application/useFindCatalogueSeries";
-import { booksAndGapsInOrder } from "../../../domain/Book";
+import { booksAndGapsInOrder } from "../../../domain/Edition";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FieldRowSkeleton from "../../components/FieldRowSkeleton.vue";

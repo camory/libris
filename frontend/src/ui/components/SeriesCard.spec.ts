@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import type { Contribution, Kind } from "../../domain/EditionPreview";
 import type { SeriesWithBooks } from "../../domain/Series";
 import { createLibrisI18n } from "../i18n";
@@ -190,7 +190,7 @@ function book(
   volumeNumber: number | null,
   authors: Contribution[],
   publisher: string | null,
-): Book {
+): Edition {
   return {
     id: crypto.randomUUID(),
     isbn13: null,

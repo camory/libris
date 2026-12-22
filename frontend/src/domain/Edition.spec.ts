@@ -4,8 +4,8 @@ import {
   booksAndGapsInOrder,
   booksInOrder,
   publishersOf,
-  type Book,
-} from "./Book";
+  type Edition,
+} from "./Edition";
 import type { Contribution, ContributionRole } from "./EditionPreview";
 
 describe("booksInOrder", () => {
@@ -234,7 +234,7 @@ function bell(role: ContributionRole): Contribution {
   return { name: "Anthea Bell", role };
 }
 
-function tome(volumeNumber: number | null, title: string): Book {
+function tome(volumeNumber: number | null, title: string): Edition {
   return {
     id: crypto.randomUUID(),
     isbn13: null,
@@ -258,6 +258,6 @@ function album(
   volumeNumber: number,
   publisher: string | null,
   authors: Contribution[],
-): Book {
+): Edition {
   return { ...tome(volumeNumber, `Album ${volumeNumber}`), publisher, authors };
 }

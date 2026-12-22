@@ -1,5 +1,5 @@
 import type { SetTagsAnswer, TagsApi } from "../application/TagsApi";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Tag } from "../domain/Tag";
 
 export class FakeTagsApi implements TagsApi {
@@ -9,12 +9,12 @@ export class FakeTagsApi implements TagsApi {
   private seen: string[] | Error = [];
   private answering = true;
 
-  readerHasPut(names: string[], on: Book): this {
+  readerHasPut(names: string[], on: Edition): this {
     this.mine.set(on.id, [...names]);
     return this;
   }
 
-  householdHasPut(names: string[], on: Book): this {
+  householdHasPut(names: string[], on: Edition): this {
     this.household.set(on.id, [...names]);
     return this;
   }

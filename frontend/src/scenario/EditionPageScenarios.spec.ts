@@ -9,7 +9,7 @@ import type { App } from "vue";
 import type { CatalogueApi } from "../application/CatalogueApi";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { SeriesWithBooks } from "../domain/Series";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { asterixLeGaulois, bibliothequeDeLea, salon } from "../fixture/Books";
@@ -33,7 +33,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const held: Book = {
+const held: Edition = {
   ...asterixLeGaulois,
   copies: [
     {
@@ -139,7 +139,7 @@ describe("Edition page", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  function librisAnswers(book: Book): CatalogueApi {
+  function librisAnswers(book: Edition): CatalogueApi {
     return new FakeCatalogueApi([{ books: [book], next: null }], {
       outcome: "found",
       book,
