@@ -13,8 +13,7 @@ a bookshop or from the sofa:
 - Who is reading what, and what did they think of it?
 - What do we want next (wishlist), and who did we lend that book to?
 
-It is used by a handful of people (the household), in French, mostly on
-phones. It is not a social network, not a store, not a public site.
+It is used by a handful of people, in French, mostly on phones. It is not a social network, not a store, not a public site.
 
 ## 2. Users
 
@@ -23,105 +22,14 @@ phones. It is not a social network, not a store, not a public site.
 | Admin | Tophe | Everything, plus reader profiles and settings |
 | Reader | Family members | Browse and search their bookshelves, add and edit ouvrages, manage their own readings and wishlist |
 
-Accounts live in the household's existing Authelia instance; Libris creates a
+Accounts live in an existing Authelia instance; Libris creates a
 reader profile on a user's first visit. No public sign-up, no passwords in Libris.
 
 ## 3. Domain model
 
-The words below are the ones code, contract and documents use. Screens say
-the French word given after *On screen*; it is a label for the family, not a
-translation of the code name. The words under *Avoid* were considered and
-rejected: do not reintroduce them.
-
-### Glossary
-
-**Edition**:
-One published version of a work, the thing an ISBN-13 identifies. Two editions
-of the same novel are two editions. Has a kind.
-*On screen*: ouvrage (kind-neutral); livre, BD, manga by kind.
-In the API, an `Edition` is what an edition says of itself, with its ISBN-13;
-the lookup answers an `IsbnLookup`, with no id since nothing is stored yet;
-a stored edition, addressed by id, is a `Book`.
-_Avoid_: item, book (as the domain entity), publication, work, volume.
-
-**Kind**:
-What an edition is: `BOOK` (any book that is neither of the other two), `BD`,
-`MANGA`. Decides the words on screen (livre, album, tome) and the author roles
-the form offers. Prefilled by the lookup like the other fields.
-_Avoid_: type, category, genre, format.
-
-**Series**:
-A named, ordered set of editions (*One Piece*, *Astérix*). Singular and plural.
-*On screen*: série.
-_Avoid_: collection, saga, cycle, serie.
-
-**Volume number**:
-An edition's position in its series.
-*On screen*: tome; album for a BD, as the kind decides.
-_Avoid_: volume (alone), issue, number.
-
-**Collection**:
-The publisher's collection printed on the spine (*Folio*, *Shonen manga*). A
-text on the edition, not a series.
-*On screen*: collection.
-_Avoid_: series, imprint, label.
-
-**Author**:
-A person who took part in making an edition, whatever their role. One display
-name, *René Goscinny*, never split.
-*On screen*: auteur.
-_Avoid_: contributor, creator, person, artist (as the entity).
-
-**Role**:
-What an author did on an edition: `WRITER`, `ARTIST`, `COLOURIST`,
-`TRANSLATOR`.
-*On screen*: auteur; the role as the activity, scénario, dessin, couleurs,
-traduction.
-_Avoid_: function, credit, job.
-
-**Tag**:
-A free label a reader puts on an edition (*policier*, *shōnen*, *jeunesse*),
-seen by the household. There is no closed list and no separate notion of
-genre.
-*On screen*: tag.
-_Avoid_: genre, category, subject, keyword, label.
-
-**Reader**:
-A person of the household, created on first visit from the Authelia account,
-with a default bookshelf.
-*On screen*: lecteur.
-_Avoid_: user, account, member (as the entity), profile.
-
-**Bookshelf**:
-A named place where copies sit, with members. *Chambre de Léa*, *salon*,
-*cave*. A reader's first one is created with them, named after them
-(*Bibliothèque de Léa*), and is their default until they choose another
-they own.
-*On screen*: bibliothèque.
-_Avoid_: library, shelf, location, collection.
-
-**Membership**:
-A reader's part in a bookshelf, with a role: `OWNER` or `VIEWER`; the reader
-is then a member of the bookshelf.
-*On screen*: propriétaire, invité.
-_Avoid_: user, participant, guest (in code), share.
-
-**Copy**:
-One physical instance of an edition, sitting on one bookshelf. Digital copies
-are not modelled in v1.
-*On screen*: exemplaire.
-_Avoid_: item, instance, book, copie, format.
-
-**Reading**:
-One reader's part in one edition: a state (to read, reading, finished,
-abandoned) and a rating from 1 to 5, each optional. A reading with neither
-is no reading.
-*On screen*: lecture; the states à lire, en cours, lu, abandonné.
-_Avoid_: review, progress, status, reading state (for the whole).
-
-Shaped with their own feature, later:
-**Loan** (a copy temporarily out of the house, or borrowed from outside),
-**Wish** (a reader wants an edition; a fact of its own, not "zero copies").
+The words are in `docs/GLOSSARY.md`: what each one means, what the screens
+say for it and what not to say. This section says how the things relate and
+the rules they obey.
 
 ### Relationships and rules
 
@@ -135,7 +43,7 @@ Shaped with their own feature, later:
 - An Edition may have one ISBN, stored as the thirteen digits of its ISBN-13,
   which is what the EAN-13 barcode on the book carries. An ISBN-10 typed by
   hand is converted on entry. Old or self-published books have none.
-- Editions are shared by the household and matched by ISBN: scanning a known
+- Editions are shared by all readers and matched by ISBN: scanning a known
   ISBN reaches the existing edition, it never creates a second one.
 - Series, Author and Tag are matched by name: a name typed or returned by a
   lookup lands on the existing one, whatever its capitalisation and its
@@ -171,7 +79,7 @@ Shaped with their own feature, later:
   leaves the reader's catalogue, unseen until a copy comes back; a name
   nobody uses any more is forgotten.
 - Nobody deletes an edition. An owner removes a copy from a bookshelf; when
-  the last copy goes, the edition stays the house's record, and a later scan
+  the last copy goes, the edition stays held, and a later scan
   of its ISBN reaches it.
 
 ## 4. Functional requirements
@@ -219,7 +127,7 @@ Who reads what, and what they thought of it.
 Specs: `specs/reading.md`.
 
 Still to spec:
-- Notes: what a reader writes about an ouvrage, read by the household.
+- Notes: what a reader writes about an ouvrage, read by the other readers.
 
 ### 4.5 Series tracking (P2)
 What the family has of a series, and what is missing.
@@ -231,8 +139,8 @@ Still to spec:
   owned, and the completion. The number comes from the sources (the BnF
   knows the highest volume published); a reader types it when no source
   knows it.
-- A series has a cover of its own, its lowest tome's: the household's or
-  the reader's, and kept true when a cover arrives late or an edition moves.
+- A series has a cover of its own, its lowest tome's: among the held editions
+  or the reader's, and kept true when a cover arrives late or an edition moves.
 
 ### 4.6 Wishlist (P2)
 What the family wants next.
@@ -259,7 +167,7 @@ Still to spec:
   no photo read.
 - The suggestions of the form match *œ* and *oe*, *æ* and *ae* alike, as
   the stored names do.
-- The lookup's time when the house lacks the edition, 0.55–0.9 s on
+- The lookup's time when Libris does not hold the edition, 0.55–0.9 s on
   staging, set by Open Library (measured 2026-10-07).
 
 ### 4.8 PWA behaviour (P1)
@@ -274,7 +182,7 @@ Still to spec:
 
 ### 4.9 Home page (P2)
 What a reader finds on opening Libris: what they read, what they mean to
-read, and what came into the house lately.
+read, and what was added lately.
 
 Specs: `specs/home.md`, `specs/reading.md`.
 
@@ -289,17 +197,17 @@ Still to spec:
 - The admin edits a reader's profile and hides a departed reader (P3).
 
 ### 4.11 Loans (P2)
-Which copies are out of the house, and which books are in it on loan.
+Which copies are lent out, and which books are here on loan.
 
 Still to spec:
 - Mark a copy as lent (to whom, since when) and as returned.
-- Record an ouvrage borrowed from outside the house (from whom, since when)
+- Record an ouvrage borrowed from someone (from whom, since when)
   and its return.
 
 ## 5. Non-functional requirements
 
-- **Privacy**: private to the household; every request passes through the
-  household's Authelia login (Traefik forward auth).
+- **Privacy**: private to its readers; every request passes through the
+  Authelia login (Traefik forward auth).
 - **Simplicity**: one server, one database, no external SaaS dependency for
   core use. Metadata lookups are optional enhancements that degrade gracefully.
 - **Performance**: search results under 300 ms for a catalogue of 10 000 editions.
@@ -317,7 +225,7 @@ Still to spec:
 
 - Public sharing, social features, recommendations.
 - E-book reading, file storage for e-books.
-- Multi-household tenancy.
+- Multi-tenancy.
 - Sync queue for offline edits.
 
 ## 7. Open questions for Tophe
@@ -335,3 +243,7 @@ Still to spec:
    series or author today; only a direct API caller can send one.
 4. Does a refused field of a form point a screen reader to its message
    (`aria-describedby`)? Today it hears *invalide* without the reason.
+5. Whose readings and tags does a reader see on an edition of their
+   catalogue? Today every other reader's, whether or not they share a
+   bookshelf. They should be those of the readers who share a bookshelf
+   holding it.

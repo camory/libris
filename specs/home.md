@@ -22,7 +22,7 @@ once. Who added an ouvrage and when, the catalogue ordered by date, a
 bookshelf's own latest ouvrages, *Voir tout* and a refresh in place are
 not in this spec.
 
-**S1 The latest ouvrages of the house** · frontend, backend
+**S1 The latest ouvrages of the catalogue** · frontend, backend
 
 ```gherkin
 Given a bookshelf Léa and Tom belong to,

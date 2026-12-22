@@ -8,7 +8,7 @@ nothing shows them but the card of their own ISBN.
 
 ## Scenarios
 
-**S1 The catalogue lists the house's editions** · frontend, backend
+**S1 The catalogue lists the reader's editions** · frontend, backend
 
 ```gherkin
 Given editions the house holds, with copies on bookshelves the reader

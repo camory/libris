@@ -11,7 +11,7 @@
 ## Overview
 
 ```
-phone / browser ──► https, the household's domain
+phone / browser ──► https, the domain Libris is served on
                              │
               Traefik (existing, TLS)
               forward-auth ──► Authelia (existing) ──► Remote-* headers
@@ -149,7 +149,7 @@ order of the catalogue, not ranked, over:
   search
   configuration: `unaccent`, then plain tokens, so that "Astérix",
   "asterix" and a romanised manga title match alike; each word of a query
-  is a prefix, every one required. No French stemming: on the house's
+  is a prefix, every one required. No French stemming: on the held
   titles it over-matched, *petit* finding *Peter Pan*, and the near
   matches cover what it would catch, a plural where the title has the
   singular.
@@ -269,7 +269,7 @@ so a spec may import any layer and any package to set up what it exercises.
 `application`, and only specs import it.
 
 ### D06 — Authentication: delegated to Authelia
-Authentication is delegated to the household's existing Authelia, through
+Authentication is delegated to an existing Authelia, through
 Traefik forward auth. The backend trusts the `Remote-User`, `Remote-Groups`,
 `Remote-Name` and `Remote-Email` headers via a header filter of its own
 that sets a pre-authenticated token. No passwords, no login screen, no app
@@ -280,7 +280,7 @@ session, no BCrypt.
   are Authelia's set of an old convention); the standard is OIDC, which
   Authelia also serves. Moving to OIDC later replaces that one filter by the
   mapping of the `preferred_username`, `email`, `name` and `groups` claims,
-  and nothing else. Deferred until Libris leaves the household and must
+  and nothing else. Deferred until Libris must
   know its readers on its own: it needs a client registered in Authelia, a
   redirect flow, and the installed PWA's behaviour checked (see the risk
   below).
@@ -318,7 +318,7 @@ session, no BCrypt.
   intercepts it, logs the reader in and sends them back. Logout is a link
   to Authelia's logout.
 - The contract declares no security scheme: authentication is upstream.
-- Android only: nobody in the household has an iPhone. The portal redirect
+- Android only: no reader has an iPhone. The portal redirect
   inside the installed PWA was checked on the Pixel with the first deployed
   screen, on 2026-09-10.
 - The manifest link carries `crossorigin="use-credentials"`: a browser
@@ -529,7 +529,7 @@ lacks), no other service. A test that needs more blocks the task.
   long to take in at a glance is made of calls to functions named for what
   they do, all at one level of detail (Compose Method, Kent Beck); a test's
   setup too.
-- The words of `docs/PRD.md` §3 name variables and parameters as they name
+- The words of `docs/GLOSSARY.md` name variables and parameters as they name
   types: an aggregate is called by its name, never shortened (`bookshelf`,
   not `shelf`), and an identifier is the aggregate's name with `Id`
   (`readerId`, `bookshelfId`), never the bare name (`reader` is a `Reader`).
@@ -743,7 +743,7 @@ Contract
   rules and answers a data class of its `application` sub-package shaped
   for the answer, with no rule and no repository (`CopyOnBookshelf`, the
   lookup's copies with the names of their bookshelves). Each context answers
-  what it knows: the bibliography whether the house holds the edition or
+  what it knows: the bibliography whether Libris holds the edition or
   what the sources say, the library the reader's copies on top of that
   answer. Only a read the repositories cannot serve within a few queries,
   or serve only by loading aggregates the read then discards, gets a query
@@ -793,7 +793,7 @@ Contract
   before any name is matched to another; `TagNames` counts what is left, the
   last defence. A reader with no tag on an edition has no `ReaderTags`: the
   use case that is given none deletes it.
-- The house has one vocabulary of tag names: no two names match, the first
+- Libris has one vocabulary of tag names: no two names match, the first
   spelling stays, and a name no reader puts on any edition is forgotten. A
   name stays a value: the API addresses a tag by its text, never by an id,
   and there is no renaming. Each name has a row of its own in persistence,
@@ -801,7 +801,7 @@ Contract
   reference: that row is what the catalogue narrowed to a tag and the
   names a reader can see read. The rule spans every `ReaderTags` and is
   kept atomically by `ReaderTagsRepository`: `insert` and `update` answer
-  the aggregate as stored, each name under the house's spelling when it
+  the aggregate as stored, each name under the stored spelling when it
   has one, and a use case keeps what the repository answers, never the
   aggregate it built; an `update` or a `delete` that leaves a name with no
   tag forgets it in the same write. The schema's unique index on the name
@@ -833,7 +833,7 @@ nothing else in Libris asks a model.
   the use case never sees time.
 - Nothing is kept: the photos live for the request, and neither they nor
   the answer is stored or logged.
-- No ceiling on what the photo scans cost; the household is the only user.
+- No ceiling on what the photo scans cost; a handful of readers are the only users.
 - No gate test asks the service. The backend's scenario tests run over a
   WireMock stub of it, as over the sources (D07), on recorded answers.
 

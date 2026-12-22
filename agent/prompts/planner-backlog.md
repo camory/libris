@@ -9,7 +9,8 @@ to approve.
 ## Read, in this order
 1. `CLAUDE.md`
 2. `docs/ARCHITECTURE.md` and `docs/DESIGN.md`
-3. `docs/PRD.md` — context and vocabulary (§3); it does not generate tasks
+3. `docs/PRD.md` — context, and `docs/GLOSSARY.md` — vocabulary; neither
+   generates tasks
 4. `specs/*.md` — the feature specs. A spec whose *Tasks* section is empty is
    yours to plan; one whose status is `done` is history
 5. `agent/TASKS.md` — the current backlog. Unchecked tasks are yours to
@@ -39,7 +40,7 @@ to approve.
   keeps the contract verifier green, un-skipping the thinnest scenario;
   the tasks after it each add one scenario to that answer.
 - Each task is one bullet: `- [ ] T### Title.` followed by 3 to 8 indented
-  lines in the words of PRD §3: what the reader gets and which bounded
+  lines in the words of `docs/GLOSSARY.md`: what the reader gets and which bounded
   context answers it; the fields of what it holds, when the spec or the PRD
   name them; acceptance criteria a test or a command can check; the
   scenarios it realises (`S1, S3`); whose scenario tests it un-skips; and

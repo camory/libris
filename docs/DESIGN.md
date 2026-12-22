@@ -277,7 +277,7 @@ with no label, named *Lectures de la maison*.
 
 **Primary button.** One per card or form, and never two side by side. It
 is the next step of the screen's flow: *Ajouter à ma bibliothèque* for the
-card, *Enregistrer* for the form of an ouvrage the house holds, opened
+card, *Enregistrer* for the form of a held ouvrage, opened
 from its page and present while the form is. 50 tall, radius 12, `accent`
 with white on it, `accent` pressed shade on press. It sits 8 below the
 card, full width, and its label is a verb in the infinitive in the
@@ -453,7 +453,7 @@ meaning. An icon alone is a button (U04) or a tab (U03) and carries its
 `aria-label`.
 
 ### U08 — Words on screen
-French, in the words of PRD §3: ouvrage, série, tome, collection, auteur,
+French, in the words `docs/GLOSSARY.md` gives for the screen: ouvrage, série, tome, collection, auteur,
 lecteur, bibliothèque, exemplaire, and a role as the activity, not the
 person: scénario, dessin, couleurs, traduction. Every sentence and label
 lives in the `fr` catalogue; a component never holds a French string.

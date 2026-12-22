@@ -13,8 +13,8 @@ named as open in the draft, not asked again and not guessed.
 ## Process
 
 1. Read what the spec rests on, if not already read in this session:
-   the PRD section the feature comes from and the words of `docs/PRD.md`
-   §3, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` for a feature with a screen,
+   the PRD section the feature comes from, the words of
+   `docs/GLOSSARY.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` for a feature with a screen,
    `specs/TEMPLATE.md`, and one spec already done under `specs/` as prior
    art for the tone and the proof lines.
 
@@ -42,7 +42,7 @@ named as open in the draft, not asked again and not guessed.
    - **Done**: the check Tophe makes on a release, from the phone.
    - **Tasks**: left for the planner.
 
-   Use the words of PRD §3 throughout. No file paths and no code in the
+   Use the words of `docs/GLOSSARY.md` throughout. No file paths and no code in the
    scenarios; a shape that a snippet states more precisely than prose
    (a schema, a type) may sit in *Contract*.
 
