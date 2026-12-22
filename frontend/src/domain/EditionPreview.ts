@@ -5,7 +5,7 @@ export interface EditionPreview {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: SourceAuthor[];
+  authors: Contribution[];
   series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;
@@ -17,12 +17,12 @@ export interface EditionPreview {
 
 export type Kind = "BOOK" | "BD" | "MANGA";
 
-export interface SourceAuthor {
+export interface Contribution {
   name: string;
-  role: AuthorRole;
+  role: ContributionRole;
 }
 
-export type AuthorRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
+export type ContributionRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
 
 export interface SeriesEntry {
   name: string;
@@ -31,14 +31,14 @@ export interface SeriesEntry {
 
 export interface Author {
   name: string;
-  roles: AuthorRole[];
+  roles: ContributionRole[];
 }
 
 export function authorsInOrder(
-  authors: SourceAuthor[],
+  authors: Contribution[],
   locale: string,
 ): Author[] {
-  const played = new Map<string, AuthorRole[]>();
+  const played = new Map<string, ContributionRole[]>();
   for (const { name, role } of authors) {
     const roles = played.get(name) ?? [];
     if (!roles.includes(role)) {
@@ -53,22 +53,27 @@ export function authorsInOrder(
 }
 
 export function roleChoicesOf(
-  roles: AuthorRole[],
-): { role: AuthorRole; chosen: boolean }[] {
+  roles: ContributionRole[],
+): { role: ContributionRole; chosen: boolean }[] {
   return ROLES.map((role) => ({ role, chosen: roles.includes(role) }));
 }
 
 export function rolesToggled(
-  roles: AuthorRole[],
-  role: AuthorRole,
-): AuthorRole[] {
+  roles: ContributionRole[],
+  role: ContributionRole,
+): ContributionRole[] {
   return roles.includes(role)
     ? roles.filter((each) => each !== role)
     : [...roles, role].sort(byRole);
 }
 
-function byRole(a: AuthorRole, b: AuthorRole) {
+function byRole(a: ContributionRole, b: ContributionRole) {
   return ROLES.indexOf(a) - ROLES.indexOf(b);
 }
 
-const ROLES: AuthorRole[] = ["WRITER", "ARTIST", "COLOURIST", "TRANSLATOR"];
+const ROLES: ContributionRole[] = [
+  "WRITER",
+  "ARTIST",
+  "COLOURIST",
+  "TRANSLATOR",
+];

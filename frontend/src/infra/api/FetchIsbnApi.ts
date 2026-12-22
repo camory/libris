@@ -1,5 +1,5 @@
 import type { IsbnApi, IsbnAnswer } from "../../application/IsbnApi";
-import type { AuthorRole, Kind } from "../../domain/EditionPreview";
+import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";
@@ -11,7 +11,7 @@ interface IsbnResponse extends ReadingsResponse {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: { name: string; role: AuthorRole }[];
+  authors: { name: string; role: ContributionRole }[];
   series: { name: string; volumeNumber: number | null } | null;
   collection: string | null;
   publisher: string | null;

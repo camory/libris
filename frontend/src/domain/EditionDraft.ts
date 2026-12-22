@@ -1,8 +1,8 @@
 import type {
   Author,
+  Contribution,
   EditionPreview,
   Kind,
-  SourceAuthor,
 } from "./EditionPreview";
 import { languageCode } from "./Language";
 import { nameOrder } from "./nameOrder";
@@ -34,7 +34,7 @@ export function editionOf(
     kind: draft.kind,
     title: draft.title.trim(),
     subtitle: text(draft.subtitle),
-    authors: sourceAuthorsOf(draft.authors),
+    authors: contributionsOf(draft.authors),
     series:
       series === null
         ? null
@@ -48,7 +48,7 @@ export function editionOf(
   };
 }
 
-function sourceAuthorsOf(authors: Author[]): SourceAuthor[] {
+function contributionsOf(authors: Author[]): Contribution[] {
   return authors.flatMap(({ name, roles }) => {
     const trimmed = text(name);
     return trimmed === null

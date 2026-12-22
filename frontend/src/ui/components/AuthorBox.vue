@@ -4,7 +4,7 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { AuthorRefusal } from "../../domain/EditionDraft";
 import {
-  type AuthorRole,
+  type ContributionRole,
   type Kind,
   roleChoicesOf,
   rolesToggled,
@@ -24,7 +24,7 @@ const props = defineProps<{
 }>();
 
 const name = defineModel<string>("name", { required: true });
-const roles = defineModel<AuthorRole[]>("roles", { required: true });
+const roles = defineModel<ContributionRole[]>("roles", { required: true });
 
 const emit = defineEmits<{ remove: [] }>();
 

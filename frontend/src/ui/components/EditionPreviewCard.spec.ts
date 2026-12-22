@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
-import type { EditionPreview, SourceAuthor } from "../../domain/EditionPreview";
+import type { Contribution, EditionPreview } from "../../domain/EditionPreview";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import BusySpinner from "./BusySpinner.vue";
@@ -317,7 +317,7 @@ describe("EditionPreviewCard", () => {
 
   it("says couleurs and traduction under every kind", () => {
     // Given
-    const authors: SourceAuthor[] = [
+    const authors: Contribution[] = [
       { name: "Jérémy Petiqueux", role: "COLOURIST" },
       { name: "Sylvain Chollet", role: "TRANSLATOR" },
     ];

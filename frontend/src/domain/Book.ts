@@ -1,9 +1,9 @@
 import type { Copy } from "./Copy";
 import {
   authorsInOrder,
+  type Contribution,
   type Kind,
   type SeriesEntry,
-  type SourceAuthor,
 } from "./EditionPreview";
 import { nameOrder } from "./nameOrder";
 import { runsOf, type Run } from "./Run";
@@ -14,7 +14,7 @@ export interface Book {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: SourceAuthor[];
+  authors: Contribution[];
   series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;
