@@ -1,14 +1,14 @@
 import type {
   CatalogueApi,
   CataloguePage,
-  FindBookAnswer,
+  FindEditionAnswer,
 } from "../application/CatalogueApi";
 import type { Edition } from "../domain/Edition";
 import { FakeReadingsApi } from "./FakeReadingsApi";
 import { FakeTagsApi } from "./FakeTagsApi";
 
 export type FindGiven =
-  { outcome: "found"; book: Edition } | { outcome: "problem"; type: string };
+  { outcome: "found"; edition: Edition } | { outcome: "problem"; type: string };
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
@@ -57,14 +57,14 @@ export class FakeCatalogueApi implements CatalogueApi {
       );
   }
 
-  find(id: string): Promise<FindBookAnswer> {
+  find(id: string): Promise<FindEditionAnswer> {
     const found = this.nextFindOf(id);
     if (found === undefined) return Promise.resolve(notFound);
     if (found instanceof Error) return Promise.reject(found);
     if (found.outcome === "problem") return Promise.resolve(found);
     return Promise.resolve({
       outcome: "found",
-      book: { ...found.book, copies: [...found.book.copies] },
+      edition: { ...found.edition, copies: [...found.edition.copies] },
       readings: this.readings.keptOf(id),
       tags: this.tags.keptOf(id),
     });
@@ -81,7 +81,7 @@ export class FakeCatalogueApi implements CatalogueApi {
       (found) =>
         found instanceof Error ||
         found.outcome === "problem" ||
-        found.book.id === id,
+        found.edition.id === id,
     );
     const times = this.foundTimes.get(id) ?? 0;
     this.foundTimes.set(id, times + 1);

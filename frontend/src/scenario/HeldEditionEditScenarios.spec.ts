@@ -311,7 +311,7 @@ describe("Held edition edit", () => {
   }
 
   function librisAnswers(book: Edition): CatalogueApi {
-    return new FakeCatalogueApi([], { outcome: "found", book });
+    return new FakeCatalogueApi([], { outcome: "found", edition: book });
   }
 
   function on(bookshelf: Bookshelf): Copy {

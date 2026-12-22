@@ -575,7 +575,7 @@ describe("Search", () => {
                 next: null,
               },
             ],
-            { outcome: "found", book: laSerpeDOr },
+            { outcome: "found", edition: laSerpeDOr },
           ),
         bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),

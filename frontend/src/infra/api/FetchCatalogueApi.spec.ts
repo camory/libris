@@ -192,7 +192,7 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(answer).toEqual({
       outcome: "found",
-      book: aBook,
+      edition: aBook,
       tags: someTags,
       readings: { mine: aReadingOrNull, household: householdReadings },
     });

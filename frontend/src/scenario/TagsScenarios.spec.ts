@@ -570,7 +570,7 @@ describe("Tags", () => {
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
           [{ editions: world.catalogue, next: null }],
-          world.catalogue.map((book) => ({ outcome: "found", book })),
+          world.catalogue.map((book) => ({ outcome: "found", edition: book })),
           readings,
           world.tags,
         ),

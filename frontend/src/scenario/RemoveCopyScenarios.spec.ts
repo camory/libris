@@ -340,7 +340,7 @@ describe("Remove a copy", () => {
   }
 
   function found(book: Edition): FindGiven {
-    return { outcome: "found", book };
+    return { outcome: "found", edition: book };
   }
 
   function notFound(): FindGiven {

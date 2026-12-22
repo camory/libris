@@ -1,7 +1,7 @@
 import type {
   CatalogueApi,
   CataloguePage,
-  FindBookAnswer,
+  FindEditionAnswer,
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
 import type { Edition } from "../../domain/Edition";
@@ -42,7 +42,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     return { ...pageOf(body), near: body.near };
   }
 
-  async find(id: string): Promise<FindBookAnswer> {
+  async find(id: string): Promise<FindEditionAnswer> {
     const response = await fetch(
       `${this.baseUrl}/api/v1/books/${encodeURIComponent(id)}`,
       {
@@ -55,7 +55,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
       ReadingsResponse & { tags: Tag[] };
     return {
       outcome: "found",
-      book: editionOf(body),
+      edition: editionOf(body),
       readings: readingsOf(body),
       tags: body.tags,
     };

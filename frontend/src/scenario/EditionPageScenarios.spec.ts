@@ -146,7 +146,7 @@ describe("Edition page", () => {
   function librisAnswers(book: Edition): CatalogueApi {
     return new FakeCatalogueApi([{ editions: [book], next: null }], {
       outcome: "found",
-      book,
+      edition: book,
     });
   }
 

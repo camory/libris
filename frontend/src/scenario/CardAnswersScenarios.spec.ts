@@ -209,7 +209,7 @@ describe("Card answers", () => {
       isbn: new FakeIsbnApi(new Error("no lookup on this page")),
       catalogue: new FakeCatalogueApi(
         [{ editions: [book], next: null }],
-        { outcome: "found", book },
+        { outcome: "found", edition: book },
         readings,
       ),
       readings,

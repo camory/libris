@@ -8,13 +8,18 @@ export interface CataloguePage {
   next: string | null;
 }
 
-export type FindBookAnswer =
-  | { outcome: "found"; book: Edition; readings: EditionReadings; tags: Tag[] }
+export type FindEditionAnswer =
+  | {
+      outcome: "found";
+      edition: Edition;
+      readings: EditionReadings;
+      tags: Tag[];
+    }
   | { outcome: "problem"; type: string };
 
 export interface CatalogueApi {
   browse(after: string | null, tag?: string): Promise<CataloguePage>;
-  find(id: string): Promise<FindBookAnswer>;
+  find(id: string): Promise<FindEditionAnswer>;
   latest(): Promise<Edition[]>;
 }
 

@@ -7,7 +7,7 @@ import {
   catalogueApiKey,
   type CatalogueApi,
   type CataloguePage,
-  type FindBookAnswer,
+  type FindEditionAnswer,
 } from "../../../application/CatalogueApi";
 import {
   authorsApiKey,
@@ -113,13 +113,13 @@ class LibrisNotSaving implements EditionsApi {
 class LibrisAnsweringOnce implements CatalogueApi {
   private answered = false;
 
-  constructor(private readonly found: FindBookAnswer) {}
+  constructor(private readonly found: FindEditionAnswer) {}
 
   browse(): Promise<CataloguePage> {
     return Promise.resolve({ editions: [], next: null });
   }
 
-  find(): Promise<FindBookAnswer> {
+  find(): Promise<FindEditionAnswer> {
     if (this.answered) return new Promise(() => {});
     this.answered = true;
     return Promise.resolve(this.found);
@@ -133,13 +133,13 @@ class LibrisAnsweringOnce implements CatalogueApi {
 class LibrisRecordingAsks implements CatalogueApi {
   readonly asked: string[] = [];
 
-  constructor(private readonly found: FindBookAnswer = noSuchOuvrage) {}
+  constructor(private readonly found: FindEditionAnswer = noSuchOuvrage) {}
 
   browse(): Promise<CataloguePage> {
     return Promise.resolve({ editions: [], next: null });
   }
 
-  find(id: string): Promise<FindBookAnswer> {
+  find(id: string): Promise<FindEditionAnswer> {
     this.asked.push(id);
     return Promise.resolve(this.found);
   }
@@ -201,7 +201,7 @@ describe("EditionPageView", () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
-      book: asterixLeGaulois,
+      edition: asterixLeGaulois,
     });
 
     // When
@@ -258,7 +258,7 @@ describe("EditionPageView", () => {
   it("keeps the row until Libris answers, a spinner in the check", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: asterixLeGaulois },
+      { outcome: "found", edition: asterixLeGaulois },
       asterixLeGaulois.id,
       {
         tagsApi: new LibrisNotSavingTheTags().readerHasPut(
@@ -308,7 +308,7 @@ describe("EditionPageView", () => {
   it("keeps the tags until Libris answers, a spinner in the cross", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: asterixLeGaulois },
+      { outcome: "found", edition: asterixLeGaulois },
       asterixLeGaulois.id,
       {
         tagsApi: new LibrisNotSavingTheTags().readerHasPut(
@@ -388,7 +388,7 @@ describe("EditionPageView", () => {
   it("shows the stored cover as the house's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: romanceDawnOnlyViewed },
+      { outcome: "found", edition: romanceDawnOnlyViewed },
       romanceDawn.id,
     );
 
@@ -408,7 +408,7 @@ describe("EditionPageView", () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
-      book: asterixLeGaulois,
+      edition: asterixLeGaulois,
     });
 
     // When
@@ -468,7 +468,7 @@ describe("EditionPageView", () => {
     // Given
     const copiesApi = new FakeCopiesApi({ outcome: "removed" });
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: romanceDawnTwiceOnLea },
+      { outcome: "found", edition: romanceDawnTwiceOnLea },
       romanceDawn.id,
       { copiesApi },
     );
@@ -490,7 +490,7 @@ describe("EditionPageView", () => {
   it("shows the spinner while the removal is sent", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: romanceDawnTwiceOnLea },
+      { outcome: "found", edition: romanceDawnTwiceOnLea },
       romanceDawn.id,
       { copiesApi: new LibrisNotRemoving() },
     );
@@ -515,8 +515,8 @@ describe("EditionPageView", () => {
       new FakeCatalogueApi(
         [],
         [
-          { outcome: "found", book: romanceDawnTwiceOnLea },
-          { outcome: "found", book: romanceDawnOnceOnLea },
+          { outcome: "found", edition: romanceDawnTwiceOnLea },
+          { outcome: "found", edition: romanceDawnOnceOnLea },
         ],
       ),
       romanceDawn.id,
@@ -541,7 +541,7 @@ describe("EditionPageView", () => {
     const wrapper = mountEditionPageView(
       new LibrisAnsweringOnce({
         outcome: "found",
-        book: romanceDawnTwiceOnLea,
+        edition: romanceDawnTwiceOnLea,
         readings: { mine: null, household: [] },
         tags: [],
       }),
@@ -567,7 +567,7 @@ describe("EditionPageView", () => {
   it("says the removal failed when Libris does not answer", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: romanceDawnTwiceOnLea },
+      { outcome: "found", edition: romanceDawnTwiceOnLea },
       romanceDawn.id,
       { copiesApi: new FakeCopiesApi(new TypeError("Failed to fetch")) },
     );
@@ -665,7 +665,7 @@ describe("EditionPageView", () => {
     // Given
     const libris = new LibrisRecordingAsks({
       outcome: "found",
-      book: romanceDawnOnceOnLea,
+      edition: romanceDawnOnceOnLea,
       readings: { mine: null, household: [] },
       tags: [],
     });
@@ -688,8 +688,8 @@ describe("EditionPageView", () => {
       new FakeCatalogueApi(
         [],
         [
-          { outcome: "found", book: romanceDawnOnLeaAndViewedOnSalon },
-          { outcome: "found", book: romanceDawnViewedOnSalon },
+          { outcome: "found", edition: romanceDawnOnLeaAndViewedOnSalon },
+          { outcome: "found", edition: romanceDawnViewedOnSalon },
         ],
       ),
     );
@@ -709,7 +709,7 @@ describe("EditionPageView", () => {
     const router = await routerOn(romanceDawnPage);
     const screen = await askingToRemove(
       router,
-      { outcome: "found", book: romanceDawnOnceOnLea },
+      { outcome: "found", edition: romanceDawnOnceOnLea },
       new FakeCopiesApi({ outcome: "problem", type: "/problems/not-found" }),
     );
 
@@ -723,7 +723,7 @@ describe("EditionPageView", () => {
   it("offers the pencil on the card whatever the reader's role", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: asterixWithIsbnOnlyViewed },
+      { outcome: "found", edition: asterixWithIsbnOnlyViewed },
       asterixLeGaulois.id,
     );
 
@@ -741,7 +741,7 @@ describe("EditionPageView", () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
-      book: asterixLeGaulois,
+      edition: asterixLeGaulois,
     });
 
     // When
@@ -1035,7 +1035,7 @@ describe("EditionPageView", () => {
     // Given
     const libris = new LibrisRecordingAsks({
       outcome: "found",
-      book: asterixLeGaulois,
+      edition: asterixLeGaulois,
       readings: { mine: { state: "FINISHED", rating: null }, household: [] },
       tags: [],
     });
@@ -1089,7 +1089,7 @@ describe("EditionPageView", () => {
   it("keeps the chosen state until Libris answers, the tapped chip turning", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: asterixLeGaulois },
+      { outcome: "found", edition: asterixLeGaulois },
       asterixLeGaulois.id,
       {
         readingsApi: new LibrisNotSavingTheReading().readerHasSet(
@@ -1234,7 +1234,7 @@ describe("EditionPageView", () => {
   it("keeps the shown stars until Libris answers, the tapped star turning", async () => {
     // Given
     const wrapper = mountEditionPageView(
-      { outcome: "found", book: asterixLeGaulois },
+      { outcome: "found", edition: asterixLeGaulois },
       asterixLeGaulois.id,
       {
         readingsApi: new LibrisNotSavingTheReading().readerHasSet(
@@ -1398,7 +1398,7 @@ async function pageOf(
   } = {},
 ) {
   const wrapper = mountEditionPageView(
-    { outcome: "found", book },
+    { outcome: "found", edition: book },
     book.id,
     ports,
   );
@@ -1438,7 +1438,7 @@ async function askingToRemove(
   router: Router,
   catalogue: FindGiven | CatalogueApi = {
     outcome: "found",
-    book: romanceDawnOnceOnLea,
+    edition: romanceDawnOnceOnLea,
   },
   copiesApi: CopiesApi = new FakeCopiesApi({ outcome: "removed" }),
 ) {
@@ -1510,7 +1510,7 @@ const romanceDawnWithIsbn: Edition = {
   isbn13: "9782723488525",
 };
 
-const noSuchOuvrage: FindBookAnswer = {
+const noSuchOuvrage: FindEditionAnswer = {
   outcome: "problem",
   type: "/problems/not-found",
 };
