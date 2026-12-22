@@ -1,11 +1,11 @@
 import type { MeApi } from "../application/MeApi";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { Reader } from "../domain/Reader";
+import type { CurrentReader } from "../domain/CurrentReader";
 
 export class FakeMeApi implements MeApi {
-  constructor(private reader: Reader) {}
+  constructor(private reader: CurrentReader) {}
 
-  currentReader(): Promise<Reader> {
+  currentReader(): Promise<CurrentReader> {
     return Promise.resolve(this.reader);
   }
 

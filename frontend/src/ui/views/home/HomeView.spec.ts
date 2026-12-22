@@ -12,8 +12,8 @@ import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
 import type { Book } from "../../../domain/Book";
 import type { Bookshelf } from "../../../domain/Bookshelf";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { Membership } from "../../../domain/Membership";
-import type { Reader } from "../../../domain/Reader";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -53,7 +53,7 @@ class LibrisNotAnswering extends FakeBookshelvesApi {
 }
 
 const mountHomeView = (
-  reader: Reader,
+  reader: CurrentReader,
   memberships: Membership[] | Error = [],
   create?: CreateAnswer | Error,
   bookshelvesApi = new FakeBookshelvesApi({ memberships, create }),

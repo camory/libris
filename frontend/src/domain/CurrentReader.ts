@@ -1,12 +1,12 @@
 import type { Bookshelf } from "./Bookshelf";
 
-export type Role = "READER" | "ADMIN";
+export type ReaderRole = "READER" | "ADMIN";
 
-export interface Reader {
+export interface CurrentReader {
   id: string;
   username: string;
   displayName: string;
   email: string;
-  role: Role;
+  role: ReaderRole;
   defaultBookshelf: Bookshelf;
 }

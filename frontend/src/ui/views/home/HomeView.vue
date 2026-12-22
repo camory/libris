@@ -15,8 +15,8 @@ import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import { membershipsInOrder } from "../../../domain/Membership";
-import type { Reader } from "../../../domain/Reader";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
@@ -25,7 +25,7 @@ import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
 
 const { t, locale } = useI18n();
-const reader = ref<Reader>();
+const reader = ref<CurrentReader>();
 const naming = ref(false);
 
 const meApi = inject(meApiKey)!;

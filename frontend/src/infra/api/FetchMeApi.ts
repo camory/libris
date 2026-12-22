@@ -1,5 +1,5 @@
 import type { MeApi } from "../../application/MeApi";
-import type { Reader } from "../../domain/Reader";
+import type { CurrentReader } from "../../domain/CurrentReader";
 
 interface CurrentReaderResponse {
   id: string;
@@ -16,7 +16,7 @@ export class FetchMeApi implements MeApi {
     private readonly onUnauthenticated: () => void,
   ) {}
 
-  async currentReader(): Promise<Reader> {
+  async currentReader(): Promise<CurrentReader> {
     const response = await fetch(`${this.baseUrl}/api/v1/me`, {
       headers: { Accept: "application/json, application/problem+json" },
     });

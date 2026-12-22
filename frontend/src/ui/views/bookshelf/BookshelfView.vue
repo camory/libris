@@ -7,6 +7,7 @@ import { meApiKey } from "../../../application/MeApi";
 import { readersApiKey } from "../../../application/ReadersApi";
 import { useAddMemberToBookshelf } from "../../../application/useAddMemberToBookshelf";
 import { useFindBookshelf } from "../../../application/useFindBookshelf";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import {
   isOwnedBy,
   membersInOrder,
@@ -14,7 +15,6 @@ import {
   type Member,
 } from "../../../domain/Member";
 import type { MembershipRole } from "../../../domain/Membership";
-import type { Reader } from "../../../domain/Reader";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import MemberRow from "../../components/MemberRow.vue";
@@ -25,7 +25,7 @@ import ReaderChoice from "../../components/ReaderChoice.vue";
 const props = defineProps<{ id: string }>();
 
 const { t, locale } = useI18n();
-const reader = ref<Reader>();
+const reader = ref<CurrentReader>();
 const choosing = ref(false);
 
 const meApi = inject(meApiKey)!;

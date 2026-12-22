@@ -1,6 +1,6 @@
-import type { Reader } from "../domain/Reader";
+import type { CurrentReader } from "../domain/CurrentReader";
 
-export const lea: Reader = {
+export const lea: CurrentReader = {
   id: "0199c0de-1000-7000-8000-000000000002",
   username: "lea",
   displayName: "Léa",
@@ -12,7 +12,7 @@ export const lea: Reader = {
   },
 };
 
-export const chloe: Reader = {
+export const chloe: CurrentReader = {
   id: "0199c0de-1000-7000-8000-000000000001",
   username: "chloe",
   displayName: "Chloé",

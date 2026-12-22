@@ -1,8 +1,8 @@
 import type { InjectionKey } from "vue";
-import type { Reader } from "../domain/Reader";
+import type { CurrentReader } from "../domain/CurrentReader";
 
 export interface MeApi {
-  currentReader(): Promise<Reader>;
+  currentReader(): Promise<CurrentReader>;
 }
 
 export const meApiKey: InjectionKey<MeApi> = Symbol("MeApi");
