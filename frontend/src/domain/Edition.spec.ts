@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   authorsOf,
-  booksAndGapsInOrder,
-  booksInOrder,
+  editionsAndGapsInOrder,
+  editionsInOrder,
   publishersOf,
   type Edition,
 } from "./Edition";
 import type { Contribution, ContributionRole } from "./EditionPreview";
 
-describe("booksInOrder", () => {
+describe("editionsInOrder", () => {
   it("sorts the editions by tome", () => {
     expect(
-      booksInOrder(
+      editionsInOrder(
         [tome(10, "Tome 10"), tome(2, "Tome 2"), tome(1, "Tome 1")],
         "fr",
       ).map(({ title }) => title),
@@ -20,7 +20,7 @@ describe("booksInOrder", () => {
 
   it("puts an edition without a tome after the numbered ones", () => {
     expect(
-      booksInOrder(
+      editionsInOrder(
         [tome(null, "Astérix et ses amis"), tome(2, "La Serpe d'or")],
         "fr",
       ).map(({ title }) => title),
@@ -29,7 +29,7 @@ describe("booksInOrder", () => {
 
   it("sorts the editions of one tome by title, ignoring case and accents", () => {
     expect(
-      booksInOrder(
+      editionsInOrder(
         [tome(1, "Asterix the Gaul"), tome(1, "Astérix le Gaulois")],
         "fr",
       ).map(({ title }) => title),
@@ -38,7 +38,7 @@ describe("booksInOrder", () => {
 
   it("sorts the editions without a tome by title", () => {
     expect(
-      booksInOrder(
+      editionsInOrder(
         [tome(null, "Le Livre d'or"), tome(null, "Astérix et ses amis")],
         "fr",
       ).map(({ title }) => title),
@@ -46,7 +46,7 @@ describe("booksInOrder", () => {
   });
 });
 
-describe("booksAndGapsInOrder", () => {
+describe("editionsAndGapsInOrder", () => {
   it("puts each run of missing tomes in its place among the editions", () => {
     // Given
     const books = [
@@ -56,11 +56,11 @@ describe("booksAndGapsInOrder", () => {
     ];
 
     // When
-    const list = booksAndGapsInOrder(books, "fr");
+    const list = editionsAndGapsInOrder(books, "fr");
 
     // Then
     expect(
-      list.map((each) => ("book" in each ? each.book.title : each.gap)),
+      list.map((each) => ("edition" in each ? each.edition.title : each.gap)),
     ).toEqual([
       { first: 1, last: 1 },
       "La Serpe d'or",

@@ -3,7 +3,7 @@ import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useFindCatalogueSeries } from "../../../application/useFindCatalogueSeries";
-import { booksAndGapsInOrder } from "../../../domain/Edition";
+import { editionsAndGapsInOrder } from "../../../domain/Edition";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FieldRowSkeleton from "../../components/FieldRowSkeleton.vue";
@@ -37,9 +37,9 @@ const hint = computed(() => {
   });
 });
 
-const booksAndGaps = computed(() =>
+const editionsAndGaps = computed(() =>
   state.value.status === "found"
-    ? booksAndGapsInOrder(state.value.series.books, locale.value)
+    ? editionsAndGapsInOrder(state.value.series.books, locale.value)
     : [],
 );
 
@@ -86,12 +86,12 @@ watch(
           class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
         >
           <li
-            v-for="each in booksAndGaps"
-            :key="'book' in each ? each.book.id : `gap ${each.gap.first}`"
+            v-for="each in editionsAndGaps"
+            :key="'edition' in each ? each.edition.id : `gap ${each.gap.first}`"
           >
             <CatalogueRow
-              v-if="'book' in each"
-              :book="each.book"
+              v-if="'edition' in each"
+              :book="each.edition"
               without-series-name
             />
             <GapRow v-else :gap="each.gap" :kind="state.series.kind" />

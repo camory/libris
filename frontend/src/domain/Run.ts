@@ -5,9 +5,9 @@ export interface Run {
   last: number;
 }
 
-export function runsOf(books: Edition[]): { owned: Run[]; missing: Run[] } {
+export function runsOf(editions: Edition[]): { owned: Run[]; missing: Run[] } {
   const owned = new Set(
-    books.flatMap((book) => book.series?.volumeNumber ?? []),
+    editions.flatMap((edition) => edition.series?.volumeNumber ?? []),
   );
   const highest = Math.max(0, ...owned);
   const upToHighest = Array.from({ length: highest }, (_, i) => i + 1);
