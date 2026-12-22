@@ -277,7 +277,7 @@ with no label, named *Lectures de la maison*.
 
 **Primary button.** One per card or form, and never two side by side. It
 is the next step of the screen's flow: *Ajouter à ma bibliothèque* for the
-card, *Enregistrer* for the form of an ouvrage the house holds, opened
+card, *Enregistrer* for the form of a held ouvrage, opened
 from its page and present while the form is. 50 tall, radius 12, `accent`
 with white on it, `accent` pressed shade on press. It sits 8 below the
 card, full width, and its label is a verb in the infinitive in the

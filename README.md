@@ -1,6 +1,6 @@
 # Libris
 
-A progressive web app for the Amory household to manage its books, mangas and
+A progressive web app for the Amory family to manage its books, mangas and
 BD (bandes dessinées): what we own, where it is, who is reading it, what is
 missing from a series, and what we would like next.
 

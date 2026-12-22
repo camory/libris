@@ -12,9 +12,9 @@ How these things relate, and the rules they obey, is in `docs/PRD.md` §3.
 
 **Edition**:
 One published version of a work, the thing an ISBN-13 identifies. Two editions
-of the same novel are two editions. Has a kind. The household *holds* an
-edition once Libris has stored it: a held edition has an id, and stays held
-when its last copy goes.
+of the same novel are two editions. Has a kind. Libris *holds* an edition
+once it has stored it: a held edition has an id, and stays held when its last
+copy goes.
 *On screen*: ouvrage (kind-neutral); livre, BD, manga by kind.
 *In the API*: an `Edition` is a held edition, with its id, its cover and its
 copies on the reader's bookshelves; an `AnnotatedEdition` is an `Edition` with
@@ -25,7 +25,7 @@ _Avoid_: book, item, publication, work, volume; ouvrage (in code).
 **Edition preview**:
 What an edition says of itself, held or not: its descriptive fields and its
 ISBN-13 when it has one, with no id. It is what the lookup answers, from the
-household's edition or from the sources, and what the reader corrects before
+held edition or from the sources, and what the reader corrects before
 adding.
 *In the API*: an `EditionPreview`; a `NewEdition` is the preview the add
 sends, with the source of the cover chosen.
@@ -81,24 +81,19 @@ _Avoid_: role (alone), author role, function, job.
 ## Readers and bookshelves
 
 **Reader**:
-A person of the household, created on first visit from the Authelia account,
+A person who uses Libris, created on first visit from the Authelia account,
 with a default bookshelf.
 *On screen*: lecteur.
 *In the API*: a `CurrentReader` is the reader making the request, with their
 username, email, reader role and default bookshelf; a `Reader` is a reader as
 the others see them, an id and a display name.
-_Avoid_: user, account, member (as the entity), profile, known reader.
+_Avoid_: user, account, member (as the entity), profile, known reader;
+household, house, family (for the readers together).
 
 **Reader role**:
 What the account makes of a reader: `READER` or `ADMIN`, read from the
 account's groups. No rule depends on it yet.
 _Avoid_: role (alone).
-
-**Household**:
-The readers this Libris knows, all of them. Editions are theirs in common.
-The word is provisional: it may change when Libris is shared beyond one
-house.
-_Avoid_: house, family, users.
 
 **Bookshelf**:
 A named place where copies sit, with members. *Chambre de Léa*, *salon*,
@@ -143,7 +138,7 @@ One reader's part in one edition: a state (to read, reading, finished,
 abandoned) and a rating from 1 to 5, each optional. A reading with neither
 is no reading.
 *On screen*: lecture; the states à lire, en cours, lu, abandonné.
-*In the API*: a `Reading` is the state and the rating; a `HouseholdReading`
+*In the API*: a `Reading` is the state and the rating; a `ReaderReading`
 is another reader's reading, with the reader.
 _Avoid_: review, progress, status, reading state (for the whole).
 
@@ -165,8 +160,8 @@ _Avoid_: details, annotations.
 ## Lookup and covers
 
 **Lookup**:
-Asking what is known about an ISBN. It answers the household's edition when
-the household holds it, else what the sources say.
+Asking what is known about an ISBN. It answers the held edition when Libris
+holds one under the ISBN, else what the sources say.
 *In the API*: an `IsbnLookup` is the answer: the edition preview, the
 edition's id when held, the reader's copies of it, the cover candidates and
 the reader's view.
@@ -192,5 +187,5 @@ _Avoid_: cover choice, cover option.
 
 ## Shaped with their own feature, later
 
-**Loan**: a copy temporarily out of the house, or borrowed from outside.
+**Loan**: a copy lent out for a time, or an edition borrowed from someone.
 **Wish**: a reader wants an edition; a fact of its own, not "zero copies".

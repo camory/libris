@@ -13,8 +13,7 @@ a bookshop or from the sofa:
 - Who is reading what, and what did they think of it?
 - What do we want next (wishlist), and who did we lend that book to?
 
-It is used by a handful of people (the household), in French, mostly on
-phones. It is not a social network, not a store, not a public site.
+It is used by a handful of people, in French, mostly on phones. It is not a social network, not a store, not a public site.
 
 ## 2. Users
 
@@ -23,7 +22,7 @@ phones. It is not a social network, not a store, not a public site.
 | Admin | Tophe | Everything, plus reader profiles and settings |
 | Reader | Family members | Browse and search their bookshelves, add and edit ouvrages, manage their own readings and wishlist |
 
-Accounts live in the household's existing Authelia instance; Libris creates a
+Accounts live in an existing Authelia instance; Libris creates a
 reader profile on a user's first visit. No public sign-up, no passwords in Libris.
 
 ## 3. Domain model
@@ -44,7 +43,7 @@ the rules they obey.
 - An Edition may have one ISBN, stored as the thirteen digits of its ISBN-13,
   which is what the EAN-13 barcode on the book carries. An ISBN-10 typed by
   hand is converted on entry. Old or self-published books have none.
-- Editions are shared by the household and matched by ISBN: scanning a known
+- Editions are shared by all readers and matched by ISBN: scanning a known
   ISBN reaches the existing edition, it never creates a second one.
 - Series, Author and Tag are matched by name: a name typed or returned by a
   lookup lands on the existing one, whatever its capitalisation and its
@@ -80,7 +79,7 @@ the rules they obey.
   leaves the reader's catalogue, unseen until a copy comes back; a name
   nobody uses any more is forgotten.
 - Nobody deletes an edition. An owner removes a copy from a bookshelf; when
-  the last copy goes, the edition stays the household's record, and a later scan
+  the last copy goes, the edition stays held, and a later scan
   of its ISBN reaches it.
 
 ## 4. Functional requirements
@@ -128,7 +127,7 @@ Who reads what, and what they thought of it.
 Specs: `specs/reading.md`.
 
 Still to spec:
-- Notes: what a reader writes about an ouvrage, read by the household.
+- Notes: what a reader writes about an ouvrage, read by the other readers.
 
 ### 4.5 Series tracking (P2)
 What the family has of a series, and what is missing.
@@ -140,8 +139,8 @@ Still to spec:
   owned, and the completion. The number comes from the sources (the BnF
   knows the highest volume published); a reader types it when no source
   knows it.
-- A series has a cover of its own, its lowest tome's: the household's or
-  the reader's, and kept true when a cover arrives late or an edition moves.
+- A series has a cover of its own, its lowest tome's: among the held editions
+  or the reader's, and kept true when a cover arrives late or an edition moves.
 
 ### 4.6 Wishlist (P2)
 What the family wants next.
@@ -168,7 +167,7 @@ Still to spec:
   no photo read.
 - The suggestions of the form match *œ* and *oe*, *æ* and *ae* alike, as
   the stored names do.
-- The lookup's time when the household does not hold the edition, 0.55–0.9 s on
+- The lookup's time when Libris does not hold the edition, 0.55–0.9 s on
   staging, set by Open Library (measured 2026-10-07).
 
 ### 4.8 PWA behaviour (P1)
@@ -183,7 +182,7 @@ Still to spec:
 
 ### 4.9 Home page (P2)
 What a reader finds on opening Libris: what they read, what they mean to
-read, and what the household added lately.
+read, and what was added lately.
 
 Specs: `specs/home.md`, `specs/reading.md`.
 
@@ -198,17 +197,17 @@ Still to spec:
 - The admin edits a reader's profile and hides a departed reader (P3).
 
 ### 4.11 Loans (P2)
-Which copies are out of the house, and which books are in it on loan.
+Which copies are lent out, and which books are here on loan.
 
 Still to spec:
 - Mark a copy as lent (to whom, since when) and as returned.
-- Record an ouvrage borrowed from outside the house (from whom, since when)
+- Record an ouvrage borrowed from someone (from whom, since when)
   and its return.
 
 ## 5. Non-functional requirements
 
-- **Privacy**: private to the household; every request passes through the
-  household's Authelia login (Traefik forward auth).
+- **Privacy**: private to its readers; every request passes through the
+  Authelia login (Traefik forward auth).
 - **Simplicity**: one server, one database, no external SaaS dependency for
   core use. Metadata lookups are optional enhancements that degrade gracefully.
 - **Performance**: search results under 300 ms for a catalogue of 10 000 editions.
@@ -226,7 +225,7 @@ Still to spec:
 
 - Public sharing, social features, recommendations.
 - E-book reading, file storage for e-books.
-- Multi-household tenancy.
+- Multi-tenancy.
 - Sync queue for offline edits.
 
 ## 7. Open questions for Tophe
