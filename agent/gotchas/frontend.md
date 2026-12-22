@@ -107,9 +107,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `copiesWithIdAndReaderBookshelf` of `fixture/EditionShapes.ts`.
 - `useFindCatalogueEdition`'s `refresh(id)` asks again with no `loading`
   step, the card staying mounted; `find(id)` shows the skeleton first.
-- `Copy.bookshelf` is a `ReaderBookshelf`, a `Bookshelf` with a required
-  `role`: a test builds it by spreading a fixture with a role,
-  `{ ...salon, role: "OWNER" }`.
+- `Copy.bookshelf` and each item of `BookshelvesApi.readerBookshelves()`
+  are one flat `ReaderBookshelf` (`domain/ReaderBookshelf.ts`), a
+  `Bookshelf` with a required `role`: a test builds it by spreading a
+  fixture with a role, `{ ...salon, role: "OWNER" }`, never a nested
+  `{ bookshelf, role }` (T257).
 - `FakeCatalogueApi`'s browse answers its pages in order, the last one
   repeating; its find takes one answer or a list, and answers each id, in
   order, the givens that concern it, the last then repeating: a `found`
@@ -228,10 +230,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
   `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
-  `src/scenario/CoversScenarios.spec.ts` and three calls of
+  `src/scenario/CoversScenarios.spec.ts`,
+  `src/scenario/ReadingScenarios.spec.ts` and three calls of
   `src/ui/components/SourceEditionCard.spec.ts`, which `main` holds
-  unformatted: format the files the task touches by name, and in that spec
-  compare `npx prettier <file> | diff <file> -` instead of writing it.
+  unformatted: format the files the task touches by name, and in those
+  four compare `npx prettier <file> | diff <file> -` instead of writing it.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
   `registerSW.js` is emitted, the app registers `/sw.js` itself through
   `ServiceWorkerAppUpdate`, and Workbox writes the `SKIP_WAITING` message

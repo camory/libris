@@ -36,7 +36,7 @@ change in them (D07). A slice is realised when its side's gate passes and
 none of the names it lists is left in that side's sources; the words on
 screen and the database do not change.
 
-- [ ] T257 Frontend: the readers and their bookshelves say the glossary's words.
+- [x] T257 Frontend: the readers and their bookshelves say the glossary's words.
       The reader making the request is a `CurrentReader` with a
       `ReaderRole`, a reader as the others see them a `Reader`, and a
       bookshelf with the reader's role on it a `ReaderBookshelf`, one type
