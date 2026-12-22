@@ -5,7 +5,7 @@ named the same things their own way; once this exists the three say the
 glossary's words, and a reader sees nothing of it but the addresses of two
 pages. Now, because a rename breaks the wire, and the photo scan would
 otherwise release its contract on the old names.
-**Status:** draft
+**Status:** planned
 
 ## What does not change
 
