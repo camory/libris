@@ -3,13 +3,13 @@ import { Check, ChevronDown, Trash2 } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { AuthorRefusal } from "../../domain/EditionDraft";
-import { nameStatus } from "../../domain/NameStatus";
 import {
-  roleChoicesOf,
-  rolesToggled,
   type AuthorRole,
   type Kind,
-} from "../../domain/SourceEdition";
+  roleChoicesOf,
+  rolesToggled,
+} from "../../domain/EditionPreview";
+import { nameStatus } from "../../domain/NameStatus";
 import { suggestionsFor } from "../../domain/Suggestion";
 import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";

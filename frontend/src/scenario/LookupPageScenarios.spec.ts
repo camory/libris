@@ -11,6 +11,7 @@ import type { BarcodeScanner } from "../application/BarcodeScanner";
 import type { AddAnswer, BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -30,7 +31,6 @@ import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { later } from "../fixture/later";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 import { CameraBarcodeScanner } from "../infra/camera/CameraBarcodeScanner";
 
 type Screen = BoundFunctions<typeof queries>;

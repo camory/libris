@@ -1,6 +1,6 @@
 import type { FindSeriesAnswer, SeriesApi } from "../../application/SeriesApi";
+import type { Kind } from "../../domain/EditionPreview";
 import type { Series } from "../../domain/Series";
-import type { Kind } from "../../domain/SourceEdition";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 

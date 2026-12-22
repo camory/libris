@@ -6,7 +6,7 @@ import {
   publishersOf,
   type Book,
 } from "./Book";
-import type { AuthorRole, SourceAuthor } from "./SourceEdition";
+import type { AuthorRole, SourceAuthor } from "./EditionPreview";
 
 describe("booksInOrder", () => {
   it("sorts the editions by tome", () => {

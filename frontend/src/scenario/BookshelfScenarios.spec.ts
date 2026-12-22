@@ -11,7 +11,8 @@ import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
+import { onePiece1, onePiece2 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -30,7 +31,6 @@ import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1, onePiece2 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
@@ -121,7 +121,7 @@ describe("Bookshelf", () => {
     expect(addButton(screen)).toBeDefined();
   });
 
-  function theHouseHolds(edition: SourceEdition, copies: Copy[]): IsbnApi {
+  function theHouseHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
@@ -133,7 +133,7 @@ describe("Bookshelf", () => {
     });
   }
 
-  function aSourceKnows(edition: SourceEdition): IsbnApi {
+  function aSourceKnows(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: null,

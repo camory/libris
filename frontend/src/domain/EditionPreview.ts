@@ -1,20 +1,6 @@
 import { nameOrder } from "./nameOrder";
 
-export type AuthorRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
-
-export type Kind = "BOOK" | "BD" | "MANGA";
-
-export interface SourceAuthor {
-  name: string;
-  role: AuthorRole;
-}
-
-export interface SourceSeries {
-  name: string;
-  volumeNumber: number | null;
-}
-
-export interface SourceEdition {
+export interface EditionPreview {
   isbn13: string;
   kind: Kind;
   title: string;
@@ -27,6 +13,20 @@ export interface SourceEdition {
   language: string | null;
   pageCount: number | null;
   summary: string | null;
+}
+
+export type Kind = "BOOK" | "BD" | "MANGA";
+
+export interface SourceAuthor {
+  name: string;
+  role: AuthorRole;
+}
+
+export type AuthorRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
+
+export interface SourceSeries {
+  name: string;
+  volumeNumber: number | null;
 }
 
 export interface Author {

@@ -35,6 +35,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
+import { onePiece1 } from "../../../fixture/EditionPreviews";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../../../fixture/FakeBeepSetting";
@@ -50,7 +51,6 @@ import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { romanceDawn } from "../../../fixture/Books";
 import { lea } from "../../../fixture/Readers";
-import { onePiece1 } from "../../../fixture/SourceEditions";
 import type { Book } from "../../../domain/Book";
 import type { Reader } from "../../../domain/Reader";
 import BusySpinner from "../../components/BusySpinner.vue";

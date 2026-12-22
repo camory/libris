@@ -4,14 +4,14 @@ import { useI18n } from "vue-i18n";
 import type { Book } from "../../domain/Book";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
+import type { EditionPreview } from "../../domain/EditionPreview";
 import { languageWord } from "../../domain/Language";
-import type { SourceEdition } from "../../domain/SourceEdition";
 import AuthorLines from "./AuthorLines.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
 import CoverChoice from "./CoverChoice.vue";
 
 const props = defineProps<{
-  edition: SourceEdition | Book;
+  edition: EditionPreview | Book;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;

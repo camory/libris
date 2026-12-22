@@ -30,13 +30,13 @@ import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
   BookReadings,
   HouseholdReading,
   ReadingChange,
 } from "../../../domain/Reading";
-import type { SourceEdition } from "../../../domain/SourceEdition";
 import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
@@ -74,14 +74,14 @@ const { names: authorNames, list: listAuthorNames } = useListNames(() =>
 const typed = ref("");
 const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
-const edition = ref<SourceEdition>();
+const edition = ref<EditionPreview>();
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
 const coverSource = ref<string | null>(null);
-const sent = ref<SourceEdition>();
+const sent = ref<EditionPreview>();
 const sentCoverSource = ref<string | null>(null);
 const sentCovers = computed(() =>
   covers.value.filter(({ source }) => source === sentCoverSource.value),
@@ -285,7 +285,7 @@ function dropRemovedCopy(copyId: string) {
   }
 }
 
-async function send(edition: SourceEdition) {
+async function send(edition: EditionPreview) {
   const addition = addBookToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;

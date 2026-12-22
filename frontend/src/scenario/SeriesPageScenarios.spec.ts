@@ -9,8 +9,8 @@ import type { App } from "vue";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
+import type { Kind, SourceAuthor } from "../domain/EditionPreview";
 import type { SeriesWithBooks } from "../domain/Series";
-import type { Kind, SourceAuthor } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import {
   asterixEtSesAmis,

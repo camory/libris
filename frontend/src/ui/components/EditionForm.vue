@@ -13,14 +13,14 @@ import {
   type Refusal,
   type Refusals,
 } from "../../domain/EditionDraft";
+import {
+  type Author,
+  authorsInOrder,
+  type EditionPreview,
+  type Kind,
+} from "../../domain/EditionPreview";
 import { languageWord, languageWords } from "../../domain/Language";
 import { nameStatus } from "../../domain/NameStatus";
-import {
-  authorsInOrder,
-  type Author,
-  type Kind,
-  type SourceEdition,
-} from "../../domain/SourceEdition";
 import { suggestionsFor } from "../../domain/Suggestion";
 import AuthorBox from "./AuthorBox.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
@@ -32,7 +32,7 @@ import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
   isbn13: string;
-  edition?: SourceEdition | Book;
+  edition?: EditionPreview | Book;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;
@@ -46,7 +46,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   coverSource: [source: string | null];
-  send: [edition: SourceEdition];
+  send: [edition: EditionPreview];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();

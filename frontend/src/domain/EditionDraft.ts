@@ -1,11 +1,11 @@
-import { languageCode } from "./Language";
-import { nameOrder } from "./nameOrder";
 import type {
   Author,
+  EditionPreview,
   Kind,
   SourceAuthor,
-  SourceEdition,
-} from "./SourceEdition";
+} from "./EditionPreview";
+import { languageCode } from "./Language";
+import { nameOrder } from "./nameOrder";
 
 export interface EditionDraft {
   kind: Kind;
@@ -26,7 +26,7 @@ export function editionOf(
   isbn13: string,
   draft: EditionDraft,
   locale: string,
-): SourceEdition {
+): EditionPreview {
   const language = text(draft.language);
   const series = text(draft.series);
   return {

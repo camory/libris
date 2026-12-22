@@ -1,5 +1,5 @@
 import type { IsbnApi, IsbnAnswer } from "../../application/IsbnApi";
-import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { AuthorRole, Kind } from "../../domain/EditionPreview";
 import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";

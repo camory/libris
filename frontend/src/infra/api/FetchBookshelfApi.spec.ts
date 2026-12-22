@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, expect, inject, it, vi } from "vitest";
+import { onePiece1 } from "../../fixture/EditionPreviews";
 import { lea } from "../../fixture/Readers";
 import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
-import { onePiece1 } from "../../fixture/SourceEditions";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchBookshelfApi } from "./FetchBookshelfApi";
 

@@ -1,12 +1,12 @@
 import type { Copy } from "./Copy";
-import { nameOrder } from "./nameOrder";
-import { runsOf, type Run } from "./Run";
 import {
   authorsInOrder,
   type Kind,
   type SourceAuthor,
   type SourceSeries,
-} from "./SourceEdition";
+} from "./EditionPreview";
+import { nameOrder } from "./nameOrder";
+import { runsOf, type Run } from "./Run";
 
 export interface Book {
   id: string;

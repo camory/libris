@@ -17,7 +17,7 @@ import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { CoverCandidate } from "../../../domain/Cover";
-import type { SourceEdition } from "../../../domain/SourceEdition";
+import type { EditionPreview } from "../../../domain/EditionPreview";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import EditionForm from "../../components/EditionForm.vue";
@@ -101,7 +101,7 @@ function edit() {
   void listAuthorNames();
 }
 
-async function saveEdits(edition: SourceEdition) {
+async function saveEdits(edition: EditionPreview) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
   show(saveState.value.book);

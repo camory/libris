@@ -1,5 +1,5 @@
 import type { Book } from "../../domain/Book";
-import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { AuthorRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 
 export interface BookResponse {

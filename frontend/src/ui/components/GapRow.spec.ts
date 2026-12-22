@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { Kind } from "../../domain/EditionPreview";
 import type { Run } from "../../domain/Run";
-import type { Kind } from "../../domain/SourceEdition";
 import { createLibrisI18n } from "../i18n";
 import GapRow from "./GapRow.vue";
 

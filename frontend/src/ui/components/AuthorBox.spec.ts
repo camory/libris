@@ -3,7 +3,7 @@ import { fireEvent, within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthorRefusal } from "../../domain/EditionDraft";
-import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { AuthorRole, Kind } from "../../domain/EditionPreview";
 import { createLibrisI18n } from "../i18n";
 import AuthorBox from "./AuthorBox.vue";
 

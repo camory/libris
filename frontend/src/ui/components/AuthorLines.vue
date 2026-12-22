@@ -5,7 +5,7 @@ import {
   authorsInOrder,
   type Kind,
   type SourceAuthor,
-} from "../../domain/SourceEdition";
+} from "../../domain/EditionPreview";
 
 const props = defineProps<{ authors: SourceAuthor[]; kind: Kind }>();
 

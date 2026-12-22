@@ -4,13 +4,13 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
-import type { SourceEdition } from "../../domain/SourceEdition";
+import type { EditionPreview } from "../../domain/EditionPreview";
 import { bibliothequeDeLea } from "../../fixture/Books";
-import { onePiece1 } from "../../fixture/SourceEditions";
+import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import EditionForm from "./EditionForm.vue";
 
-const asterix1: SourceEdition = {
+const asterix1: EditionPreview = {
   ...onePiece1,
   kind: "BD",
   title: "Astérix le Gaulois",
@@ -1398,7 +1398,7 @@ describe("EditionForm", () => {
   }
 
   function show(
-    edition?: SourceEdition,
+    edition?: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
   ) {
@@ -1406,7 +1406,7 @@ describe("EditionForm", () => {
   }
 
   function screen(
-    edition?: SourceEdition,
+    edition?: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     options: Parameters<typeof form>[3] = {},
@@ -1417,7 +1417,7 @@ describe("EditionForm", () => {
   }
 
   function form(
-    edition?: SourceEdition,
+    edition?: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     {

@@ -1,7 +1,7 @@
 import type { InjectionKey } from "vue";
 import type { Copy } from "../domain/Copy";
+import type { EditionPreview } from "../domain/EditionPreview";
 import type { BookReadings } from "../domain/Reading";
-import type { SourceEdition } from "../domain/SourceEdition";
 import type { Tag } from "../domain/Tag";
 
 export type AddAnswer =
@@ -17,7 +17,7 @@ export type AddAnswer =
 export interface BookshelfApi {
   add(
     bookshelfId: string,
-    edition: SourceEdition,
+    edition: EditionPreview,
     coverSource?: string | null,
   ): Promise<AddAnswer>;
 }

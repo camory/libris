@@ -1,8 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Book } from "../../domain/Book";
+import type { Kind, SourceAuthor } from "../../domain/EditionPreview";
 import type { SeriesWithBooks } from "../../domain/Series";
-import type { Kind, SourceAuthor } from "../../domain/SourceEdition";
 import { createLibrisI18n } from "../i18n";
 import SeriesCard from "./SeriesCard.vue";
 
