@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Router } from "vue-router";
 import {
   catalogueApiKey,
-  type BookPage,
   type CatalogueApi,
+  type CataloguePage,
   type FindBookAnswer,
 } from "../../../application/CatalogueApi";
 import {
@@ -115,7 +115,7 @@ class LibrisAnsweringOnce implements CatalogueApi {
 
   constructor(private readonly found: FindBookAnswer) {}
 
-  browse(): Promise<BookPage> {
+  browse(): Promise<CataloguePage> {
     return Promise.resolve({ books: [], next: null });
   }
 
@@ -135,7 +135,7 @@ class LibrisRecordingAsks implements CatalogueApi {
 
   constructor(private readonly found: FindBookAnswer = noSuchOuvrage) {}
 
-  browse(): Promise<BookPage> {
+  browse(): Promise<CataloguePage> {
     return Promise.resolve({ books: [], next: null });
   }
 

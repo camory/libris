@@ -1,7 +1,7 @@
 import { queries, within, type BoundFunctions } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
-import type { BookPage, CatalogueApi } from "../application/CatalogueApi";
+import type { CatalogueApi, CataloguePage } from "../application/CatalogueApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
@@ -202,7 +202,7 @@ describe("Catalogue", () => {
     };
   }
 
-  function librisAnswers(...pages: (BookPage | Error)[]): CatalogueApi {
+  function librisAnswers(...pages: (CataloguePage | Error)[]): CatalogueApi {
     return new FakeCatalogueApi(pages);
   }
 

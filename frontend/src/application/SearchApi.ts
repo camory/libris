@@ -1,7 +1,7 @@
 import type { InjectionKey } from "vue";
-import type { BookPage } from "./CatalogueApi";
+import type { CataloguePage } from "./CatalogueApi";
 
-export interface SearchPage extends BookPage {
+export interface SearchPage extends CataloguePage {
   near: boolean;
 }
 

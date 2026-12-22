@@ -1,6 +1,6 @@
 import type {
-  BookPage,
   CatalogueApi,
+  CataloguePage,
   FindBookAnswer,
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
@@ -22,7 +22,7 @@ interface SearchPageResponse extends BookPageResponse {
 export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   constructor(private readonly baseUrl: string) {}
 
-  async browse(after: string | null, tag?: string): Promise<BookPage> {
+  async browse(after: string | null, tag?: string): Promise<CataloguePage> {
     const parameters = new URLSearchParams();
     if (after !== null) parameters.set("after", after);
     if (tag !== undefined) parameters.set("tag", tag);
@@ -79,6 +79,6 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   }
 }
 
-function pageOf(body: BookPageResponse): BookPage {
+function pageOf(body: BookPageResponse): CataloguePage {
   return { books: body.books.map(bookOf), next: body.next };
 }

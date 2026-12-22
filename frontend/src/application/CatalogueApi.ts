@@ -3,7 +3,7 @@ import type { Edition } from "../domain/Edition";
 import type { BookReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 
-export interface BookPage {
+export interface CataloguePage {
   books: Edition[];
   next: string | null;
 }
@@ -13,7 +13,7 @@ export type FindBookAnswer =
   | { outcome: "problem"; type: string };
 
 export interface CatalogueApi {
-  browse(after: string | null, tag?: string): Promise<BookPage>;
+  browse(after: string | null, tag?: string): Promise<CataloguePage>;
   find(id: string): Promise<FindBookAnswer>;
   latest(): Promise<Edition[]>;
 }

@@ -10,8 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Router } from "vue-router";
 import {
   catalogueApiKey,
-  type BookPage,
   type CatalogueApi,
+  type CataloguePage,
 } from "../../../application/CatalogueApi";
 import {
   searchApiKey,
@@ -107,7 +107,7 @@ describe("CatalogueView", () => {
   it("shows the search box under the switch, over the loading rows", () => {
     // When
     const { wrapper, screen } = open({
-      browse: () => new Promise<BookPage>(() => {}),
+      browse: () => new Promise<CataloguePage>(() => {}),
       find: () => Promise.reject(Error("no find in this case")),
       latest: () => Promise.reject(Error("no latest in this case")),
     });
@@ -495,7 +495,7 @@ describe("CatalogueView", () => {
       browse: (after) =>
         after === null
           ? Promise.resolve(firstPage())
-          : new Promise<BookPage>(() => {}),
+          : new Promise<CataloguePage>(() => {}),
       find: () => Promise.reject(Error("no find in this case")),
       latest: () => Promise.reject(Error("no latest in this case")),
     });
@@ -673,7 +673,7 @@ describe("CatalogueView", () => {
         browse: (after) =>
           after === null
             ? Promise.resolve(firstPage())
-            : new Promise<BookPage>(() => {}),
+            : new Promise<CataloguePage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
         latest: () => Promise.reject(Error("no latest in this case")),
       },
@@ -813,7 +813,7 @@ describe("CatalogueView", () => {
         browse: (after) =>
           after === null
             ? Promise.resolve(firstPage())
-            : new Promise<BookPage>(() => {}),
+            : new Promise<CataloguePage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
         latest: () => Promise.reject(Error("no latest in this case")),
       },
@@ -971,7 +971,7 @@ describe("CatalogueView", () => {
     // When
     const { wrapper, screen } = open(
       {
-        browse: () => new Promise<BookPage>(() => {}),
+        browse: () => new Promise<CataloguePage>(() => {}),
         find: () => Promise.reject(Error("no find in this case")),
         latest: () => Promise.reject(Error("no latest in this case")),
       },
@@ -1231,14 +1231,14 @@ describe("CatalogueView", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(0);
   });
 
-  function firstPage(): BookPage {
+  function firstPage(): CataloguePage {
     return {
       books: [asterixLeGaulois, asterixEtSesAmis],
       next: asterixEtSesAmis.id,
     };
   }
 
-  function lastPage(): BookPage {
+  function lastPage(): CataloguePage {
     return { books: [romanceDawn], next: null };
   }
 

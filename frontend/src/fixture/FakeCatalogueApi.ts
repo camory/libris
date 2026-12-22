@@ -1,6 +1,6 @@
 import type {
-  BookPage,
   CatalogueApi,
+  CataloguePage,
   FindBookAnswer,
 } from "../application/CatalogueApi";
 import type { Edition } from "../domain/Edition";
@@ -20,7 +20,7 @@ export class FakeCatalogueApi implements CatalogueApi {
   private latestAnswer = true;
 
   constructor(
-    private readonly pages: (BookPage | Error)[],
+    private readonly pages: (CataloguePage | Error)[],
     found: FindGiven | Error | (FindGiven | Error)[] = new Error(
       "no find in this scenario",
     ),
@@ -40,7 +40,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     return this;
   }
 
-  browse(after: string | null, tag?: string): Promise<BookPage> {
+  browse(after: string | null, tag?: string): Promise<CataloguePage> {
     this.asked.push(after);
     if (tag !== undefined)
       return Promise.resolve({ books: this.carrying(tag), next: null });
