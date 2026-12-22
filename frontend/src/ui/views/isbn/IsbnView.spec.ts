@@ -155,7 +155,7 @@ const heldOnChambre: IsbnAnswer = {
   ],
 };
 
-const heldBook: Edition = {
+const heldEdition: Edition = {
   ...romanceDawn,
   id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
 };
@@ -2113,7 +2113,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(tags.asked).toEqual([
-      { editionId: heldBook.id, names: ["à prêter"] },
+      { editionId: heldEdition.id, names: ["à prêter"] },
     ]);
     expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
   });
@@ -2134,7 +2134,7 @@ describe("IsbnView", () => {
     await press(screen, "Retirer le tag manga");
 
     // Then
-    expect(tags.asked).toEqual([{ editionId: heldBook.id, names: [] }]);
+    expect(tags.asked).toEqual([{ editionId: heldEdition.id, names: [] }]);
     expect(shownTags(screen)).toEqual([]);
   });
 

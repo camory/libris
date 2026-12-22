@@ -172,12 +172,12 @@ describe("EditionStrip", () => {
     expect(screen.queryByText("Derniers ajouts")).toBeNull();
   });
 
-  async function show(books: Edition[]) {
+  async function show(editions: Edition[]) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
     const wrapper = mount(EditionStrip, {
-      props: { label: "Derniers ajouts", editions: books },
+      props: { label: "Derniers ajouts", editions },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return {

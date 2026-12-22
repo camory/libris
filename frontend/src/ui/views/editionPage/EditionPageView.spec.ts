@@ -133,7 +133,7 @@ class LibrisAnsweringOnce implements CatalogueApi {
 class LibrisRecordingAsks implements CatalogueApi {
   readonly asked: string[] = [];
 
-  constructor(private readonly found: FindEditionAnswer = noSuchOuvrage) {}
+  constructor(private readonly found: FindEditionAnswer = noSuchEdition) {}
 
   browse(): Promise<CataloguePage> {
     return Promise.resolve({ editions: [], next: null });
@@ -156,7 +156,7 @@ describe("EditionPageView", () => {
 
   it("shows the card's skeleton while the ouvrage comes, no title", async () => {
     // Given
-    const wrapper = mountEditionPageView(noSuchOuvrage);
+    const wrapper = mountEditionPageView(noSuchEdition);
     const before = seen(wrapper);
 
     // When
@@ -171,7 +171,7 @@ describe("EditionPageView", () => {
 
   it("says there is no such ouvrage, alone", async () => {
     // Given
-    const wrapper = mountEditionPageView(noSuchOuvrage);
+    const wrapper = mountEditionPageView(noSuchEdition);
 
     // When
     await flushPromises();
@@ -437,7 +437,7 @@ describe("EditionPageView", () => {
 
   it("shows the card's skeleton again while another ouvrage comes", async () => {
     // Given
-    const wrapper = mountEditionPageView(noSuchOuvrage, asterixLeGaulois.id);
+    const wrapper = mountEditionPageView(noSuchEdition, asterixLeGaulois.id);
     await flushPromises();
 
     // When
@@ -1388,7 +1388,7 @@ async function routerOn(...paths: string[]) {
 }
 
 async function pageOf(
-  book: Edition,
+  edition: Edition,
   ports: {
     seriesApi?: SeriesApi;
     authorsApi?: AuthorsApi;
@@ -1398,8 +1398,8 @@ async function pageOf(
   } = {},
 ) {
   const wrapper = mountEditionPageView(
-    { outcome: "found", edition: book },
-    book.id,
+    { outcome: "found", edition },
+    edition.id,
     ports,
   );
   await flushPromises();
@@ -1510,7 +1510,7 @@ const romanceDawnWithIsbn: Edition = {
   isbn13: "9782723488525",
 };
 
-const noSuchOuvrage: FindEditionAnswer = {
+const noSuchEdition: FindEditionAnswer = {
   outcome: "problem",
   type: "/problems/not-found",
 };

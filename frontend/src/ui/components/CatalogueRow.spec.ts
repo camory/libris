@@ -229,12 +229,12 @@ describe("CatalogueRow", () => {
     );
   });
 
-  async function show(book: Edition, { withoutSeriesName = false } = {}) {
+  async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
     await router.isReady();
     const wrapper = mount(CatalogueRow, {
-      props: { edition: book, withoutSeriesName },
+      props: { edition, withoutSeriesName },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return {

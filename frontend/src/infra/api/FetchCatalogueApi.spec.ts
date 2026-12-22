@@ -18,8 +18,8 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(page.editions).toBeInstanceOf(Array);
-    for (const book of page.editions) {
-      expect(book).toEqual(anEdition);
+    for (const edition of page.editions) {
+      expect(edition).toEqual(anEdition);
     }
     expect(page.next).toEqual(aStringOrNull);
   });
@@ -84,12 +84,12 @@ describe("FetchCatalogueApi", () => {
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 
     // When
-    const books = await api.latest();
+    const editions = await api.latest();
 
     // Then
-    expect(books.length).toBeGreaterThan(0);
-    for (const book of books) {
-      expect(book).toEqual(anEdition);
+    expect(editions.length).toBeGreaterThan(0);
+    for (const edition of editions) {
+      expect(edition).toEqual(anEdition);
     }
   });
 
@@ -135,8 +135,8 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(page.editions.length).toBeGreaterThan(0);
-    for (const book of page.editions) {
-      expect(book).toEqual(anEdition);
+    for (const edition of page.editions) {
+      expect(edition).toEqual(anEdition);
     }
     expect(page.next).toEqual(aStringOrNull);
     expect(typeof page.near).toBe("boolean");

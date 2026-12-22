@@ -180,12 +180,12 @@ function owning(
     coverUrl: null,
     kind,
     editions: tomes.map((tome, i) =>
-      book(kind ?? "MANGA", tome, authors, publishers[i] ?? null),
+      edition(kind ?? "MANGA", tome, authors, publishers[i] ?? null),
     ),
   };
 }
 
-function book(
+function edition(
   kind: Kind,
   volumeNumber: number | null,
   authors: Contribution[],

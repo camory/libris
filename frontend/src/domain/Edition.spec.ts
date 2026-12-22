@@ -49,14 +49,14 @@ describe("editionsInOrder", () => {
 describe("editionsAndGapsInOrder", () => {
   it("puts each run of missing tomes in its place among the editions", () => {
     // Given
-    const books = [
+    const editions = [
       tome(null, "Astérix et ses amis"),
       tome(5, "Astérix et Cléopâtre"),
       tome(2, "La Serpe d'or"),
     ];
 
     // When
-    const list = editionsAndGapsInOrder(books, "fr");
+    const list = editionsAndGapsInOrder(editions, "fr");
 
     // Then
     expect(
@@ -74,14 +74,14 @@ describe("editionsAndGapsInOrder", () => {
 describe("publishersOf", () => {
   it("names each publisher once", () => {
     // Given
-    const books = [
+    const editions = [
       album(1, "Hachette", []),
       album(2, "Hachette", []),
       album(3, "Orion", []),
     ];
 
     // When
-    const publishers = publishersOf(books, "fr");
+    const publishers = publishersOf(editions, "fr");
 
     // Then
     expect(publishers).toEqual(["Hachette", "Orion"]);
@@ -89,14 +89,14 @@ describe("publishersOf", () => {
 
   it("sorts the publishers by name, ignoring case and accents", () => {
     // Given
-    const books = [
+    const editions = [
       album(1, "Orion", []),
       album(2, "Hachette", []),
       album(3, "Éditions Albert René", []),
     ];
 
     // When
-    const publishers = publishersOf(books, "fr");
+    const publishers = publishersOf(editions, "fr");
 
     // Then
     expect(publishers).toEqual(["Éditions Albert René", "Hachette", "Orion"]);
@@ -104,10 +104,10 @@ describe("publishersOf", () => {
 
   it("adds no publisher for an edition without one", () => {
     // Given
-    const books = [album(1, null, []), album(2, "Hachette", [])];
+    const editions = [album(1, null, []), album(2, "Hachette", [])];
 
     // When
-    const publishers = publishersOf(books, "fr");
+    const publishers = publishersOf(editions, "fr");
 
     // Then
     expect(publishers).toEqual(["Hachette"]);
@@ -115,10 +115,10 @@ describe("publishersOf", () => {
 
   it("reads two spellings of one publisher as one", () => {
     // Given
-    const books = [album(1, "Hachette", []), album(2, "HACHETTE", [])];
+    const editions = [album(1, "Hachette", []), album(2, "HACHETTE", [])];
 
     // When
-    const publishers = publishersOf(books, "fr");
+    const publishers = publishersOf(editions, "fr");
 
     // Then
     expect(publishers).toEqual(["Hachette"]);
@@ -126,10 +126,10 @@ describe("publishersOf", () => {
 
   it("spells a publisher as the first edition a shelf reads", () => {
     // Given
-    const books = [album(2, "hachette", []), album(1, "Hachette", [])];
+    const editions = [album(2, "hachette", []), album(1, "Hachette", [])];
 
     // When
-    const publishers = publishersOf(books, "fr");
+    const publishers = publishersOf(editions, "fr");
 
     // Then
     expect(publishers).toEqual(["Hachette"]);
@@ -139,13 +139,13 @@ describe("publishersOf", () => {
 describe("authorsOf", () => {
   it("names each author of the editions once", () => {
     // Given
-    const books = [
+    const editions = [
       album(1, null, [goscinny, uderzo]),
       album(2, null, [goscinny, uderzo]),
     ];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual(["René Goscinny", "Albert Uderzo"]);
@@ -153,10 +153,10 @@ describe("authorsOf", () => {
 
   it("leaves out an author who only translated", () => {
     // Given
-    const books = [album(1, null, [goscinny, bell("TRANSLATOR")])];
+    const editions = [album(1, null, [goscinny, bell("TRANSLATOR")])];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual(["René Goscinny"]);
@@ -164,13 +164,13 @@ describe("authorsOf", () => {
 
   it("keeps an author who translated an edition and wrote another", () => {
     // Given
-    const books = [
+    const editions = [
       album(1, null, [bell("TRANSLATOR")]),
       album(2, null, [bell("WRITER")]),
     ];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual(["Anthea Bell"]);
@@ -178,7 +178,7 @@ describe("authorsOf", () => {
 
   it("sorts the authors by their first role, then by name", () => {
     // Given
-    const books = [
+    const editions = [
       album(2, null, [uderzo, goscinny]),
       album(37, null, [
         { name: "Didier Conrad", role: "ARTIST" },
@@ -187,7 +187,7 @@ describe("authorsOf", () => {
     ];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual([
@@ -200,13 +200,13 @@ describe("authorsOf", () => {
 
   it("reads two spellings of one name as one author", () => {
     // Given
-    const books = [
+    const editions = [
       album(1, null, [goscinny]),
       album(2, null, [{ name: "Rene goscinny", role: "WRITER" }]),
     ];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual(["René Goscinny"]);
@@ -214,13 +214,13 @@ describe("authorsOf", () => {
 
   it("spells an author as the first edition a shelf reads", () => {
     // Given
-    const books = [
+    const editions = [
       album(2, null, [{ name: "Rene goscinny", role: "WRITER" }]),
       album(1, null, [goscinny]),
     ];
 
     // When
-    const authors = authorsOf(books, "fr");
+    const authors = authorsOf(editions, "fr");
 
     // Then
     expect(authors).toEqual(["René Goscinny"]);

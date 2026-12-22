@@ -62,10 +62,10 @@ describe("FetchSeriesApi", () => {
         editions: expect.any(Array),
       },
     });
-    const books = answer.outcome === "found" ? answer.series.editions : [];
-    expect(books.length).toBeGreaterThan(0);
-    for (const book of books) {
-      expect(book).toEqual(anEdition);
+    const editions = answer.outcome === "found" ? answer.series.editions : [];
+    expect(editions.length).toBeGreaterThan(0);
+    for (const edition of editions) {
+      expect(edition).toEqual(anEdition);
     }
   });
 
