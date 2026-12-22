@@ -1,7 +1,5 @@
 import type { Bookshelf } from "./Bookshelf";
 
-export type ReaderRole = "READER" | "ADMIN";
-
 export interface CurrentReader {
   id: string;
   username: string;
@@ -10,3 +8,5 @@ export interface CurrentReader {
   role: ReaderRole;
   defaultBookshelf: Bookshelf;
 }
+
+export type ReaderRole = "READER" | "ADMIN";
