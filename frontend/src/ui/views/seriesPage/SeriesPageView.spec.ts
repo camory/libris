@@ -9,7 +9,7 @@ import {
   type SeriesApi,
 } from "../../../application/SeriesApi";
 import type { Series, SeriesWithBooks } from "../../../domain/Series";
-import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Books";
+import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Editions";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";

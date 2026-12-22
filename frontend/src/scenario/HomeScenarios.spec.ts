@@ -15,7 +15,7 @@ import {
   bibliothequeDeLea,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";

@@ -17,7 +17,7 @@ import {
   asterixLeGaulois,
   bibliothequeDeLea,
   salon,
-} from "../fixture/Books";
+} from "../fixture/Editions";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";

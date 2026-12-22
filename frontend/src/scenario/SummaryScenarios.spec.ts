@@ -11,7 +11,7 @@ import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
-import { bibliothequeDeLea } from "../fixture/Books";
+import { bibliothequeDeLea } from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";

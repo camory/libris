@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { EditionPreview } from "../../domain/EditionPreview";
-import { bibliothequeDeLea } from "../../fixture/Books";
 import { onePiece1 } from "../../fixture/EditionPreviews";
+import { bibliothequeDeLea } from "../../fixture/Editions";
 import { createLibrisI18n } from "../i18n";
 import EditionForm from "./EditionForm.vue";
 

@@ -11,7 +11,7 @@ import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Series } from "../domain/Series";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
-import { asterixLeGaulois } from "../fixture/Books";
+import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";

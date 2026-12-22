@@ -22,7 +22,7 @@ import {
   asterixEtSesAmis,
   asterixLeGaulois,
   romanceDawn,
-} from "../../../fixture/Books";
+} from "../../../fixture/Editions";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";

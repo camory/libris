@@ -5,7 +5,7 @@ import {
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
+} from "../fixture/Editions";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { useListCurrentReadings } from "./useListCurrentReadings";
 

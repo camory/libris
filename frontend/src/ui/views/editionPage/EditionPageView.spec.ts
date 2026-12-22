@@ -37,7 +37,7 @@ import {
   bibliothequeDeLea,
   romanceDawn,
   salon,
-} from "../../../fixture/Books";
+} from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import {
   FakeCatalogueApi,

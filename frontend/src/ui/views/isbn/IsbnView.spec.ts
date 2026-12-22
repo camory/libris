@@ -49,7 +49,7 @@ import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
-import { romanceDawn } from "../../../fixture/Books";
+import { romanceDawn } from "../../../fixture/Editions";
 import { lea } from "../../../fixture/Readers";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";

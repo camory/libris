@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { asterixLeGaulois } from "../fixture/Books";
 import { onePiece2 } from "../fixture/EditionPreviews";
+import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeEditionsApi } from "../fixture/FakeEditionsApi";
 import type { EditionsApi, SaveAnswer } from "./EditionsApi";
 import { useSaveEdition } from "./useSaveEdition";

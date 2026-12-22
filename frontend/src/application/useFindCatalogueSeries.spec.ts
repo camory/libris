@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SeriesWithBooks } from "../domain/Series";
-import { asterixEtSesAmis, asterixLeGaulois } from "../fixture/Books";
+import { asterixEtSesAmis, asterixLeGaulois } from "../fixture/Editions";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { useFindCatalogueSeries } from "./useFindCatalogueSeries";
 

@@ -10,7 +10,7 @@ import {
   lePetitPrince,
   romanceDawn,
   salon,
-} from "../../fixture/Books";
+} from "../../fixture/Editions";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";

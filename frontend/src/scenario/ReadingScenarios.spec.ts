@@ -12,14 +12,14 @@ import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Edition } from "../domain/Edition";
 import type { Reader } from "../domain/Reader";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   bibliothequeDeLea,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
-import { onePiece1 } from "../fixture/EditionPreviews";
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";

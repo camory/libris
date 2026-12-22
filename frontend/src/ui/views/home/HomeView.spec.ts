@@ -20,7 +20,7 @@ import {
   lePetitPrince,
   romanceDawn,
   salon,
-} from "../../../fixture/Books";
+} from "../../../fixture/Editions";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";

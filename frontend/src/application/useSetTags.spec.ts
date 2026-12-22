@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Tag } from "../domain/Tag";
-import { asterixLeGaulois } from "../fixture/Books";
+import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { later } from "../fixture/later";
 import type { SetTagsAnswer, TagsApi } from "./TagsApi";
