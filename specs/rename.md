@@ -151,3 +151,12 @@ before. An old address shows the page of an address Libris does not know.
 
 ## Tasks
 
+- T257 — S1, the readers and their bookshelves — frontend
+- T258 — S1, the edition preview — frontend
+- T259 — S1, a held edition — frontend
+- T260 — S1, household and house, the scenario titles — frontend
+- T261 — S2 — frontend
+- T262 — S3, a held edition — backend
+- T263 — S3, household and house, the scenario titles — backend
+- T264 — S4, the backend on `v1.0.0` — backend
+- T265 — S5, the frontend on `v1.0.0` — frontend
