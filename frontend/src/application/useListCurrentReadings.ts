@@ -4,7 +4,7 @@ import type { ReadingsApi } from "./ReadingsApi";
 
 export type CurrentReadingsState =
   | { status: "loading" }
-  | { status: "listed"; books: { READING: Edition[]; TO_READ: Edition[] } }
+  | { status: "listed"; editions: { READING: Edition[]; TO_READ: Edition[] } }
   | { status: "unavailable" };
 
 export function useListCurrentReadings(readingsApi: ReadingsApi): {
@@ -21,7 +21,7 @@ export function useListCurrentReadings(readingsApi: ReadingsApi): {
       ]);
       state.value = {
         status: "listed",
-        books: { READING: reading, TO_READ: toRead },
+        editions: { READING: reading, TO_READ: toRead },
       };
     } catch {
       state.value = { status: "unavailable" };

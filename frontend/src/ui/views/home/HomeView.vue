@@ -13,7 +13,7 @@ import {
 } from "../../../application/useChooseDefaultBookshelf";
 import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
-import { useListLatestBooks } from "../../../application/useListLatestBooks";
+import { useListLatestEditions } from "../../../application/useListLatestEditions";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
 import type { CurrentReader } from "../../../domain/CurrentReader";
 import { readerBookshelvesInOrder } from "../../../domain/ReaderBookshelf";
@@ -41,7 +41,7 @@ const { state: chooseState, choose } =
 const { state: readingsState, list: listReadings } =
   useListCurrentReadings(readingsApi);
 const { state: latestState, list: listLatest } =
-  useListLatestBooks(catalogueApi);
+  useListLatestEditions(catalogueApi);
 
 const defaultBookshelfId = computed(
   () =>
@@ -104,7 +104,7 @@ void listLatest();
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
           :label="t(`reading.state.${readingState}`)"
-          :books="readingsState.books[readingState]"
+          :books="readingsState.editions[readingState]"
         />
       </template>
 
@@ -118,7 +118,7 @@ void listLatest();
       <BookStrip
         v-else-if="latestState.status === 'listed'"
         :label="t('home.latest.label')"
-        :books="latestState.books"
+        :books="latestState.editions"
       />
 
       <section>

@@ -32,7 +32,7 @@ describe("useListCurrentReadings", () => {
     expect(before).toEqual({ status: "loading" });
     expect(state.value).toEqual({
       status: "listed",
-      books: {
+      editions: {
         READING: [romanceDawn, asterixLeGaulois],
         TO_READ: [asterixEtSesAmis],
       },
