@@ -1,7 +1,7 @@
 import { ref, type Ref } from "vue";
 import type { Copy } from "../domain/Copy";
 import type { EditionPreview } from "../domain/EditionPreview";
-import type { BookReadings } from "../domain/Reading";
+import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 import type { BookshelfApi } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
@@ -13,7 +13,7 @@ export type AddState =
       status: "added";
       copy: Copy;
       bookId: string;
-      readings: BookReadings;
+      readings: EditionReadings;
       tags: Tag[];
     }
   | { status: "notAdded" };

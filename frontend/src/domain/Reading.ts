@@ -12,7 +12,7 @@ export interface HouseholdReading extends Reading {
   reader: Reader;
 }
 
-export interface BookReadings {
+export interface EditionReadings {
   mine: Reading | null;
   household: HouseholdReading[];
 }

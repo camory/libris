@@ -33,7 +33,7 @@ import type { CoverCandidate } from "../../../domain/Cover";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
-  BookReadings,
+  EditionReadings,
   HouseholdReading,
   ReadingChange,
 } from "../../../domain/Reading";
@@ -246,7 +246,7 @@ function cardHolders() {
 function showOn(
   card: ReturnType<typeof cardHolders>,
   id: string,
-  { readings, tags }: { readings: BookReadings; tags: Tag[] },
+  { readings, tags }: { readings: EditionReadings; tags: Tag[] },
 ) {
   card.book.value = { id, household: readings.household };
   card.setting.show(readings.mine);

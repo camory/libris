@@ -1,13 +1,13 @@
 import { ref, type Ref } from "vue";
 import type { Edition } from "../domain/Edition";
-import type { BookReadings } from "../domain/Reading";
+import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 import type { CatalogueApi, FindBookAnswer } from "./CatalogueApi";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 
 export type FoundEditionState =
   | { status: "loading" }
-  | { status: "found"; book: Edition; readings: BookReadings; tags: Tag[] }
+  | { status: "found"; book: Edition; readings: EditionReadings; tags: Tag[] }
   | FindFailure;
 
 export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {

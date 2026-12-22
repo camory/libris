@@ -1,7 +1,7 @@
 import type { ReadingsApi, SetReadingAnswer } from "../application/ReadingsApi";
 import type { Edition } from "../domain/Edition";
 import type {
-  BookReadings,
+  EditionReadings,
   HouseholdReading,
   Reading,
 } from "../domain/Reading";
@@ -29,7 +29,7 @@ export class FakeReadingsApi implements ReadingsApi {
     return this;
   }
 
-  keptOf(bookId: string): BookReadings {
+  keptOf(bookId: string): EditionReadings {
     const mine = this.mine.get(bookId);
     return {
       mine: mine === undefined ? null : { ...mine },

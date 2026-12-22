@@ -1,6 +1,6 @@
 import type { InjectionKey } from "vue";
 import type { Edition } from "../domain/Edition";
-import type { BookReadings } from "../domain/Reading";
+import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 
 export interface CataloguePage {
@@ -9,7 +9,7 @@ export interface CataloguePage {
 }
 
 export type FindBookAnswer =
-  | { outcome: "found"; book: Edition; readings: BookReadings; tags: Tag[] }
+  | { outcome: "found"; book: Edition; readings: EditionReadings; tags: Tag[] }
   | { outcome: "problem"; type: string };
 
 export interface CatalogueApi {
