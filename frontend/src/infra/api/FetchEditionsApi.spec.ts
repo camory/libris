@@ -36,7 +36,7 @@ describe("FetchEditionsApi", () => {
     );
 
     // Then
-    expect(answer).toEqual({ outcome: "saved", book: aBook });
+    expect(answer).toEqual({ outcome: "saved", edition: aBook });
   });
 
   it("answers a problem when no edition has the id", async () => {

@@ -332,7 +332,7 @@ describe("Held edition edit", () => {
   }
 
   function librisSaves(book: Edition): FakeEditionsApi {
-    return new FakeEditionsApi({ outcome: "saved", book });
+    return new FakeEditionsApi({ outcome: "saved", edition: book });
   }
 
   function pageOf(book: Edition) {

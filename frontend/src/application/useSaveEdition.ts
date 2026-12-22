@@ -6,7 +6,7 @@ import type { EditionDetails, EditionsApi } from "./EditionsApi";
 export type SaveState =
   | { status: "ready" }
   | { status: "saving" }
-  | { status: "saved"; book: Edition }
+  | { status: "saved"; edition: Edition }
   | { status: "notSaved" };
 
 export function useSaveEdition(editionsApi: EditionsApi): {
@@ -22,7 +22,7 @@ export function useSaveEdition(editionsApi: EditionsApi): {
       const answer = await editionsApi.save(id, detailsOf(edition));
       state.value =
         answer.outcome === "saved"
-          ? { status: "saved", book: answer.book }
+          ? { status: "saved", edition: answer.edition }
           : { status: "notSaved" };
     } catch {
       state.value = { status: "notSaved" };

@@ -871,7 +871,7 @@ describe("EditionPageView", () => {
     // Given
     const editionsApi = new FakeEditionsApi({
       outcome: "saved",
-      book: asterixWithIsbn,
+      edition: asterixWithIsbn,
     });
     const screen = await pageOf(asterixWithIsbn, { editionsApi });
     await tapPencil(screen);
@@ -930,7 +930,7 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixWithIsbn, {
       editionsApi: new FakeEditionsApi({
         outcome: "saved",
-        book: asterixWithIsbn,
+        edition: asterixWithIsbn,
       }),
     });
     await tapPencil(screen);
@@ -950,7 +950,7 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixWithIsbn, {
       editionsApi: new FakeEditionsApi({
         outcome: "saved",
-        book: { ...asterixWithIsbn, subtitle: "Une aventure d'Astérix" },
+        edition: { ...asterixWithIsbn, subtitle: "Une aventure d'Astérix" },
       }),
     });
     await tapPencil(screen);
@@ -1055,7 +1055,7 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixWithIsbn, {
       editionsApi: new FakeEditionsApi({
         outcome: "saved",
-        book: asterixWithIsbn,
+        edition: asterixWithIsbn,
       }),
     });
     await tapState(screen, "En cours");
@@ -1196,7 +1196,7 @@ describe("EditionPageView", () => {
       readingsApi,
       editionsApi: new FakeEditionsApi({
         outcome: "saved",
-        book: asterixWithIsbn,
+        edition: asterixWithIsbn,
       }),
     });
     await tapPencil(screen);

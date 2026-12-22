@@ -5,7 +5,7 @@ import type { EditionPreview } from "../domain/EditionPreview";
 export type EditionDetails = Omit<EditionPreview, "isbn13">;
 
 export type SaveAnswer =
-  { outcome: "saved"; book: Edition } | { outcome: "problem"; type: string };
+  { outcome: "saved"; edition: Edition } | { outcome: "problem"; type: string };
 
 export interface EditionsApi {
   save(id: string, edition: EditionDetails): Promise<SaveAnswer>;

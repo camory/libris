@@ -104,7 +104,7 @@ function edit() {
 async function saveEdits(edition: EditionPreview) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
-  show(saveState.value.book);
+  show(saveState.value.edition);
   editing.value = false;
 }
 

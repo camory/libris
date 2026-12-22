@@ -25,6 +25,6 @@ export class FetchEditionsApi implements EditionsApi {
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
     const body = (await response.json()) as BookResponse;
-    return { outcome: "saved", book: editionOf(body) };
+    return { outcome: "saved", edition: editionOf(body) };
   }
 }
