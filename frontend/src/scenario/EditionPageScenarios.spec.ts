@@ -10,7 +10,7 @@ import type { CatalogueApi } from "../application/CatalogueApi";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Edition } from "../domain/Edition";
-import type { SeriesWithBooks } from "../domain/Series";
+import type { SeriesWithEditions } from "../domain/Series";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import {
   asterixLeGaulois,
@@ -55,7 +55,7 @@ const held: Edition = {
   ],
 };
 
-const asterix: SeriesWithBooks = {
+const asterix: SeriesWithEditions = {
   id: "4f60718a-b2c3-4d4e-8f60-718293a4b5c6",
   name: "Astérix",
   volumeCount: 1,

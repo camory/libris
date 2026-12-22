@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Edition } from "../../domain/Edition";
 import type { Contribution, Kind } from "../../domain/EditionPreview";
-import type { SeriesWithBooks } from "../../domain/Series";
+import type { SeriesWithEditions } from "../../domain/Series";
 import { createLibrisI18n } from "../i18n";
 import SeriesCard from "./SeriesCard.vue";
 
@@ -150,7 +150,7 @@ describe("SeriesCard", () => {
 const goscinny: Contribution = { name: "René Goscinny", role: "WRITER" };
 const uderzo: Contribution = { name: "Albert Uderzo", role: "ARTIST" };
 
-function show(series: SeriesWithBooks) {
+function show(series: SeriesWithEditions) {
   return mount(SeriesCard, {
     props: { series },
     global: { plugins: [createLibrisI18n()] },
@@ -172,7 +172,7 @@ function owning(
   tomes: (number | null)[],
   authors: Contribution[] = [],
   publishers: string[] = [],
-): SeriesWithBooks {
+): SeriesWithEditions {
   return {
     id: "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
     name: "One piece",

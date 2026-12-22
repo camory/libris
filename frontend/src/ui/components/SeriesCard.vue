@@ -3,9 +3,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { authorsOf, publishersOf } from "../../domain/Edition";
 import { runsOf, type Run } from "../../domain/Run";
-import type { SeriesWithBooks } from "../../domain/Series";
+import type { SeriesWithEditions } from "../../domain/Series";
 
-const props = defineProps<{ series: SeriesWithBooks }>();
+const props = defineProps<{ series: SeriesWithEditions }>();
 
 const { t, locale } = useI18n();
 

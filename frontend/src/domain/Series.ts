@@ -10,7 +10,7 @@ export interface Series {
   kind: Kind | null;
 }
 
-export interface SeriesWithBooks extends Series {
+export interface SeriesWithEditions extends Series {
   books: Edition[];
 }
 
