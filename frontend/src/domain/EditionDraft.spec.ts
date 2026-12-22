@@ -12,12 +12,12 @@ const filled: EditionDraft = {
   title: "Romance dawn",
   subtitle: "à l'aube d'une grande aventure",
   series: "One piece",
-  volume: "1",
+  volumeNumber: "1",
   collection: "Shonen manga",
   publisher: "Glénat",
-  year: "2013",
+  publicationYear: "2013",
   language: "français",
-  pages: "203",
+  pageCount: "203",
   summary: "",
   authors: [{ name: "Eiichirō Oda", roles: ["WRITER", "ARTIST"] }],
 };
@@ -54,12 +54,12 @@ describe("editionOf", () => {
       title: "Romance dawn",
       subtitle: "  ",
       series: " ",
-      volume: "1",
+      volumeNumber: "1",
       collection: "  ",
       publisher: " ",
-      year: "  ",
+      publicationYear: "  ",
       language: " ",
-      pages: "   ",
+      pageCount: "   ",
       summary: " \n ",
       authors: [{ name: "Eiichirō Oda", roles: ["WRITER", "ARTIST"] }],
     };
@@ -180,34 +180,34 @@ describe("refusalsOf", () => {
 
   it("refuses a volume number of 0", () => {
     // When
-    const refusals = check({ ...filled, volume: "0" });
+    const refusals = check({ ...filled, volumeNumber: "0" });
 
     // Then
-    expect(refusals).toEqual({ volume: "invalidNumber" });
+    expect(refusals).toEqual({ volumeNumber: "invalidNumber" });
   });
 
   it("refuses a year in words", () => {
     // When
-    const refusals = check({ ...filled, year: "deux mille" });
+    const refusals = check({ ...filled, publicationYear: "deux mille" });
 
     // Then
-    expect(refusals).toEqual({ year: "invalidNumber" });
+    expect(refusals).toEqual({ publicationYear: "invalidNumber" });
   });
 
   it("refuses a page count with a decimal", () => {
     // When
-    const refusals = check({ ...filled, pages: "1,5" });
+    const refusals = check({ ...filled, pageCount: "1,5" });
 
     // Then
-    expect(refusals).toEqual({ pages: "invalidNumber" });
+    expect(refusals).toEqual({ pageCount: "invalidNumber" });
   });
 
   it("refuses a number not written in digits", () => {
     // When
-    const refusals = check({ ...filled, pages: "1e3" });
+    const refusals = check({ ...filled, pageCount: "1e3" });
 
     // Then
-    expect(refusals).toEqual({ pages: "invalidNumber" });
+    expect(refusals).toEqual({ pageCount: "invalidNumber" });
   });
 
   it("refuses a word that names no language", () => {
@@ -223,7 +223,7 @@ describe("refusalsOf", () => {
     const refusals = check({ ...filled, series: "" });
 
     // Then
-    expect(refusals).toEqual({ volume: "withoutSeries" });
+    expect(refusals).toEqual({ volumeNumber: "withoutSeries" });
   });
 
   it("refuses a volume number with a series of spaces alone", () => {
@@ -231,15 +231,15 @@ describe("refusalsOf", () => {
     const refusals = check({ ...filled, series: "   " });
 
     // Then
-    expect(refusals).toEqual({ volume: "withoutSeries" });
+    expect(refusals).toEqual({ volumeNumber: "withoutSeries" });
   });
 
   it("refuses as no number a volume that is not one, series or not", () => {
     // When
-    const refusals = check({ ...filled, volume: "0", series: "" });
+    const refusals = check({ ...filled, volumeNumber: "0", series: "" });
 
     // Then
-    expect(refusals).toEqual({ volume: "invalidNumber" });
+    expect(refusals).toEqual({ volumeNumber: "invalidNumber" });
   });
 
   it("refuses no field left empty", () => {
@@ -249,12 +249,12 @@ describe("refusalsOf", () => {
       title: "Romance dawn",
       subtitle: "",
       series: " ",
-      volume: "",
+      volumeNumber: "",
       collection: "  ",
       publisher: "",
-      year: "  ",
+      publicationYear: "  ",
       language: "",
-      pages: " ",
+      pageCount: " ",
       summary: "",
       authors: [],
     };
@@ -270,9 +270,9 @@ describe("refusalsOf", () => {
     // When
     const refusals = check({
       ...filled,
-      volume: " 1 ",
-      year: " 2013 ",
-      pages: " 203 ",
+      volumeNumber: " 1 ",
+      publicationYear: " 2013 ",
+      pageCount: " 203 ",
       language: " français ",
     });
 
@@ -285,14 +285,14 @@ describe("refusalsOf", () => {
     const refusals = check({
       ...filled,
       title: "",
-      year: "0",
+      publicationYear: "0",
       language: "elfique",
     });
 
     // Then
     expect(refusals).toEqual({
       title: "missing",
-      year: "invalidNumber",
+      publicationYear: "invalidNumber",
       language: "unknownLanguage",
     });
   });

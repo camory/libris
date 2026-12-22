@@ -61,27 +61,31 @@ const fields = [
   "title",
   "subtitle",
   "series",
-  "volume",
+  "volumeNumber",
   "collection",
   "publisher",
-  "year",
+  "publicationYear",
   "language",
-  "pages",
+  "pageCount",
 ] as const;
 type Field = (typeof fields)[number];
-const volumeAt = fields.indexOf("volume");
-const numeric = new Set<string>(["volume", "year", "pages"]);
+const volumeNumberAt = fields.indexOf("volumeNumber");
+const numeric = new Set<string>([
+  "volumeNumber",
+  "publicationYear",
+  "pageCount",
+]);
 const language = answered?.language ?? null;
 const values = reactive<Record<Field, string>>({
   title: text(answered?.title),
   subtitle: text(answered?.subtitle),
   series: text(answered?.series?.name),
-  volume: text(answered?.series?.volumeNumber),
+  volumeNumber: text(answered?.series?.volumeNumber),
   collection: text(answered?.collection),
   publisher: text(answered?.publisher),
-  year: text(answered?.publicationYear),
+  publicationYear: text(answered?.publicationYear),
   language: language === null ? "" : languageWord(language, locale.value),
-  pages: text(answered?.pageCount),
+  pageCount: text(answered?.pageCount),
 });
 const summary = ref(text(answered?.summary));
 let lastKey = 0;
@@ -152,8 +156,8 @@ function keepBox(key: number, box: unknown) {
 }
 
 function labelOf(field: Field) {
-  return field === "volume"
-    ? `isbn.form.volume.${kind.value}`
+  return field === "volumeNumber"
+    ? `isbn.form.volumeNumber.${kind.value}`
     : `isbn.form.${field}`;
 }
 
@@ -190,7 +194,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
   const field = fields.find((each) => refusals.value[each]);
   const at = refused.findIndex((refusal) => refusal);
   const author = authors.value[at];
-  if (field && (!author || fields.indexOf(field) <= volumeAt)) {
+  if (field && (!author || fields.indexOf(field) <= volumeNumberAt)) {
     boxes[field]?.focus();
     boxes[field]?.scrollIntoView({ block: "center" });
     return true;
@@ -289,7 +293,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
             :sentence="t(messageOf(refusals[field]))"
           />
         </div>
-        <div v-if="field === 'volume'" class="flex flex-col gap-2">
+        <div v-if="field === 'volumeNumber'" class="flex flex-col gap-2">
           <p class="text-label text-muted">
             {{ t("isbn.form.authors.label") }}
           </p>
