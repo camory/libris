@@ -453,7 +453,7 @@ meaning. An icon alone is a button (U04) or a tab (U03) and carries its
 `aria-label`.
 
 ### U08 — Words on screen
-French, in the words of PRD §3: ouvrage, série, tome, collection, auteur,
+French, in the words `docs/GLOSSARY.md` gives for the screen: ouvrage, série, tome, collection, auteur,
 lecteur, bibliothèque, exemplaire, and a role as the activity, not the
 person: scénario, dessin, couleurs, traduction. Every sentence and label
 lives in the `fr` catalogue; a component never holds a French string.

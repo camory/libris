@@ -529,7 +529,7 @@ lacks), no other service. A test that needs more blocks the task.
   long to take in at a glance is made of calls to functions named for what
   they do, all at one level of detail (Compose Method, Kent Beck); a test's
   setup too.
-- The words of `docs/PRD.md` §3 name variables and parameters as they name
+- The words of `docs/GLOSSARY.md` name variables and parameters as they name
   types: an aggregate is called by its name, never shortened (`bookshelf`,
   not `shelf`), and an identifier is the aggregate's name with `Id`
   (`readerId`, `bookshelfId`), never the bare name (`reader` is a `Reader`).

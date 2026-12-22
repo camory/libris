@@ -45,8 +45,8 @@ frontier outward. Recompute it and ask the next round.
 ## Facts and decisions
 
 Finding facts is your job, never Tophe's. A fact lives in `docs/PRD.md`
-(what the product must do, the words of §3), `docs/ARCHITECTURE.md` (the
-decisions D01…), `docs/DESIGN.md` (the screen rules U01…), the specs
+(what the product must do), `docs/GLOSSARY.md` (the words),
+`docs/ARCHITECTURE.md` (the decisions D01…), `docs/DESIGN.md` (the screen rules U01…), the specs
 already written under `specs/`, the code of both sides, the contract
 `camory/libris-api`, staging, or a source's API. Look it up before asking,
 with a probe when the fact is a behaviour (a source's answer, a limit), and

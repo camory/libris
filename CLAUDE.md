@@ -8,17 +8,19 @@ A headless run reads these as its prompt lists them: the prompt says which
 are read whole and which only in the sections its brief names.
 
 1. `docs/ARCHITECTURE.md` — binding technical decisions (D01…D12)
-2. `docs/PRD.md` — what the product must do, and the words to use (§3)
-3. `docs/DESIGN.md` — binding screen rules (U01…U09), for any task with a
+2. `docs/PRD.md` — what the product must do, and the rules of its domain (§3)
+3. `docs/GLOSSARY.md` — the words to use, in code, contract, routes and
+   documents
+4. `docs/DESIGN.md` — binding screen rules (U01…U09), for any task with a
    frontend side
-4. `specs/<feature>.md` — the scenarios of the feature the task belongs to;
+5. `specs/<feature>.md` — the scenarios of the feature the task belongs to;
    written with Tophe, never by a headless run, except its *Tasks* section,
    which the planner fills
-5. `agent/TASKS.md` — the ordered backlog; a run works on exactly one task
-6. `agent/briefs/T###.md` — the planner's brief for that task, when one exists;
+6. `agent/TASKS.md` — the ordered backlog; a run works on exactly one task
+7. `agent/briefs/T###.md` — the planner's brief for that task, when one exists;
    its acceptance criteria define "done"
-7. `agent/PROGRESS.md` — the last few entries: what was just done and left over
-8. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
+8. `agent/PROGRESS.md` — the last few entries: what was just done and left over
+9. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
    it for each side the task changes, each whole with the Read tool: the
    names, commands and traps of this tree that cost a cycle when unknown
 

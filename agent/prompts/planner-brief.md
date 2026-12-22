@@ -7,8 +7,8 @@ for the implementer. You never write application code.
    has a frontend side
 2. The line for {{TASK_ID}} in `agent/TASKS.md`, the spec of its phase in
    `specs/` and the scenarios the line cites, or for the phase *Tidy* the
-   entries of *Promoted* in `agent/PROPOSED.md` that carry its ID; the PRD
-   for vocabulary (§3)
+   entries of *Promoted* in `agent/PROPOSED.md` that carry its ID;
+   `docs/GLOSSARY.md` for vocabulary
 3. The last entries of `agent/PROGRESS.md`
 4. `agent/gotchas/every-run.md`, and `backend.md` or `frontend.md` beside
    it for each side the task changes, each whole with the Read tool: what
