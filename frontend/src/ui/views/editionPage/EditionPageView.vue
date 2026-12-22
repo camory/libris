@@ -21,10 +21,10 @@ import type { EditionPreview } from "../../../domain/EditionPreview";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import EditionForm from "../../components/EditionForm.vue";
+import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
-import SourceEditionCard from "../../components/SourceEditionCard.vue";
 
 const props = defineProps<{ id: string }>();
 
@@ -165,7 +165,7 @@ const covers = computed<CoverCandidate[]>(() => {
         </template>
       </EditionForm>
     </template>
-    <SourceEditionCard
+    <EditionPreviewCard
       v-else-if="state.status === 'found'"
       :edition="state.book"
       :copies="state.book.copies"
@@ -203,7 +203,7 @@ const covers = computed<CoverCandidate[]>(() => {
           @open="listTagNames"
         />
       </template>
-    </SourceEditionCard>
+    </EditionPreviewCard>
     <FindFailureMessage
       v-else
       :status="state.status"

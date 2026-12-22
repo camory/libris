@@ -54,7 +54,7 @@ import { lea } from "../../../fixture/Readers";
 import type { Book } from "../../../domain/Book";
 import type { Reader } from "../../../domain/Reader";
 import BusySpinner from "../../components/BusySpinner.vue";
-import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
+import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
 import IsbnView from "./IsbnView.vue";
@@ -734,7 +734,7 @@ describe("IsbnView", () => {
       screen.getByRole<HTMLButtonElement>("button", { name: "Chercher" })
         .disabled,
     ).toBe(false);
-    expect(view.findAllComponents(SourceEditionCardSkeleton)).toHaveLength(0);
+    expect(view.findAllComponents(EditionPreviewCardSkeleton)).toHaveLength(0);
   });
 
   it("shows no word on the button Chercher", () => {

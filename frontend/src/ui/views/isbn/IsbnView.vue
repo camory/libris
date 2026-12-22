@@ -43,10 +43,10 @@ import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
 import EditionForm from "../../components/EditionForm.vue";
+import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
+import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
-import SourceEditionCard from "../../components/SourceEditionCard.vue";
-import SourceEditionCardSkeleton from "../../components/SourceEditionCardSkeleton.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -388,7 +388,7 @@ interface BookOfCard {
       </div>
     </div>
 
-    <SourceEditionCardSkeleton v-if="searching" class="mt-5" />
+    <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
     <div
       v-else-if="shownIsbn13"
@@ -422,7 +422,7 @@ interface BookOfCard {
             </IconButton>
           </template>
         </EditionForm>
-        <SourceEditionCard
+        <EditionPreviewCard
           v-else-if="cardShown"
           :key="answerShown!"
           v-bind="cardShown"
@@ -468,7 +468,7 @@ interface BookOfCard {
               />
             </template>
           </template>
-        </SourceEditionCard>
+        </EditionPreviewCard>
       </KeepAlive>
       <DockedButton
         v-if="answerShown === 'card' && edition"

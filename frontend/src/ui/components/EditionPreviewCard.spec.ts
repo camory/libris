@@ -9,7 +9,7 @@ import type { EditionPreview, SourceAuthor } from "../../domain/EditionPreview";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import BusySpinner from "./BusySpinner.vue";
-import SourceEditionCard from "./SourceEditionCard.vue";
+import EditionPreviewCard from "./EditionPreviewCard.vue";
 
 const barelyKnown: EditionPreview = {
   ...onePiece1,
@@ -102,7 +102,7 @@ const lines = [
   "Des druides celtes au crâne de l'évêque Aubert en passant par la forêt de Scissy, le lieutenant Clotilde Dumont pensait avoir tout entendu en prenant son poste à la gendarmerie du Mont… Mais ses idées sont vite chamboulées lorsque, suite à un éboulement, un mystérieux sanctuaire est mis à jour.",
 ];
 
-describe("SourceEditionCard", () => {
+describe("EditionPreviewCard", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
     Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
@@ -1283,7 +1283,7 @@ describe("SourceEditionCard", () => {
       disabled?: boolean;
     } = {},
   ) {
-    return mount(SourceEditionCard, {
+    return mount(EditionPreviewCard, {
       props: { edition, copies, covers, held, pageTitle, shownSource, disabled },
       slots: {
         ...(corner === undefined ? {} : { corner }),
