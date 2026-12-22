@@ -30,7 +30,7 @@ import {
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
 import type { Book } from "../../../domain/Book";
-import type { KnownReader } from "../../../domain/KnownReader";
+import type { Reader } from "../../../domain/Reader";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -1453,7 +1453,7 @@ async function askingToRemove(
   return screen;
 }
 
-const tom: KnownReader = {
+const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };

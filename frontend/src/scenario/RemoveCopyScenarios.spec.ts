@@ -13,7 +13,8 @@ import type { CopiesApi } from "../application/CopiesApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
-import type { Copy, ReaderBookshelf } from "../domain/Copy";
+import type { Copy } from "../domain/Copy";
+import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import type { SourceEdition } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { asterixLeGaulois, bibliothequeDeLea, salon } from "../fixture/Books";
@@ -415,7 +416,7 @@ describe("Remove a copy", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: world.catalogue ?? new FakeCatalogueApi([]),
-        bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
+        bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),
         copiesApi:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KnownReader } from "./KnownReader";
+import type { Reader } from "./Reader";
 import {
   isOwnedBy,
   membersInOrder,
@@ -61,37 +61,37 @@ describe("isOwnedBy", () => {
   });
 });
 
-function owner(reader: KnownReader): Member {
+function owner(reader: Reader): Member {
   return { reader, role: "OWNER" };
 }
 
-function viewer(reader: KnownReader): Member {
+function viewer(reader: Reader): Member {
   return { reader, role: "VIEWER" };
 }
 
-const lea: KnownReader = {
+const lea: Reader = {
   id: "0199c0de-1000-7000-8000-000000000002",
   displayName: "Léa",
 };
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };
 
-const hugoInLowerCase: KnownReader = { ...hugo, displayName: "hugo" };
+const hugoInLowerCase: Reader = { ...hugo, displayName: "hugo" };
 
-const elodie: KnownReader = {
+const elodie: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Élodie",
 };
 
-const anais: KnownReader = {
+const anais: Reader = {
   id: "0199c0de-1000-7000-8000-000000000006",
   displayName: "Anaïs",
 };

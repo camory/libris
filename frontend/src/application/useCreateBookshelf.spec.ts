@@ -9,7 +9,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -22,7 +22,7 @@ describe("useCreateBookshelf", () => {
     expect(before).toEqual({ status: "ready", created: [] });
     expect(state.value).toEqual({
       status: "created",
-      created: [{ bookshelf: bibliothequeFamiliale, role: "OWNER" }],
+      created: [{ ...bibliothequeFamiliale, role: "OWNER" }],
     });
   });
 
@@ -30,7 +30,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -41,8 +41,8 @@ describe("useCreateBookshelf", () => {
 
     // Then
     expect(state.value.created).toEqual([
-      { bookshelf: bibliothequeFamiliale, role: "OWNER" },
-      { bookshelf: bibliothequeFamiliale, role: "OWNER" },
+      { ...bibliothequeFamiliale, role: "OWNER" },
+      { ...bibliothequeFamiliale, role: "OWNER" },
     ]);
   });
 
@@ -50,7 +50,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "problem", type: "/problems/conflict" },
       }),
     );
@@ -66,7 +66,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: new TypeError("Failed to fetch"),
       }),
     );
@@ -82,7 +82,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "problem", type: "/problems/validation" },
       }),
     );
@@ -110,7 +110,7 @@ describe("useCreateBookshelf", () => {
     // Then
     expect(state.value).toEqual({
       status: "taken",
-      created: [{ bookshelf: bibliothequeFamiliale, role: "OWNER" }],
+      created: [{ ...bibliothequeFamiliale, role: "OWNER" }],
     });
   });
 
@@ -118,7 +118,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -138,7 +138,7 @@ const bibliothequeFamiliale: Bookshelf = {
 
 class LibrisAnsweringInTurn extends FakeBookshelvesApi {
   constructor(private readonly inTurn: CreateAnswer[]) {
-    super({ memberships: [] });
+    super({ readerBookshelves: [] });
   }
 
   override create(): Promise<CreateAnswer> {

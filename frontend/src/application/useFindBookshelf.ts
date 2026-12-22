@@ -1,7 +1,7 @@
 import { ref, type Ref } from "vue";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { KnownReader } from "../domain/KnownReader";
 import { isOwnedBy, type Member } from "../domain/Member";
+import type { Reader } from "../domain/Reader";
 import type { BookshelvesApi, FindAnswer } from "./BookshelvesApi";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 import type { ReadersApi } from "./ReadersApi";
@@ -12,7 +12,7 @@ export type FoundBookshelfState =
       status: "found";
       bookshelf: Bookshelf;
       members: Member[];
-      readers: KnownReader[];
+      readers: Reader[];
     }
   | FindFailure;
 
@@ -38,7 +38,7 @@ export function useFindBookshelf(
   async function readersFor(
     answer: FindAnswer,
     readerId: string,
-  ): Promise<KnownReader[]> {
+  ): Promise<Reader[]> {
     return answer.outcome === "found" && isOwnedBy(answer.members, readerId)
       ? readersApi.known()
       : [];
@@ -47,10 +47,7 @@ export function useFindBookshelf(
   return { state, find };
 }
 
-function stateOf(
-  answer: FindAnswer,
-  readers: KnownReader[],
-): FoundBookshelfState {
+function stateOf(answer: FindAnswer, readers: Reader[]): FoundBookshelfState {
   if (answer.outcome === "found")
     return {
       status: "found",

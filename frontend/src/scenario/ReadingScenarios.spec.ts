@@ -11,7 +11,7 @@ import type { BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
-import type { KnownReader } from "../domain/KnownReader";
+import type { Reader } from "../domain/Reader";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -41,12 +41,12 @@ import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const tom: KnownReader = {
+const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Tom",
 };
 
-const zoe: KnownReader = {
+const zoe: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Zoé",
 };
@@ -491,7 +491,7 @@ describe("Reading", () => {
           world.readings,
         ),
         bookshelvesApi: new FakeBookshelvesApi({
-          memberships: [{ bookshelf: bibliothequeDeLea, role: "OWNER" }],
+          readerBookshelves: [{ ...bibliothequeDeLea, role: "OWNER" }],
         }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),

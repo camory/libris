@@ -15,8 +15,8 @@ import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
 import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
-import { membershipsInOrder } from "../../../domain/Membership";
-import type { Reader } from "../../../domain/Reader";
+import type { CurrentReader } from "../../../domain/CurrentReader";
+import { readerBookshelvesInOrder } from "../../../domain/ReaderBookshelf";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
@@ -25,7 +25,7 @@ import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
 
 const { t, locale } = useI18n();
-const reader = ref<Reader>();
+const reader = ref<CurrentReader>();
 const naming = ref(false);
 
 const meApi = inject(meApiKey)!;
@@ -48,10 +48,10 @@ const defaultBookshelfId = computed(
     chooseState.value.defaultBookshelfId ?? reader.value?.defaultBookshelf.id,
 );
 
-const memberships = computed(() =>
+const readerBookshelves = computed(() =>
   defaultBookshelfId.value && state.value.status === "listed"
-    ? membershipsInOrder(
-        [...state.value.memberships, ...createState.value.created],
+    ? readerBookshelvesInOrder(
+        [...state.value.readerBookshelves, ...createState.value.created],
         defaultBookshelfId.value,
         locale.value,
       )
@@ -127,7 +127,7 @@ void listLatest();
             {{ t("home.bookshelves.label") }}
           </h2>
           <IconButton
-            v-if="memberships && !naming"
+            v-if="readerBookshelves && !naming"
             :label="t('home.bookshelves.new')"
             @click="naming = true"
           >
@@ -143,21 +143,18 @@ void listLatest();
           class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
         >
           <ul
-            v-if="memberships"
+            v-if="readerBookshelves"
             :aria-label="t('home.bookshelves.label')"
             class="divide-y divide-border"
           >
-            <li
-              v-for="membership in memberships"
-              :key="membership.bookshelf.id"
-            >
+            <li v-for="bookshelf in readerBookshelves" :key="bookshelf.id">
               <BookshelfRow
-                :membership="membership"
-                :is-default="membership.bookshelf.id === defaultBookshelfId"
-                :busy="isChoice(membership.bookshelf.id, 'choosing')"
+                :bookshelf="bookshelf"
+                :is-default="bookshelf.id === defaultBookshelfId"
+                :busy="isChoice(bookshelf.id, 'choosing')"
                 :locked="chooseState.status === 'choosing'"
-                :failed="isChoice(membership.bookshelf.id, 'unavailable')"
-                @choose="choose(membership.bookshelf.id)"
+                :failed="isChoice(bookshelf.id, 'unavailable')"
+                @choose="choose(bookshelf.id)"
               />
             </li>
             <li v-if="naming">

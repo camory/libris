@@ -569,7 +569,7 @@ describe("Edition form", () => {
         barcodeScanner: world.scanner ?? new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi([]),
-        bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
+        bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),
         seriesApi: world.names ?? new FakeSeriesApi([]),
         copiesApi: new FakeCopiesApi(new Error("no removal in this scenario")),

@@ -80,7 +80,7 @@ describe("Kind", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi([]),
-        bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
+        bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),
         copiesApi: new FakeCopiesApi(new Error("no removal in this scenario")),

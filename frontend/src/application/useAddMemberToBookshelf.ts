@@ -1,6 +1,6 @@
 import { ref, type Ref } from "vue";
 import type { Member } from "../domain/Member";
-import type { MembershipRole } from "../domain/Membership";
+import type { MembershipRole } from "../domain/ReaderBookshelf";
 import type { BookshelvesApi } from "./BookshelvesApi";
 
 export interface AddMemberState {

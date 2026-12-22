@@ -1,7 +1,10 @@
 import type { InjectionKey } from "vue";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Member } from "../domain/Member";
-import type { Membership, MembershipRole } from "../domain/Membership";
+import type {
+  MembershipRole,
+  ReaderBookshelf,
+} from "../domain/ReaderBookshelf";
 
 export type CreateAnswer =
   | { outcome: "created"; bookshelf: Bookshelf }
@@ -18,7 +21,7 @@ export type ChooseDefaultAnswer =
   { outcome: "chosen" } | { outcome: "problem"; type: string };
 
 export interface BookshelvesApi {
-  memberships(): Promise<Membership[]>;
+  readerBookshelves(): Promise<ReaderBookshelf[]>;
   create(name: string): Promise<CreateAnswer>;
   find(id: string): Promise<FindAnswer>;
   addMember(

@@ -2,7 +2,7 @@ import { Star } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { KnownReader } from "../../domain/KnownReader";
+import type { Reader } from "../../domain/Reader";
 import type { HouseholdReading } from "../../domain/Reading";
 import { createLibrisI18n } from "../i18n";
 import HouseholdReadings from "./HouseholdReadings.vue";
@@ -115,12 +115,12 @@ function linesOf(wrapper: ReturnType<typeof mountLines>) {
   return within(rootOf(wrapper)).getAllByRole("listitem");
 }
 
-const tom: KnownReader = {
+const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };
 
-const zoe: KnownReader = {
+const zoe: Reader = {
   id: "0199c0de-1000-7000-8000-000000000008",
   displayName: "Zoé",
 };

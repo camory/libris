@@ -6,30 +6,33 @@ import type {
   FindAnswer,
 } from "../application/BookshelvesApi";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { KnownReader } from "../domain/KnownReader";
-import type { Membership, MembershipRole } from "../domain/Membership";
+import type { Reader } from "../domain/Reader";
+import type {
+  MembershipRole,
+  ReaderBookshelf,
+} from "../domain/ReaderBookshelf";
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
 const invalid = { outcome: "problem", type: "/problems/validation" } as const;
 
 export class FakeBookshelvesApi implements BookshelvesApi {
-  private readonly held: Membership[] | Error;
+  private readonly held: ReaderBookshelf[] | Error;
   private readonly found: FindAnswer | Error;
 
   constructor(
     private readonly answers: {
-      memberships: Membership[] | Error;
+      readerBookshelves: ReaderBookshelf[] | Error;
       create?: CreateAnswer | Error;
       find?: FindAnswer | Error;
-      adds?: KnownReader | Error;
+      adds?: Reader | Error;
       defaultChosen?: ((bookshelf: Bookshelf) => void) | Error;
     },
   ) {
     this.held =
-      answers.memberships instanceof Error
-        ? answers.memberships
-        : [...answers.memberships];
+      answers.readerBookshelves instanceof Error
+        ? answers.readerBookshelves
+        : [...answers.readerBookshelves];
     const find = answers.find ?? new Error("no find in this scenario");
     this.found =
       find instanceof Error || find.outcome === "problem"
@@ -37,7 +40,7 @@ export class FakeBookshelvesApi implements BookshelvesApi {
         : { ...find, members: [...find.members] };
   }
 
-  memberships(): Promise<Membership[]> {
+  readerBookshelves(): Promise<ReaderBookshelf[]> {
     return this.held instanceof Error
       ? Promise.reject(this.held)
       : Promise.resolve([...this.held]);
@@ -48,7 +51,7 @@ export class FakeBookshelvesApi implements BookshelvesApi {
       this.answers.create ?? new Error("no create in this scenario");
     if (answer instanceof Error) return Promise.reject(answer);
     if (answer.outcome === "created" && !(this.held instanceof Error))
-      this.held.push({ bookshelf: answer.bookshelf, role: "OWNER" });
+      this.held.push({ ...answer.bookshelf, role: "OWNER" });
     return Promise.resolve(answer);
   }
 
@@ -85,10 +88,10 @@ export class FakeBookshelvesApi implements BookshelvesApi {
     if (chosen instanceof Error) return Promise.reject(chosen);
     if (this.held instanceof Error) return Promise.resolve(notFound);
     const owned = this.held.find(
-      ({ bookshelf, role }) => bookshelf.id === id && role === "OWNER",
+      (bookshelf) => bookshelf.id === id && bookshelf.role === "OWNER",
     );
     if (owned === undefined) return Promise.resolve(notFound);
-    chosen(owned.bookshelf);
+    chosen({ id: owned.id, name: owned.name });
     return Promise.resolve({ outcome: "chosen" });
   }
 }

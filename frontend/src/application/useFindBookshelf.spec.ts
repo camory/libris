@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FindAnswer } from "./BookshelvesApi";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { KnownReader } from "../domain/KnownReader";
 import type { Member } from "../domain/Member";
+import type { Reader } from "../domain/Reader";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
 import { FakeReadersApi } from "../fixture/FakeReadersApi";
 import { useFindBookshelf } from "./useFindBookshelf";
@@ -12,7 +12,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: { outcome: "found", bookshelf: salon, members: [lea, marc] },
       }),
       new FakeReadersApi([]),
@@ -89,7 +89,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -110,7 +110,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -136,7 +136,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -161,7 +161,7 @@ describe("useFindBookshelf", () => {
 
 function findAnswering(find: FindAnswer | Error) {
   return useFindBookshelf(
-    new FakeBookshelvesApi({ memberships: [], find }),
+    new FakeBookshelvesApi({ readerBookshelves: [], find }),
     new FakeReadersApi([]),
   );
 }
@@ -181,19 +181,19 @@ const marc: Member = {
   role: "OWNER",
 };
 
-const leaToOthers: KnownReader = lea.reader;
+const leaToOthers: Reader = lea.reader;
 
-const marcToOthers: KnownReader = marc.reader;
+const marcToOthers: Reader = marc.reader;
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-function owner(reader: KnownReader): Member {
+function owner(reader: Reader): Member {
   return { reader, role: "OWNER" };
 }
 
-function viewer(reader: KnownReader): Member {
+function viewer(reader: Reader): Member {
   return { reader, role: "VIEWER" };
 }

@@ -12,8 +12,8 @@ import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
 import type { Book } from "../../../domain/Book";
 import type { Bookshelf } from "../../../domain/Bookshelf";
-import type { Membership } from "../../../domain/Membership";
-import type { Reader } from "../../../domain/Reader";
+import type { CurrentReader } from "../../../domain/CurrentReader";
+import type { ReaderBookshelf } from "../../../domain/ReaderBookshelf";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -53,10 +53,10 @@ class LibrisNotAnswering extends FakeBookshelvesApi {
 }
 
 const mountHomeView = (
-  reader: Reader,
-  memberships: Membership[] | Error = [],
+  reader: CurrentReader,
+  readerBookshelves: ReaderBookshelf[] | Error = [],
   create?: CreateAnswer | Error,
-  bookshelvesApi = new FakeBookshelvesApi({ memberships, create }),
+  bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves, create }),
   readingsApi = new FakeReadingsApi(),
   catalogueApi = new FakeCatalogueApi([]),
 ) =>
@@ -124,9 +124,9 @@ describe("HomeView", () => {
   it("lists the reader's bookshelves under Mes bibliothèques, the default first", async () => {
     // Given
     const wrapper = mountHomeView(chloe, [
-      { bookshelf: salon, role: "VIEWER" },
-      { bookshelf: etagere, role: "OWNER" },
-      { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
+      { ...salon, role: "VIEWER" },
+      { ...etagere, role: "OWNER" },
+      { ...chloe.defaultBookshelf, role: "OWNER" },
     ]);
 
     // When
@@ -143,9 +143,7 @@ describe("HomeView", () => {
 
   it("draws skeleton rows under the label while the bookshelves come", async () => {
     // Given
-    const wrapper = mountHomeView(chloe, [
-      { bookshelf: salon, role: "VIEWER" },
-    ]);
+    const wrapper = mountHomeView(chloe, [{ ...salon, role: "VIEWER" }]);
     const before = seen(wrapper);
 
     // When
@@ -180,9 +178,7 @@ describe("HomeView", () => {
 
   it("offers Nouvelle bibliothèque once the rows are there", async () => {
     // Given
-    const wrapper = mountHomeView(chloe, [
-      { bookshelf: salon, role: "VIEWER" },
-    ]);
+    const wrapper = mountHomeView(chloe, [{ ...salon, role: "VIEWER" }]);
     const before = offersNew(wrapper);
 
     // When
@@ -194,9 +190,7 @@ describe("HomeView", () => {
 
   it("opens the form as the list's last row, the plus gone", async () => {
     // Given
-    const wrapper = mountHomeView(chloe, [
-      { bookshelf: salon, role: "VIEWER" },
-    ]);
+    const wrapper = mountHomeView(chloe, [{ ...salon, role: "VIEWER" }]);
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
 
@@ -218,8 +212,8 @@ describe("HomeView", () => {
     const wrapper = mountHomeView(
       chloe,
       [
-        { bookshelf: salon, role: "VIEWER" },
-        { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
+        { ...salon, role: "VIEWER" },
+        { ...chloe.defaultBookshelf, role: "OWNER" },
       ],
       { outcome: "created", bookshelf: atelier },
     );
@@ -242,12 +236,12 @@ describe("HomeView", () => {
 
   it("is busy while the bookshelf is created", async () => {
     // Given
-    const memberships: Membership[] = [{ bookshelf: salon, role: "VIEWER" }];
+    const readerBookshelves: ReaderBookshelf[] = [{ ...salon, role: "VIEWER" }];
     const wrapper = mountHomeView(
       chloe,
-      memberships,
+      readerBookshelves,
       undefined,
-      new LibrisNotAnswering({ memberships }),
+      new LibrisNotAnswering({ readerBookshelves }),
     );
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
@@ -268,8 +262,8 @@ describe("HomeView", () => {
     const wrapper = mountHomeView(
       chloe,
       [
-        { bookshelf: salon, role: "VIEWER" },
-        { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
+        { ...salon, role: "VIEWER" },
+        { ...chloe.defaultBookshelf, role: "OWNER" },
       ],
       { outcome: "problem", type: "/problems/conflict" },
     );
@@ -300,8 +294,8 @@ describe("HomeView", () => {
     const wrapper = mountHomeView(
       chloe,
       [
-        { bookshelf: salon, role: "VIEWER" },
-        { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
+        { ...salon, role: "VIEWER" },
+        { ...chloe.defaultBookshelf, role: "OWNER" },
       ],
       new TypeError("Failed to fetch"),
     );
@@ -329,16 +323,16 @@ describe("HomeView", () => {
 
   it("makes the tapped bookshelf the default, first and marked", async () => {
     // Given
-    const memberships: Membership[] = [
-      { bookshelf: salon, role: "VIEWER" },
-      { bookshelf: atelier, role: "OWNER" },
-      { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
+    const readerBookshelves: ReaderBookshelf[] = [
+      { ...salon, role: "VIEWER" },
+      { ...atelier, role: "OWNER" },
+      { ...chloe.defaultBookshelf, role: "OWNER" },
     ];
     const wrapper = mountHomeView(
       chloe,
-      memberships,
+      readerBookshelves,
       undefined,
-      new FakeBookshelvesApi({ memberships, defaultChosen: () => {} }),
+      new FakeBookshelvesApi({ readerBookshelves, defaultChosen: () => {} }),
     );
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
@@ -357,16 +351,16 @@ describe("HomeView", () => {
 
   it("is busy in the tapped row while the default is changed", async () => {
     // Given
-    const memberships: Membership[] = [
-      { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
-      { bookshelf: atelier, role: "OWNER" },
-      { bookshelf: etagere, role: "OWNER" },
+    const readerBookshelves: ReaderBookshelf[] = [
+      { ...chloe.defaultBookshelf, role: "OWNER" },
+      { ...atelier, role: "OWNER" },
+      { ...etagere, role: "OWNER" },
     ];
     const wrapper = mountHomeView(
       chloe,
-      memberships,
+      readerBookshelves,
       undefined,
-      new LibrisNotAnswering({ memberships }),
+      new LibrisNotAnswering({ readerBookshelves }),
     );
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
@@ -385,16 +379,16 @@ describe("HomeView", () => {
 
   it("lets no other star be tapped while the default is changed", async () => {
     // Given
-    const memberships: Membership[] = [
-      { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
-      { bookshelf: atelier, role: "OWNER" },
-      { bookshelf: etagere, role: "OWNER" },
+    const readerBookshelves: ReaderBookshelf[] = [
+      { ...chloe.defaultBookshelf, role: "OWNER" },
+      { ...atelier, role: "OWNER" },
+      { ...etagere, role: "OWNER" },
     ];
     const wrapper = mountHomeView(
       chloe,
-      memberships,
+      readerBookshelves,
       undefined,
-      new LibrisNotAnswering({ memberships }),
+      new LibrisNotAnswering({ readerBookshelves }),
     );
     await flushPromises();
     const screen = within(wrapper.element as HTMLElement);
@@ -409,16 +403,16 @@ describe("HomeView", () => {
 
   it("says Libris did not answer in the tapped row, the stars as they were", async () => {
     // Given
-    const memberships: Membership[] = [
-      { bookshelf: chloe.defaultBookshelf, role: "OWNER" },
-      { bookshelf: atelier, role: "OWNER" },
+    const readerBookshelves: ReaderBookshelf[] = [
+      { ...chloe.defaultBookshelf, role: "OWNER" },
+      { ...atelier, role: "OWNER" },
     ];
     const wrapper = mountHomeView(
       chloe,
-      memberships,
+      readerBookshelves,
       undefined,
       new FakeBookshelvesApi({
-        memberships,
+        readerBookshelves,
         defaultChosen: new TypeError("Failed to fetch"),
       }),
     );
@@ -533,7 +527,7 @@ describe("HomeView", () => {
       .doesNotAnswer();
     const wrapper = mountHomeView(
       chloe,
-      [{ bookshelf: salon, role: "VIEWER" }],
+      [{ ...salon, role: "VIEWER" }],
       undefined,
       undefined,
       readings,
@@ -594,7 +588,7 @@ describe("HomeView", () => {
     // Given
     const wrapper = mountHomeView(
       chloe,
-      [{ bookshelf: salon, role: "VIEWER" }],
+      [{ ...salon, role: "VIEWER" }],
       undefined,
       undefined,
       undefined,
@@ -634,7 +628,7 @@ describe("HomeView", () => {
     const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
     const wrapper = mountHomeView(
       chloe,
-      [{ bookshelf: salon, role: "VIEWER" }],
+      [{ ...salon, role: "VIEWER" }],
       undefined,
       undefined,
       readings,
@@ -668,7 +662,7 @@ describe("HomeView", () => {
     const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
     const wrapper = mountHomeView(
       chloe,
-      [{ bookshelf: salon, role: "VIEWER" }],
+      [{ ...salon, role: "VIEWER" }],
       undefined,
       undefined,
       readings,
@@ -700,7 +694,7 @@ describe("HomeView", () => {
     const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
     const wrapper = mountHomeView(
       chloe,
-      [{ bookshelf: salon, role: "VIEWER" }],
+      [{ ...salon, role: "VIEWER" }],
       undefined,
       undefined,
       readings,

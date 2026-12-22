@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Bookshelf } from "./Bookshelf";
-import { membershipsInOrder, type Membership } from "./Membership";
+import {
+  readerBookshelvesInOrder,
+  type ReaderBookshelf,
+} from "./ReaderBookshelf";
 
-describe("membershipsInOrder", () => {
+describe("readerBookshelvesInOrder", () => {
   it("puts the reader's default first", () => {
     expect(
-      membershipsInOrder(
+      readerBookshelvesInOrder(
         [ownerOf(etagereDuSalon), ownerOf(salon)],
         salon.id,
         "fr",
@@ -15,7 +18,7 @@ describe("membershipsInOrder", () => {
 
   it("then the others by name, ignoring case and accents", () => {
     expect(
-      membershipsInOrder(
+      readerBookshelvesInOrder(
         [
           ownerOf(salon),
           viewerOf(mangas),
@@ -34,12 +37,12 @@ describe("membershipsInOrder", () => {
   });
 });
 
-function ownerOf(bookshelf: Bookshelf): Membership {
-  return { bookshelf, role: "OWNER" };
+function ownerOf(bookshelf: Bookshelf): ReaderBookshelf {
+  return { ...bookshelf, role: "OWNER" };
 }
 
-function viewerOf(bookshelf: Bookshelf): Membership {
-  return { bookshelf, role: "VIEWER" };
+function viewerOf(bookshelf: Bookshelf): ReaderBookshelf {
+  return { ...bookshelf, role: "VIEWER" };
 }
 
 const bibliothequeDeLea: Bookshelf = {

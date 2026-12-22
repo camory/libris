@@ -11,13 +11,14 @@ describe("FetchBookshelvesApi", () => {
     const api = new FetchBookshelvesApi(inject("mockBaseUrl"));
 
     // When
-    const memberships = await api.memberships();
+    const readerBookshelves = await api.readerBookshelves();
 
     // Then
-    expect(memberships.length).toBeGreaterThan(0);
-    for (const membership of memberships) {
-      expect(membership).toEqual({
-        bookshelf: { id: expect.any(String), name: expect.any(String) },
+    expect(readerBookshelves.length).toBeGreaterThan(0);
+    for (const bookshelf of readerBookshelves) {
+      expect(bookshelf).toEqual({
+        id: expect.any(String),
+        name: expect.any(String),
         role: expect.stringMatching(/^(OWNER|VIEWER)$/),
       });
     }
@@ -33,10 +34,12 @@ describe("FetchBookshelvesApi", () => {
     );
 
     // When
-    const memberships = api.memberships();
+    const readerBookshelves = api.readerBookshelves();
 
     // Then
-    await expect(memberships).rejects.toThrow("The bookshelves answered 500");
+    await expect(readerBookshelves).rejects.toThrow(
+      "The bookshelves answered 500",
+    );
   });
 
   it("creates the bookshelf named", async () => {

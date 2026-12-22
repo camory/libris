@@ -14,9 +14,12 @@ import type { ReadersApi } from "../application/ReadersApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
-import type { KnownReader } from "../domain/KnownReader";
 import type { Member } from "../domain/Member";
-import type { Membership, MembershipRole } from "../domain/Membership";
+import type { Reader } from "../domain/Reader";
+import type {
+  MembershipRole,
+  ReaderBookshelf,
+} from "../domain/ReaderBookshelf";
 import type { SourceEdition } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -60,19 +63,19 @@ const mangas: Bookshelf = {
   name: "Mangas",
 };
 
-const leaToOthers: KnownReader = { id: lea.id, displayName: lea.displayName };
+const leaToOthers: Reader = { id: lea.id, displayName: lea.displayName };
 
-const elodie: KnownReader = {
+const elodie: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Élodie",
 };
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };
@@ -170,7 +173,7 @@ describe("Bookshelves", () => {
   it("S4 A member opens a bookshelf, a reader who does not belong to it", async () => {
     // Given
     const libris = new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "problem", type: "/problems/not-found" },
     });
 
@@ -216,7 +219,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
         defaultChosen: (bookshelf) => me.defaultIs(bookshelf),
       }),
       {
@@ -276,7 +279,7 @@ describe("Bookshelves", () => {
 
   it("S9 Libris unavailable, the home page's bookshelves", async () => {
     // Given
-    const libris = new FakeBookshelvesApi({ memberships: noAnswer() });
+    const libris = new FakeBookshelvesApi({ readerBookshelves: noAnswer() });
 
     // When
     const screen = open("/", libris);
@@ -296,7 +299,7 @@ describe("Bookshelves", () => {
   it("S9 Libris unavailable, opening a bookshelf", async () => {
     // Given
     const libris = new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: noAnswer(),
     });
 
@@ -316,7 +319,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf)],
         create: noAnswer(),
       }),
     );
@@ -341,7 +344,7 @@ describe("Bookshelves", () => {
     const screen = open(
       `/bibliotheques/${salon.id}`,
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf)],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -374,7 +377,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
         defaultChosen: noAnswer(),
       }),
     );
@@ -402,41 +405,45 @@ describe("Bookshelves", () => {
     ).toBeDefined();
   });
 
-  function leaBelongsTo(...memberships: Membership[]): BookshelvesApi {
-    return new FakeBookshelvesApi({ memberships });
+  function leaBelongsTo(
+    ...readerBookshelves: ReaderBookshelf[]
+  ): BookshelvesApi {
+    return new FakeBookshelvesApi({ readerBookshelves });
   }
 
   function librisCreates(
     bookshelf: Bookshelf,
-    ...memberships: Membership[]
+    ...readerBookshelves: ReaderBookshelf[]
   ): BookshelvesApi {
     return new FakeBookshelvesApi({
-      memberships,
+      readerBookshelves,
       create: { outcome: "created", bookshelf },
     });
   }
 
-  function librisRefusesTheName(...memberships: Membership[]): BookshelvesApi {
+  function librisRefusesTheName(
+    ...readerBookshelves: ReaderBookshelf[]
+  ): BookshelvesApi {
     return new FakeBookshelvesApi({
-      memberships,
+      readerBookshelves,
       create: { outcome: "problem", type: "/problems/conflict" },
     });
   }
 
   function librisHolds(bookshelf: Bookshelf, ...members: Member[]) {
     return new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "found", bookshelf, members },
     });
   }
 
   function librisAdds(
-    reader: KnownReader,
+    reader: Reader,
     bookshelf: Bookshelf,
     ...members: Member[]
   ) {
     return new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "found", bookshelf, members },
       adds: reader,
     });
@@ -480,20 +487,20 @@ describe("Bookshelves", () => {
     return new TypeError("Failed to fetch");
   }
 
-  function owner(reader: KnownReader): Member {
+  function owner(reader: Reader): Member {
     return { reader, role: "OWNER" };
   }
 
-  function viewer(reader: KnownReader): Member {
+  function viewer(reader: Reader): Member {
     return { reader, role: "VIEWER" };
   }
 
-  function ownerOf(bookshelf: Bookshelf): Membership {
-    return { bookshelf, role: "OWNER" };
+  function ownerOf(bookshelf: Bookshelf): ReaderBookshelf {
+    return { ...bookshelf, role: "OWNER" };
   }
 
-  function viewerOf(bookshelf: Bookshelf): Membership {
-    return { bookshelf, role: "VIEWER" };
+  function viewerOf(bookshelf: Bookshelf): ReaderBookshelf {
+    return { ...bookshelf, role: "VIEWER" };
   }
 
   function open(
@@ -551,11 +558,7 @@ describe("Bookshelves", () => {
     );
   }
 
-  async function add(
-    screen: Screen,
-    reader: KnownReader,
-    role: MembershipRole,
-  ) {
+  async function add(screen: Screen, reader: Reader, role: MembershipRole) {
     await fireEvent.click(
       await screen.findByRole("button", { name: "Ajouter un membre" }),
     );

@@ -63,7 +63,7 @@ describe("useChooseDefaultBookshelf", () => {
     // Given
     const { state, choose } = useChooseDefaultBookshelf(
       new FakeBookshelvesApi({
-        memberships: [{ bookshelf: salon, role: "OWNER" }],
+        readerBookshelves: [{ ...salon, role: "OWNER" }],
         defaultChosen: new TypeError("Failed to fetch"),
       }),
     );
@@ -97,10 +97,10 @@ describe("useChooseDefaultBookshelf", () => {
 
   function librisChoosing() {
     return new FakeBookshelvesApi({
-      memberships: [
-        { bookshelf: bibliothequeDeLea, role: "OWNER" },
-        { bookshelf: salon, role: "OWNER" },
-        { bookshelf: mangas, role: "VIEWER" },
+      readerBookshelves: [
+        { ...bibliothequeDeLea, role: "OWNER" },
+        { ...salon, role: "OWNER" },
+        { ...mangas, role: "VIEWER" },
       ],
       defaultChosen: () => {},
     });
@@ -114,7 +114,7 @@ const mangas: Bookshelf = {
 
 class LibrisNotAnswering extends FakeBookshelvesApi {
   constructor() {
-    super({ memberships: [] });
+    super({ readerBookshelves: [] });
   }
 
   override chooseDefault(): Promise<ChooseDefaultAnswer> {

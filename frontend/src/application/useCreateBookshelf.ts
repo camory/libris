@@ -1,10 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { Membership } from "../domain/Membership";
+import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import type { BookshelvesApi } from "./BookshelvesApi";
 
 export interface CreateState {
   status: "ready" | "creating" | "created" | "taken" | "unavailable";
-  created: Membership[];
+  created: ReaderBookshelf[];
 }
 
 export function useCreateBookshelf(bookshelvesApi: BookshelvesApi): {
@@ -21,7 +21,7 @@ export function useCreateBookshelf(bookshelvesApi: BookshelvesApi): {
       if (answer.outcome === "created")
         state.value = {
           status: "created",
-          created: [...created, { bookshelf: answer.bookshelf, role: "OWNER" }],
+          created: [...created, { ...answer.bookshelf, role: "OWNER" }],
         };
       else if (answer.type === "/problems/conflict")
         state.value = { status: "taken", created };

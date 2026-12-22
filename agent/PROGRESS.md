@@ -285,3 +285,20 @@ Format:
 - Left over: the root of `library.application` still imports `catalogue`
   and `tag` through `ReadersView` and `ReadersViewOf`, which import the root
   back; written under *Tidy* in `agent/PROPOSED.md`.
+
+## 2026-12-22 — T257 The readers and their bookshelves say the glossary's words — done
+- Did: the frontend calls the reader asking a `CurrentReader` with a
+  `ReaderRole`, a reader as the others see them a `Reader`, and lists the
+  home page's bookshelves as the flat `ReaderBookshelf` a copy carries.
+- Decided: `domain/CurrentReader.ts` declares `CurrentReader` first and
+  `ReaderRole` below it, as the stepdown rule reads; the client still maps
+  `ReaderBookshelfResponse` field by field, as every client of the tree
+  does, rather than handing the body on. Imports keep the alphabetical
+  order of their files, the moved ones put back in it.
+- Deviations from the brief: the criterion's
+  `git grep -n "interface ReaderBookshelf"` answers two lines, the second
+  `interface ReaderBookshelfResponse` of `FetchBookshelvesApi.ts`, the
+  wire's hand-written type, which no row renames; with `-w` it answers the
+  one line of `domain/ReaderBookshelf.ts`.
+- Left over: nothing; T258 to T260 take the other rows of *Names,
+  frontend*.
