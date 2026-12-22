@@ -14,7 +14,7 @@ const { t } = useI18n();
       class="flex items-center justify-center rounded-[10px]"
       exact-active-class="bg-accent text-white"
     >
-      {{ t("catalogue.switch.books") }}
+      {{ t("catalogue.switch.editions") }}
     </RouterLink>
     <RouterLink
       to="/catalogue/series"
