@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { BookPage, CatalogueApi } from "./CatalogueApi";
+import type { CatalogueApi, CataloguePage } from "./CatalogueApi";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   romanceDawn,
-} from "../fixture/Books";
+} from "../fixture/Editions";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { useBrowseCatalogue } from "./useBrowseCatalogue";
 
@@ -234,11 +234,11 @@ describe("useBrowseCatalogue", () => {
     return { books: [romanceDawn], next: null };
   }
 
-  function askedByTag(pages: BookPage[]) {
+  function askedByTag(pages: CataloguePage[]) {
     const asked: { after: string | null; tag?: string }[] = [];
     return {
       asked,
-      browse(after: string | null, tag?: string): Promise<BookPage> {
+      browse(after: string | null, tag?: string): Promise<CataloguePage> {
         asked.push({ after, tag });
         return Promise.resolve(pages[asked.length - 1]!);
       },

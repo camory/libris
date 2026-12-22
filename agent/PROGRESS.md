@@ -320,3 +320,17 @@ Format:
   squash takes the PR title.
 - Left over: nothing; T259 and T260 take the other rows of *Names,
   frontend*, T265 the wire's `contributions`.
+
+## 2026-12-22 — T259 A held edition's types say Edition, never Book — done
+- Did: the frontend calls a held edition an `Edition`, a page of the
+  catalogue a `CataloguePage`, a series with its editions
+  `SeriesWithEditions`, an edition's readings `EditionReadings` and the add
+  `useAddCopyToBookshelf`, held by `IsbnView` in `addCopyToBookshelf`.
+- Decided: a moved import goes to its place among the imports of its
+  directory, compared without case, so `../fixture/Editions` follows
+  `../fixture/EditionPreviews` and precedes `../fixture/FakeAppUpdate`, as
+  `../domain/Edition` precedes `../domain/EditionPreview`; named imports
+  keep values before types, `CatalogueApi` before `CataloguePage`.
+- Deviations from the brief: none.
+- Left over: nothing; T266 and T267 take the other names that say book,
+  T260 the household, T265 the wire's types.

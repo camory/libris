@@ -8,8 +8,8 @@ import {
   type FindSeriesAnswer,
   type SeriesApi,
 } from "../../../application/SeriesApi";
-import type { Series, SeriesWithBooks } from "../../../domain/Series";
-import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Books";
+import type { Series, SeriesWithEditions } from "../../../domain/Series";
+import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Editions";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
@@ -323,7 +323,7 @@ describe("SeriesPageView", () => {
 });
 
 class LibrisAnsweringById implements SeriesApi {
-  constructor(private readonly series: SeriesWithBooks[]) {}
+  constructor(private readonly series: SeriesWithEditions[]) {}
 
   owned(): Promise<Series[]> {
     return Promise.resolve([]);
@@ -344,7 +344,7 @@ class LibrisAnsweringById implements SeriesApi {
 const asterixId = "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f";
 const tintinId = "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b";
 
-const asterix: SeriesWithBooks = {
+const asterix: SeriesWithEditions = {
   id: asterixId,
   name: "Astérix",
   volumeCount: 2,

@@ -3,14 +3,14 @@ import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
   salon,
-} from "../../fixture/Books";
+} from "../../fixture/Editions";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
@@ -99,7 +99,7 @@ describe("CatalogueRow", () => {
 
   it("names its authors in the order of the card", async () => {
     // Given
-    const drawnFirst: Book = {
+    const drawnFirst: Edition = {
       ...asterixLeGaulois,
       authors: [
         { name: "Albert Uderzo", role: "ARTIST" },
@@ -124,7 +124,7 @@ describe("CatalogueRow", () => {
 
   it("lists the bookshelves holding a copy, separated by commas", async () => {
     // Given
-    const onTwoBookshelves: Book = {
+    const onTwoBookshelves: Edition = {
       ...asterixLeGaulois,
       copies: [
         ...asterixLeGaulois.copies,
@@ -144,7 +144,7 @@ describe("CatalogueRow", () => {
 
   it("lists its bookshelves by name", async () => {
     // Given
-    const onSalonFirst: Book = {
+    const onSalonFirst: Edition = {
       ...asterixLeGaulois,
       copies: [
         {
@@ -229,7 +229,7 @@ describe("CatalogueRow", () => {
     );
   });
 
-  async function show(book: Book, { withoutSeriesName = false } = {}) {
+  async function show(book: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
     await router.isReady();

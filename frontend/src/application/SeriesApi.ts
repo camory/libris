@@ -1,8 +1,8 @@
 import type { InjectionKey } from "vue";
-import type { Series, SeriesWithBooks } from "../domain/Series";
+import type { Series, SeriesWithEditions } from "../domain/Series";
 
 export type FindSeriesAnswer =
-  | { outcome: "found"; series: SeriesWithBooks }
+  | { outcome: "found"; series: SeriesWithEditions }
   | { outcome: "problem"; type: string };
 
 export interface SeriesApi {

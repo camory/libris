@@ -2,7 +2,7 @@ import type {
   ReadingsApi,
   SetReadingAnswer,
 } from "../../application/ReadingsApi";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import type { Reading } from "../../domain/Reading";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
@@ -31,7 +31,7 @@ export class FetchReadingsApi implements ReadingsApi {
     return { outcome: "set", reading: readingOf(body) };
   }
 
-  async list(state: "READING" | "TO_READ"): Promise<Book[]> {
+  async list(state: "READING" | "TO_READ"): Promise<Edition[]> {
     const query = new URLSearchParams({ state }).toString();
     const body = await this.bodyAt<BookResponse[]>(
       `${this.baseUrl}/api/v1/me/readings?${query}`,

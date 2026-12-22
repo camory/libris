@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asterixLeGaulois } from "../fixture/Books";
+import { asterixLeGaulois } from "../fixture/Editions";
 import type { HouseholdReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";

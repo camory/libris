@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChooseDefaultAnswer } from "./BookshelvesApi";
 import type { Bookshelf } from "../domain/Bookshelf";
-import { bibliothequeDeLea, salon } from "../fixture/Books";
+import { bibliothequeDeLea, salon } from "../fixture/Editions";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
 import { useChooseDefaultBookshelf } from "./useChooseDefaultBookshelf";
 

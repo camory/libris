@@ -556,10 +556,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   rejection really escapes.
 - A template unwraps a top-level ref only: a composable held in a
   `shallowRef`, so that the view can build a fresh one (`IsbnView.vue`'s
-  `addBookToBookshelf`, rebuilt on each lookup), exposes its `state` to the
+  `addCopyToBookshelf`, rebuilt on each lookup), exposes its `state` to the
   template as a ref still, and the view reads it through a `computed`
   (`addState`). Its function is called from the script through `.value`
-  (`send`'s `addBookToBookshelf.value.add(edition, sentCoverSource.value)`),
+  (`send` takes `addCopyToBookshelf.value` into `addition` before the
+  await and calls `addition.add(edition, sentCoverSource.value)`),
   the template's `@press="send(edition)"` narrowed by `vue-tsc` to a
   defined `edition` by the dock's own `v-if="answerShown === 'card' &&
   edition"`.

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
 import { reactive } from "vue";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import StripWords from "./StripWords.vue";
 
-defineProps<{ label: string; books: Book[] }>();
+defineProps<{ label: string; books: Edition[] }>();
 
 const failed = reactive(new Set<string>());
 </script>

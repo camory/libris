@@ -2,7 +2,7 @@ import type { InjectionKey } from "vue";
 import type { Copy } from "../domain/Copy";
 import type { CoverCandidate } from "../domain/Cover";
 import type { EditionPreview } from "../domain/EditionPreview";
-import type { BookReadings } from "../domain/Reading";
+import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 
 export type IsbnAnswer =
@@ -12,7 +12,7 @@ export type IsbnAnswer =
       edition: EditionPreview;
       copies: Copy[];
       covers: CoverCandidate[];
-      readings: BookReadings;
+      readings: EditionReadings;
       tags: Tag[];
     }
   | { outcome: "problem"; type: string };

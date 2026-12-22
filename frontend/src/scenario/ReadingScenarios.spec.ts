@@ -10,16 +10,16 @@ import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Reader } from "../domain/Reader";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   bibliothequeDeLea,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
-import { onePiece1 } from "../fixture/EditionPreviews";
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -51,7 +51,7 @@ const zoe: Reader = {
   displayName: "Zoé",
 };
 
-const laSerpeDOr: Book = {
+const laSerpeDOr: Edition = {
   ...asterixLeGaulois,
   id: "7b2e3d4c-5a6b-4f70-8c81-2d3e4f5a6b7c",
   title: "La serpe d'or",
@@ -446,7 +446,7 @@ describe("Reading", () => {
     expect(inOrder(message, screen.getByText("Mes bibliothèques"))).toBe(true);
   });
 
-  async function theOuvrageOpen(book: Book, readings: FakeReadingsApi) {
+  async function theOuvrageOpen(book: Edition, readings: FakeReadingsApi) {
     const screen = open(`/catalogue/ouvrages/${book.id}`, {
       catalogue: [book],
       readings,
@@ -459,7 +459,7 @@ describe("Reading", () => {
   function open(
     path: string,
     world: {
-      catalogue: Book[];
+      catalogue: Edition[];
       readings: FakeReadingsApi;
       lookup?: IsbnAnswer | IsbnAnswer[];
       add?: BookshelfApi;

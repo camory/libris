@@ -1,11 +1,11 @@
 import { ref, type Ref } from "vue";
-import type { SeriesWithBooks } from "../domain/Series";
+import type { SeriesWithEditions } from "../domain/Series";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 import type { FindSeriesAnswer, SeriesApi } from "./SeriesApi";
 
 export type FoundSeriesState =
   | { status: "loading" }
-  | { status: "found"; series: SeriesWithBooks }
+  | { status: "found"; series: SeriesWithEditions }
   | FindFailure;
 
 export function useFindCatalogueSeries(seriesApi: SeriesApi): {

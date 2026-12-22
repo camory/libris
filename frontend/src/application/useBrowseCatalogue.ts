@@ -1,13 +1,13 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { CatalogueApi } from "./CatalogueApi";
 
 export type CatalogueState =
   | { status: "loading" }
   | { status: "empty" }
-  | { status: "listed"; books: Book[] }
-  | { status: "loadingMore"; books: Book[] }
-  | { status: "unavailable"; books: Book[] };
+  | { status: "listed"; books: Edition[] }
+  | { status: "loadingMore"; books: Edition[] }
+  | { status: "unavailable"; books: Edition[] };
 
 export function useBrowseCatalogue(
   catalogueApi: CatalogueApi,

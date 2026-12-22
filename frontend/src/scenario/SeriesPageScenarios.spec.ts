@@ -8,16 +8,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { App } from "vue";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import type { Contribution, Kind } from "../domain/EditionPreview";
-import type { SeriesWithBooks } from "../domain/Series";
-import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
+import type { SeriesWithEditions } from "../domain/Series";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   bibliothequeDeLea,
   salon,
-} from "../fixture/Books";
+} from "../fixture/Editions";
+import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";
@@ -38,7 +38,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const laSerpeDOr: Book = {
+const laSerpeDOr: Edition = {
   id: "2d4e6f80-91a2-4b3c-8d4e-5f60718293a4",
   isbn13: null,
   kind: "BD",
@@ -64,7 +64,7 @@ const laSerpeDOr: Book = {
   ],
 };
 
-const asterix: SeriesWithBooks = {
+const asterix: SeriesWithEditions = {
   id: "4f60718a-b2c3-4d4e-8f60-718293a4b5c6",
   name: "Astérix",
   volumeCount: 3,
@@ -73,7 +73,7 @@ const asterix: SeriesWithBooks = {
   books: [asterixEtSesAmis, laSerpeDOr, asterixLeGaulois],
 };
 
-const withCover: SeriesWithBooks = {
+const withCover: SeriesWithEditions = {
   ...asterix,
   coverUrl:
     "/api/v1/covers/63dacaf17234db7995b80673af35f7cebb45ba7c0b514c11ffd8b143fc05ec27",
@@ -166,7 +166,7 @@ describe("Series page", () => {
 
   it("S3 The authors and the publishers", async () => {
     // Given
-    const editions: SeriesWithBooks = {
+    const editions: SeriesWithEditions = {
       id: "6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e",
       name: "Astérix",
       volumeCount: 4,
@@ -297,7 +297,7 @@ describe("Series page", () => {
     title: string,
     publisher: string,
     authors: Contribution[],
-  ): Book {
+  ): Edition {
     return {
       id: crypto.randomUUID(),
       isbn13: null,
@@ -322,7 +322,7 @@ describe("Series page", () => {
     };
   }
 
-  function owns(name: string, kind: Kind, tomes: number[]): SeriesWithBooks {
+  function owns(name: string, kind: Kind, tomes: number[]): SeriesWithEditions {
     return {
       id: "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
       name,
@@ -358,7 +358,7 @@ describe("Series page", () => {
     return Array.from({ length: last - first + 1 }, (_, i) => first + i);
   }
 
-  function librisAnswers(series: SeriesWithBooks): SeriesApi {
+  function librisAnswers(series: SeriesWithEditions): SeriesApi {
     return new FakeSeriesApi([series], { outcome: "found", series });
   }
 

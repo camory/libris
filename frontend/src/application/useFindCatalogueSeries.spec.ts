@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SeriesWithBooks } from "../domain/Series";
-import { asterixEtSesAmis, asterixLeGaulois } from "../fixture/Books";
+import type { SeriesWithEditions } from "../domain/Series";
+import { asterixEtSesAmis, asterixLeGaulois } from "../fixture/Editions";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { useFindCatalogueSeries } from "./useFindCatalogueSeries";
 
@@ -86,7 +86,7 @@ describe("useFindCatalogueSeries", () => {
 
 const asterixId = "4f60718a-b2c3-4d4e-8f60-718293a4b5c6";
 
-const asterix: SeriesWithBooks = {
+const asterix: SeriesWithEditions = {
   id: asterixId,
   name: "Astérix",
   volumeCount: 2,

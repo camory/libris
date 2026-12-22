@@ -57,7 +57,7 @@ screen and the database do not change.
       left in the frontend's sources, and `npm test` passes. Realises S1
       in part; un-skips nothing, the spec having no scenario test.
 
-- [ ] T259 Frontend: a held edition's types say Edition, never Book.
+- [x] T259 Frontend: a held edition's types say Edition, never Book.
       A held edition is an `Edition`, a page of the catalogue a
       `CataloguePage`, a series with its editions `SeriesWithEditions`,
       an edition's readings `EditionReadings`, the add

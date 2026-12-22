@@ -8,7 +8,7 @@ import {
 import { nameOrder } from "./nameOrder";
 import { runsOf, type Run } from "./Run";
 
-export interface Book {
+export interface Edition {
   id: string;
   isbn13: string | null;
   kind: Kind;
@@ -26,15 +26,15 @@ export interface Book {
   copies: Copy[];
 }
 
-export function booksInOrder(books: Book[], locale: string): Book[] {
+export function booksInOrder(books: Edition[], locale: string): Edition[] {
   const byTitle = nameOrder(locale);
   return [...books].sort((a, b) => byTome(a, b) || byTitle(a.title, b.title));
 }
 
-export type BookOrGap = { book: Book } | { gap: Run };
+export type BookOrGap = { book: Edition } | { gap: Run };
 
 export function booksAndGapsInOrder(
-  books: Book[],
+  books: Edition[],
   locale: string,
 ): BookOrGap[] {
   const gapBefore = new Map(
@@ -47,7 +47,7 @@ export function booksAndGapsInOrder(
   });
 }
 
-export function publishersOf(books: Book[], locale: string): string[] {
+export function publishersOf(books: Edition[], locale: string): string[] {
   const byName = nameOrder(locale);
   const spelled = firstSpelling(byName);
   const publishers = booksInOrder(books, locale)
@@ -57,7 +57,7 @@ export function publishersOf(books: Book[], locale: string): string[] {
   return [...new Set(publishers)].sort(byName);
 }
 
-export function authorsOf(books: Book[], locale: string): string[] {
+export function authorsOf(books: Edition[], locale: string): string[] {
   const spelled = firstSpelling(nameOrder(locale));
   return authorsInOrder(
     booksInOrder(books, locale)
@@ -83,13 +83,13 @@ function firstSpelling(
   };
 }
 
-function byTome(a: Book, b: Book): number {
+function byTome(a: Edition, b: Edition): number {
   if (tomeOf(a) === tomeOf(b)) {
     return 0;
   }
   return tomeOf(a) - tomeOf(b);
 }
 
-function tomeOf(book: Book): number {
+function tomeOf(book: Edition): number {
   return book.series?.volumeNumber ?? Infinity;
 }

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import type { Book } from "../../domain/Book";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
+import type { Edition } from "../../domain/Edition";
 import type { EditionPreview } from "../../domain/EditionPreview";
 import { languageWord } from "../../domain/Language";
 import AuthorLines from "./AuthorLines.vue";
@@ -11,7 +11,7 @@ import BookshelvesHolding from "./BookshelvesHolding.vue";
 import CoverChoice from "./CoverChoice.vue";
 
 const props = defineProps<{
-  edition: EditionPreview | Book;
+  edition: EditionPreview | Edition;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;

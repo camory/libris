@@ -1,20 +1,20 @@
 import { ref, type Ref } from "vue";
-import type { Book } from "../domain/Book";
-import type { BookReadings } from "../domain/Reading";
+import type { Edition } from "../domain/Edition";
+import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 import type { CatalogueApi, FindBookAnswer } from "./CatalogueApi";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 
 export type FoundEditionState =
   | { status: "loading" }
-  | { status: "found"; book: Book; readings: BookReadings; tags: Tag[] }
+  | { status: "found"; book: Edition; readings: EditionReadings; tags: Tag[] }
   | FindFailure;
 
 export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
   state: Ref<FoundEditionState>;
   find: (id: string) => Promise<void>;
   refresh: (id: string) => Promise<void>;
-  show: (book: Book) => void;
+  show: (book: Edition) => void;
 } {
   const state = ref<FoundEditionState>({ status: "loading" });
 
@@ -31,7 +31,7 @@ export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
     }
   }
 
-  function show(book: Book) {
+  function show(book: Edition) {
     if (state.value.status !== "found") return;
     state.value = { ...state.value, book };
   }

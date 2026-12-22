@@ -1,10 +1,10 @@
 import type {
-  BookPage,
   CatalogueApi,
+  CataloguePage,
   FindBookAnswer,
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import type { Tag } from "../../domain/Tag";
 import { bookOf, type BookResponse } from "./bookOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
@@ -22,7 +22,7 @@ interface SearchPageResponse extends BookPageResponse {
 export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   constructor(private readonly baseUrl: string) {}
 
-  async browse(after: string | null, tag?: string): Promise<BookPage> {
+  async browse(after: string | null, tag?: string): Promise<CataloguePage> {
     const parameters = new URLSearchParams();
     if (after !== null) parameters.set("after", after);
     if (tag !== undefined) parameters.set("tag", tag);
@@ -61,7 +61,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     };
   }
 
-  async latest(): Promise<Book[]> {
+  async latest(): Promise<Edition[]> {
     const body = await this.bodyAt<BookResponse[]>(
       `${this.baseUrl}/api/v1/me/latest-books`,
     );
@@ -79,6 +79,6 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   }
 }
 
-function pageOf(body: BookPageResponse): BookPage {
+function pageOf(body: BookPageResponse): CataloguePage {
   return { books: body.books.map(bookOf), next: body.next };
 }

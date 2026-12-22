@@ -22,7 +22,7 @@ import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
-import { useAddBookToBookshelf } from "../../../application/useAddBookToBookshelf";
+import { useAddCopyToBookshelf } from "../../../application/useAddCopyToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
@@ -33,7 +33,7 @@ import type { CoverCandidate } from "../../../domain/Cover";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
-  BookReadings,
+  EditionReadings,
   HouseholdReading,
   ReadingChange,
 } from "../../../domain/Reading";
@@ -90,10 +90,10 @@ const shownIsbn13 = computed(
   () => edition.value?.isbn13 ?? unknownIsbn13.value,
 );
 const searching = ref(false);
-const addBookToBookshelf = shallowRef(
-  useAddBookToBookshelf(meApi, bookshelfApi),
+const addCopyToBookshelf = shallowRef(
+  useAddCopyToBookshelf(meApi, bookshelfApi),
 );
-const addState = computed(() => addBookToBookshelf.value.state.value);
+const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
 const busy = computed(() => searching.value || adding.value);
@@ -193,7 +193,7 @@ async function search() {
   copies.value = [];
   covers.value = [];
   coverSource.value = null;
-  addBookToBookshelf.value = useAddBookToBookshelf(meApi, bookshelfApi);
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
@@ -246,7 +246,7 @@ function cardHolders() {
 function showOn(
   card: ReturnType<typeof cardHolders>,
   id: string,
-  { readings, tags }: { readings: BookReadings; tags: Tag[] },
+  { readings, tags }: { readings: EditionReadings; tags: Tag[] },
 ) {
   card.book.value = { id, household: readings.household };
   card.setting.show(readings.mine);
@@ -281,12 +281,12 @@ function dropRemovedCopy(copyId: string) {
     editing.value = false;
   }
   if (!adding.value) {
-    addBookToBookshelf.value = useAddBookToBookshelf(meApi, bookshelfApi);
+    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   }
 }
 
 async function send(edition: EditionPreview) {
-  const addition = addBookToBookshelf.value;
+  const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;

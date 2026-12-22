@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { asterixLeGaulois, lePetitPrince, romanceDawn } from "../fixture/Books";
+import {
+  asterixLeGaulois,
+  lePetitPrince,
+  romanceDawn,
+} from "../fixture/Editions";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { later } from "../fixture/later";
 import type { SearchPage } from "./SearchApi";

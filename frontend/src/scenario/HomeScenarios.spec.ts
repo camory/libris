@@ -8,14 +8,14 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import type { App } from "vue";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
   bibliothequeDeLea,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -37,27 +37,27 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const auxPrisesAvecBaggy: Book = {
+const auxPrisesAvecBaggy: Edition = {
   ...romanceDawn,
   id: "8c3f4e5d-6b7c-4a81-9d92-3e4f5a6b7c8d",
   title: "Aux prises avec Baggy",
   series: { name: "One piece", volumeNumber: 2 },
 };
 
-const laSerpeDOr: Book = {
+const laSerpeDOr: Edition = {
   ...asterixLeGaulois,
   id: "7b2e3d4c-5a6b-4f70-8c81-2d3e4f5a6b7c",
   title: "La serpe d'or",
   series: { name: "Astérix", volumeNumber: 2 },
 };
 
-const volDeNuit: Book = {
+const volDeNuit: Edition = {
   ...lePetitPrince,
   id: "9d4a5f6e-7c8d-4b92-8ea3-4f5a6b7c8d9e",
   title: "Vol de nuit",
 };
 
-const colorWalk: Book = {
+const colorWalk: Edition = {
   ...romanceDawn,
   id: "ae5b6a7f-8d9e-4ca3-9fb4-5a6b7c8d9eaf",
   title: "Color walk",
@@ -313,7 +313,7 @@ describe("Home", () => {
 
   function open(world: {
     readings?: FakeReadingsApi;
-    latest: Book[] | "unavailable";
+    latest: Edition[] | "unavailable";
   }) {
     const readings = world.readings ?? new FakeReadingsApi(ouvrages);
     const catalogue = new FakeCatalogueApi(

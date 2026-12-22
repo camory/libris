@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from "vue";
-import type { Book } from "../../domain/Book";
+import type { Edition } from "../../domain/Edition";
 import { cutToFit } from "./cutToFit";
 
-const props = defineProps<{ book: Book }>();
+const props = defineProps<{ book: Edition }>();
 
 const words = useTemplateRef<{ $el: HTMLElement }>("words");
 const name = useTemplateRef<HTMLElement>("name");

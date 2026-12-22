@@ -14,7 +14,7 @@ import { meApiKey } from "../../../application/MeApi";
 import { readersApiKey } from "../../../application/ReadersApi";
 import type { Member } from "../../../domain/Member";
 import type { Reader } from "../../../domain/Reader";
-import { bibliothequeDeLea, salon } from "../../../fixture/Books";
+import { bibliothequeDeLea, salon } from "../../../fixture/Editions";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadersApi } from "../../../fixture/FakeReadersApi";

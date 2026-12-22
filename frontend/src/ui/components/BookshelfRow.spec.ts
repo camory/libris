@@ -3,7 +3,7 @@ import { Star } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ReaderBookshelf } from "../../domain/ReaderBookshelf";
-import { salon } from "../../fixture/Books";
+import { salon } from "../../fixture/Editions";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";

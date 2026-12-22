@@ -11,12 +11,12 @@ import type { CatalogueApi } from "../application/CatalogueApi";
 import type { EditionsApi } from "../application/EditionsApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
+import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
-import { asterixLeGaulois } from "../fixture/Books";
 import { onePiece2 } from "../fixture/EditionPreviews";
+import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -39,7 +39,7 @@ import { lea } from "../fixture/Readers";
 type Screen = BoundFunctions<typeof queries>;
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
-const asterix: Book = {
+const asterix: Edition = {
   ...asterixLeGaulois,
   isbn13: "9782012101333",
   series: null,
@@ -310,7 +310,7 @@ describe("Held edition edit", () => {
     });
   }
 
-  function librisAnswers(book: Book): CatalogueApi {
+  function librisAnswers(book: Edition): CatalogueApi {
     return new FakeCatalogueApi([], { outcome: "found", book });
   }
 
@@ -331,11 +331,11 @@ describe("Held edition edit", () => {
     });
   }
 
-  function librisSaves(book: Book): FakeEditionsApi {
+  function librisSaves(book: Edition): FakeEditionsApi {
     return new FakeEditionsApi({ outcome: "saved", book });
   }
 
-  function pageOf(book: Book) {
+  function pageOf(book: Edition) {
     return `/catalogue/ouvrages/${book.id}`;
   }
 

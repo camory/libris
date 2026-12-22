@@ -10,9 +10,9 @@ import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { revisionKey } from "../../../application/Revision";
-import type { Book } from "../../../domain/Book";
 import type { Bookshelf } from "../../../domain/Bookshelf";
 import type { CurrentReader } from "../../../domain/CurrentReader";
+import type { Edition } from "../../../domain/Edition";
 import type { ReaderBookshelf } from "../../../domain/ReaderBookshelf";
 import {
   asterixEtSesAmis,
@@ -20,7 +20,7 @@ import {
   lePetitPrince,
   romanceDawn,
   salon,
-} from "../../../fixture/Books";
+} from "../../../fixture/Editions";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
@@ -808,7 +808,7 @@ const ouvrages = [
 ];
 
 class LatestNotAnswering extends FakeCatalogueApi {
-  override latest(): Promise<Book[]> {
+  override latest(): Promise<Edition[]> {
     return new Promise(() => {});
   }
 }

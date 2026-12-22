@@ -9,10 +9,14 @@ import type { App } from "vue";
 import type { CatalogueApi } from "../application/CatalogueApi";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
-import type { SeriesWithBooks } from "../domain/Series";
+import type { Edition } from "../domain/Edition";
+import type { SeriesWithEditions } from "../domain/Series";
+import {
+  asterixLeGaulois,
+  bibliothequeDeLea,
+  salon,
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
-import { asterixLeGaulois, bibliothequeDeLea, salon } from "../fixture/Books";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";
@@ -33,7 +37,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const held: Book = {
+const held: Edition = {
   ...asterixLeGaulois,
   copies: [
     {
@@ -51,7 +55,7 @@ const held: Book = {
   ],
 };
 
-const asterix: SeriesWithBooks = {
+const asterix: SeriesWithEditions = {
   id: "4f60718a-b2c3-4d4e-8f60-718293a4b5c6",
   name: "Astérix",
   volumeCount: 1,
@@ -139,7 +143,7 @@ describe("Edition page", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  function librisAnswers(book: Book): CatalogueApi {
+  function librisAnswers(book: Edition): CatalogueApi {
     return new FakeCatalogueApi([{ books: [book], next: null }], {
       outcome: "found",
       book,

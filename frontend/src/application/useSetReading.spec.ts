@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Book } from "../domain/Book";
-import { asterixLeGaulois } from "../fixture/Books";
+import type { Edition } from "../domain/Edition";
+import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import type { ReadingsApi, SetReadingAnswer } from "./ReadingsApi";
 import { useSetReading } from "./useSetReading";
@@ -349,7 +349,7 @@ class LibrisAnsweringLate implements ReadingsApi {
     });
   }
 
-  list(): Promise<Book[]> {
+  list(): Promise<Edition[]> {
     return Promise.resolve([]);
   }
 }
@@ -359,7 +359,7 @@ class LibrisNotSaving implements ReadingsApi {
     return new Promise(() => {});
   }
 
-  list(): Promise<Book[]> {
+  list(): Promise<Edition[]> {
     return Promise.resolve([]);
   }
 }
@@ -369,7 +369,7 @@ class LibrisRefusing implements ReadingsApi {
     return Promise.resolve({ outcome: "problem", type: "/problems/not-found" });
   }
 
-  list(): Promise<Book[]> {
+  list(): Promise<Edition[]> {
     return Promise.resolve([]);
   }
 }
@@ -384,7 +384,7 @@ class LibrisRefusingThenNotSaving implements ReadingsApi {
     return this.answers.shift()!;
   }
 
-  list(): Promise<Book[]> {
+  list(): Promise<Edition[]> {
     return Promise.resolve([]);
   }
 }

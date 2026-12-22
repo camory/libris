@@ -1,5 +1,5 @@
 import type {
-  BookReadings,
+  EditionReadings,
   HouseholdReading,
   Reading,
 } from "../../domain/Reading";
@@ -18,7 +18,7 @@ export interface ReadingsResponse {
   readings: HouseholdReadingResponse[];
 }
 
-export function readingsOf(body: ReadingsResponse): BookReadings {
+export function readingsOf(body: ReadingsResponse): EditionReadings {
   return {
     mine: body.myReading === null ? null : readingOf(body.myReading),
     household: body.readings.map(householdReadingOf),

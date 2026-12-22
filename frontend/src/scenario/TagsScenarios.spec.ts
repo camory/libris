@@ -11,14 +11,14 @@ import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import type { IsbnAnswer } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
-import type { Book } from "../domain/Book";
+import type { Edition } from "../domain/Edition";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import {
   asterixLeGaulois,
   bibliothequeDeLea,
   lePetitPrince,
   romanceDawn,
-} from "../fixture/Books";
-import { onePiece1 } from "../fixture/EditionPreviews";
+} from "../fixture/Editions";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -528,7 +528,7 @@ describe("Tags", () => {
     },
   );
 
-  async function theOuvrageOpen(book: Book, tags: FakeTagsApi) {
+  async function theOuvrageOpen(book: Edition, tags: FakeTagsApi) {
     const screen = open(`/catalogue/ouvrages/${book.id}`, {
       catalogue: [book],
       tags,
@@ -541,7 +541,7 @@ describe("Tags", () => {
   function open(
     path: string,
     world: {
-      catalogue: Book[];
+      catalogue: Edition[];
       tags: FakeTagsApi;
       lookup?: IsbnAnswer | IsbnAnswer[];
       add?: BookshelfApi;
