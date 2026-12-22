@@ -1,6 +1,6 @@
 import type {
-  Author,
   Contribution,
+  EditionAuthor,
   EditionPreview,
   Kind,
 } from "./EditionPreview";
@@ -19,7 +19,7 @@ export interface EditionDraft {
   language: string;
   pages: string;
   summary: string;
-  authors: Author[];
+  authors: EditionAuthor[];
 }
 
 export function editionOf(
@@ -48,7 +48,7 @@ export function editionOf(
   };
 }
 
-function contributionsOf(authors: Author[]): Contribution[] {
+function contributionsOf(authors: EditionAuthor[]): Contribution[] {
   return authors.flatMap(({ name, roles }) => {
     const trimmed = text(name);
     return trimmed === null
@@ -86,7 +86,7 @@ export function refusalsOf(draft: EditionDraft, locale: string): Refusals {
 export type AuthorRefusal = "twice" | "missingRole";
 
 export function authorRefusalsOf(
-  authors: Author[],
+  authors: EditionAuthor[],
   locale: string,
 ): (AuthorRefusal | null)[] {
   const byName = nameOrder(locale);

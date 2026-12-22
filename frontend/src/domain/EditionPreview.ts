@@ -29,7 +29,7 @@ export interface SeriesEntry {
   volumeNumber: number | null;
 }
 
-export interface Author {
+export interface EditionAuthor {
   name: string;
   roles: ContributionRole[];
 }
@@ -37,7 +37,7 @@ export interface Author {
 export function authorsInOrder(
   authors: Contribution[],
   locale: string,
-): Author[] {
+): EditionAuthor[] {
   const played = new Map<string, ContributionRole[]>();
   for (const { name, role } of authors) {
     const roles = played.get(name) ?? [];

@@ -14,8 +14,8 @@ import {
   type Refusals,
 } from "../../domain/EditionDraft";
 import {
-  type Author,
   authorsInOrder,
+  type EditionAuthor,
   type EditionPreview,
   type Kind,
 } from "../../domain/EditionPreview";
@@ -105,7 +105,7 @@ const seriesStatus = computed(() =>
   nameStatus(values.series, props.seriesNames, locale.value),
 );
 
-function keyed(author: Author) {
+function keyed(author: EditionAuthor) {
   lastKey += 1;
   return { key: lastKey, ...author };
 }
