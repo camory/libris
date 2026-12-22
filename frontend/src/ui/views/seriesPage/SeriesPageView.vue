@@ -91,7 +91,7 @@ watch(
           >
             <CatalogueRow
               v-if="'edition' in each"
-              :book="each.edition"
+              :edition="each.edition"
               without-series-name
             />
             <GapRow v-else :gap="each.gap" :kind="state.series.kind" />

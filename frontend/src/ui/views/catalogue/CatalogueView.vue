@@ -237,7 +237,7 @@ if (tagName.value === null) void search(props.query);
           class="divide-y divide-border"
         >
           <li v-for="edition in rowsShown()" :key="edition.id">
-            <CatalogueRow :book="edition" />
+            <CatalogueRow :edition="edition" />
           </li>
         </ul>
         <template
