@@ -129,7 +129,10 @@ describe("Card answers", () => {
     // Then
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
     expect(readings.asked).toEqual([
-      { bookId: romanceDawn.id, reading: { state: "TO_READ", rating: null } },
+      {
+        editionId: romanceDawn.id,
+        reading: { state: "TO_READ", rating: null },
+      },
     ]);
     app.unmount();
     const page = await theOuvrageOpen(romanceDawn, readings);

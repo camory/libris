@@ -94,7 +94,7 @@ describe("Reading", () => {
     await waitFor(() => expect(chosenStates(screen)).toEqual(["En cours"]));
     expect(readings.asked).toEqual([
       {
-        bookId: asterixLeGaulois.id,
+        editionId: asterixLeGaulois.id,
         reading: { state: "READING", rating: null },
       },
     ]);
@@ -117,11 +117,11 @@ describe("Reading", () => {
     expect(chosenStates(screen)).toEqual(["En cours"]);
     expect(readings.asked).toEqual([
       {
-        bookId: asterixLeGaulois.id,
+        editionId: asterixLeGaulois.id,
         reading: { state: "READING", rating: null },
       },
       {
-        bookId: asterixLeGaulois.id,
+        editionId: asterixLeGaulois.id,
         reading: { state: "READING", rating: 4 },
       },
     ]);
@@ -143,7 +143,7 @@ describe("Reading", () => {
     await waitFor(() => expect(chosenStates(screen)).toEqual([]));
     expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
     expect(readings.asked).toEqual([
-      { bookId: asterixLeGaulois.id, reading: { state: null, rating: 4 } },
+      { editionId: asterixLeGaulois.id, reading: { state: null, rating: 4 } },
     ]);
   });
 
@@ -165,7 +165,10 @@ describe("Reading", () => {
     await waitFor(() => expect(shownRating(screen)).toEqual([]));
     expect(chosenStates(screen)).toEqual([]);
     expect(readings.asked).toEqual([
-      { bookId: asterixLeGaulois.id, reading: { state: null, rating: null } },
+      {
+        editionId: asterixLeGaulois.id,
+        reading: { state: null, rating: null },
+      },
     ]);
   });
 
@@ -341,7 +344,10 @@ describe("Reading", () => {
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
     expect(shownRating(screen)).toEqual([]);
     expect(readings.asked).toEqual([
-      { bookId: romanceDawn.id, reading: { state: "TO_READ", rating: null } },
+      {
+        editionId: romanceDawn.id,
+        reading: { state: "TO_READ", rating: null },
+      },
     ]);
     app.unmount();
     const page = await theOuvrageOpen(romanceDawn, readings);

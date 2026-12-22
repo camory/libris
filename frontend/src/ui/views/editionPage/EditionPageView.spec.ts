@@ -249,7 +249,7 @@ describe("EditionPageView", () => {
       tagLinks(screen),
       screen.queryByRole("textbox", { name: "Ajouter un tag" }),
     ]).toEqual([
-      [{ bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
+      [{ editionId: asterixLeGaulois.id, names: ["manga", "à prêter"] }],
       ["à prêter", "manga"],
       null,
     ]);
@@ -300,7 +300,7 @@ describe("EditionPageView", () => {
 
     // Then
     expect([tagsApi.asked, tagLinks(screen)]).toEqual([
-      [{ bookId: asterixLeGaulois.id, names: ["manga"] }],
+      [{ editionId: asterixLeGaulois.id, names: ["manga"] }],
       ["manga"],
     ]);
   });
@@ -1079,7 +1079,7 @@ describe("EditionPageView", () => {
     // Then
     expect(readingsApi.asked).toEqual([
       {
-        bookId: asterixLeGaulois.id,
+        editionId: asterixLeGaulois.id,
         reading: { state: "READING", rating: null },
       },
     ]);
@@ -1224,7 +1224,7 @@ describe("EditionPageView", () => {
     // Then
     expect(readingsApi.asked).toEqual([
       {
-        bookId: asterixLeGaulois.id,
+        editionId: asterixLeGaulois.id,
         reading: { state: "TO_READ", rating: 4 },
       },
     ]);

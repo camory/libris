@@ -1924,7 +1924,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "FINISHED", rating: 4 },
       },
     ]);
@@ -1949,7 +1949,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "READING", rating: null },
       },
     ]);
@@ -2051,7 +2051,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "FINISHED", rating: null },
       },
     ]);
@@ -2112,7 +2112,9 @@ describe("IsbnView", () => {
     await putTheTag(screen, "à prêter");
 
     // Then
-    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: ["à prêter"] }]);
+    expect(tags.asked).toEqual([
+      { editionId: heldBook.id, names: ["à prêter"] },
+    ]);
     expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
   });
 
@@ -2132,7 +2134,7 @@ describe("IsbnView", () => {
     await press(screen, "Retirer le tag manga");
 
     // Then
-    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: [] }]);
+    expect(tags.asked).toEqual([{ editionId: heldBook.id, names: [] }]);
     expect(shownTags(screen)).toEqual([]);
   });
 

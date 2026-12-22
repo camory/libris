@@ -93,7 +93,7 @@ describe("Tags", () => {
     await waitFor(() => expect(shownTags(screen)).toEqual(["à prêter"]));
     expect(removableTags(screen)).toEqual(["à prêter"]);
     expect(tags.asked).toEqual([
-      { bookId: asterixLeGaulois.id, names: ["à prêter"] },
+      { editionId: asterixLeGaulois.id, names: ["à prêter"] },
     ]);
     expect(
       screen.queryByRole("textbox", { name: "Ajouter un tag" }),
@@ -118,7 +118,7 @@ describe("Tags", () => {
     // Then
     await waitFor(() => expect(removableTags(screen)).toEqual(["à prêter"]));
     expect(tags.asked).toEqual([
-      { bookId: asterixLeGaulois.id, names: ["à prêter"] },
+      { editionId: asterixLeGaulois.id, names: ["à prêter"] },
     ]);
     expect(
       screen.queryByRole("textbox", { name: "Ajouter un tag" }),
@@ -146,7 +146,7 @@ describe("Tags", () => {
     await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
     expect(removableTags(screen)).toEqual(["manga"]);
     expect(tags.asked).toEqual([
-      { bookId: asterixLeGaulois.id, names: ["manga"] },
+      { editionId: asterixLeGaulois.id, names: ["manga"] },
     ]);
     app.unmount();
     const page = await theOuvrageOpen(asterixLeGaulois, tags);
@@ -387,7 +387,7 @@ describe("Tags", () => {
     // Then
     await waitFor(() => expect(removableTags(screen)).toEqual(["à prêter"]));
     expect(tags.asked).toEqual([
-      { bookId: romanceDawn.id, names: ["à prêter"] },
+      { editionId: romanceDawn.id, names: ["à prêter"] },
     ]);
     app.unmount();
     const page = await theOuvrageOpen(romanceDawn, tags);
