@@ -17,8 +17,8 @@ describe("FetchCatalogueApi", () => {
     const page = await api.browse(null);
 
     // Then
-    expect(page.books).toBeInstanceOf(Array);
-    for (const book of page.books) {
+    expect(page.editions).toBeInstanceOf(Array);
+    for (const book of page.editions) {
       expect(book).toEqual(aBook);
     }
     expect(page.next).toEqual(aStringOrNull);
@@ -134,8 +134,8 @@ describe("FetchCatalogueApi", () => {
     const page = await api.search("goscinny", null);
 
     // Then
-    expect(page.books.length).toBeGreaterThan(0);
-    for (const book of page.books) {
+    expect(page.editions.length).toBeGreaterThan(0);
+    for (const book of page.editions) {
       expect(book).toEqual(aBook);
     }
     expect(page.next).toEqual(aStringOrNull);

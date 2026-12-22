@@ -486,7 +486,7 @@ describe("Reading", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
-          [{ books: world.catalogue, next: null }],
+          [{ editions: world.catalogue, next: null }],
           world.catalogue.map((book) => ({ outcome: "found", book })),
           world.readings,
         ),

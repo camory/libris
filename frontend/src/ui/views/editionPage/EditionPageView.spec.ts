@@ -116,7 +116,7 @@ class LibrisAnsweringOnce implements CatalogueApi {
   constructor(private readonly found: FindBookAnswer) {}
 
   browse(): Promise<CataloguePage> {
-    return Promise.resolve({ books: [], next: null });
+    return Promise.resolve({ editions: [], next: null });
   }
 
   find(): Promise<FindBookAnswer> {
@@ -136,7 +136,7 @@ class LibrisRecordingAsks implements CatalogueApi {
   constructor(private readonly found: FindBookAnswer = noSuchOuvrage) {}
 
   browse(): Promise<CataloguePage> {
-    return Promise.resolve({ books: [], next: null });
+    return Promise.resolve({ editions: [], next: null });
   }
 
   find(id: string): Promise<FindBookAnswer> {

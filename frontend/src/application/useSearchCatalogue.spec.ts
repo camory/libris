@@ -15,7 +15,11 @@ describe("useSearchCatalogue", () => {
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
         goscinny: [
-          { books: [romanceDawn, asterixLeGaulois], next: null, near: false },
+          {
+            editions: [romanceDawn, asterixLeGaulois],
+            next: null,
+            near: false,
+          },
         ],
       }),
     );
@@ -26,7 +30,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn, asterixLeGaulois],
+      editions: [romanceDawn, asterixLeGaulois],
       loadingMore: false,
     });
   });
@@ -44,7 +48,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn, asterixLeGaulois],
+      editions: [romanceDawn, asterixLeGaulois],
       loadingMore: false,
     });
   });
@@ -82,7 +86,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       loadingMore: true,
     });
   });
@@ -101,7 +105,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "near",
       query: "asterik",
-      books: [romanceDawn, asterixLeGaulois],
+      editions: [romanceDawn, asterixLeGaulois],
       loadingMore: false,
     });
   });
@@ -110,7 +114,7 @@ describe("useSearchCatalogue", () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
-        asterik: [firstPage(true), { books: [], next: null, near: false }],
+        asterik: [firstPage(true), { editions: [], next: null, near: false }],
       }),
     );
     await search("asterik");
@@ -122,7 +126,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "near",
       query: "asterik",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       loadingMore: false,
     });
   });
@@ -160,7 +164,7 @@ describe("useSearchCatalogue", () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
-        gaston: [{ books: [], next: null, near: false }],
+        gaston: [{ editions: [], next: null, near: false }],
       }),
     );
 
@@ -175,7 +179,7 @@ describe("useSearchCatalogue", () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
-        asterik: [{ books: [asterixLeGaulois], next: null, near: true }],
+        asterik: [{ editions: [asterixLeGaulois], next: null, near: true }],
       }),
     );
 
@@ -186,7 +190,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "near",
       query: "asterik",
-      books: [asterixLeGaulois],
+      editions: [asterixLeGaulois],
       loadingMore: false,
     });
   });
@@ -194,7 +198,7 @@ describe("useSearchCatalogue", () => {
   it("asks the words without the spaces at their ends", async () => {
     // Given
     const searchApi = new FakeSearchApi({
-      goscinny: [{ books: [], next: null, near: false }],
+      goscinny: [{ editions: [], next: null, near: false }],
     });
     const { search } = useSearchCatalogue(searchApi);
 
@@ -221,7 +225,7 @@ describe("useSearchCatalogue", () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [{ books: [romanceDawn], next: null, near: false }],
+        goscinny: [{ editions: [romanceDawn], next: null, near: false }],
       }),
     );
     await search("goscinny");
@@ -237,7 +241,7 @@ describe("useSearchCatalogue", () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
-        goscinny: [{ books: [romanceDawn], next: null, near: false }],
+        goscinny: [{ editions: [romanceDawn], next: null, near: false }],
         oda: [new Promise(() => {})],
       }),
     );
@@ -249,7 +253,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       loadingMore: false,
     });
   });
@@ -267,7 +271,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "goscinny",
-      books: [],
+      editions: [],
       near: false,
     });
   });
@@ -289,7 +293,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "oda",
-      books: [],
+      editions: [],
       near: false,
     });
   });
@@ -310,7 +314,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "goscinny",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       near: false,
     });
   });
@@ -331,7 +335,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "goscinny",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       near: true,
     });
   });
@@ -363,15 +367,15 @@ describe("useSearchCatalogue", () => {
     const latest = search("oda");
 
     // When
-    oda.arrives({ books: [romanceDawn], next: null, near: false });
+    oda.arrives({ editions: [romanceDawn], next: null, near: false });
     await latest;
-    goscinny.arrives({ books: [asterixLeGaulois], next: null, near: false });
+    goscinny.arrives({ editions: [asterixLeGaulois], next: null, near: false });
     await earlier;
 
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       loadingMore: false,
     });
   });
@@ -390,7 +394,7 @@ describe("useSearchCatalogue", () => {
     oda.arrives(firstPage());
     await latest;
     goscinny.arrives({
-      books: [asterixLeGaulois],
+      editions: [asterixLeGaulois],
       next: asterixLeGaulois.id,
       near: false,
     });
@@ -412,7 +416,7 @@ describe("useSearchCatalogue", () => {
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
         goscinny: [firstPage(), nextPage.answer],
-        oda: [{ books: [lePetitPrince], next: null, near: false }],
+        oda: [{ editions: [lePetitPrince], next: null, near: false }],
       }),
     );
     await search("goscinny");
@@ -426,7 +430,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [lePetitPrince],
+      editions: [lePetitPrince],
       loadingMore: false,
     });
   });
@@ -446,7 +450,7 @@ describe("useSearchCatalogue", () => {
     const more = searchMore();
 
     // When
-    oda.arrives({ books: [lePetitPrince], next: null, near: false });
+    oda.arrives({ editions: [lePetitPrince], next: null, near: false });
     await latest;
     nextPage.arrives(lastPage());
     await more;
@@ -454,7 +458,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [lePetitPrince],
+      editions: [lePetitPrince],
       loadingMore: false,
     });
   });
@@ -470,15 +474,15 @@ describe("useSearchCatalogue", () => {
     const latest = search("goscinny");
 
     // When
-    second.arrives({ books: [romanceDawn], next: null, near: false });
+    second.arrives({ editions: [romanceDawn], next: null, near: false });
     await latest;
-    first.arrives({ books: [asterixLeGaulois], next: null, near: false });
+    first.arrives({ editions: [asterixLeGaulois], next: null, near: false });
     await earlier;
 
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [romanceDawn],
+      editions: [romanceDawn],
       loadingMore: false,
     });
   });
@@ -489,7 +493,7 @@ describe("useSearchCatalogue", () => {
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
         goscinny: [goscinny.answer],
-        oda: [{ books: [lePetitPrince], next: null, near: false }],
+        oda: [{ editions: [lePetitPrince], next: null, near: false }],
       }),
     );
     const earlier = search("goscinny");
@@ -502,7 +506,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [lePetitPrince],
+      editions: [lePetitPrince],
       loadingMore: false,
     });
   });
@@ -513,7 +517,7 @@ describe("useSearchCatalogue", () => {
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
         goscinny: [firstPage(), nextPage.answer],
-        oda: [{ books: [lePetitPrince], next: null, near: false }],
+        oda: [{ editions: [lePetitPrince], next: null, near: false }],
       }),
     );
     await search("goscinny");
@@ -527,7 +531,7 @@ describe("useSearchCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      books: [lePetitPrince],
+      editions: [lePetitPrince],
       loadingMore: false,
     });
   });
@@ -542,7 +546,7 @@ describe("useSearchCatalogue", () => {
     await search("");
 
     // When
-    goscinny.arrives({ books: [romanceDawn], next: null, near: false });
+    goscinny.arrives({ editions: [romanceDawn], next: null, near: false });
     await earlier;
 
     // Then
@@ -550,10 +554,10 @@ describe("useSearchCatalogue", () => {
   });
 
   function firstPage(near = false): SearchPage {
-    return { books: [romanceDawn], next: romanceDawn.id, near };
+    return { editions: [romanceDawn], next: romanceDawn.id, near };
   }
 
   function lastPage(near = false): SearchPage {
-    return { books: [asterixLeGaulois], next: null, near };
+    return { editions: [asterixLeGaulois], next: null, near };
   }
 });

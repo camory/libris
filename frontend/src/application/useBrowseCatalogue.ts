@@ -5,9 +5,9 @@ import type { CatalogueApi } from "./CatalogueApi";
 export type CatalogueState =
   | { status: "loading" }
   | { status: "empty" }
-  | { status: "listed"; books: Edition[] }
-  | { status: "loadingMore"; books: Edition[] }
-  | { status: "unavailable"; books: Edition[] };
+  | { status: "listed"; editions: Edition[] }
+  | { status: "loadingMore"; editions: Edition[] }
+  | { status: "unavailable"; editions: Edition[] };
 
 export function useBrowseCatalogue(
   catalogueApi: CatalogueApi,
@@ -21,18 +21,20 @@ export function useBrowseCatalogue(
 
   async function browse() {
     if (state.value.status === "listed" && next !== null)
-      state.value = { status: "loadingMore", books: state.value.books };
+      state.value = { status: "loadingMore", editions: state.value.editions };
     else if (state.value.status !== "loading") return;
     const listed =
-      state.value.status === "loadingMore" ? state.value.books : [];
+      state.value.status === "loadingMore" ? state.value.editions : [];
     try {
       const page = await catalogueApi.browse(next, tag);
       next = page.next;
-      const books = [...listed, ...page.books];
+      const editions = [...listed, ...page.editions];
       state.value =
-        books.length === 0 ? { status: "empty" } : { status: "listed", books };
+        editions.length === 0
+          ? { status: "empty" }
+          : { status: "listed", editions };
     } catch {
-      state.value = { status: "unavailable", books: listed };
+      state.value = { status: "unavailable", editions: listed };
     }
   }
 

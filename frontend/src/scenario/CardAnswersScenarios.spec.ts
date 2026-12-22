@@ -208,7 +208,7 @@ describe("Card answers", () => {
       path: `/catalogue/ouvrages/${book.id}`,
       isbn: new FakeIsbnApi(new Error("no lookup on this page")),
       catalogue: new FakeCatalogueApi(
-        [{ books: [book], next: null }],
+        [{ editions: [book], next: null }],
         { outcome: "found", book },
         readings,
       ),

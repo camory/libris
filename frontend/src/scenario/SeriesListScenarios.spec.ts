@@ -160,8 +160,8 @@ describe("Series list", () => {
     // Given
     const screen = open("/", librisAnswers([asterix]), {
       catalogue: new FakeCatalogueApi([
-        { books: [asterixLeGaulois], next: null },
-        { books: [asterixLeGaulois], next: null },
+        { editions: [asterixLeGaulois], next: null },
+        { editions: [asterixLeGaulois], next: null },
       ]),
     });
 

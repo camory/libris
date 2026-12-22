@@ -80,5 +80,5 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
 }
 
 function pageOf(body: BookPageResponse): CataloguePage {
-  return { books: body.books.map(editionOf), next: body.next };
+  return { editions: body.books.map(editionOf), next: body.next };
 }

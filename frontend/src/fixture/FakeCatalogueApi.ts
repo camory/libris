@@ -43,7 +43,7 @@ export class FakeCatalogueApi implements CatalogueApi {
   browse(after: string | null, tag?: string): Promise<CataloguePage> {
     this.asked.push(after);
     if (tag !== undefined)
-      return Promise.resolve({ books: this.carrying(tag), next: null });
+      return Promise.resolve({ editions: this.carrying(tag), next: null });
     const page = this.pages.length > 1 ? this.pages.shift() : this.pages.at(0);
     if (page === undefined) return Promise.reject(Error("No page left"));
     return page instanceof Error ? Promise.reject(page) : Promise.resolve(page);
@@ -51,7 +51,7 @@ export class FakeCatalogueApi implements CatalogueApi {
 
   private carrying(tag: string): Edition[] {
     return this.pages
-      .flatMap((page) => (page instanceof Error ? [] : page.books))
+      .flatMap((page) => (page instanceof Error ? [] : page.editions))
       .filter((book) =>
         this.tags.keptOf(book.id).some(({ name }) => name === tag),
       );

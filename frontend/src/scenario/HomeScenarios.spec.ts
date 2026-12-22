@@ -317,7 +317,7 @@ describe("Home", () => {
   }) {
     const readings = world.readings ?? new FakeReadingsApi(ouvrages);
     const catalogue = new FakeCatalogueApi(
-      [{ books: ouvrages, next: null }],
+      [{ editions: ouvrages, next: null }],
       ouvrages.map((book) => ({ outcome: "found", book })),
       readings,
     );

@@ -4,7 +4,7 @@ import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 
 export interface CataloguePage {
-  books: Edition[];
+  editions: Edition[];
   next: string | null;
 }
 

@@ -5,10 +5,15 @@ import type { SearchApi, SearchPage } from "./SearchApi";
 
 export type SearchState =
   | { status: "ready" }
-  | { status: "found"; books: Edition[]; loadingMore: boolean }
-  | { status: "near"; query: string; books: Edition[]; loadingMore: boolean }
+  | { status: "found"; editions: Edition[]; loadingMore: boolean }
+  | { status: "near"; query: string; editions: Edition[]; loadingMore: boolean }
   | { status: "nothing"; query: string }
-  | { status: "unavailable"; query: string; books: Edition[]; near: boolean };
+  | {
+      status: "unavailable";
+      query: string;
+      editions: Edition[];
+      near: boolean;
+    };
 
 export function useSearchCatalogue(searchApi: SearchApi): {
   state: Ref<SearchState>;
@@ -31,7 +36,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     const page = await pageOf(query, null);
     if (asked !== latest) return;
     if (page === null) {
-      state.value = { status: "unavailable", query, books: [], near: false };
+      state.value = { status: "unavailable", query, editions: [], near: false };
       return;
     }
     shownSearch = asked;
@@ -52,7 +57,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
       state.value = {
         status: "unavailable",
         query: searched,
-        books: shown.books,
+        editions: shown.editions,
         near: shown.status === "near",
       };
       return;
@@ -60,7 +65,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     next = page.next;
     state.value = stateOf(searched, {
       ...page,
-      books: [...shown.books, ...page.books],
+      editions: [...shown.editions, ...page.editions],
       near: shown.status === "near",
     });
   }
@@ -73,8 +78,13 @@ export function useSearchCatalogue(searchApi: SearchApi): {
 }
 
 function stateOf(query: string, page: SearchPage): SearchState {
-  if (page.books.length === 0) return { status: "nothing", query };
+  if (page.editions.length === 0) return { status: "nothing", query };
   if (page.near)
-    return { status: "near", query, books: page.books, loadingMore: false };
-  return { status: "found", books: page.books, loadingMore: false };
+    return {
+      status: "near",
+      query,
+      editions: page.editions,
+      loadingMore: false,
+    };
+  return { status: "found", editions: page.editions, loadingMore: false };
 }

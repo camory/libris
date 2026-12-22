@@ -104,8 +104,8 @@ describe("Remove a copy", () => {
     const screen = open("/catalogue", {
       catalogue: new FakeCatalogueApi(
         [
-          { books: [ouvrage(last)], next: null },
-          { books: [], next: null },
+          { editions: [ouvrage(last)], next: null },
+          { editions: [], next: null },
         ],
         [found(ouvrage(last)), notFound()],
       ),
@@ -130,7 +130,7 @@ describe("Remove a copy", () => {
     const removal = librisRemoves();
     const screen = open(page, {
       catalogue: new FakeCatalogueApi(
-        [{ books: [], next: null }],
+        [{ editions: [], next: null }],
         [found(ouvrage(last)), notFound()],
       ),
       copies: removal,
