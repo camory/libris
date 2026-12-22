@@ -64,7 +64,7 @@ const laSerpeDOr: Edition = {
   ],
 };
 
-const ouvrages = [
+const editions = [
   asterixLeGaulois,
   laSerpeDOr,
   asterixEtSesAmis,
@@ -85,7 +85,7 @@ describe("Reading", () => {
   it("S1 A reader sets their reading, the state", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]);
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // When
     await fireEvent.click(state(screen, "En cours"));
@@ -103,7 +103,7 @@ describe("Reading", () => {
   it("S1 A reader sets their reading, the stars", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]);
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // When
     await fireEvent.click(state(screen, "En cours"));
@@ -133,7 +133,7 @@ describe("Reading", () => {
       { state: "READING", rating: 4 },
       asterixLeGaulois,
     );
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
     await waitFor(() => expect(chosenStates(screen)).toEqual(["En cours"]));
 
     // When
@@ -153,7 +153,7 @@ describe("Reading", () => {
       { state: null, rating: 4 },
       asterixLeGaulois,
     );
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
     await waitFor(() =>
       expect(shownRating(screen)).toEqual(["Note\u00a0: 4 étoiles"]),
     );
@@ -185,7 +185,7 @@ describe("Reading", () => {
       );
 
     // When
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // Then
     await waitFor(() => expect(householdLines(screen)).toHaveLength(2));
@@ -208,7 +208,7 @@ describe("Reading", () => {
     );
 
     // When
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // Then
     await waitFor(() => expect(chosenStates(screen)).toEqual(["Lu"]));
@@ -221,7 +221,7 @@ describe("Reading", () => {
       { state: "READING", rating: 4 },
       asterixLeGaulois,
     );
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
     await waitFor(() => expect(chosenStates(screen)).toEqual(["En cours"]));
     readings.doesNotAnswer();
 
@@ -242,7 +242,7 @@ describe("Reading", () => {
       { state: "READING", rating: 4 },
       asterixLeGaulois,
     );
-    const screen = await theOuvrageOpen(asterixLeGaulois, readings);
+    const screen = await theEditionOpen(asterixLeGaulois, readings);
     await waitFor(() => expect(chosenStates(screen)).toEqual(["En cours"]));
     readings.doesNotAnswer();
 
@@ -350,7 +350,7 @@ describe("Reading", () => {
       },
     ]);
     app.unmount();
-    const page = await theOuvrageOpen(romanceDawn, readings);
+    const page = await theEditionOpen(romanceDawn, readings);
     await waitFor(() => expect(chosenStates(page)).toEqual(["À lire"]));
   });
 
@@ -389,14 +389,14 @@ describe("Reading", () => {
 
   it("S7 The reader's current readings", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "FINISHED", rating: 5 }, lePetitPrince)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
       .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
       .readerHasSet({ state: "READING", rating: 4 }, romanceDawn);
 
     // When
-    const screen = open("/", { catalogue: ouvrages, readings });
+    const screen = open("/", { catalogue: editions, readings });
 
     // Then
     await waitFor(() =>
@@ -418,12 +418,12 @@ describe("Reading", () => {
 
   it("S7 The reader's current readings, the block À lire alone", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "FINISHED", rating: 5 }, lePetitPrince)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis);
 
     // When
-    const screen = open("/", { catalogue: ouvrages, readings });
+    const screen = open("/", { catalogue: editions, readings });
 
     // Then
     await waitFor(() =>
@@ -435,12 +435,12 @@ describe("Reading", () => {
 
   it("S9 Libris unavailable, the home page's readings", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
 
     // When
-    const screen = open("/", { catalogue: ouvrages, readings });
+    const screen = open("/", { catalogue: editions, readings });
 
     // Then
     const message = await screen.findByText(
@@ -452,12 +452,12 @@ describe("Reading", () => {
     expect(inOrder(message, screen.getByText("Mes bibliothèques"))).toBe(true);
   });
 
-  async function theOuvrageOpen(book: Edition, readings: FakeReadingsApi) {
-    const screen = open(`/catalogue/ouvrages/${book.id}`, {
-      catalogue: [book],
+  async function theEditionOpen(edition: Edition, readings: FakeReadingsApi) {
+    const screen = open(`/catalogue/ouvrages/${edition.id}`, {
+      catalogue: [edition],
       readings,
     });
-    await screen.findByRole("heading", { level: 1, name: book.title });
+    await screen.findByRole("heading", { level: 1, name: edition.title });
     await screen.findByRole("group", { name: "État de lecture" });
     return screen;
   }
@@ -493,7 +493,7 @@ describe("Reading", () => {
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
           [{ editions: world.catalogue, next: null }],
-          world.catalogue.map((book) => ({ outcome: "found", edition: book })),
+          world.catalogue.map((edition) => ({ outcome: "found", edition })),
           world.readings,
         ),
         bookshelvesApi: new FakeBookshelvesApi({
@@ -523,7 +523,7 @@ describe("Reading", () => {
       .getAllByRole("link")
       .map(
         (item) =>
-          ouvrages.find(
+          editions.find(
             ({ id }) =>
               item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
           )?.title,

@@ -64,7 +64,7 @@ const colorWalk: Edition = {
   series: { name: "One piece", volumeNumber: null },
 };
 
-const ouvrages = [
+const editions = [
   asterixLeGaulois,
   laSerpeDOr,
   asterixEtSesAmis,
@@ -105,7 +105,7 @@ describe("Home", () => {
 
   it("S7 The strips of the home page", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
       .readerHasSet({ state: "TO_READ", rating: null }, laSerpeDOr)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
@@ -147,7 +147,7 @@ describe("Home", () => {
 
   it("S8 Under a cover, a manga of a series", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "READING", rating: null },
       romanceDawn,
     );
@@ -166,7 +166,7 @@ describe("Home", () => {
 
   it("S8 Under a cover, a BD of a series", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "TO_READ", rating: null },
       laSerpeDOr,
     );
@@ -185,7 +185,7 @@ describe("Home", () => {
 
   it("S8 Under a cover, an ouvrage with no series", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "READING", rating: null },
       volDeNuit,
     );
@@ -242,7 +242,7 @@ describe("Home", () => {
 
   it("S10 The latest ouvrages unavailable", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn);
 
@@ -268,7 +268,7 @@ describe("Home", () => {
 
   it("S10 The latest ouvrages unavailable, the readings failing", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
 
@@ -293,7 +293,7 @@ describe("Home", () => {
 
   it("S10 The latest ouvrages unavailable, the readings failing too", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
 
@@ -315,10 +315,10 @@ describe("Home", () => {
     readings?: FakeReadingsApi;
     latest: Edition[] | "unavailable";
   }) {
-    const readings = world.readings ?? new FakeReadingsApi(ouvrages);
+    const readings = world.readings ?? new FakeReadingsApi(editions);
     const catalogue = new FakeCatalogueApi(
-      [{ editions: ouvrages, next: null }],
-      ouvrages.map((book) => ({ outcome: "found", edition: book })),
+      [{ editions, next: null }],
+      editions.map((edition) => ({ outcome: "found", edition })),
       readings,
     );
     if (world.latest === "unavailable") catalogue.latestDoNotAnswer();

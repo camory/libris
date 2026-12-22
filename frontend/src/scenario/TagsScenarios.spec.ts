@@ -65,7 +65,7 @@ const tenNames = [
   "romains",
 ];
 
-const ouvrages = [asterixLeGaulois, lePetitPrince, romanceDawn];
+const editions = [asterixLeGaulois, lePetitPrince, romanceDawn];
 
 describe("Tags", () => {
   const host = document.createElement("div");
@@ -80,7 +80,7 @@ describe("Tags", () => {
   it("S1 A reader puts a tag on an ouvrage, a name typed", async () => {
     // Given
     const tags = new FakeTagsApi();
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
 
     // When
     await fireEvent.click(plus(screen));
@@ -100,14 +100,14 @@ describe("Tags", () => {
     ).toBeNull();
     plus(screen);
     app.unmount();
-    const page = await theOuvrageOpen(asterixLeGaulois, tags);
+    const page = await theEditionOpen(asterixLeGaulois, tags);
     await waitFor(() => expect(removableTags(page)).toEqual(["à prêter"]));
   });
 
   it("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
     // Given
     const tags = new FakeTagsApi().seesTheNames(...houseNames);
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
     await fireEvent.input(field(screen), { target: { value: "prê" } });
     await waitFor(() => expect(suggestions(screen)).toEqual(["à prêter"]));
@@ -132,7 +132,7 @@ describe("Tags", () => {
       ["manga", "à prêter"],
       asterixLeGaulois,
     );
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await waitFor(() =>
       expect(removableTags(screen)).toEqual(["à prêter", "manga"]),
     );
@@ -149,7 +149,7 @@ describe("Tags", () => {
       { editionId: asterixLeGaulois.id, names: ["manga"] },
     ]);
     app.unmount();
-    const page = await theOuvrageOpen(asterixLeGaulois, tags);
+    const page = await theEditionOpen(asterixLeGaulois, tags);
     await waitFor(() => expect(shownTags(page)).toEqual(["manga"]));
   });
 
@@ -160,7 +160,7 @@ describe("Tags", () => {
       .householdHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
 
     // When
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
 
     // Then
     await waitFor(() =>
@@ -174,7 +174,7 @@ describe("Tags", () => {
     const tags = new FakeTagsApi();
 
     // When
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
 
     // Then
     plus(screen);
@@ -187,7 +187,7 @@ describe("Tags", () => {
     const tags = new FakeTagsApi()
       .seesTheNames(...houseNames)
       .readerHasPut(["policier"], asterixLeGaulois);
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
 
     // When
@@ -202,7 +202,7 @@ describe("Tags", () => {
   it("S6 The names suggested, more than five", async () => {
     // Given
     const tags = new FakeTagsApi().seesTheNames(...houseNames);
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
 
     // When
@@ -223,7 +223,7 @@ describe("Tags", () => {
   it("S6 The names suggested, the names failing", async () => {
     // Given
     const tags = new FakeTagsApi().doesNotAnswerTheNames();
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
 
     // When
@@ -246,7 +246,7 @@ describe("Tags", () => {
       .householdHasPut(["manga", "pirates"], asterixLeGaulois);
 
     // When
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
 
     // Then
     await waitFor(() => expect(removableTags(screen)).toEqual(tenNames));
@@ -261,7 +261,7 @@ describe("Tags", () => {
   it("S14 Libris unavailable, a put", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
     tags.doesNotAnswer();
 
@@ -283,7 +283,7 @@ describe("Tags", () => {
   it("S14 Libris unavailable, a removal", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois);
-    const screen = await theOuvrageOpen(asterixLeGaulois, tags);
+    const screen = await theEditionOpen(asterixLeGaulois, tags);
     await waitFor(() => expect(shownTags(screen)).toEqual(["manga"]));
     tags.doesNotAnswer();
 
@@ -390,7 +390,7 @@ describe("Tags", () => {
       { editionId: romanceDawn.id, names: ["à prêter"] },
     ]);
     app.unmount();
-    const page = await theOuvrageOpen(romanceDawn, tags);
+    const page = await theEditionOpen(romanceDawn, tags);
     await waitFor(() => expect(removableTags(page)).toEqual(["à prêter"]));
   });
 
@@ -430,7 +430,7 @@ describe("Tags", () => {
       .readerHasPut(["manga", "à prêter"], romanceDawn)
       .householdHasPut(["à prêter"], asterixLeGaulois);
     const screen = open(`/catalogue/ouvrages/${romanceDawn.id}`, {
-      catalogue: ouvrages,
+      catalogue: editions,
       tags,
     });
     await waitFor(() =>
@@ -445,7 +445,7 @@ describe("Tags", () => {
       normalizer: (text) => text,
     });
     await waitFor(() =>
-      expect(shownOuvrages(screen)).toEqual([
+      expect(shownEditions(screen)).toEqual([
         "Astérix le Gaulois",
         "Romance dawn",
       ]),
@@ -464,10 +464,10 @@ describe("Tags", () => {
   it("S10 The catalogue narrowed to a tag, the cross", async () => {
     // Given
     const tags = new FakeTagsApi().readerHasPut(["manga"], romanceDawn);
-    const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
+    const screen = open("/catalogue?tag=manga", { catalogue: editions, tags });
     await screen.findByText("Tag\u00a0: manga", { normalizer: (text) => text });
     await waitFor(() =>
-      expect(shownOuvrages(screen)).toEqual(["Romance dawn"]),
+      expect(shownEditions(screen)).toEqual(["Romance dawn"]),
     );
 
     // When
@@ -477,7 +477,7 @@ describe("Tags", () => {
 
     // Then
     await waitFor(() =>
-      expect(shownOuvrages(screen)).toEqual(ouvrages.map(({ title }) => title)),
+      expect(shownEditions(screen)).toEqual(editions.map(({ title }) => title)),
     );
     expect(
       screen.queryByText("Tag\u00a0: manga", { normalizer: (text) => text }),
@@ -492,12 +492,12 @@ describe("Tags", () => {
     const tags = new FakeTagsApi().readerHasPut(["pirates"], romanceDawn);
 
     // When
-    const screen = open("/catalogue?tag=manga", { catalogue: ouvrages, tags });
+    const screen = open("/catalogue?tag=manga", { catalogue: editions, tags });
 
     // Then
     await screen.findByText("Aucun ouvrage ne correspond à « manga ».");
     screen.getByText("Tag\u00a0: manga", { normalizer: (text) => text });
-    expect(shownOuvrages(screen)).toEqual([]);
+    expect(shownEditions(screen)).toEqual([]);
   });
 
   it.each([
@@ -511,14 +511,14 @@ describe("Tags", () => {
 
       // When
       const screen = open(`/catalogue?tag=${tag}`, {
-        catalogue: ouvrages,
+        catalogue: editions,
         tags,
       });
 
       // Then
       await waitFor(() =>
-        expect(shownOuvrages(screen)).toEqual(
-          ouvrages.map(({ title }) => title),
+        expect(shownEditions(screen)).toEqual(
+          editions.map(({ title }) => title),
         ),
       );
       expect(
@@ -528,12 +528,12 @@ describe("Tags", () => {
     },
   );
 
-  async function theOuvrageOpen(book: Edition, tags: FakeTagsApi) {
-    const screen = open(`/catalogue/ouvrages/${book.id}`, {
-      catalogue: [book],
+  async function theEditionOpen(edition: Edition, tags: FakeTagsApi) {
+    const screen = open(`/catalogue/ouvrages/${edition.id}`, {
+      catalogue: [edition],
       tags,
     });
-    await screen.findByRole("heading", { level: 1, name: book.title });
+    await screen.findByRole("heading", { level: 1, name: edition.title });
     await screen.findByText("Tags");
     return screen;
   }
@@ -570,7 +570,7 @@ describe("Tags", () => {
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
           [{ editions: world.catalogue, next: null }],
-          world.catalogue.map((book) => ({ outcome: "found", edition: book })),
+          world.catalogue.map((edition) => ({ outcome: "found", edition })),
           readings,
           world.tags,
         ),
@@ -618,12 +618,12 @@ describe("Tags", () => {
       .filter((name) => houseNames.includes(name));
   }
 
-  function shownOuvrages(screen: Screen) {
+  function shownEditions(screen: Screen) {
     return screen
       .queryAllByRole("listitem")
       .map(
         (row) =>
-          ouvrages.find(({ title }) => within(row).queryByText(title) !== null)
+          editions.find(({ title }) => within(row).queryByText(title) !== null)
             ?.title,
       )
       .filter((title) => title !== undefined);

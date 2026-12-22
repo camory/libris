@@ -135,7 +135,7 @@ describe("Card answers", () => {
       },
     ]);
     app.unmount();
-    const page = await theOuvrageOpen(romanceDawn, readings);
+    const page = await theEditionOpen(romanceDawn, readings);
     await waitFor(() => expect(chosenStates(page)).toEqual(["À lire"]));
   });
 
@@ -206,18 +206,18 @@ describe("Card answers", () => {
     });
   }
 
-  async function theOuvrageOpen(book: Edition, readings: FakeReadingsApi) {
+  async function theEditionOpen(edition: Edition, readings: FakeReadingsApi) {
     const screen = open({
-      path: `/catalogue/ouvrages/${book.id}`,
+      path: `/catalogue/ouvrages/${edition.id}`,
       isbn: new FakeIsbnApi(new Error("no lookup on this page")),
       catalogue: new FakeCatalogueApi(
-        [{ editions: [book], next: null }],
-        { outcome: "found", edition: book },
+        [{ editions: [edition], next: null }],
+        { outcome: "found", edition },
         readings,
       ),
       readings,
     });
-    await screen.findByRole("heading", { level: 1, name: book.title });
+    await screen.findByRole("heading", { level: 1, name: edition.title });
     await screen.findByRole("group", { name: "État de lecture" });
     return screen;
   }

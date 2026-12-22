@@ -143,7 +143,7 @@ describe("Catalogue", () => {
     expect(rows(screen)).toEqual([reads(asterix1), reads(asterixEtSesAmis)]);
   });
 
-  const asterix1: Edition = book({
+  const asterix1: Edition = edition({
     id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
     isbn13: "9782012101333",
     kind: "BD",
@@ -152,7 +152,7 @@ describe("Catalogue", () => {
     copies: [on(maBibliotheque)],
   });
 
-  const asterixEtSesAmis: Edition = book({
+  const asterixEtSesAmis: Edition = edition({
     id: "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72",
     isbn13: "9782226167859",
     kind: "BD",
@@ -161,7 +161,7 @@ describe("Catalogue", () => {
     copies: [on(salon)],
   });
 
-  const onePiece1: Edition = book({
+  const onePiece1: Edition = edition({
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     isbn13: "9782723488525",
     kind: "MANGA",
@@ -171,7 +171,7 @@ describe("Catalogue", () => {
     copies: [on(maBibliotheque)],
   });
 
-  function book(
+  function edition(
     fields: Partial<Edition> & Pick<Edition, "id" | "title">,
   ): Edition {
     return {
@@ -280,24 +280,28 @@ describe("Catalogue", () => {
       .map((row) => row.textContent?.replace(/\s+/g, " ").trim() ?? "");
   }
 
-  function reads(book: Edition) {
+  function reads(edition: Edition) {
     const overline =
-      book.series === null
+      edition.series === null
         ? []
         : [
-            book.series.volumeNumber === null
-              ? book.series.name
-              : `${book.series.name} · ${book.kind === "BD" ? "album" : "tome"} ${book.series.volumeNumber}`,
+            edition.series.volumeNumber === null
+              ? edition.series.name
+              : `${edition.series.name} · ${edition.kind === "BD" ? "album" : "tome"} ${edition.series.volumeNumber}`,
           ];
-    const authors = book.authors.map((author) => author.name).join(", ");
-    const bookshelves = [...new Set(book.copies.map((copy) => copy.bookshelf))]
+    const authors = edition.authors.map((author) => author.name).join(", ");
+    const bookshelves = [
+      ...new Set(edition.copies.map((copy) => copy.bookshelf)),
+    ]
       .map((bookshelf) => {
-        const held = book.copies.filter((copy) => copy.bookshelf === bookshelf);
+        const held = edition.copies.filter(
+          (copy) => copy.bookshelf === bookshelf,
+        );
         return held.length > 1
           ? `${bookshelf.name} · ${held.length} exemplaires`
           : bookshelf.name;
       })
       .join(", ");
-    return [...overline, book.title, authors, bookshelves].join(" ");
+    return [...overline, edition.title, authors, bookshelves].join(" ");
   }
 });

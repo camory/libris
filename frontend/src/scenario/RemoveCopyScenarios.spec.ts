@@ -74,8 +74,8 @@ describe("Remove a copy", () => {
     const removal = librisRemoves();
     const screen = open(page, {
       catalogue: librisAnswers(
-        found(ouvrage(first, second)),
-        found(ouvrage(second)),
+        found(edition(first, second)),
+        found(edition(second)),
       ),
       copies: removal,
     });
@@ -104,10 +104,10 @@ describe("Remove a copy", () => {
     const screen = open("/catalogue", {
       catalogue: new FakeCatalogueApi(
         [
-          { editions: [ouvrage(last)], next: null },
+          { editions: [edition(last)], next: null },
           { editions: [], next: null },
         ],
-        [found(ouvrage(last)), notFound()],
+        [found(edition(last)), notFound()],
       ),
       copies: removal,
     });
@@ -131,7 +131,7 @@ describe("Remove a copy", () => {
     const screen = open(page, {
       catalogue: new FakeCatalogueApi(
         [{ editions: [], next: null }],
-        [found(ouvrage(last)), notFound()],
+        [found(edition(last)), notFound()],
       ),
       copies: removal,
     });
@@ -149,7 +149,7 @@ describe("Remove a copy", () => {
     // Given
     const catalogue = librisAnswers(
       found(
-        ouvrage(
+        edition(
           on(owned, "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"),
           on(joined, "8f9a0b1c-2d3e-4f4a-9b5c-6d7e8f9a0b1c"),
         ),
@@ -198,7 +198,7 @@ describe("Remove a copy", () => {
     const screen = open(page, {
       catalogue: librisAnswers(
         found(
-          ouvrage(
+          edition(
             on(owned, "9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d"),
             on(ownedToo, "0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e"),
           ),
@@ -246,8 +246,8 @@ describe("Remove a copy", () => {
     const gone = on(owned, "2d3e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a");
     const screen = open(page, {
       catalogue: librisAnswers(
-        found(ouvrage(left, gone)),
-        found(ouvrage(left)),
+        found(edition(left, gone)),
+        found(edition(left)),
       ),
       copies: librisFindsNoSuchCopy(),
     });
@@ -328,19 +328,19 @@ describe("Remove a copy", () => {
     return { id: copyId, bookshelf };
   }
 
-  function ouvrage(...copies: Copy[]): Edition {
+  function edition(...copies: Copy[]): Edition {
     return { ...asterixLeGaulois, copies };
   }
 
   function heldTwice(): Edition {
-    return ouvrage(
+    return edition(
       on(owned, "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e"),
       on(owned, "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f"),
     );
   }
 
-  function found(book: Edition): FindGiven {
-    return { outcome: "found", edition: book };
+  function found(edition: Edition): FindGiven {
+    return { outcome: "found", edition };
   }
 
   function notFound(): FindGiven {
