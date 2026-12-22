@@ -105,7 +105,7 @@ Proof: frontend scenario test over the fakes, the lookup answering
 and traduction chosen: the add's body carrying *Eiichiro Oda* as
 `WRITER` and as `TRANSLATOR`, and nothing else.
 
-**S5 An author of the house is matched by name** · frontend, backend
+**S5 An author Libris knows is matched by name** · frontend, backend
 
 ```gherkin
 Given an author of the house
@@ -134,7 +134,7 @@ author and role, two names that match so kept once; frontend scenario
 test over the fakes, the add's body carrying the names without the spaces
 typed at their ends.
 
-**S6 The authors of the house are suggested** · frontend, backend
+**S6 The authors Libris knows are suggested** · frontend, backend
 
 ```gherkin
 Given authors held by the house, on the reader's bookshelves and on others

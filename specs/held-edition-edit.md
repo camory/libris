@@ -135,7 +135,7 @@ test over the fakes, the save's body carrying the edited fields without
 the spaces typed at their ends, the fake answering *Tintin* to a series
 sent *tintin*, the card reading *Tintin*.
 
-**S5 Its own name is respelled for the house** · backend
+**S5 Its own name is respelled for every edition** · backend
 
 ```gherkin
 Given an edition, its series and its authors, and other names of the house

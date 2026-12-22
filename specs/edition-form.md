@@ -126,7 +126,7 @@ Then the volume number's field reads Album
 And back to *Tome* for Livre and Manga. Proof: frontend component test of
 the form.
 
-**S7 The series of the house are suggested** · frontend, backend
+**S7 The series Libris knows are suggested** · frontend, backend
 
 ```gherkin
 Given series held by the house, on the reader's bookshelves and on others

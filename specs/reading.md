@@ -96,7 +96,7 @@ race with an owner removing the last copy, which reads as S9. Proof:
 contract example `404_NOT_IN_MY_CATALOGUE` verified by Contracteer on both
 sides; backend scenario test over HTTP, one per case.
 
-**S5 The household's readings** · frontend, backend
+**S5 The other readers' readings** · frontend, backend
 
 ```gherkin
 Given an ouvrage of Léa's catalogue,
@@ -219,7 +219,7 @@ the card, right under the bookshelves' rows, with no label:
   rating. While a state or a star is sent, a spinner takes the place of
   the tapped state's word or of the star, and neither the states nor the
   stars accept anything until Libris answers.
-- **The household's readings**, under the stars: one line per other
+- **The other readers' readings**, under the stars: one line per other
   reader with a reading, the name, then the state and the stars.
 
 **Card of an ISBN**, route `/isbn`, as today, with the same two at the

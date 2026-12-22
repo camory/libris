@@ -67,7 +67,7 @@ the card, no longer the reader's. Proof: backend scenario test over HTTP,
 two cases: the tag gone, the name another reader put staying as not the
 reader's; frontend scenario test over the fakes.
 
-**S3 The household's tags** · frontend, backend
+**S3 The readers' tags** · frontend, backend
 
 ```gherkin
 Given an ouvrage of Léa's catalogue,
@@ -88,7 +88,7 @@ HTTP, a name put by two readers answered once, as the reader's; frontend
 scenario test over the fakes, two cases: the household's tags sorted
 with the cross on the reader's alone, an ouvrage with none.
 
-**S4 A tag lands on the name the house has** · backend
+**S4 A tag lands on the name Libris has** · backend
 
 ```gherkin
 Given *shōnen* on an ouvrage of the house
@@ -283,7 +283,7 @@ Then the card shows no plus
 	And shows it again once they remove one
 ```
 
-The household's tags do not count: the ten are the reader's own. Proof:
+The readers' tags do not count: the ten are the reader's own. Proof:
 frontend scenario test over the fakes.
 
 **S14 Libris unavailable** · frontend
