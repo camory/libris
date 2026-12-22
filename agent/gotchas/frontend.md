@@ -232,7 +232,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
   `src/scenario/CoversScenarios.spec.ts`,
   `src/scenario/ReadingScenarios.spec.ts` and three calls of
-  `src/ui/components/SourceEditionCard.spec.ts`, which `main` holds
+  `src/ui/components/EditionPreviewCard.spec.ts`, which `main` holds
   unformatted: format the files the task touches by name, and in those
   four compare `npx prettier <file> | diff <file> -` instead of writing it.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
@@ -303,7 +303,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   parts by their positions in the normalised text, or query with
   `@testing-library/dom`, whose default matcher reads an element's own text
   nodes only. Between block parts that must read apart, `CatalogueRow` and
-  `SourceEditionCard` (its overline `<p>` and its heading, since T114) write
+  `EditionPreviewCard` (its overline `<p>` and its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
@@ -316,7 +316,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   non-breaking space included, so a query typed with a plain space (the
   scenarios' *…de Bibliothèque de Léa ?*) finds a text holding U+00A0 and
   proves nothing about it: a case asserting the non-breaking space passes
-  `{ normalizer: (text) => text }` (`SourceEditionCard.spec.ts`, the
+  `{ normalizer: (text) => text }` (`EditionPreviewCard.spec.ts`, the
   question).
   The other way round, `getByRole`'s `name` given as a string is compared
   to the accessible name exactly, never normalised: a list whose
@@ -359,7 +359,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   same name as `getUserMedia`'s refusal: `CameraBarcodeScanner` reads a
   refusal from `getUserMedia`'s rejection alone, in a `try` of its own
   (T249's rework).
-- The card: `SourceEditionCard`, sharing `CoverChoice` and
+- The card: `EditionPreviewCard`, sharing `CoverChoice` and
   `BookshelvesHolding` with `EditionForm`, and `AuthorLines`, its own
   (`ui/components`, the three with no spec of their own); its slots are
   `corner`, the form's too, and `reading`; drawn by `IsbnView` and
@@ -373,7 +373,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `CoverChoice` keeps one `img` per candidate, the shown one alone
   accessible: `getAllByRole("img", { hidden: true })` reaches them all, in
   the answer's order.
-- `SourceEditionCard.spec.ts`' `card()`, `show()` and `screen()` default
+- `EditionPreviewCard.spec.ts`' `card()`, `show()` and `screen()` default
   to no candidate and `held` false: a case counting the rows' `BookOpen`s
   passes a candidate, or the stand-in adds one.
 - jsdom clears its computed-style cache only when the tree is attached to
@@ -389,14 +389,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - A component's `emit` called during `setup`, as a `watch` with
   `immediate: true` does, reaches the parent's `@event` listener and
   Vue Test Utils' `wrapper.emitted()`: `CoverChoice` gives out its first
-  `coverSource` that way, with no `onMounted`, and `SourceEditionCard`
+  `coverSource` that way, with no `onMounted`, and `EditionPreviewCard`
   and `EditionForm` pass it on.
 - jsdom loads no image: an `<img>` with a `src` fires neither `load` nor
   `error`, whatever the URL, so a test of what a broken cover shows dispatches
   `new Event("error")` on the element itself and awaits `nextTick()`. Vue Test
   Utils' `findComponent(SomeIcon)` is how a rendered icon is asserted: an
   `aria-hidden` SVG carries no text and no role, so no `getBy*` query reaches
-  it. Every `SourceEditionCard` and `EditionForm` draws `BookOpen` on its
+  it. Every `EditionPreviewCard` and `EditionForm` draws `BookOpen` on its
   bookshelf rows or its absence row (`BookshelvesHolding`), so the cover's
   stand-in is proven by counting, `findAllComponents(BookOpen)`, never by
   `exists()`.
@@ -444,7 +444,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   version or a package name answers pages of changelogs. `git grep -n <text>
   -- frontend` searches the tracked tree alone, which is what a criterion
   about this repository means.
-- A word `SourceEditionCard` displays is asserted in several files: the
+- A word `EditionPreviewCard` displays is asserted in several files: the
   card's own spec, `IsbnView.spec.ts` and `FastEntryScenarios.spec.ts`
   (`showsTheOnePieceCard`); a word of `CoverChoice` or
   `BookshelvesHolding` in `EditionForm.spec.ts` too. Taking a word off the
@@ -458,7 +458,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   gone (`IsbnView`'s card just added, its only copy removed, T254). The
   condition goes inside the slot, read when the slot renders.
 - `IsbnView` draws its answer inside `<KeepAlive :max="1">` as two
-  branches: the form, then one `SourceEditionCard` for the card and the
+  branches: the form, then one `EditionPreviewCard` for the card and the
   card just added, keyed by `answerShown` and bound through `cardShown`,
   which carries the card's `onCoverSource` listener. The camera
   deactivates the one shown, which comes back as left, and any switch
@@ -739,12 +739,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   so `block` on it repeats it. The image's name is `series.cover`, which
   `SeriesRow` reads too.
 - jsdom lays nothing out and answers 0 to `scrollHeight` and
-  `clientHeight`, so `SourceEditionCard`'s summary never overflows and
+  `clientHeight`, so `EditionPreviewCard`'s summary never overflows and
   never offers *Lire la suite* in a spec unless the case stubs both on
   `HTMLElement.prototype` with `Object.defineProperty(…, { configurable:
   true, get: () => n })` before it mounts, and the file's `afterEach`
   removes them with `Reflect.deleteProperty`, which gives jsdom's back (they
-  live on `Element.prototype`), as `SourceEditionCard.spec.ts` does. The
+  live on `Element.prototype`), as `EditionPreviewCard.spec.ts` does. The
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
 - The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
