@@ -115,11 +115,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `FakeCatalogueApi`'s browse answers its pages in order, the last one
   repeating; its find takes one answer or a list, and answers each id, in
   order, the givens that concern it, the last then repeating: a `found`
-  concerns its book's id, a `problem` or an `Error` any id; an id no given
+  concerns its edition's id, a `problem` or an `Error` any id; an id no given
   concerns is not found (since T227). A find is given as a
   `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
   readings; a double written by hand over `CatalogueApi` answers a whole
-  `FindBookAnswer`.
+  `FindEditionAnswer`.
 - The search: port `SearchApi` (`searchApiKey`, served by
   `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
   `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
@@ -193,7 +193,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`cardHolders()`, since T253), as `send` does before the add.
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
-  `shallowRef({ book: ref(null) })` (`IsbnView`'s `bookHolder`, T253).
+  `shallowRef({ edition: ref(null) })` (`IsbnView`'s `editionHolder`, T253).
 - Chips, stars, *Ajouter un tag* and the tags' crosses are on every found
   page: a case counting the page's buttons reads
   `buttonsBesideTheReading(screen)`.
@@ -748,7 +748,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   live on `Element.prototype`), as `EditionPreviewCard.spec.ts` does. The
   card measures in `onMounted`, so the button is drawn on the next render:
   the case awaits `nextTick()` after the mount before it looks.
-- The tags: port `TagsApi` (`tagsApiKey`), whose `set(bookId, names)`
+- The tags: port `TagsApi` (`tagsApiKey`), whose `set(editionId, names)`
   sends the reader's whole list, domain `domain/Tag.ts` (`tagsInOrder`,
   `namesToSuggest`, `hasRoomForATag`, `namesOfMine`, the one pick of the
   reader's own tags, `tagNameOf`, which `CatalogueView` reads its `tag`
@@ -775,8 +775,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The home page's latest ouvrages: `CatalogueApi.latest()`, served by
   `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(books)` and
   `latestDoNotAnswer()`, which fails that ask alone; none by default; use
-  case `useListLatestBooks`, held by `HomeView`; drawn by `BookStrip`
-  (`ui/components`, props `label` and `books`, nothing for `[]`; since
+  case `useListLatestEditions`, held by `HomeView`; drawn by `EditionStrip`
+  (`ui/components`, props `label` and `editions`, nothing for `[]`; since
   T240 it draws *En cours* and *À lire* too, the view's specs reading
   which ouvrage a link holds by its `href`), whose
   cover is an `img` with `alt=""`, role `presentation`, so the words alone
@@ -784,7 +784,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   by its label, the words under a cover as each link's text.
   The words are `StripWords`, which cuts a series' name with `cutToFit`
   only when its paragraph overflows at mount, never in jsdom unless a case
-  stubs the two heights as `BookStrip.spec.ts`'s `twoLinesHold` does; a
+  stubs the two heights as `EditionStrip.spec.ts`'s `twoLinesHold` does; a
   cut name is in the link twice, whole as `sr-only` and cut as
   `aria-hidden`, so the link's text holds both and its accessible name the
   whole one.
