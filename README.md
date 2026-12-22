@@ -4,8 +4,6 @@ A progressive web app to manage books, mangas and BD (bandes dessinées):
 what we own, where it is, who is reading it, what is missing from a series,
 and what we would like next.
 
-Served from the family server.
-
 ## Stack
 
 - **Frontend**: Vue 3 + Vite + TypeScript, installable PWA (`vite-plugin-pwa`)
