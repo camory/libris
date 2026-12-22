@@ -304,7 +304,7 @@ describe("Covers", () => {
     return new FakeBookshelfApi({
       outcome: "added",
       copy,
-      bookId: "0199c0de-2000-7000-8000-0000000000b1",
+      editionId: "0199c0de-2000-7000-8000-0000000000b1",
       readings: { mine: null, household: [] },
       tags: [],
     });

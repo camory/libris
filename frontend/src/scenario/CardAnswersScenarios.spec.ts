@@ -151,7 +151,7 @@ describe("Card answers", () => {
     const add = new FakeBookshelfApi({
       outcome: "added",
       copy,
-      bookId: romanceDawn.id,
+      editionId: romanceDawn.id,
       readings: {
         mine: { state: "FINISHED", rating: 4 },
         household: [{ reader: tom, state: "TO_READ", rating: 2 }],
@@ -197,7 +197,7 @@ describe("Card answers", () => {
     return new FakeBookshelfApi({
       outcome: "added",
       copy,
-      bookId: romanceDawn.id,
+      editionId: romanceDawn.id,
       readings: { mine: null, household: [] },
       tags: [],
     });

@@ -292,7 +292,7 @@ async function send(edition: EditionPreview) {
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
-  if (answer.status === "added") showOn(card, answer.bookId, answer);
+  if (answer.status === "added") showOn(card, answer.editionId, answer);
 }
 
 interface BookOfCard {

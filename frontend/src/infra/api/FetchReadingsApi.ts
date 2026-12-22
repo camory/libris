@@ -11,9 +11,9 @@ import { readingOf, type ReadingResponse } from "./readingsOf";
 export class FetchReadingsApi implements ReadingsApi {
   constructor(private readonly baseUrl: string) {}
 
-  async set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
+  async set(editionId: string, reading: Reading): Promise<SetReadingAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/me/readings/${encodeURIComponent(bookId)}`,
+      `${this.baseUrl}/api/v1/me/readings/${encodeURIComponent(editionId)}`,
       {
         method: "PUT",
         headers: {

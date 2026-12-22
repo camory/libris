@@ -49,7 +49,7 @@ export class FetchBookshelfApi implements BookshelfApi {
       return {
         outcome: "added",
         copy: copyOf(body),
-        bookId: body.bookId,
+        editionId: body.bookId,
         readings: readingsOf(body),
         tags: body.tags,
       };

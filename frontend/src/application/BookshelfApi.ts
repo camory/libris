@@ -8,7 +8,7 @@ export type AddAnswer =
   | {
       outcome: "added";
       copy: Copy;
-      bookId: string;
+      editionId: string;
       readings: EditionReadings;
       tags: Tag[];
     }

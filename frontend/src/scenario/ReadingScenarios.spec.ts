@@ -322,7 +322,7 @@ describe("Reading", () => {
       add: new FakeBookshelfApi({
         outcome: "added",
         copy,
-        bookId: romanceDawn.id,
+        editionId: romanceDawn.id,
         readings: { mine: null, household: [] },
         tags: [],
       }),

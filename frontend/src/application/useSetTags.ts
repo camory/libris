@@ -12,8 +12,8 @@ export interface TagsShown {
 export function useSetTags(tagsApi: TagsApi): {
   state: Ref<TagsShown | null>;
   show: (tags: Tag[]) => void;
-  put: (bookId: string, name: string) => Promise<void>;
-  remove: (bookId: string, name: string) => Promise<void>;
+  put: (editionId: string, name: string) => Promise<void>;
+  remove: (editionId: string, name: string) => Promise<void>;
 } {
   const state = ref<TagsShown | null>(null);
 
@@ -21,22 +21,22 @@ export function useSetTags(tagsApi: TagsApi): {
     state.value = { tags, putting: false, removing: null, failed: false };
   }
 
-  async function put(bookId: string, name: string) {
+  async function put(editionId: string, name: string) {
     if (state.value === null) return;
     const names = [...namesOfMine(state.value.tags), name];
-    await send(bookId, names, { ...state.value, putting: true });
+    await send(editionId, names, { ...state.value, putting: true });
   }
 
-  async function remove(bookId: string, name: string) {
+  async function remove(editionId: string, name: string) {
     if (state.value === null) return;
     const names = namesOfMine(state.value.tags).filter((kept) => kept !== name);
-    await send(bookId, names, { ...state.value, removing: name });
+    await send(editionId, names, { ...state.value, removing: name });
   }
 
-  async function send(bookId: string, names: string[], sending: TagsShown) {
+  async function send(editionId: string, names: string[], sending: TagsShown) {
     state.value = { ...sending, failed: false };
     const sent = state.value;
-    const answer = await tagsApi.set(bookId, names).catch(() => null);
+    const answer = await tagsApi.set(editionId, names).catch(() => null);
     if (state.value !== sent) return;
     if (answer?.outcome === "set") show(answer.tags);
     else
