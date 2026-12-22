@@ -6,7 +6,7 @@ export interface EditionPreview {
   title: string;
   subtitle: string | null;
   authors: SourceAuthor[];
-  series: SourceSeries | null;
+  series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;
   publicationYear: number | null;
@@ -24,7 +24,7 @@ export interface SourceAuthor {
 
 export type AuthorRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
 
-export interface SourceSeries {
+export interface SeriesEntry {
   name: string;
   volumeNumber: number | null;
 }
