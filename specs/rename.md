@@ -153,7 +153,9 @@ before. An old address shows the page of an address Libris does not know.
 
 - T257 — S1, the readers and their bookshelves — frontend
 - T258 — S1, the edition preview — frontend
-- T259 — S1, a held edition — frontend
+- T259 — S1, a held edition's types — frontend
+- T266 — S1, the code's other names of a held edition — frontend
+- T267 — S1, the tests' names of a held edition — frontend
 - T260 — S1, household and house, the scenario titles — frontend
 - T261 — S2 — frontend
 - T262 — S3, a held edition — backend
