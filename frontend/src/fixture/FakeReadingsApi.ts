@@ -59,7 +59,7 @@ export class FakeReadingsApi implements ReadingsApi {
       lastSetFirst
         .filter(([, reading]) => reading.state === state)
         .map(([editionId]) => this.catalogue.find(({ id }) => id === editionId))
-        .filter((book) => book !== undefined),
+        .filter((edition) => edition !== undefined),
     );
   }
 
