@@ -3,7 +3,7 @@
 **Why:** PRD §4.7. A reader holding a book the sources do not know, or an
 old book with no ISBN, photographs it and gets its form filled, then adds
 it as any other ouvrage. Now, because the lookup page has the place for a
-third way in, and the photo scan was measured on six books of the house.
+third way in, and the photo scan was measured on six real books.
 **Status:** draft
 
 ## Open
@@ -114,8 +114,8 @@ Then the field holds the ISBN read
 	And nothing of the photo scan is kept
 ```
 
-The source's record wins over the photos; the same holds for an ISBN the
-house holds, whose card shows with its copies. Proof: frontend scenario
+The source's record wins over the photos; the same holds for an ISBN
+Libris holds, whose card shows with its copies. Proof: frontend scenario
 test over the fakes, the photo scan answering an ISBN and the lookup a book.
 
 **S6 Photos of an ISBN no source knows give the form filled** · frontend
@@ -215,7 +215,7 @@ Given what the photo scan service read on the photos
 
 When Libris answers the photo scan
 
-Then the answer follows the rules of the house
+Then the answer follows the rules of Libris
 ```
 
 Six rules, one case each or more:
@@ -228,7 +228,7 @@ Six rules, one case each or more:
 - **An ISBN whose check digit is wrong**, of ten digits or thirteen, is
   not read.
 - **A value of the wrong shape** (a year that is no year, a kind or a role
-  that is none of the house's, a language Libris does not know) is left
+  that is none of Libris's, a language Libris does not know) is left
   out, the rest answered.
 - **A name is answered as read**: a surname alone stays a surname alone.
 
@@ -279,11 +279,11 @@ scenario test over HTTP, the ouvrage then read from its page and found in the ca
 **S14 Two books without ISBN are two ouvrages** · backend
 
 ```gherkin
-Given an ouvrage without ISBN in the house
+Given a held ouvrage without ISBN
 
 When a reader adds a book without ISBN that says the same of itself
 
-Then the house holds two ouvrages
+Then Libris holds two ouvrages
 	And each is corrected from its page as any other
 ```
 
@@ -379,7 +379,7 @@ prompt, the model or the size of the photos. The prompt is the one
 measured, kept in the code as it was run.
 
 Out of this spec: a cover from a photo; a photo scan merged with a source's
-record; recognising a book without ISBN the house already holds; an ISBN
+record; recognising a book without ISBN Libris already holds; an ISBN
 given later to an ouvrage that has none; a form without ISBN opened by
 hand, with no photo scan; completing an author's name; the page count; the
 nine-digit SBN of the books before 1970, which is not read; a
