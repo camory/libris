@@ -61,7 +61,7 @@ const asterix: SeriesWithEditions = {
   volumeCount: 1,
   coverUrl: null,
   kind: "BD",
-  books: [held],
+  editions: [held],
 };
 
 describe("Edition page", () => {

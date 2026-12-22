@@ -39,7 +39,7 @@ const hint = computed(() => {
 
 const editionsAndGaps = computed(() =>
   state.value.status === "found"
-    ? editionsAndGapsInOrder(state.value.series.books, locale.value)
+    ? editionsAndGapsInOrder(state.value.series.editions, locale.value)
     : [],
 );
 

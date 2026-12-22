@@ -42,7 +42,7 @@ export class FetchSeriesApi implements SeriesApi {
     const body = (await response.json()) as SeriesWithBooksResponse;
     return {
       outcome: "found",
-      series: { ...seriesOf(body), books: body.books.map(editionOf) },
+      series: { ...seriesOf(body), editions: body.books.map(editionOf) },
     };
   }
 

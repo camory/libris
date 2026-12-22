@@ -179,7 +179,7 @@ function owning(
     volumeCount: tomes.length,
     coverUrl: null,
     kind,
-    books: tomes.map((tome, i) =>
+    editions: tomes.map((tome, i) =>
       book(kind ?? "MANGA", tome, authors, publishers[i] ?? null),
     ),
   };

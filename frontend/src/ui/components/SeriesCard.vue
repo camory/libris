@@ -10,10 +10,10 @@ const props = defineProps<{ series: SeriesWithEditions }>();
 const { t, locale } = useI18n();
 
 const rows = computed(() => {
-  const { kind, books } = props.series;
-  const { owned, missing } = runsOf(books);
-  const authors = authorsOf(books, locale.value);
-  const publishers = publishersOf(books, locale.value);
+  const { kind, editions } = props.series;
+  const { owned, missing } = runsOf(editions);
+  const authors = authorsOf(editions, locale.value);
+  const publishers = publishersOf(editions, locale.value);
   return [
     { label: t(`seriesPage.owned.${kind}`), value: read(owned) },
     { label: t(`seriesPage.missing.${kind}`), value: read(missing) },

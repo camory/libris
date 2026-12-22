@@ -59,10 +59,10 @@ describe("FetchSeriesApi", () => {
         volumeCount: expect.any(Number),
         coverUrl: aStringOrNull,
         kind: aKindOrNull,
-        books: expect.any(Array),
+        editions: expect.any(Array),
       },
     });
-    const books = answer.outcome === "found" ? answer.series.books : [];
+    const books = answer.outcome === "found" ? answer.series.editions : [];
     expect(books.length).toBeGreaterThan(0);
     for (const book of books) {
       expect(book).toEqual(aBook);

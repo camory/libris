@@ -11,7 +11,7 @@ export interface Series {
 }
 
 export interface SeriesWithEditions extends Series {
-  books: Edition[];
+  editions: Edition[];
 }
 
 export function seriesInOrder(series: Series[], locale: string): Series[] {
