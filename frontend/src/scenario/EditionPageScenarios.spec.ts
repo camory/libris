@@ -11,12 +11,12 @@ import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Edition } from "../domain/Edition";
 import type { SeriesWithEditions } from "../domain/Series";
-import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import {
   asterixLeGaulois,
   bibliothequeDeLea,
   salon,
 } from "../fixture/Editions";
+import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";

@@ -17,12 +17,12 @@ import type { Edition } from "../domain/Edition";
 import type { EditionPreview } from "../domain/EditionPreview";
 import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import { onePiece1, onePiece2 } from "../fixture/EditionPreviews";
-import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import {
   asterixLeGaulois,
   bibliothequeDeLea,
   salon,
 } from "../fixture/Editions";
+import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
 import { FakeBeepSetting } from "../fixture/FakeBeepSetting";
