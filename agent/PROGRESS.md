@@ -314,9 +314,9 @@ Format:
   do not become `Contribution`: the wire types belong to T265. In a file
   whose imports were not in order on `main` (`IsbnView.spec.ts`), a moved
   import went to its place among its neighbours and nothing else moved.
-- Deviations from the brief: none in the approach. The subject of the
-  sixth commit is 80 characters long, past D10's 72. It was not amended,
-  since the rule is never to rewrite history. The squash takes the PR
-  title.
+- Deviations from the brief: none in the approach. Two commit subjects
+  run past D10's 72 characters: the fourth has 73 and the sixth 80. They
+  were not amended, since the rule is never to rewrite history. The
+  squash takes the PR title.
 - Left over: nothing; T259 and T260 take the other rows of *Names,
   frontend*, T265 the wire's `contributions`.
