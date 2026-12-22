@@ -50,7 +50,7 @@ describe("Catalogue", () => {
   it("S1 The catalogue lists the house's editions", async () => {
     // Given
     const catalogue = librisAnswers({
-      books: [
+      editions: [
         asterix1,
         asterixEtSesAmis,
         { ...onePiece1, copies: [on(maBibliotheque), on(maBibliotheque)] },
@@ -76,8 +76,8 @@ describe("Catalogue", () => {
     const screen = open(
       "/catalogue",
       librisAnswers(
-        { books: [asterix1, asterixEtSesAmis], next: asterixEtSesAmis.id },
-        { books: [onePiece1], next: null },
+        { editions: [asterix1, asterixEtSesAmis], next: asterixEtSesAmis.id },
+        { editions: [onePiece1], next: null },
       ),
     );
     await screen.findByText("Astérix et ses amis");
@@ -96,7 +96,7 @@ describe("Catalogue", () => {
 
   it("S3 The catalogue is empty", async () => {
     // Given
-    const catalogue = librisAnswers({ books: [], next: null });
+    const catalogue = librisAnswers({ editions: [], next: null });
 
     // When
     const screen = open("/catalogue", catalogue);
@@ -127,7 +127,7 @@ describe("Catalogue", () => {
     const screen = open(
       "/catalogue",
       librisAnswers(
-        { books: [asterix1, asterixEtSesAmis], next: asterixEtSesAmis.id },
+        { editions: [asterix1, asterixEtSesAmis], next: asterixEtSesAmis.id },
         new TypeError("Failed to fetch"),
       ),
     );

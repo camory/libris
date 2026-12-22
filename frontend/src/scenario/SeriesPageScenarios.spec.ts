@@ -70,7 +70,7 @@ const asterix: SeriesWithEditions = {
   volumeCount: 3,
   coverUrl: null,
   kind: "BD",
-  books: [asterixEtSesAmis, laSerpeDOr, asterixLeGaulois],
+  editions: [asterixEtSesAmis, laSerpeDOr, asterixLeGaulois],
 };
 
 const withCover: SeriesWithEditions = {
@@ -172,7 +172,7 @@ describe("Series page", () => {
       volumeCount: 4,
       coverUrl: null,
       kind: "BD",
-      books: [
+      editions: [
         album(1, "Astérix le Gaulois", "Hachette", [
           { name: "René Goscinny", role: "WRITER" },
           { name: "Albert Uderzo", role: "ARTIST" },
@@ -329,7 +329,7 @@ describe("Series page", () => {
       volumeCount: tomes.length,
       coverUrl: null,
       kind,
-      books: tomes.map((tome) => ({
+      editions: tomes.map((tome) => ({
         id: crypto.randomUUID(),
         isbn13: null,
         kind,

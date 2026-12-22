@@ -5,7 +5,7 @@ export type SetTagsAnswer =
   { outcome: "set"; tags: Tag[] } | { outcome: "problem"; type: string };
 
 export interface TagsApi {
-  set(bookId: string, names: string[]): Promise<SetTagsAnswer>;
+  set(editionId: string, names: string[]): Promise<SetTagsAnswer>;
   names(): Promise<string[]>;
 }
 

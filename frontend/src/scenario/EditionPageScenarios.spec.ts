@@ -61,7 +61,7 @@ const asterix: SeriesWithEditions = {
   volumeCount: 1,
   coverUrl: null,
   kind: "BD",
-  books: [held],
+  editions: [held],
 };
 
 describe("Edition page", () => {
@@ -144,9 +144,9 @@ describe("Edition page", () => {
   });
 
   function librisAnswers(book: Edition): CatalogueApi {
-    return new FakeCatalogueApi([{ books: [book], next: null }], {
+    return new FakeCatalogueApi([{ editions: [book], next: null }], {
       outcome: "found",
-      book,
+      edition: book,
     });
   }
 

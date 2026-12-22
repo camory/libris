@@ -12,9 +12,9 @@ import {
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import { createLibrisRouter } from "../router";
-import BookStrip from "./BookStrip.vue";
+import EditionStrip from "./EditionStrip.vue";
 
-describe("BookStrip", () => {
+describe("EditionStrip", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
@@ -176,8 +176,8 @@ describe("BookStrip", () => {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
-    const wrapper = mount(BookStrip, {
-      props: { label: "Derniers ajouts", books },
+    const wrapper = mount(EditionStrip, {
+      props: { label: "Derniers ajouts", editions: books },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return {

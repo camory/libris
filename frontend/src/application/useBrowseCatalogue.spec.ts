@@ -12,7 +12,7 @@ describe("useBrowseCatalogue", () => {
   it("is loading until the first page comes", () => {
     // Given
     const { state, browse } = useBrowseCatalogue(
-      new FakeCatalogueApi([{ books: [], next: null }]),
+      new FakeCatalogueApi([{ editions: [], next: null }]),
     );
 
     // When
@@ -24,7 +24,7 @@ describe("useBrowseCatalogue", () => {
 
   it("asks for the first page", async () => {
     // Given
-    const catalogueApi = new FakeCatalogueApi([{ books: [], next: null }]);
+    const catalogueApi = new FakeCatalogueApi([{ editions: [], next: null }]);
     const { browse } = useBrowseCatalogue(catalogueApi);
 
     // When
@@ -37,7 +37,7 @@ describe("useBrowseCatalogue", () => {
   it("is empty when the first page holds no book", async () => {
     // Given
     const { state, browse } = useBrowseCatalogue(
-      new FakeCatalogueApi([{ books: [], next: null }]),
+      new FakeCatalogueApi([{ editions: [], next: null }]),
     );
 
     // When
@@ -51,7 +51,7 @@ describe("useBrowseCatalogue", () => {
     // Given
     const { state, browse } = useBrowseCatalogue(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, romanceDawn], next: null },
+        { editions: [asterixLeGaulois, romanceDawn], next: null },
       ]),
     );
 
@@ -61,7 +61,7 @@ describe("useBrowseCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "listed",
-      books: [asterixLeGaulois, romanceDawn],
+      editions: [asterixLeGaulois, romanceDawn],
     });
   });
   it("is unavailable when the first page does not come", async () => {
@@ -74,7 +74,7 @@ describe("useBrowseCatalogue", () => {
     await browse();
 
     // Then
-    expect(state.value).toEqual({ status: "unavailable", books: [] });
+    expect(state.value).toEqual({ status: "unavailable", editions: [] });
   });
   it("is unavailable when the catalogue refuses the page", async () => {
     // Given
@@ -86,7 +86,7 @@ describe("useBrowseCatalogue", () => {
     await browse();
 
     // Then
-    expect(state.value).toEqual({ status: "unavailable", books: [] });
+    expect(state.value).toEqual({ status: "unavailable", editions: [] });
   });
 
   it("lists the next page after the first", async () => {
@@ -102,7 +102,7 @@ describe("useBrowseCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "listed",
-      books: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
+      editions: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
     });
   });
 
@@ -133,7 +133,7 @@ describe("useBrowseCatalogue", () => {
     expect(catalogueApi.asked).toEqual([null, asterixEtSesAmis.id]);
     expect(state.value).toEqual({
       status: "listed",
-      books: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
+      editions: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
     });
   });
 
@@ -150,7 +150,7 @@ describe("useBrowseCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "loadingMore",
-      books: [asterixLeGaulois, asterixEtSesAmis],
+      editions: [asterixLeGaulois, asterixEtSesAmis],
     });
   });
 
@@ -181,7 +181,7 @@ describe("useBrowseCatalogue", () => {
     // Then
     expect(state.value).toEqual({
       status: "unavailable",
-      books: [asterixLeGaulois, asterixEtSesAmis],
+      editions: [asterixLeGaulois, asterixEtSesAmis],
     });
   });
 
@@ -203,7 +203,7 @@ describe("useBrowseCatalogue", () => {
     expect(catalogueApi.asked).toEqual([null, asterixEtSesAmis.id]);
     expect(state.value).toEqual({
       status: "unavailable",
-      books: [asterixLeGaulois, asterixEtSesAmis],
+      editions: [asterixLeGaulois, asterixEtSesAmis],
     });
   });
 
@@ -225,13 +225,13 @@ describe("useBrowseCatalogue", () => {
 
   function firstPage() {
     return {
-      books: [asterixLeGaulois, asterixEtSesAmis],
+      editions: [asterixLeGaulois, asterixEtSesAmis],
       next: asterixEtSesAmis.id,
     };
   }
 
   function lastPage() {
-    return { books: [romanceDawn], next: null };
+    return { editions: [romanceDawn], next: null };
   }
 
   function askedByTag(pages: CataloguePage[]) {

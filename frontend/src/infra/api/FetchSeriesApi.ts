@@ -1,7 +1,7 @@
 import type { FindSeriesAnswer, SeriesApi } from "../../application/SeriesApi";
 import type { Kind } from "../../domain/EditionPreview";
 import type { Series } from "../../domain/Series";
-import { bookOf, type BookResponse } from "./bookOf";
+import { editionOf, type BookResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
 interface SeriesResponse {
@@ -42,7 +42,7 @@ export class FetchSeriesApi implements SeriesApi {
     const body = (await response.json()) as SeriesWithBooksResponse;
     return {
       outcome: "found",
-      series: { ...seriesOf(body), books: body.books.map(bookOf) },
+      series: { ...seriesOf(body), editions: body.books.map(editionOf) },
     };
   }
 

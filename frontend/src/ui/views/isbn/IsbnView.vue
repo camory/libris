@@ -110,9 +110,9 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
-const bookOfCard = shallowRef(bookHolder());
-const shownBook = computed(() =>
-  shownCopies.value.length > 0 ? bookOfCard.value.book.value : null,
+const editionOfCard = shallowRef(editionHolder());
+const shownEdition = computed(() =>
+  shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
 );
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
@@ -197,7 +197,7 @@ async function search() {
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
-  bookOfCard.value = bookHolder();
+  editionOfCard.value = editionHolder();
   const card = cardHolders();
   sent.value = undefined;
   editing.value = false;
@@ -231,15 +231,15 @@ async function search() {
   }
 }
 
-function bookHolder() {
-  return { book: ref<BookOfCard | null>(null) };
+function editionHolder() {
+  return { edition: ref<EditionOfCard | null>(null) };
 }
 
 function cardHolders() {
   return {
     setting: setReading.value,
     tagging: setTags.value,
-    book: bookOfCard.value.book,
+    edition: editionOfCard.value.edition,
   };
 }
 
@@ -248,21 +248,21 @@ function showOn(
   id: string,
   { readings, tags }: { readings: EditionReadings; tags: Tag[] },
 ) {
-  card.book.value = { id, household: readings.household };
+  card.edition.value = { id, household: readings.household };
   card.setting.show(readings.mine);
   card.tagging.show(tags);
 }
 
 function chooseOnCard(change: ReadingChange) {
-  setReading.value.set(shownBook.value!.id, change);
+  setReading.value.set(shownEdition.value!.id, change);
 }
 
 function putOnCard(name: string) {
-  setTags.value.put(shownBook.value!.id, name);
+  setTags.value.put(shownEdition.value!.id, name);
 }
 
 function removeFromCard(name: string) {
-  setTags.value.remove(shownBook.value!.id, name);
+  setTags.value.remove(shownEdition.value!.id, name);
 }
 
 function copyRemoval() {
@@ -292,10 +292,10 @@ async function send(edition: EditionPreview) {
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
-  if (answer.status === "added") showOn(card, answer.bookId, answer);
+  if (answer.status === "added") showOn(card, answer.editionId, answer);
 }
 
-interface BookOfCard {
+interface EditionOfCard {
   id: string;
   household: HouseholdReading[];
 }
@@ -445,13 +445,13 @@ interface BookOfCard {
             </IconButton>
           </template>
           <template #reading>
-            <template v-if="reading && shownBook">
+            <template v-if="reading && shownEdition">
               <CardReading
                 :reading="reading.reading"
                 :choosing="reading.choosing"
                 :giving="reading.giving"
                 :failed="reading.failed"
-                :household="shownBook.household"
+                :household="shownEdition.household"
                 @choose="chooseOnCard({ state: $event })"
                 @rate="chooseOnCard({ rating: $event })"
               />

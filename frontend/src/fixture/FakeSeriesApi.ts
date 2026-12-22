@@ -24,7 +24,10 @@ export class FakeSeriesApi implements SeriesApi {
     if (this.found.series.id !== id) return Promise.resolve(notFound);
     return Promise.resolve({
       outcome: "found",
-      series: { ...this.found.series, books: [...this.found.series.books] },
+      series: {
+        ...this.found.series,
+        editions: [...this.found.series.editions],
+      },
     });
   }
 

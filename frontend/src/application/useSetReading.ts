@@ -17,7 +17,7 @@ export interface ReadingShown {
 export function useSetReading(readingsApi: ReadingsApi): {
   state: Ref<ReadingShown | null>;
   show: (mine: Reading | null) => void;
-  set: (bookId: string, change: ReadingChange) => Promise<void>;
+  set: (editionId: string, change: ReadingChange) => Promise<void>;
 } {
   const state = ref<ReadingShown | null>(null);
 
@@ -30,7 +30,7 @@ export function useSetReading(readingsApi: ReadingsApi): {
     };
   }
 
-  async function set(bookId: string, change: ReadingChange) {
+  async function set(editionId: string, change: ReadingChange) {
     if (state.value === null) return;
     const held = state.value.reading;
     const reading = readingToggled(held, change);
@@ -39,7 +39,7 @@ export function useSetReading(readingsApi: ReadingsApi): {
         ? { ...state.value, choosing: change.state, failed: false }
         : { ...state.value, giving: change.rating, failed: false };
     const sent = state.value;
-    const answer = await readingsApi.set(bookId, reading).catch(() => null);
+    const answer = await readingsApi.set(editionId, reading).catch(() => null);
     if (state.value !== sent) return;
     if (answer?.outcome === "set") show(answer.reading);
     else

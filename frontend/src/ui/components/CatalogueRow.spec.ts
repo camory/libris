@@ -234,7 +234,7 @@ describe("CatalogueRow", () => {
     await router.push("/catalogue");
     await router.isReady();
     const wrapper = mount(CatalogueRow, {
-      props: { book, withoutSeriesName },
+      props: { edition: book, withoutSeriesName },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return {

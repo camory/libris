@@ -92,5 +92,5 @@ const asterix: SeriesWithEditions = {
   volumeCount: 2,
   coverUrl: null,
   kind: "BD",
-  books: [asterixEtSesAmis, asterixLeGaulois],
+  editions: [asterixEtSesAmis, asterixLeGaulois],
 };

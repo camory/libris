@@ -4,32 +4,32 @@ import { reactive } from "vue";
 import type { Edition } from "../../domain/Edition";
 import StripWords from "./StripWords.vue";
 
-defineProps<{ label: string; books: Edition[] }>();
+defineProps<{ label: string; editions: Edition[] }>();
 
 const failed = reactive(new Set<string>());
 </script>
 
 <template>
-  <section v-if="books.length > 0" class="flex flex-col">
+  <section v-if="editions.length > 0" class="flex flex-col">
     <h2 class="pb-2 text-label text-muted">{{ label }}</h2>
     <ul
       :aria-label="label"
       class="-mr-5 flex gap-3 overflow-x-auto pr-5 [scrollbar-width:none]"
     >
-      <li v-for="book in books" :key="book.id" class="w-24 shrink-0">
+      <li v-for="edition in editions" :key="edition.id" class="w-24 shrink-0">
         <RouterLink
-          :to="`/catalogue/ouvrages/${book.id}`"
+          :to="`/catalogue/ouvrages/${edition.id}`"
           class="flex flex-col gap-1.5"
         >
           <div
             class="flex h-37.25 w-24 items-center justify-center rounded-md bg-border"
           >
             <img
-              v-if="book.coverUrl && !failed.has(book.id)"
-              :src="book.coverUrl"
+              v-if="edition.coverUrl && !failed.has(edition.id)"
+              :src="edition.coverUrl"
               alt=""
               class="h-full w-full rounded-md object-contain"
-              @error="failed.add(book.id)"
+              @error="failed.add(edition.id)"
             />
             <BookOpen
               v-else
@@ -37,7 +37,7 @@ const failed = reactive(new Set<string>());
               class="shrink-0 text-muted opacity-60"
             />
           </div>
-          <StripWords :book="book" />
+          <StripWords :edition="edition" />
         </RouterLink>
       </li>
     </ul>

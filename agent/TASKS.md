@@ -68,7 +68,7 @@ screen and the database do not change.
       Realises S1 in part; un-skips nothing, the spec having no scenario
       test.
 
-- [ ] T266 Frontend: the code's other names say edition, never book.
+- [x] T266 Frontend: the code's other names say edition, never book.
       Every name the frontend's code declares that says book or ouvrage,
       outside the specs, the fixtures and the scenario files, says
       edition: a field, a parameter, a variable, a function, a type, a

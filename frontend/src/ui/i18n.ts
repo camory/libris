@@ -169,7 +169,7 @@ const fr = {
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     switch: {
       name: "Vue du catalogue",
-      books: "Ouvrages",
+      editions: "Ouvrages",
       series: "Séries",
     },
     search: {

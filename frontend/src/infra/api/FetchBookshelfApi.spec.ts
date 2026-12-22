@@ -46,7 +46,7 @@ describe("FetchBookshelfApi", () => {
 
     // Then
     assert(answer.outcome === "added", `the answer is a ${answer.outcome}`);
-    expect(answer.bookId).toEqual(expect.any(String));
+    expect(answer.editionId).toEqual(expect.any(String));
     expect(answer.readings).toEqual({
       mine: aReadingOrNull,
       household: householdReadings,

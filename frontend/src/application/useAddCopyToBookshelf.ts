@@ -12,7 +12,7 @@ export type AddState =
   | {
       status: "added";
       copy: Copy;
-      bookId: string;
+      editionId: string;
       readings: EditionReadings;
       tags: Tag[];
     }
@@ -41,7 +41,7 @@ export function useAddCopyToBookshelf(
           ? {
               status: "added",
               copy: answer.copy,
-              bookId: answer.bookId,
+              editionId: answer.editionId,
               readings: answer.readings,
               tags: answer.tags,
             }

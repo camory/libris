@@ -5,9 +5,9 @@ import { problemOf, validationOrNotFound } from "./problemOf";
 export class FetchTagsApi implements TagsApi {
   constructor(private readonly baseUrl: string) {}
 
-  async set(bookId: string, names: string[]): Promise<SetTagsAnswer> {
+  async set(editionId: string, names: string[]): Promise<SetTagsAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/me/tags/${encodeURIComponent(bookId)}`,
+      `${this.baseUrl}/api/v1/me/tags/${encodeURIComponent(editionId)}`,
       {
         method: "PUT",
         headers: {

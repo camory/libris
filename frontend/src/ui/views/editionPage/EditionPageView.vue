@@ -76,7 +76,7 @@ async function afterRemoval(copyId: string) {
 
 function copiesLeft(copyId: string) {
   return state.value.status === "found"
-    ? state.value.book.copies.filter((copy) => copy.id !== copyId)
+    ? state.value.edition.copies.filter((copy) => copy.id !== copyId)
     : [];
 }
 
@@ -104,7 +104,7 @@ function edit() {
 async function saveEdits(edition: EditionPreview) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
-  show(saveState.value.book);
+  show(saveState.value.edition);
   editing.value = false;
 }
 
@@ -129,7 +129,8 @@ watch(
 );
 
 const covers = computed<CoverCandidate[]>(() => {
-  const coverUrl = state.value.status === "found" && state.value.book.coverUrl;
+  const coverUrl =
+    state.value.status === "found" && state.value.edition.coverUrl;
   return coverUrl ? [{ source: "Libris", url: coverUrl }] : [];
 });
 </script>
@@ -138,13 +139,13 @@ const covers = computed<CoverCandidate[]>(() => {
   <main class="mx-auto w-full max-w-120 px-5 pt-5 pb-5">
     <HeldEditionCardSkeleton v-if="state.status === 'loading'" />
     <template
-      v-else-if="state.status === 'found' && editing && state.book.isbn13"
+      v-else-if="state.status === 'found' && editing && state.edition.isbn13"
     >
-      <h1 class="sr-only">{{ state.book.title }}</h1>
+      <h1 class="sr-only">{{ state.edition.title }}</h1>
       <EditionForm
-        :isbn13="state.book.isbn13"
-        :edition="state.book"
-        :copies="state.book.copies"
+        :isbn13="state.edition.isbn13"
+        :edition="state.edition"
+        :copies="state.edition.copies"
         :covers="covers"
         held
         action="save"
@@ -167,8 +168,8 @@ const covers = computed<CoverCandidate[]>(() => {
     </template>
     <EditionPreviewCard
       v-else-if="state.status === 'found'"
-      :edition="state.book"
-      :copies="state.book.copies"
+      :edition="state.edition"
+      :copies="state.edition.copies"
       :covers="covers"
       held
       page-title
@@ -176,7 +177,7 @@ const covers = computed<CoverCandidate[]>(() => {
       :removal-failed="removal.status === 'unavailable'"
       @remove="remove"
     >
-      <template v-if="state.book.isbn13" #corner>
+      <template v-if="state.edition.isbn13" #corner>
         <IconButton :label="t('isbn.edit')" @click="edit">
           <Pencil :size="22" class="shrink-0" />
         </IconButton>

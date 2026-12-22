@@ -317,8 +317,8 @@ describe("Home", () => {
   }) {
     const readings = world.readings ?? new FakeReadingsApi(ouvrages);
     const catalogue = new FakeCatalogueApi(
-      [{ books: ouvrages, next: null }],
-      ouvrages.map((book) => ({ outcome: "found", book })),
+      [{ editions: ouvrages, next: null }],
+      ouvrages.map((book) => ({ outcome: "found", edition: book })),
       readings,
     );
     if (world.latest === "unavailable") catalogue.latestDoNotAnswer();

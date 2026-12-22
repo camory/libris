@@ -73,7 +73,9 @@ describe("CatalogueView", () => {
 
   it("shows the title and the hint", () => {
     // When
-    const { screen } = open(new FakeCatalogueApi([{ books: [], next: null }]));
+    const { screen } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+    );
 
     // Then
     expect(
@@ -87,7 +89,7 @@ describe("CatalogueView", () => {
   it("shows the switch between the title and the ouvrages", async () => {
     // Given
     const { screen } = open(
-      new FakeCatalogueApi([{ books: [asterixLeGaulois], next: null }]),
+      new FakeCatalogueApi([{ editions: [asterixLeGaulois], next: null }]),
     );
 
     // When
@@ -126,7 +128,9 @@ describe("CatalogueView", () => {
 
   it("shows five skeleton rows while the first page is coming", () => {
     // When
-    const { wrapper } = open(new FakeCatalogueApi([{ books: [], next: null }]));
+    const { wrapper } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+    );
 
     // Then
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(5);
@@ -134,7 +138,9 @@ describe("CatalogueView", () => {
 
   it("shows no skeleton row once the first page has come", async () => {
     // Given
-    const { wrapper } = open(new FakeCatalogueApi([{ books: [], next: null }]));
+    const { wrapper } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+    );
 
     // When
     await flushPromises();
@@ -146,7 +152,7 @@ describe("CatalogueView", () => {
   it("says what will fill the catalogue when it is empty", async () => {
     // Given
     const { wrapper, screen } = open(
-      new FakeCatalogueApi([{ books: [], next: null }]),
+      new FakeCatalogueApi([{ editions: [], next: null }]),
     );
 
     // When
@@ -161,7 +167,9 @@ describe("CatalogueView", () => {
 
   it("shows no search box over an empty catalogue", async () => {
     // Given
-    const { screen } = open(new FakeCatalogueApi([{ books: [], next: null }]));
+    const { screen } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+    );
 
     // When
     await flushPromises();
@@ -175,7 +183,7 @@ describe("CatalogueView", () => {
     const { wrapper, screen } = open(
       new FakeCatalogueApi([
         {
-          books: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
+          editions: [asterixLeGaulois, asterixEtSesAmis, romanceDawn],
           next: null,
         },
       ]),
@@ -196,7 +204,7 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [romanceDawn, asterixLeGaulois], next: null },
+        { editions: [romanceDawn, asterixLeGaulois], next: null },
       ]),
     );
 
@@ -213,12 +221,12 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
         goscinny: [
           {
-            books: [romanceDawn, asterixLeGaulois],
+            editions: [romanceDawn, asterixLeGaulois],
             next: null,
             near: false,
           },
@@ -241,10 +249,10 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
-        gaston: [{ books: [], next: null, near: false }],
+        gaston: [{ editions: [], next: null, near: false }],
       }),
     );
     await flushPromises();
@@ -264,10 +272,10 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
-        gaston: [{ books: [], next: null, near: false }],
+        gaston: [{ editions: [], next: null, near: false }],
       }),
     );
     await flushPromises();
@@ -283,11 +291,11 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
         asterik: [
-          { books: [romanceDawn, asterixLeGaulois], next: null, near: true },
+          { editions: [romanceDawn, asterixLeGaulois], next: null, near: true },
         ],
       }),
     );
@@ -306,11 +314,11 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
         asterik: [
-          { books: [romanceDawn, asterixLeGaulois], next: null, near: true },
+          { editions: [romanceDawn, asterixLeGaulois], next: null, near: true },
         ],
       }),
     );
@@ -335,11 +343,11 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
         asterik: [
-          { books: [romanceDawn, asterixLeGaulois], next: null, near: true },
+          { editions: [romanceDawn, asterixLeGaulois], next: null, near: true },
         ],
       }),
     );
@@ -361,10 +369,10 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, asterixEtSesAmis], next: null },
+        { editions: [asterixLeGaulois, asterixEtSesAmis], next: null },
       ]),
       new FakeSearchApi({
-        goscinny: [{ books: [romanceDawn], next: null, near: false }],
+        goscinny: [{ editions: [romanceDawn], next: null, near: false }],
       }),
     );
     await flushPromises();
@@ -383,10 +391,10 @@ describe("CatalogueView", () => {
   it("asks nothing while the reader types", async () => {
     // Given
     const searchApi = new FakeSearchApi({
-      goscinny: [{ books: [romanceDawn], next: null, near: false }],
+      goscinny: [{ editions: [romanceDawn], next: null, near: false }],
     });
     const { screen } = open(
-      new FakeCatalogueApi([{ books: [asterixLeGaulois], next: null }]),
+      new FakeCatalogueApi([{ editions: [asterixLeGaulois], next: null }]),
       searchApi,
     );
     await flushPromises();
@@ -405,7 +413,7 @@ describe("CatalogueView", () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois, romanceDawn], next: null },
+        { editions: [asterixLeGaulois, romanceDawn], next: null },
       ]),
     );
 
@@ -475,8 +483,8 @@ describe("CatalogueView", () => {
   it("asks for the first page on each arrival", async () => {
     // Given
     const catalogueApi = new FakeCatalogueApi([
-      { books: [], next: null },
-      { books: [], next: null },
+      { editions: [], next: null },
+      { editions: [], next: null },
     ]);
     open(catalogueApi).wrapper.unmount();
     await flushPromises();
@@ -531,9 +539,9 @@ describe("CatalogueView", () => {
     // Given
     open(
       new FakeCatalogueApi([
-        { books: [asterixLeGaulois], next: asterixLeGaulois.id },
-        { books: [asterixEtSesAmis], next: asterixEtSesAmis.id },
-        { books: [romanceDawn], next: null },
+        { editions: [asterixLeGaulois], next: asterixLeGaulois.id },
+        { editions: [asterixEtSesAmis], next: asterixEtSesAmis.id },
+        { editions: [romanceDawn], next: null },
       ]),
     );
     await flushPromises();
@@ -588,7 +596,7 @@ describe("CatalogueView", () => {
   it("lists the search's next page under its first when its last row comes into view", async () => {
     // Given
     const { screen } = open(
-      new FakeCatalogueApi([{ books: [asterixEtSesAmis], next: null }]),
+      new FakeCatalogueApi([{ editions: [asterixEtSesAmis], next: null }]),
       new FakeSearchApi({
         goscinny: [firstSearchPage(), lastSearchPage()],
       }),
@@ -629,7 +637,7 @@ describe("CatalogueView", () => {
   it("shows two skeleton rows under the search's rows while its next page is coming", async () => {
     // Given
     const { wrapper, screen } = open(
-      new FakeCatalogueApi([{ books: [asterixEtSesAmis], next: null }]),
+      new FakeCatalogueApi([{ editions: [asterixEtSesAmis], next: null }]),
       new FakeSearchApi({
         goscinny: [firstSearchPage(), new Promise(() => {})],
       }),
@@ -678,7 +686,7 @@ describe("CatalogueView", () => {
         latest: () => Promise.reject(Error("no latest in this case")),
       },
       new FakeSearchApi({
-        goscinny: [{ books: [romanceDawn], next: null, near: false }],
+        goscinny: [{ editions: [romanceDawn], next: null, near: false }],
       }),
     );
     await flushPromises();
@@ -858,7 +866,7 @@ describe("CatalogueView", () => {
       new FakeCatalogueApi([firstPage()]),
       new FakeSearchApi({
         goscinny: [lastSearchPage()],
-        oda: [{ books: [romanceDawn], next: null, near: false }],
+        oda: [{ editions: [romanceDawn], next: null, near: false }],
       }),
       { router },
     );
@@ -1008,7 +1016,7 @@ describe("CatalogueView", () => {
     // Given
     const searchApi = new FakeSearchApi({
       goscinny: [lastSearchPage()],
-      oda: [{ books: [romanceDawn], next: null, near: false }],
+      oda: [{ editions: [romanceDawn], next: null, near: false }],
     });
     const { wrapper, screen } = open(
       new FakeCatalogueApi([firstPage()]),
@@ -1233,21 +1241,21 @@ describe("CatalogueView", () => {
 
   function firstPage(): CataloguePage {
     return {
-      books: [asterixLeGaulois, asterixEtSesAmis],
+      editions: [asterixLeGaulois, asterixEtSesAmis],
       next: asterixEtSesAmis.id,
     };
   }
 
   function lastPage(): CataloguePage {
-    return { books: [romanceDawn], next: null };
+    return { editions: [romanceDawn], next: null };
   }
 
   function firstSearchPage(): SearchPage {
-    return { books: [romanceDawn], next: romanceDawn.id, near: false };
+    return { editions: [romanceDawn], next: romanceDawn.id, near: false };
   }
 
   function lastSearchPage(): SearchPage {
-    return { books: [asterixLeGaulois], next: null, near: false };
+    return { editions: [asterixLeGaulois], next: null, near: false };
   }
 
   function open(

@@ -350,7 +350,7 @@ const asterix: SeriesWithEditions = {
   volumeCount: 2,
   coverUrl: null,
   kind: "BD",
-  books: [asterixEtSesAmis, asterixLeGaulois],
+  editions: [asterixEtSesAmis, asterixLeGaulois],
 };
 
 const asterixCover =
@@ -365,7 +365,7 @@ const asterixWithAGap: FindSeriesAnswer = {
   outcome: "found",
   series: {
     ...asterix,
-    books: [
+    editions: [
       {
         ...asterixLeGaulois,
         id: "8d9e0f1a-2b3c-4d4e-9f5a-6b7c8d9e0f1a",

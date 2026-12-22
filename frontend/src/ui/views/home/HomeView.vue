@@ -13,13 +13,13 @@ import {
 } from "../../../application/useChooseDefaultBookshelf";
 import { useCreateBookshelf } from "../../../application/useCreateBookshelf";
 import { useListCurrentReadings } from "../../../application/useListCurrentReadings";
-import { useListLatestBooks } from "../../../application/useListLatestBooks";
+import { useListLatestEditions } from "../../../application/useListLatestEditions";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
 import type { CurrentReader } from "../../../domain/CurrentReader";
 import { readerBookshelvesInOrder } from "../../../domain/ReaderBookshelf";
-import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
+import EditionStrip from "../../components/EditionStrip.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import NewBookshelfRow from "../../components/NewBookshelfRow.vue";
@@ -41,7 +41,7 @@ const { state: chooseState, choose } =
 const { state: readingsState, list: listReadings } =
   useListCurrentReadings(readingsApi);
 const { state: latestState, list: listLatest } =
-  useListLatestBooks(catalogueApi);
+  useListLatestEditions(catalogueApi);
 
 const defaultBookshelfId = computed(
   () =>
@@ -100,11 +100,11 @@ void listLatest();
         :sentence="t('home.readings.error')"
       />
       <template v-else-if="readingsState.status === 'listed'">
-        <BookStrip
+        <EditionStrip
           v-for="readingState in ['READING', 'TO_READ'] as const"
           :key="readingState"
           :label="t(`reading.state.${readingState}`)"
-          :books="readingsState.books[readingState]"
+          :editions="readingsState.editions[readingState]"
         />
       </template>
 
@@ -115,10 +115,10 @@ void listLatest();
         "
         :sentence="t('home.latest.error')"
       />
-      <BookStrip
+      <EditionStrip
         v-else-if="latestState.status === 'listed'"
         :label="t('home.latest.label')"
-        :books="latestState.books"
+        :editions="latestState.editions"
       />
 
       <section>

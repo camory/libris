@@ -334,3 +334,24 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing; T266 and T267 take the other names that say book,
   T260 the household, T265 the wire's types.
+
+## 2026-12-22 — T266 The code's other names say edition, never book — done
+- Did: no name the frontend's code declares says book any more: the
+  domain, the ports, the use cases, the clients' mappings, the components,
+  the views and the key `catalogue.switch.editions` say edition.
+- Decided: nothing the brief left open. The ten moves were made by
+  following `vue-tsc`'s errors, each renamed field changed at the line and
+  column the checker named, never by a blind replace over the tests; a
+  shorthand `{ book }` the checker then refused became `edition: book`.
+  The expectations `toEqual` reads, which the checker does not reach
+  (the browse's, the search's, the find's and the add's states), were
+  found by the suite's red and follow the field.
+- Deviations from the brief: none in the approach. The brief counted 427
+  lines added and 427 removed; the frontend's diff adds 489 and removes
+  427, the extra lines being Prettier's wraps of the thirteen files whose
+  lines grew. The last commit's subject has 76 characters, past D10's 72;
+  it was not amended, history is not rewritten, and the squash takes the
+  PR title.
+- Left over: nothing; T267 takes the tests' own names (the fakes' `asked`
+  records and `bookId` parameters, `latestAre(books)`, the `it` titles),
+  T265 the wire's types, T261 the routes, T260 the household.

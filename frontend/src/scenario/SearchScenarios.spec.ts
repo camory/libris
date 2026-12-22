@@ -109,8 +109,12 @@ describe("Search", () => {
     // Given
     const search = librisAnswers({
       goscinny: [
-        { books: [asterixLeGaulois], next: asterixLeGaulois.id, near: false },
-        { books: [laSerpeDOr], next: null, near: false },
+        {
+          editions: [asterixLeGaulois],
+          next: asterixLeGaulois.id,
+          near: false,
+        },
+        { editions: [laSerpeDOr], next: null, near: false },
       ],
     });
     const screen = await theCatalogueOpen(search);
@@ -372,7 +376,11 @@ describe("Search", () => {
     // Given
     const search = librisAnswers({
       goscinny: [
-        { books: [asterixLeGaulois], next: asterixLeGaulois.id, near: false },
+        {
+          editions: [asterixLeGaulois],
+          next: asterixLeGaulois.id,
+          near: false,
+        },
         new TypeError("Failed to fetch"),
       ],
     });
@@ -394,7 +402,7 @@ describe("Search", () => {
 
   it("S10 No search box over an empty catalogue", async () => {
     // Given
-    const catalogue = new FakeCatalogueApi([{ books: [], next: null }]);
+    const catalogue = new FakeCatalogueApi([{ editions: [], next: null }]);
 
     // When
     const screen = open({ catalogue });
@@ -475,15 +483,15 @@ describe("Search", () => {
   }
 
   function found(...books: Edition[]): SearchPage {
-    return { books, next: null, near: false };
+    return { editions: books, next: null, near: false };
   }
 
   function near(...books: Edition[]): SearchPage {
-    return { books, next: null, near: true };
+    return { editions: books, next: null, near: true };
   }
 
   function nothing(): SearchPage {
-    return { books: [], next: null, near: false };
+    return { editions: [], next: null, near: false };
   }
 
   function later() {
@@ -563,11 +571,11 @@ describe("Search", () => {
           new FakeCatalogueApi(
             [
               {
-                books: [asterixLeGaulois, laSerpeDOr, romanceDawn],
+                editions: [asterixLeGaulois, laSerpeDOr, romanceDawn],
                 next: null,
               },
             ],
-            { outcome: "found", book: laSerpeDOr },
+            { outcome: "found", edition: laSerpeDOr },
           ),
         bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),

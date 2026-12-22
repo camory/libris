@@ -84,7 +84,7 @@ function showAll() {
 interface Answer {
   sentence?: string;
   label?: string;
-  books?: Edition[];
+  editions?: Edition[];
   loadingMore?: boolean;
   error?: string;
 }
@@ -96,29 +96,33 @@ const answer = computed<Answer>(() => {
       return {
         sentence: undefined,
         label: undefined,
-        books: shown.books,
+        editions: shown.editions,
         loadingMore: shown.loadingMore,
       };
     case "near":
       return {
         ...saidNear(shown.query),
-        books: shown.books,
+        editions: shown.editions,
         loadingMore: shown.loadingMore,
       };
     case "nothing":
       return {
         sentence: t("catalogue.search.nothing", { query: shown.query }),
         label: undefined,
-        books: [],
+        editions: [],
       };
     case "unavailable":
       return {
         ...(shown.near ? saidNear(shown.query) : {}),
-        books: shown.books,
+        editions: shown.editions,
         error: t("catalogue.search.error"),
       };
     default:
-      return { sentence: saidUncarried(), label: undefined, books: undefined };
+      return {
+        sentence: saidUncarried(),
+        label: undefined,
+        editions: undefined,
+      };
   }
 });
 
@@ -136,15 +140,15 @@ function saidUncarried() {
 }
 
 const message = computed(() => {
-  if (answer.value.books !== undefined) return answer.value.error;
+  if (answer.value.editions !== undefined) return answer.value.error;
   return state.value.status === "unavailable"
     ? t("catalogue.error")
     : undefined;
 });
 
 function rowsShown(): Edition[] {
-  if (answer.value.books !== undefined) return answer.value.books;
-  return "books" in state.value ? state.value.books : [];
+  if (answer.value.editions !== undefined) return answer.value.editions;
+  return "editions" in state.value ? state.value.editions : [];
 }
 
 const rows = useTemplateRef("rows");
@@ -154,7 +158,7 @@ const observer = new IntersectionObserver((entries) => {
 let lastRow: Element | null = null;
 
 function growTheList() {
-  return answer.value.books === undefined
+  return answer.value.editions === undefined
     ? catalogue.value.browse()
     : searchMore();
 }
@@ -202,7 +206,8 @@ if (tagName.value === null) void search(props.query);
 
     <div
       v-if="
-        arriving || (state.status === 'loading' && answer.books === undefined)
+        arriving ||
+        (state.status === 'loading' && answer.editions === undefined)
       "
       class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
     >
@@ -231,13 +236,13 @@ if (tagName.value === null) void search(props.query);
           :aria-label="answer.label"
           class="divide-y divide-border"
         >
-          <li v-for="book in rowsShown()" :key="book.id">
-            <CatalogueRow :book="book" />
+          <li v-for="edition in rowsShown()" :key="edition.id">
+            <CatalogueRow :edition="edition" />
           </li>
         </ul>
         <template
           v-if="
-            answer.books === undefined
+            answer.editions === undefined
               ? state.status === 'loadingMore'
               : answer.loadingMore
           "

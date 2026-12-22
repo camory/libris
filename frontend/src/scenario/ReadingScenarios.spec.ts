@@ -322,7 +322,7 @@ describe("Reading", () => {
       add: new FakeBookshelfApi({
         outcome: "added",
         copy,
-        bookId: romanceDawn.id,
+        editionId: romanceDawn.id,
         readings: { mine: null, household: [] },
         tags: [],
       }),
@@ -486,8 +486,8 @@ describe("Reading", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: new FakeCatalogueApi(
-          [{ books: world.catalogue, next: null }],
-          world.catalogue.map((book) => ({ outcome: "found", book })),
+          [{ editions: world.catalogue, next: null }],
+          world.catalogue.map((book) => ({ outcome: "found", edition: book })),
           world.readings,
         ),
         bookshelvesApi: new FakeBookshelvesApi({

@@ -11,7 +11,7 @@ describe("useFindCatalogueEdition", () => {
   it("answers the ouvrage Libris found", async () => {
     // Given
     const { state, find } = useFindCatalogueEdition(
-      new FakeCatalogueApi([], { outcome: "found", book: asterixLeGaulois }),
+      new FakeCatalogueApi([], { outcome: "found", edition: asterixLeGaulois }),
     );
 
     // When
@@ -20,7 +20,7 @@ describe("useFindCatalogueEdition", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      book: asterixLeGaulois,
+      edition: asterixLeGaulois,
       readings: { mine: null, household: [] },
       tags: [],
     });
@@ -37,7 +37,7 @@ describe("useFindCatalogueEdition", () => {
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi(
         [],
-        { outcome: "found", book: asterixLeGaulois },
+        { outcome: "found", edition: asterixLeGaulois },
         new FakeReadingsApi()
           .readerHasSet(reading, asterixLeGaulois)
           .householdHasSet([chloes], asterixLeGaulois),
@@ -58,7 +58,7 @@ describe("useFindCatalogueEdition", () => {
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi(
         [],
-        { outcome: "found", book: asterixLeGaulois },
+        { outcome: "found", edition: asterixLeGaulois },
         new FakeReadingsApi(),
         new FakeTagsApi().readerHasPut(["manga"], asterixLeGaulois),
       ),
@@ -132,8 +132,8 @@ describe("useFindCatalogueEdition", () => {
       new FakeCatalogueApi(
         [],
         [
-          { outcome: "found", book: asterixLeGaulois },
-          { outcome: "found", book: fewerCopies },
+          { outcome: "found", edition: asterixLeGaulois },
+          { outcome: "found", edition: fewerCopies },
         ],
       ),
     );
@@ -146,8 +146,8 @@ describe("useFindCatalogueEdition", () => {
 
     // Then
     expect([during, state.value]).toMatchObject([
-      { status: "found", book: asterixLeGaulois },
-      { status: "found", book: fewerCopies },
+      { status: "found", edition: asterixLeGaulois },
+      { status: "found", edition: fewerCopies },
     ]);
   });
 
@@ -172,7 +172,10 @@ describe("useFindCatalogueEdition", () => {
     const reading: Reading = { state: "READING", rating: null };
     const catalogueApi = new FakeCatalogueApi(
       [],
-      [{ outcome: "found", book: asterixLeGaulois }, new Error("asked again")],
+      [
+        { outcome: "found", edition: asterixLeGaulois },
+        new Error("asked again"),
+      ],
       new FakeReadingsApi().readerHasSet(reading, asterixLeGaulois),
     );
     const { state, find, show } = useFindCatalogueEdition(catalogueApi);
@@ -185,7 +188,7 @@ describe("useFindCatalogueEdition", () => {
     // Then
     expect(state.value).toEqual({
       status: "found",
-      book: renamed,
+      edition: renamed,
       readings: { mine: reading, household: [] },
       tags: [],
     });

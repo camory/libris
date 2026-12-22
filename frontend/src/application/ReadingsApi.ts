@@ -7,7 +7,7 @@ export type SetReadingAnswer =
   | { outcome: "problem"; type: string };
 
 export interface ReadingsApi {
-  set(bookId: string, reading: Reading): Promise<SetReadingAnswer>;
+  set(editionId: string, reading: Reading): Promise<SetReadingAnswer>;
   list(state: "READING" | "TO_READ"): Promise<Edition[]>;
 }
 

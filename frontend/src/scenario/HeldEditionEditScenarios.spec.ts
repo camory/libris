@@ -311,7 +311,7 @@ describe("Held edition edit", () => {
   }
 
   function librisAnswers(book: Edition): CatalogueApi {
-    return new FakeCatalogueApi([], { outcome: "found", book });
+    return new FakeCatalogueApi([], { outcome: "found", edition: book });
   }
 
   function on(bookshelf: Bookshelf): Copy {
@@ -325,14 +325,14 @@ describe("Held edition edit", () => {
     return new FakeBookshelfApi({
       outcome: "added",
       copy,
-      bookId: "0199c0de-2000-7000-8000-0000000000b1",
+      editionId: "0199c0de-2000-7000-8000-0000000000b1",
       readings: { mine: null, household: [] },
       tags: [],
     });
   }
 
   function librisSaves(book: Edition): FakeEditionsApi {
-    return new FakeEditionsApi({ outcome: "saved", book });
+    return new FakeEditionsApi({ outcome: "saved", edition: book });
   }
 
   function pageOf(book: Edition) {

@@ -104,8 +104,8 @@ describe("Remove a copy", () => {
     const screen = open("/catalogue", {
       catalogue: new FakeCatalogueApi(
         [
-          { books: [ouvrage(last)], next: null },
-          { books: [], next: null },
+          { editions: [ouvrage(last)], next: null },
+          { editions: [], next: null },
         ],
         [found(ouvrage(last)), notFound()],
       ),
@@ -130,7 +130,7 @@ describe("Remove a copy", () => {
     const removal = librisRemoves();
     const screen = open(page, {
       catalogue: new FakeCatalogueApi(
-        [{ books: [], next: null }],
+        [{ editions: [], next: null }],
         [found(ouvrage(last)), notFound()],
       ),
       copies: removal,
@@ -301,7 +301,7 @@ describe("Remove a copy", () => {
       add: new FakeBookshelfApi({
         outcome: "added",
         copy: added,
-        bookId: "0199c0de-2000-7000-8000-0000000000b1",
+        editionId: "0199c0de-2000-7000-8000-0000000000b1",
         readings: { mine: null, household: [] },
         tags: [],
       }),
@@ -340,7 +340,7 @@ describe("Remove a copy", () => {
   }
 
   function found(book: Edition): FindGiven {
-    return { outcome: "found", book };
+    return { outcome: "found", edition: book };
   }
 
   function notFound(): FindGiven {

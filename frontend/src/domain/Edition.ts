@@ -26,41 +26,46 @@ export interface Edition {
   copies: Copy[];
 }
 
-export function booksInOrder(books: Edition[], locale: string): Edition[] {
+export function editionsInOrder(
+  editions: Edition[],
+  locale: string,
+): Edition[] {
   const byTitle = nameOrder(locale);
-  return [...books].sort((a, b) => byTome(a, b) || byTitle(a.title, b.title));
+  return [...editions].sort(
+    (a, b) => byTome(a, b) || byTitle(a.title, b.title),
+  );
 }
 
-export type BookOrGap = { book: Edition } | { gap: Run };
+export type EditionOrGap = { edition: Edition } | { gap: Run };
 
-export function booksAndGapsInOrder(
-  books: Edition[],
+export function editionsAndGapsInOrder(
+  editions: Edition[],
   locale: string,
-): BookOrGap[] {
+): EditionOrGap[] {
   const gapBefore = new Map(
-    runsOf(books).missing.map((gap) => [gap.last + 1, gap]),
+    runsOf(editions).missing.map((gap) => [gap.last + 1, gap]),
   );
-  return booksInOrder(books, locale).flatMap((book) => {
-    const gap = gapBefore.get(tomeOf(book));
-    gapBefore.delete(tomeOf(book));
-    return gap === undefined ? [{ book }] : [{ gap }, { book }];
+  return editionsInOrder(editions, locale).flatMap((edition) => {
+    const gap = gapBefore.get(tomeOf(edition));
+    gapBefore.delete(tomeOf(edition));
+    return gap === undefined ? [{ edition }] : [{ gap }, { edition }];
   });
 }
 
-export function publishersOf(books: Edition[], locale: string): string[] {
+export function publishersOf(editions: Edition[], locale: string): string[] {
   const byName = nameOrder(locale);
   const spelled = firstSpelling(byName);
-  const publishers = booksInOrder(books, locale)
+  const publishers = editionsInOrder(editions, locale)
     .map(({ publisher }) => publisher)
     .filter((publisher) => publisher !== null)
     .map(spelled);
   return [...new Set(publishers)].sort(byName);
 }
 
-export function authorsOf(books: Edition[], locale: string): string[] {
+export function authorsOf(editions: Edition[], locale: string): string[] {
   const spelled = firstSpelling(nameOrder(locale));
   return authorsInOrder(
-    booksInOrder(books, locale)
+    editionsInOrder(editions, locale)
       .flatMap(({ authors }) => authors)
       .map(({ name, role }) => ({ name: spelled(name), role })),
     locale,
@@ -90,6 +95,6 @@ function byTome(a: Edition, b: Edition): number {
   return tomeOf(a) - tomeOf(b);
 }
 
-function tomeOf(book: Edition): number {
-  return book.series?.volumeNumber ?? Infinity;
+function tomeOf(edition: Edition): number {
+  return edition.series?.volumeNumber ?? Infinity;
 }
