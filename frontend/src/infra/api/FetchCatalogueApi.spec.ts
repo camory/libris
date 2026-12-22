@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aBook, aStringOrNull } from "../../fixture/EditionShapes";
+import { anEdition, aStringOrNull } from "../../fixture/EditionShapes";
 import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchCatalogueApi } from "./FetchCatalogueApi";
@@ -19,7 +19,7 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(page.editions).toBeInstanceOf(Array);
     for (const book of page.editions) {
-      expect(book).toEqual(aBook);
+      expect(book).toEqual(anEdition);
     }
     expect(page.next).toEqual(aStringOrNull);
   });
@@ -89,7 +89,7 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(books.length).toBeGreaterThan(0);
     for (const book of books) {
-      expect(book).toEqual(aBook);
+      expect(book).toEqual(anEdition);
     }
   });
 
@@ -136,7 +136,7 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(page.editions.length).toBeGreaterThan(0);
     for (const book of page.editions) {
-      expect(book).toEqual(aBook);
+      expect(book).toEqual(anEdition);
     }
     expect(page.next).toEqual(aStringOrNull);
     expect(typeof page.near).toBe("boolean");
@@ -192,7 +192,7 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(answer).toEqual({
       outcome: "found",
-      edition: aBook,
+      edition: anEdition,
       tags: someTags,
       readings: { mine: aReadingOrNull, household: householdReadings },
     });

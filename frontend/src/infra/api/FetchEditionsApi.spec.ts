@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import type { EditionDetails } from "../../application/EditionsApi";
-import { aBook } from "../../fixture/EditionShapes";
+import { anEdition } from "../../fixture/EditionShapes";
 import { FetchEditionsApi } from "./FetchEditionsApi";
 
 const editOnePiece2: EditionDetails = {
@@ -36,7 +36,7 @@ describe("FetchEditionsApi", () => {
     );
 
     // Then
-    expect(answer).toEqual({ outcome: "saved", edition: aBook });
+    expect(answer).toEqual({ outcome: "saved", edition: anEdition });
   });
 
   it("answers a problem when no edition has the id", async () => {

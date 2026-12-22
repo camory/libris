@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aBook } from "../../fixture/EditionShapes";
+import { anEdition } from "../../fixture/EditionShapes";
 import { aReading } from "../../fixture/ReadingShapes";
 import { FetchReadingsApi } from "./FetchReadingsApi";
 
@@ -101,7 +101,7 @@ describe("FetchReadingsApi", () => {
     // Then
     expect(books.length).toBeGreaterThan(0);
     for (const book of books) {
-      expect(book).toEqual(aBook);
+      expect(book).toEqual(anEdition);
     }
   });
 

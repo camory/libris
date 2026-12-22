@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aBook } from "../../fixture/EditionShapes";
+import { anEdition } from "../../fixture/EditionShapes";
 import { FetchSeriesApi } from "./FetchSeriesApi";
 
 describe("FetchSeriesApi", () => {
@@ -65,7 +65,7 @@ describe("FetchSeriesApi", () => {
     const books = answer.outcome === "found" ? answer.series.editions : [];
     expect(books.length).toBeGreaterThan(0);
     for (const book of books) {
-      expect(book).toEqual(aBook);
+      expect(book).toEqual(anEdition);
     }
   });
 
