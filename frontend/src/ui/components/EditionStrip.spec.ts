@@ -21,7 +21,7 @@ describe("EditionStrip", () => {
     Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
   });
 
-  it("lists the ouvrages given, in their order, each a link to its page", async () => {
+  it("lists the editions given, in their order, each a link to its page", async () => {
     // When
     const { screen } = await show([romanceDawn, lePetitPrince]);
 
@@ -37,7 +37,7 @@ describe("EditionStrip", () => {
     ]);
   });
 
-  it("reads an ouvrage with no series by its title", async () => {
+  it("reads an edition with no series by its title", async () => {
     // When
     const { screen } = await show([lePetitPrince]);
 
@@ -130,7 +130,7 @@ describe("EditionStrip", () => {
     ).toBeDefined();
   });
 
-  it("draws the cover of an ouvrage that has one", async () => {
+  it("draws the cover of an edition that has one", async () => {
     // When
     const { screen } = await show([romanceDawn]);
 
@@ -141,7 +141,7 @@ describe("EditionStrip", () => {
     expect(screen.getByRole("link", { name: "One piece 1" })).toBeDefined();
   });
 
-  it("draws the stand-in for an ouvrage with no cover", async () => {
+  it("draws the stand-in for an edition with no cover", async () => {
     // When
     const { wrapper, screen } = await show([lePetitPrince]);
 
@@ -163,7 +163,7 @@ describe("EditionStrip", () => {
     expect(screen.queryByRole("presentation")).toBeNull();
   });
 
-  it("draws nothing for no ouvrage", async () => {
+  it("draws nothing for no edition", async () => {
     // When
     const { screen } = await show([]);
 
@@ -172,12 +172,12 @@ describe("EditionStrip", () => {
     expect(screen.queryByText("Derniers ajouts")).toBeNull();
   });
 
-  async function show(books: Edition[]) {
+  async function show(editions: Edition[]) {
     const router = createLibrisRouter();
     await router.push("/");
     await router.isReady();
     const wrapper = mount(EditionStrip, {
-      props: { label: "Derniers ajouts", editions: books },
+      props: { label: "Derniers ajouts", editions },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return {

@@ -63,7 +63,7 @@ export const copiesWithIdAndReaderBookshelf = expect.toSatisfy(
   "copies with an id and a bookshelf with the reader's role",
 );
 
-export const aBook = {
+export const anEdition = {
   id: expect.any(String),
   isbn13: aStringOrNull,
   kind: aKind,

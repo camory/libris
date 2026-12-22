@@ -454,7 +454,7 @@ describe("EditionPreviewCard", () => {
     expect(summaryParagraphs(card)).toEqual(lines);
   });
 
-  it("shows the first cover the sources offer, named after the ouvrage", () => {
+  it("shows the first cover the sources offer, named after the edition", () => {
     // When
     const covers = screen(
       onePiece1,
@@ -468,7 +468,7 @@ describe("EditionPreviewCard", () => {
     expect(covers[0].getAttribute("alt")).toBe("Couverture de Romance dawn");
   });
 
-  it("shows a book icon when the sources offer no candidate", () => {
+  it("shows a BookOpen icon when the sources offer no candidate", () => {
     // When
     const wrapper = card(onePiece1, [], []);
 
@@ -621,7 +621,7 @@ describe("EditionPreviewCard", () => {
     expect(pressed(card)).toEqual(["true", "false"]);
   });
 
-  it("shows the book icon, no dot and no name when no candidate loads", async () => {
+  it("shows the BookOpen icon, no dot and no name when no candidate loads", async () => {
     // Given
     const wrapper = card(onePiece1, [], [inventaire, openLibrary, bnf]);
     const shown = within(wrapper.element as HTMLElement);
@@ -840,7 +840,7 @@ describe("EditionPreviewCard", () => {
     expect(card).not.toContain("exemplaires");
   });
 
-  it("shows the book icon before the bookshelf's words", () => {
+  it("shows the BookOpen icon before the bookshelf's words", () => {
     // When
     const wrapper = card(onePiece1, [onLea], [inventaire]);
 
@@ -853,7 +853,7 @@ describe("EditionPreviewCard", () => {
     expect(precedes(icons[0].element, words)).toBe(true);
   });
 
-  it("shows the book icon before the absence's words", () => {
+  it("shows the BookOpen icon before the absence's words", () => {
     // When
     const wrapper = card(onePiece1, [], [inventaire]);
 
@@ -866,7 +866,7 @@ describe("EditionPreviewCard", () => {
     expect(precedes(icons[0].element, words)).toBe(true);
   });
 
-  it("gives each bookshelf's row its own book icon", () => {
+  it("gives each bookshelf's row its own BookOpen icon", () => {
     // Given
     const onSalon: Copy = {
       id: "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72",

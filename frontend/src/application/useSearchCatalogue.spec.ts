@@ -10,7 +10,7 @@ import type { SearchPage } from "./SearchApi";
 import { useSearchCatalogue } from "./useSearchCatalogue";
 
 describe("useSearchCatalogue", () => {
-  it("holds the books of the first page", async () => {
+  it("holds the editions of the first page", async () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
@@ -35,7 +35,7 @@ describe("useSearchCatalogue", () => {
     });
   });
 
-  it("holds the next page's books after the first's", async () => {
+  it("holds the next page's editions after the first's", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({ goscinny: [firstPage(), lastPage()] }),
@@ -71,7 +71,7 @@ describe("useSearchCatalogue", () => {
     ]);
   });
 
-  it("holds the books shown, loading more, while the next page comes", async () => {
+  it("holds the editions shown, loading more, while the next page comes", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
@@ -110,7 +110,7 @@ describe("useSearchCatalogue", () => {
     });
   });
 
-  it("holds the nearest still said near when the next page holds no book", async () => {
+  it("holds the nearest still said near when the next page holds no edition", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({
@@ -237,7 +237,7 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({ status: "ready" });
   });
 
-  it("keeps the books found while the next search is answered", async () => {
+  it("keeps the editions found while the next search is answered", async () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
@@ -258,7 +258,7 @@ describe("useSearchCatalogue", () => {
     });
   });
 
-  it("holds Libris unavailable, no book, when the first page does not come", async () => {
+  it("holds Libris unavailable, no edition, when the first page does not come", async () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({ goscinny: [new TypeError("Failed to fetch")] }),
@@ -276,7 +276,7 @@ describe("useSearchCatalogue", () => {
     });
   });
 
-  it("lists no book of the search shown when the next search does not come", async () => {
+  it("lists no edition of the search shown when the next search does not come", async () => {
     // Given
     const { state, search } = useSearchCatalogue(
       new FakeSearchApi({
@@ -298,7 +298,7 @@ describe("useSearchCatalogue", () => {
     });
   });
 
-  it("keeps the books listed when the next page does not come", async () => {
+  it("keeps the editions listed when the next page does not come", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
       new FakeSearchApi({

@@ -91,7 +91,7 @@ describe("AppTabBar", () => {
     );
   });
 
-  it("marks Catalogue as the screen shown on an ouvrage's page", async () => {
+  it("marks Catalogue as the screen shown on an edition's page", async () => {
     // When
     const { screen } = await open(
       "/catalogue/ouvrages/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",

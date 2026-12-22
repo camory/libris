@@ -93,7 +93,7 @@ describe("HomeView", () => {
     expect(wrapper.text()).toContain("Bonjour Chloé");
   });
 
-  it("has no link to add an ouvrage", async () => {
+  it("has no link to add an edition", async () => {
     // Given
     const wrapper = mountHomeView(chloe);
 
@@ -433,7 +433,7 @@ describe("HomeView", () => {
 
   it("shows En cours then À lire above Mes bibliothèques, in the order Libris answers", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis);
@@ -456,9 +456,9 @@ describe("HomeView", () => {
     ).toEqual(["En cours", "À lire", "Mes bibliothèques"]);
   });
 
-  it("draws no block for a state with no ouvrage", async () => {
+  it("draws no block for a state with no edition", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "TO_READ", rating: null },
       asterixEtSesAmis,
     );
@@ -474,9 +474,9 @@ describe("HomeView", () => {
     expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
   });
 
-  it("shows every ouvrage À lire, with nothing after the last", async () => {
+  it("shows every edition À lire, with nothing after the last", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixEtSesAmis)
       .readerHasSet({ state: "TO_READ", rating: null }, lePetitPrince)
@@ -497,9 +497,9 @@ describe("HomeView", () => {
     expect(offersSeeAll(screen)).toBe(false);
   });
 
-  it("shows every ouvrage En cours, with no Voir tout", async () => {
+  it("shows every edition En cours, with no Voir tout", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
       .readerHasSet({ state: "READING", rating: null }, asterixEtSesAmis)
       .readerHasSet({ state: "READING", rating: null }, lePetitPrince)
@@ -522,7 +522,7 @@ describe("HomeView", () => {
 
   it("says the readings cannot load above Mes bibliothèques when Libris does not answer", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
     const wrapper = mountHomeView(
@@ -551,7 +551,7 @@ describe("HomeView", () => {
 
   it("shows Derniers ajouts under the reading lists and above Mes bibliothèques, in the order Libris answers", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "READING", rating: null },
       romanceDawn,
     );
@@ -584,7 +584,7 @@ describe("HomeView", () => {
     ]);
   });
 
-  it("draws nothing in the strip's place while the latest ouvrages come", async () => {
+  it("draws nothing in the strip's place while the latest editions come", async () => {
     // Given
     const wrapper = mountHomeView(
       chloe,
@@ -606,7 +606,7 @@ describe("HomeView", () => {
     ).toBeDefined();
   });
 
-  it("asks Libris for the latest ouvrages once as it opens", async () => {
+  it("asks Libris for the latest editions once as it opens", async () => {
     // Given
     const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
     const latest = vi.spyOn(catalogue, "latest");
@@ -619,9 +619,9 @@ describe("HomeView", () => {
     expect(latest).toHaveBeenCalledTimes(1);
   });
 
-  it("says the latest ouvrages cannot load under the reading lists and above Mes bibliothèques when Libris does not answer", async () => {
+  it("says the latest editions cannot load under the reading lists and above Mes bibliothèques when Libris does not answer", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages).readerHasSet(
+    const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "READING", rating: null },
       romanceDawn,
     );
@@ -656,7 +656,7 @@ describe("HomeView", () => {
 
   it("says it once, in the readings' place, when Libris answers neither", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
     const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
@@ -688,7 +688,7 @@ describe("HomeView", () => {
 
   it("shows Derniers ajouts under the readings' message when only the readings fail", async () => {
     // Given
-    const readings = new FakeReadingsApi(ouvrages)
+    const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, romanceDawn)
       .doesNotAnswer();
     const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
@@ -780,7 +780,7 @@ describe("HomeView", () => {
       .getAllByRole("link")
       .map(
         (item) =>
-          ouvrages.find(
+          editions.find(
             ({ id }) =>
               item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
           )?.title,
@@ -800,7 +800,7 @@ describe("HomeView", () => {
   }
 });
 
-const ouvrages = [
+const editions = [
   asterixLeGaulois,
   asterixEtSesAmis,
   lePetitPrince,

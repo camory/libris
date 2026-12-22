@@ -414,7 +414,7 @@ describe("Search", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
-  const asterixLeGaulois: Edition = book({
+  const asterixLeGaulois: Edition = edition({
     id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
     isbn13: "9782012101333",
     kind: "BD",
@@ -422,7 +422,7 @@ describe("Search", () => {
     series: { name: "Astérix", volumeNumber: 1 },
   });
 
-  const laSerpeDOr: Edition = book({
+  const laSerpeDOr: Edition = edition({
     id: "8b3f4e5d-6c7b-4a81-9d92-3e4f5a6b7c83",
     isbn13: "9782012101340",
     kind: "BD",
@@ -430,7 +430,7 @@ describe("Search", () => {
     series: { name: "Astérix", volumeNumber: 2 },
   });
 
-  const romanceDawn: Edition = book({
+  const romanceDawn: Edition = edition({
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     isbn13: "9782723488525",
     kind: "MANGA",
@@ -445,7 +445,7 @@ describe("Search", () => {
     reads(romanceDawn),
   ];
 
-  function book(
+  function edition(
     fields: Partial<Edition> & Pick<Edition, "id" | "title">,
   ): Edition {
     return {
@@ -482,12 +482,12 @@ describe("Search", () => {
     return new FakeSearchApi(answers);
   }
 
-  function found(...books: Edition[]): SearchPage {
-    return { editions: books, next: null, near: false };
+  function found(...editions: Edition[]): SearchPage {
+    return { editions, next: null, near: false };
   }
 
-  function near(...books: Edition[]): SearchPage {
-    return { editions: books, next: null, near: true };
+  function near(...editions: Edition[]): SearchPage {
+    return { editions, next: null, near: true };
   }
 
   function nothing(): SearchPage {
@@ -633,24 +633,28 @@ describe("Search", () => {
       .map((row) => row.textContent?.replace(/\s+/g, " ").trim() ?? "");
   }
 
-  function reads(book: Edition) {
+  function reads(edition: Edition) {
     const overline =
-      book.series === null
+      edition.series === null
         ? []
         : [
-            book.series.volumeNumber === null
-              ? book.series.name
-              : `${book.series.name} · ${book.kind === "BD" ? "album" : "tome"} ${book.series.volumeNumber}`,
+            edition.series.volumeNumber === null
+              ? edition.series.name
+              : `${edition.series.name} · ${edition.kind === "BD" ? "album" : "tome"} ${edition.series.volumeNumber}`,
           ];
-    const authors = book.authors.map((author) => author.name).join(", ");
-    const bookshelves = [...new Set(book.copies.map((copy) => copy.bookshelf))]
+    const authors = edition.authors.map((author) => author.name).join(", ");
+    const bookshelves = [
+      ...new Set(edition.copies.map((copy) => copy.bookshelf)),
+    ]
       .map((bookshelf) => {
-        const held = book.copies.filter((copy) => copy.bookshelf === bookshelf);
+        const held = edition.copies.filter(
+          (copy) => copy.bookshelf === bookshelf,
+        );
         return held.length > 1
           ? `${bookshelf.name} · ${held.length} exemplaires`
           : bookshelf.name;
       })
       .join(", ");
-    return [...overline, book.title, authors, bookshelves].join(" ");
+    return [...overline, edition.title, authors, bookshelves].join(" ");
   }
 });

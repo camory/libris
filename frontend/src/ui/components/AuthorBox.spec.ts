@@ -88,7 +88,7 @@ describe("AuthorBox", () => {
     expect(rolesLine(box)?.textContent?.trim()).toBe("scénario, dessin");
   });
 
-  it("words the roles of a book as a book's", () => {
+  it("words the roles of a BOOK as a BOOK's", () => {
     // When
     const box = screen("Victor Hugo", ["WRITER"], "BOOK");
 
@@ -163,7 +163,7 @@ describe("AuthorBox", () => {
     ]);
   });
 
-  it("words a book's roles as a book's in the list", async () => {
+  it("words a BOOK's roles as a BOOK's in the list", async () => {
     // Given
     const box = screen("Victor Hugo", ["WRITER"], "BOOK");
 

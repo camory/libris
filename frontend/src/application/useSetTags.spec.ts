@@ -38,7 +38,7 @@ describe("useSetTags", () => {
 
     // Then
     expect(tagsApi.asked).toEqual([
-      { bookId: asterixLeGaulois.id, names: ["manga", "à prêter"] },
+      { editionId: asterixLeGaulois.id, names: ["manga", "à prêter"] },
     ]);
   });
 
@@ -118,7 +118,7 @@ describe("useSetTags", () => {
 
     // Then
     expect(tagsApi.asked).toEqual([
-      { bookId: asterixLeGaulois.id, names: ["manga"] },
+      { editionId: asterixLeGaulois.id, names: ["manga"] },
     ]);
   });
 

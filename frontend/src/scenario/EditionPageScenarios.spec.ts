@@ -143,10 +143,10 @@ describe("Edition page", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  function librisAnswers(book: Edition): CatalogueApi {
-    return new FakeCatalogueApi([{ editions: [book], next: null }], {
+  function librisAnswers(edition: Edition): CatalogueApi {
+    return new FakeCatalogueApi([{ editions: [edition], next: null }], {
       outcome: "found",
-      edition: book,
+      edition,
     });
   }
 

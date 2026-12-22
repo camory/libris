@@ -34,7 +34,7 @@ describe("useBrowseCatalogue", () => {
     expect(catalogueApi.asked).toEqual([null]);
   });
 
-  it("is empty when the first page holds no book", async () => {
+  it("is empty when the first page holds no edition", async () => {
     // Given
     const { state, browse } = useBrowseCatalogue(
       new FakeCatalogueApi([{ editions: [], next: null }]),
@@ -47,7 +47,7 @@ describe("useBrowseCatalogue", () => {
     expect(state.value).toEqual({ status: "empty" });
   });
 
-  it("lists the books of the first page", async () => {
+  it("lists the editions of the first page", async () => {
     // Given
     const { state, browse } = useBrowseCatalogue(
       new FakeCatalogueApi([

@@ -69,7 +69,7 @@ describe("useSetReading", () => {
 
     // Then
     expect(readingsApi.asked.at(-1)).toEqual({
-      bookId: asterixLeGaulois.id,
+      editionId: asterixLeGaulois.id,
       reading: { state: "READING", rating: 3 },
     });
     expect(state.value).toEqual({
@@ -91,7 +91,7 @@ describe("useSetReading", () => {
 
     // Then
     expect(readingsApi.asked.at(-1)).toEqual({
-      bookId: asterixLeGaulois.id,
+      editionId: asterixLeGaulois.id,
       reading: { state: "READING", rating: 4 },
     });
     expect(state.value?.reading).toEqual({ state: "READING", rating: 4 });
@@ -159,7 +159,7 @@ describe("useSetReading", () => {
 
     // Then
     expect(readingsApi.asked.at(-1)).toEqual({
-      bookId: asterixLeGaulois.id,
+      editionId: asterixLeGaulois.id,
       reading: { state: null, rating: 4 },
     });
     expect(state.value).toEqual({

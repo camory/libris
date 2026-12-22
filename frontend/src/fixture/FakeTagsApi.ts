@@ -3,7 +3,7 @@ import type { Edition } from "../domain/Edition";
 import type { Tag } from "../domain/Tag";
 
 export class FakeTagsApi implements TagsApi {
-  readonly asked: { bookId: string; names: string[] }[] = [];
+  readonly asked: { editionId: string; names: string[] }[] = [];
   private readonly mine = new Map<string, string[]>();
   private readonly household = new Map<string, string[]>();
   private seen: string[] | Error = [];
@@ -34,9 +34,9 @@ export class FakeTagsApi implements TagsApi {
     return this;
   }
 
-  keptOf(bookId: string): Tag[] {
-    const mine = this.mine.get(bookId) ?? [];
-    const household = this.household.get(bookId) ?? [];
+  keptOf(editionId: string): Tag[] {
+    const mine = this.mine.get(editionId) ?? [];
+    const household = this.household.get(editionId) ?? [];
     const mineAlone = mine.filter((name) => !household.includes(name));
     return [...household, ...mineAlone].map((name) => ({
       name,
@@ -44,12 +44,12 @@ export class FakeTagsApi implements TagsApi {
     }));
   }
 
-  set(bookId: string, names: string[]): Promise<SetTagsAnswer> {
-    this.asked.push({ bookId, names: [...names] });
+  set(editionId: string, names: string[]): Promise<SetTagsAnswer> {
+    this.asked.push({ editionId, names: [...names] });
     if (!this.answering)
       return Promise.reject(new TypeError("Failed to fetch"));
-    this.mine.set(bookId, [...names]);
-    return Promise.resolve({ outcome: "set", tags: this.keptOf(bookId) });
+    this.mine.set(editionId, [...names]);
+    return Promise.resolve({ outcome: "set", tags: this.keptOf(editionId) });
   }
 
   names(): Promise<string[]> {

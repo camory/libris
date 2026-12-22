@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aBook } from "../../fixture/EditionShapes";
+import { anEdition } from "../../fixture/EditionShapes";
 import { FetchSeriesApi } from "./FetchSeriesApi";
 
 describe("FetchSeriesApi", () => {
@@ -43,7 +43,7 @@ describe("FetchSeriesApi", () => {
     await expect(series).rejects.toThrow("The series answered 500");
   });
 
-  it("finds the series with its books", async () => {
+  it("finds the series with its editions", async () => {
     // Given
     const api = new FetchSeriesApi(inject("mockBaseUrl"));
 
@@ -62,10 +62,10 @@ describe("FetchSeriesApi", () => {
         editions: expect.any(Array),
       },
     });
-    const books = answer.outcome === "found" ? answer.series.editions : [];
-    expect(books.length).toBeGreaterThan(0);
-    for (const book of books) {
-      expect(book).toEqual(aBook);
+    const editions = answer.outcome === "found" ? answer.series.editions : [];
+    expect(editions.length).toBeGreaterThan(0);
+    for (const edition of editions) {
+      expect(edition).toEqual(anEdition);
     }
   });
 

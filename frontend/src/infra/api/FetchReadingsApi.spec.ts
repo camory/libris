@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aBook } from "../../fixture/EditionShapes";
+import { anEdition } from "../../fixture/EditionShapes";
 import { aReading } from "../../fixture/ReadingShapes";
 import { FetchReadingsApi } from "./FetchReadingsApi";
 
@@ -53,7 +53,7 @@ describe("FetchReadingsApi", () => {
     });
   });
 
-  it("answers a problem when the ouvrage is not in the reader's catalogue", async () => {
+  it("answers a problem when the edition is not in the reader's catalogue", async () => {
     // Given
     const api = new FetchReadingsApi(inject("mockBaseUrl"));
 
@@ -91,17 +91,17 @@ describe("FetchReadingsApi", () => {
     });
   });
 
-  it("answers the books whose reading has the state", async () => {
+  it("answers the editions whose reading has the state", async () => {
     // Given
     const api = new FetchReadingsApi(inject("mockBaseUrl"));
 
     // When
-    const books = await api.list("TO_READ");
+    const editions = await api.list("TO_READ");
 
     // Then
-    expect(books.length).toBeGreaterThan(0);
-    for (const book of books) {
-      expect(book).toEqual(aBook);
+    expect(editions.length).toBeGreaterThan(0);
+    for (const edition of editions) {
+      expect(edition).toEqual(anEdition);
     }
   });
 
@@ -110,9 +110,9 @@ describe("FetchReadingsApi", () => {
     const api = new FetchReadingsApi(inject("mockBaseUrl"));
 
     // When
-    const books = api.list("FINISHED" as "TO_READ");
+    const editions = api.list("FINISHED" as "TO_READ");
 
     // Then
-    await expect(books).rejects.toThrow("400");
+    await expect(editions).rejects.toThrow("400");
   });
 });

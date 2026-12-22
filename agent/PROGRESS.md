@@ -355,3 +355,22 @@ Format:
 - Left over: nothing; T267 takes the tests' own names (the fakes' `asked`
   records and `bookId` parameters, `latestAre(books)`, the `it` titles),
   T265 the wire's types, T261 the routes, T260 the household.
+
+## 2026-12-22 — T267 The tests' names say edition, never book — done
+- Did: no name the specs, the fixtures and the scenario files declare,
+  and no test title but a scenario's or one quoting the screen, says book
+  or ouvrage: `anEdition`, the fakes' `editionId`, `latestAre(editions)`,
+  `theEditionOpen`, `shownEditions`, `noSuchEdition`, `heldEdition`.
+- Decided: nothing the brief left open. The renames of steps 4 and 5 were
+  made by a small script that renames an identifier only outside string
+  literals, comments and template text, and never after a `.`, so the
+  routes, the screen's words and the wire's reads stayed; the five wire
+  bodies `{ books: [] … }` it reached in `FetchCatalogueApi.spec.ts` were
+  put back by hand, and `vue-tsc`, the suite and the criteria's greps
+  proved the rest. The titles were renamed by a script over the title
+  command's own pattern, scenario files excluded, the brief's exceptions
+  (`BookOpen icon`, `BOOK`, the quoted screen) written in it.
+- Deviations from the brief: none. The frontend's diff adds 375 lines and
+  removes 356 where the brief counted 376 and 357, the same 44 files.
+- Left over: nothing; T260 takes the household, T261 the routes, T265 the
+  wire's names (`{ books: … }`, `{ bookId }`, `/api/v1/books…`).

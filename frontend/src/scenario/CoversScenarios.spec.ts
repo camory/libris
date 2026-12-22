@@ -310,8 +310,8 @@ describe("Covers", () => {
     });
   }
 
-  function librisLists(...books: Edition[]): CatalogueApi {
-    return new FakeCatalogueApi([{ editions: books, next: null }]);
+  function librisLists(...editions: Edition[]): CatalogueApi {
+    return new FakeCatalogueApi([{ editions, next: null }]);
   }
 
   function on(bookshelf: typeof bibliothequeDeLea): Copy {

@@ -17,7 +17,7 @@ describe("RowCover", () => {
     expect(picture.getAttribute("src")).toBe(romanceDawnCover);
   });
 
-  it("shows a book icon when it has no picture", () => {
+  it("shows a BookOpen icon when it has no picture", () => {
     // When
     const { wrapper, screen } = show(null, "Couverture du Petit Prince");
 
@@ -26,7 +26,7 @@ describe("RowCover", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
   });
 
-  it("shows a book icon when the picture does not load", async () => {
+  it("shows a BookOpen icon when the picture does not load", async () => {
     // Given
     const { wrapper, screen } = show(
       romanceDawnCover,

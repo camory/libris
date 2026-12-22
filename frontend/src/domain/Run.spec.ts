@@ -5,10 +5,10 @@ import { runsOf } from "./Run";
 describe("runsOf", () => {
   it("reads a tome alone as a run of its own", () => {
     // Given
-    const books = [tome(3), tome(1)];
+    const editions = [tome(3), tome(1)];
 
     // When
-    const runs = runsOf(books);
+    const runs = runsOf(editions);
 
     // Then
     expect(runs).toEqual({
@@ -22,10 +22,10 @@ describe("runsOf", () => {
 
   it("fills a tome once for two editions of it", () => {
     // Given
-    const books = [tome(1), tome(1)];
+    const editions = [tome(1), tome(1)];
 
     // When
-    const runs = runsOf(books);
+    const runs = runsOf(editions);
 
     // Then
     expect(runs).toEqual({ owned: [{ first: 1, last: 1 }], missing: [] });
@@ -33,10 +33,10 @@ describe("runsOf", () => {
 
   it("fills no tome for an edition without one", () => {
     // Given
-    const books = [tome(2), tome(null)];
+    const editions = [tome(2), tome(null)];
 
     // When
-    const runs = runsOf(books);
+    const runs = runsOf(editions);
 
     // Then
     expect(runs).toEqual({
@@ -47,10 +47,10 @@ describe("runsOf", () => {
 
   it("joins consecutive tomes in one run", () => {
     // Given
-    const books = [tome(3), tome(4), tome(5), tome(9)];
+    const editions = [tome(3), tome(4), tome(5), tome(9)];
 
     // When
-    const runs = runsOf(books);
+    const runs = runsOf(editions);
 
     // Then
     expect(runs).toEqual({
@@ -67,10 +67,10 @@ describe("runsOf", () => {
 
   it("answers no missing run when no tome is missing", () => {
     // Given
-    const books = [tome(1), tome(2), tome(3)];
+    const editions = [tome(1), tome(2), tome(3)];
 
     // When
-    const runs = runsOf(books);
+    const runs = runsOf(editions);
 
     // Then
     expect(runs).toEqual({ owned: [{ first: 1, last: 3 }], missing: [] });

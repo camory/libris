@@ -155,7 +155,7 @@ const heldOnChambre: IsbnAnswer = {
   ],
 };
 
-const heldBook: Edition = {
+const heldEdition: Edition = {
   ...romanceDawn,
   id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
 };
@@ -1128,7 +1128,7 @@ describe("IsbnView", () => {
     expect(api.asked).toEqual(["9782723488525"]);
   });
 
-  it("offers to add the ouvrage under the card", async () => {
+  it("offers to add the edition under the card", async () => {
     // Given
     const screen = open(new FakeIsbnApi(found));
 
@@ -1145,7 +1145,7 @@ describe("IsbnView", () => {
     ).toBeTruthy();
   });
 
-  it("offers to add another copy of an ouvrage the reader has", async () => {
+  it("offers to add another copy of an edition the reader has", async () => {
     // Given
     const screen = open(new FakeIsbnApi(onLeasBookshelf));
 
@@ -1320,7 +1320,7 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
-  it("adds the ouvrage of the card to the reader's default bookshelf", async () => {
+  it("adds the edition of the card to the reader's default bookshelf", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
     const screen = open(new FakeIsbnApi(found), undefined, bookshelfApi);
@@ -1339,7 +1339,7 @@ describe("IsbnView", () => {
     ]);
   });
 
-  it("adds the ouvrage of the card of an ISBN the house holds", async () => {
+  it("adds the edition of the card of an ISBN the house holds", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
     const screen = open(new FakeIsbnApi(held), undefined, bookshelfApi);
@@ -1906,7 +1906,7 @@ describe("IsbnView", () => {
     within(line!).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
   });
 
-  it("saves the state chosen on the card for the ouvrage the lookup named", async () => {
+  it("saves the state chosen on the card for the edition the lookup named", async () => {
     // Given
     const readings = new FakeReadingsApi();
     const screen = openCard(
@@ -1924,7 +1924,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "FINISHED", rating: 4 },
       },
     ]);
@@ -1949,7 +1949,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "READING", rating: null },
       },
     ]);
@@ -2035,7 +2035,7 @@ describe("IsbnView", () => {
     expect(screen.queryByText("2 exemplaires")).toBeNull();
   });
 
-  it("saves the state chosen on the card of the copy just added for the ouvrage the add named", async () => {
+  it("saves the state chosen on the card of the copy just added for the edition the add named", async () => {
     // Given
     const readings = new FakeReadingsApi();
     const screen = openCard(new FakeIsbnApi(found), {
@@ -2051,7 +2051,7 @@ describe("IsbnView", () => {
     // Then
     expect(readings.asked).toEqual([
       {
-        bookId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
+        editionId: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
         reading: { state: "FINISHED", rating: null },
       },
     ]);
@@ -2099,7 +2099,7 @@ describe("IsbnView", () => {
     expect(removableTags(screen)).toEqual(["Retirer le tag manga"]);
   });
 
-  it("puts the tag typed on the card for the ouvrage the lookup named", async () => {
+  it("puts the tag typed on the card for the edition the lookup named", async () => {
     // Given
     const tags = new FakeTagsApi();
     const screen = openCard(new FakeIsbnApi(heldOnChambre), {
@@ -2112,7 +2112,9 @@ describe("IsbnView", () => {
     await putTheTag(screen, "à prêter");
 
     // Then
-    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: ["à prêter"] }]);
+    expect(tags.asked).toEqual([
+      { editionId: heldEdition.id, names: ["à prêter"] },
+    ]);
     expect(removableTags(screen)).toEqual(["Retirer le tag à prêter"]);
   });
 
@@ -2132,7 +2134,7 @@ describe("IsbnView", () => {
     await press(screen, "Retirer le tag manga");
 
     // Then
-    expect(tags.asked).toEqual([{ bookId: heldBook.id, names: [] }]);
+    expect(tags.asked).toEqual([{ editionId: heldEdition.id, names: [] }]);
     expect(shownTags(screen)).toEqual([]);
   });
 

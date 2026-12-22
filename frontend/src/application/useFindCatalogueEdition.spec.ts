@@ -8,7 +8,7 @@ import { chloe } from "../fixture/Readers";
 import { useFindCatalogueEdition } from "./useFindCatalogueEdition";
 
 describe("useFindCatalogueEdition", () => {
-  it("answers the ouvrage Libris found", async () => {
+  it("answers the edition Libris found", async () => {
     // Given
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi([], { outcome: "found", edition: asterixLeGaulois }),
@@ -26,7 +26,7 @@ describe("useFindCatalogueEdition", () => {
     });
   });
 
-  it("answers the readings of the ouvrage found", async () => {
+  it("answers the readings of the edition found", async () => {
     // Given
     const reading: Reading = { state: "READING", rating: null };
     const chloes: HouseholdReading = {
@@ -53,7 +53,7 @@ describe("useFindCatalogueEdition", () => {
     });
   });
 
-  it("holds the ouvrage's tags once found", async () => {
+  it("holds the edition's tags once found", async () => {
     // Given
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi(
@@ -73,7 +73,7 @@ describe("useFindCatalogueEdition", () => {
     });
   });
 
-  it("says there is no such ouvrage when Libris answers none", async () => {
+  it("says there is no such edition when Libris answers none", async () => {
     // Given
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi([], {
@@ -93,7 +93,7 @@ describe("useFindCatalogueEdition", () => {
     ]);
   });
 
-  it("says there is no such ouvrage when the id is not one", async () => {
+  it("says there is no such edition when the id is not one", async () => {
     // Given
     const { state, find } = useFindCatalogueEdition(
       new FakeCatalogueApi([], {
@@ -122,7 +122,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({ status: "unavailable" });
   });
 
-  it("keeps the ouvrage found on screen while it is asked again", async () => {
+  it("keeps the edition found on screen while it is asked again", async () => {
     // Given
     const fewerCopies = {
       ...asterixLeGaulois,
@@ -167,7 +167,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({ status: "unavailable" });
   });
 
-  it("shows the ouvrage it is given with the readings found, asking nothing", async () => {
+  it("shows the edition it is given with the readings found, asking nothing", async () => {
     // Given
     const reading: Reading = { state: "READING", rating: null };
     const catalogueApi = new FakeCatalogueApi(
@@ -194,7 +194,7 @@ describe("useFindCatalogueEdition", () => {
     });
   });
 
-  it("shows nothing it is given before an ouvrage is found", () => {
+  it("shows nothing it is given before an edition is found", () => {
     // Given
     const { state, show } = useFindCatalogueEdition(new FakeCatalogueApi([]));
 

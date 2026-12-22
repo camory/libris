@@ -310,8 +310,8 @@ describe("Held edition edit", () => {
     });
   }
 
-  function librisAnswers(book: Edition): CatalogueApi {
-    return new FakeCatalogueApi([], { outcome: "found", edition: book });
+  function librisAnswers(edition: Edition): CatalogueApi {
+    return new FakeCatalogueApi([], { outcome: "found", edition });
   }
 
   function on(bookshelf: Bookshelf): Copy {
@@ -331,12 +331,12 @@ describe("Held edition edit", () => {
     });
   }
 
-  function librisSaves(book: Edition): FakeEditionsApi {
-    return new FakeEditionsApi({ outcome: "saved", edition: book });
+  function librisSaves(edition: Edition): FakeEditionsApi {
+    return new FakeEditionsApi({ outcome: "saved", edition });
   }
 
-  function pageOf(book: Edition) {
-    return `/catalogue/ouvrages/${book.id}`;
+  function pageOf(edition: Edition) {
+    return `/catalogue/ouvrages/${edition.id}`;
   }
 
   async function formOfThePage(world: { save?: EditionsApi }) {

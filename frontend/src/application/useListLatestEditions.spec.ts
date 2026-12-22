@@ -8,7 +8,7 @@ import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { useListLatestEditions } from "./useListLatestEditions";
 
 describe("useListLatestEditions", () => {
-  it("lists the latest ouvrages in the order Libris answers", async () => {
+  it("lists the latest editions in the order Libris answers", async () => {
     // Given
     const catalogue = new FakeCatalogueApi([]).latestAre([
       romanceDawn,
@@ -29,7 +29,7 @@ describe("useListLatestEditions", () => {
     });
   });
 
-  it("says the latest ouvrages are unavailable when Libris does not answer", async () => {
+  it("says the latest editions are unavailable when Libris does not answer", async () => {
     // Given
     const catalogue = new FakeCatalogueApi([]).latestDoNotAnswer();
     const { state, list } = useListLatestEditions(catalogue);

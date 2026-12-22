@@ -7,7 +7,7 @@ import type {
 } from "../domain/Reading";
 
 export class FakeReadingsApi implements ReadingsApi {
-  readonly asked: { bookId: string; reading: Reading }[] = [];
+  readonly asked: { editionId: string; reading: Reading }[] = [];
   private readonly mine = new Map<string, Reading>();
   private readonly household = new Map<string, HouseholdReading[]>();
   private answering = true;
@@ -29,25 +29,25 @@ export class FakeReadingsApi implements ReadingsApi {
     return this;
   }
 
-  keptOf(bookId: string): EditionReadings {
-    const mine = this.mine.get(bookId);
+  keptOf(editionId: string): EditionReadings {
+    const mine = this.mine.get(editionId);
     return {
       mine: mine === undefined ? null : { ...mine },
-      household: (this.household.get(bookId) ?? []).map((each) => ({
+      household: (this.household.get(editionId) ?? []).map((each) => ({
         ...each,
       })),
     };
   }
 
-  set(bookId: string, reading: Reading): Promise<SetReadingAnswer> {
-    this.asked.push({ bookId, reading: { ...reading } });
+  set(editionId: string, reading: Reading): Promise<SetReadingAnswer> {
+    this.asked.push({ editionId, reading: { ...reading } });
     if (!this.answering)
       return Promise.reject(new TypeError("Failed to fetch"));
     if (reading.state === null && reading.rating === null) {
-      this.mine.delete(bookId);
+      this.mine.delete(editionId);
       return Promise.resolve({ outcome: "set", reading: null });
     }
-    this.keep(bookId, reading);
+    this.keep(editionId, reading);
     return Promise.resolve({ outcome: "set", reading: { ...reading } });
   }
 
@@ -58,14 +58,14 @@ export class FakeReadingsApi implements ReadingsApi {
     return Promise.resolve(
       lastSetFirst
         .filter(([, reading]) => reading.state === state)
-        .map(([bookId]) => this.catalogue.find(({ id }) => id === bookId))
-        .filter((book) => book !== undefined),
+        .map(([editionId]) => this.catalogue.find(({ id }) => id === editionId))
+        .filter((edition) => edition !== undefined),
     );
   }
 
-  private keep(bookId: string, reading: Reading) {
-    const stateChanged = this.mine.get(bookId)?.state !== reading.state;
-    if (stateChanged) this.mine.delete(bookId);
-    this.mine.set(bookId, { ...reading });
+  private keep(editionId: string, reading: Reading) {
+    const stateChanged = this.mine.get(editionId)?.state !== reading.state;
+    if (stateChanged) this.mine.delete(editionId);
+    this.mine.set(editionId, { ...reading });
   }
 }
