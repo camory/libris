@@ -1,10 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { Membership } from "../domain/Membership";
+import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import type { BookshelvesApi } from "./BookshelvesApi";
 
 export type ReaderBookshelvesState =
   | { status: "loading" }
-  | { status: "listed"; memberships: Membership[] }
+  | { status: "listed"; memberships: ReaderBookshelf[] }
   | { status: "unavailable" };
 
 export function useListReaderBookshelves(bookshelvesApi: BookshelvesApi): {

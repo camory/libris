@@ -1,5 +1,5 @@
 import type { Reader } from "./Reader";
-import type { MembershipRole } from "./Membership";
+import type { MembershipRole } from "./ReaderBookshelf";
 import { nameOrder } from "./nameOrder";
 
 export interface Member {

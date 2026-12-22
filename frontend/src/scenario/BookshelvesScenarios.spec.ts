@@ -15,8 +15,11 @@ import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
 import type { Member } from "../domain/Member";
-import type { Membership, MembershipRole } from "../domain/Membership";
 import type { Reader } from "../domain/Reader";
+import type {
+  MembershipRole,
+  ReaderBookshelf,
+} from "../domain/ReaderBookshelf";
 import type { SourceEdition } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -402,13 +405,13 @@ describe("Bookshelves", () => {
     ).toBeDefined();
   });
 
-  function leaBelongsTo(...memberships: Membership[]): BookshelvesApi {
+  function leaBelongsTo(...memberships: ReaderBookshelf[]): BookshelvesApi {
     return new FakeBookshelvesApi({ memberships });
   }
 
   function librisCreates(
     bookshelf: Bookshelf,
-    ...memberships: Membership[]
+    ...memberships: ReaderBookshelf[]
   ): BookshelvesApi {
     return new FakeBookshelvesApi({
       memberships,
@@ -416,7 +419,9 @@ describe("Bookshelves", () => {
     });
   }
 
-  function librisRefusesTheName(...memberships: Membership[]): BookshelvesApi {
+  function librisRefusesTheName(
+    ...memberships: ReaderBookshelf[]
+  ): BookshelvesApi {
     return new FakeBookshelvesApi({
       memberships,
       create: { outcome: "problem", type: "/problems/conflict" },
@@ -488,12 +493,12 @@ describe("Bookshelves", () => {
     return { reader, role: "VIEWER" };
   }
 
-  function ownerOf(bookshelf: Bookshelf): Membership {
-    return { bookshelf, role: "OWNER" };
+  function ownerOf(bookshelf: Bookshelf): ReaderBookshelf {
+    return { ...bookshelf, role: "OWNER" };
   }
 
-  function viewerOf(bookshelf: Bookshelf): Membership {
-    return { bookshelf, role: "VIEWER" };
+  function viewerOf(bookshelf: Bookshelf): ReaderBookshelf {
+    return { ...bookshelf, role: "VIEWER" };
   }
 
   function open(

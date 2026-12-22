@@ -14,7 +14,7 @@ import {
   nonMembersInOrder,
   type Member,
 } from "../../../domain/Member";
-import type { MembershipRole } from "../../../domain/Membership";
+import type { MembershipRole } from "../../../domain/ReaderBookshelf";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import MemberRow from "../../components/MemberRow.vue";

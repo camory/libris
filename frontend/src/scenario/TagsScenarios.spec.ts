@@ -575,7 +575,7 @@ describe("Tags", () => {
           world.tags,
         ),
         bookshelvesApi: new FakeBookshelvesApi({
-          memberships: [{ bookshelf: bibliothequeDeLea, role: "OWNER" }],
+          memberships: [{ ...bibliothequeDeLea, role: "OWNER" }],
         }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),

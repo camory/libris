@@ -2,7 +2,7 @@ import { fireEvent, within } from "@testing-library/dom";
 import { Star } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Membership } from "../../domain/Membership";
+import type { ReaderBookshelf } from "../../domain/ReaderBookshelf";
 import { salon } from "../../fixture/Books";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
@@ -17,7 +17,7 @@ describe("BookshelfRow", () => {
 
   it("names an owned bookshelf over propriétaire", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, false);
+    const row = await show({ ...salon, role: "OWNER" }, false);
 
     // Then
     expect(normalised(row)).toBe("Salon propriétaire");
@@ -25,7 +25,7 @@ describe("BookshelfRow", () => {
 
   it("names a bookshelf the reader views over invité", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "VIEWER" }, false);
+    const row = await show({ ...salon, role: "VIEWER" }, false);
 
     // Then
     expect(normalised(row)).toBe("Salon invité");
@@ -33,7 +33,7 @@ describe("BookshelfRow", () => {
 
   it("marks the reader's default", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, true);
+    const row = await show({ ...salon, role: "OWNER" }, true);
 
     // Then
     expect(normalised(row)).toBe("Salon propriétaire · par défaut");
@@ -41,7 +41,7 @@ describe("BookshelfRow", () => {
 
   it("leads to the bookshelf's screen", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, false);
+    const row = await show({ ...salon, role: "OWNER" }, false);
 
     // Then
     expect(within(row).getByRole("link").getAttribute("href")).toBe(
@@ -51,7 +51,7 @@ describe("BookshelfRow", () => {
 
   it("offers to make an owned bookshelf the default", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, false);
+    const row = await show({ ...salon, role: "OWNER" }, false);
 
     // Then
     expect(
@@ -63,7 +63,7 @@ describe("BookshelfRow", () => {
 
   it("asks for the bookshelf on a tap of its star", async () => {
     // Given
-    const wrapper = await mountRow({ bookshelf: salon, role: "OWNER" }, false);
+    const wrapper = await mountRow({ ...salon, role: "OWNER" }, false);
 
     // When
     await fireEvent.click(
@@ -78,7 +78,7 @@ describe("BookshelfRow", () => {
 
   it("marks the default with a star that is no button", async () => {
     // When
-    const wrapper = await mountRow({ bookshelf: salon, role: "OWNER" }, true);
+    const wrapper = await mountRow({ ...salon, role: "OWNER" }, true);
 
     // Then
     expect(
@@ -89,7 +89,7 @@ describe("BookshelfRow", () => {
 
   it("outlines the star of the button", async () => {
     // When
-    const wrapper = await mountRow({ bookshelf: salon, role: "OWNER" }, false);
+    const wrapper = await mountRow({ ...salon, role: "OWNER" }, false);
 
     // Then
     expect(wrapper.findComponent(Star).attributes("fill")).not.toBe(
@@ -99,7 +99,7 @@ describe("BookshelfRow", () => {
 
   it("draws no star on a viewer's row", async () => {
     // When
-    const wrapper = await mountRow({ bookshelf: salon, role: "VIEWER" }, false);
+    const wrapper = await mountRow({ ...salon, role: "VIEWER" }, false);
 
     // Then
     expect(wrapper.findAllComponents(Star)).toHaveLength(0);
@@ -110,7 +110,7 @@ describe("BookshelfRow", () => {
 
   it("is busy while its choice runs", async () => {
     // When
-    const wrapper = await mountRow({ bookshelf: salon, role: "OWNER" }, false, {
+    const wrapper = await mountRow({ ...salon, role: "OWNER" }, false, {
       busy: true,
     });
 
@@ -130,7 +130,7 @@ describe("BookshelfRow", () => {
 
   it("accepts nothing while a choice runs", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, false, {
+    const row = await show({ ...salon, role: "OWNER" }, false, {
       locked: true,
     });
 
@@ -144,7 +144,7 @@ describe("BookshelfRow", () => {
 
   it("says Libris did not answer under the role", async () => {
     // When
-    const row = await show({ bookshelf: salon, role: "OWNER" }, false, {
+    const row = await show({ ...salon, role: "OWNER" }, false, {
       failed: true,
     });
 
@@ -155,7 +155,7 @@ describe("BookshelfRow", () => {
   });
 
   async function show(
-    membership: Membership,
+    membership: ReaderBookshelf,
     isDefault: boolean,
     choice: Choice = {},
   ) {
@@ -164,7 +164,7 @@ describe("BookshelfRow", () => {
   }
 
   async function mountRow(
-    membership: Membership,
+    membership: ReaderBookshelf,
     isDefault: boolean,
     choice: Choice = {},
   ) {

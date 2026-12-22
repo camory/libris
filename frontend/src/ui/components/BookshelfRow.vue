@@ -2,13 +2,13 @@
 import { Star } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { Membership } from "../../domain/Membership";
+import type { ReaderBookshelf } from "../../domain/ReaderBookshelf";
 import BusySpinner from "./BusySpinner.vue";
 import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";
 
 const props = defineProps<{
-  membership: Membership;
+  membership: ReaderBookshelf;
   isDefault: boolean;
   busy?: boolean;
   locked?: boolean;
@@ -29,10 +29,10 @@ const role = computed(() => {
   <div>
     <div class="relative flex items-center">
       <RouterLink
-        :to="`/bibliotheques/${membership.bookshelf.id}`"
+        :to="`/bibliotheques/${membership.id}`"
         class="flex min-w-0 flex-1 flex-col gap-1 p-3.5 after:absolute after:inset-0"
       >
-        <p class="text-row-title">{{ membership.bookshelf.name }}</p>
+        <p class="text-row-title">{{ membership.name }}</p>
         {{ " " }}
         <p class="text-body text-muted">{{ role }}</p>
       </RouterLink>

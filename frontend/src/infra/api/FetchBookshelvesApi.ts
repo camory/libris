@@ -6,7 +6,10 @@ import type {
   FindAnswer,
 } from "../../application/BookshelvesApi";
 import type { Member } from "../../domain/Member";
-import type { Membership, MembershipRole } from "../../domain/Membership";
+import type {
+  MembershipRole,
+  ReaderBookshelf,
+} from "../../domain/ReaderBookshelf";
 import { problemOf } from "./problemOf";
 
 interface ReaderBookshelfResponse {
@@ -39,7 +42,7 @@ const problems = new Map([
 export class FetchBookshelvesApi implements BookshelvesApi {
   constructor(private readonly baseUrl: string) {}
 
-  async memberships(): Promise<Membership[]> {
+  async memberships(): Promise<ReaderBookshelf[]> {
     const response = await fetch(`${this.baseUrl}/api/v1/bookshelves`, {
       headers: { Accept: "application/json, application/problem+json" },
     });
@@ -47,10 +50,7 @@ export class FetchBookshelvesApi implements BookshelvesApi {
       throw Error(`The bookshelves answered ${response.status}`);
     }
     const body = (await response.json()) as ReaderBookshelfResponse[];
-    return body.map((bookshelf) => ({
-      bookshelf: { id: bookshelf.id, name: bookshelf.name },
-      role: bookshelf.role,
-    }));
+    return body.map(({ id, name, role }) => ({ id, name, role }));
   }
 
   async create(name: string): Promise<CreateAnswer> {

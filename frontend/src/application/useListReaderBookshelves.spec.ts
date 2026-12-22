@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Membership } from "../domain/Membership";
+import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
 import { chloe } from "../fixture/Readers";
 import { useListReaderBookshelves } from "./useListReaderBookshelves";
@@ -38,12 +38,13 @@ describe("useListReaderBookshelves", () => {
   });
 });
 
-const viewerOfSalon: Membership = {
-  bookshelf: { id: "1c2f3e4d-5a6b-4c7d-9e8f-0a1b2c3d4e5f", name: "Salon" },
+const viewerOfSalon: ReaderBookshelf = {
+  id: "1c2f3e4d-5a6b-4c7d-9e8f-0a1b2c3d4e5f",
+  name: "Salon",
   role: "VIEWER",
 };
 
-const ownerOfDefault: Membership = {
-  bookshelf: chloe.defaultBookshelf,
+const ownerOfDefault: ReaderBookshelf = {
+  ...chloe.defaultBookshelf,
   role: "OWNER",
 };

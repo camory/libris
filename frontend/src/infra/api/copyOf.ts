@@ -1,5 +1,5 @@
 import type { Copy } from "../../domain/Copy";
-import type { MembershipRole } from "../../domain/Membership";
+import type { MembershipRole } from "../../domain/ReaderBookshelf";
 
 export interface CopyResponse {
   id: string;

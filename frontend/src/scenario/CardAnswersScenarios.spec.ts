@@ -246,7 +246,7 @@ describe("Card answers", () => {
         appUpdate: new FakeAppUpdate(),
         catalogueApi: world.catalogue ?? new FakeCatalogueApi([]),
         bookshelvesApi: new FakeBookshelvesApi({
-          memberships: [{ bookshelf: bibliothequeDeLea, role: "OWNER" }],
+          memberships: [{ ...bibliothequeDeLea, role: "OWNER" }],
         }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),

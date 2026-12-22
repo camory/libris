@@ -22,7 +22,7 @@ describe("useCreateBookshelf", () => {
     expect(before).toEqual({ status: "ready", created: [] });
     expect(state.value).toEqual({
       status: "created",
-      created: [{ bookshelf: bibliothequeFamiliale, role: "OWNER" }],
+      created: [{ ...bibliothequeFamiliale, role: "OWNER" }],
     });
   });
 
@@ -41,8 +41,8 @@ describe("useCreateBookshelf", () => {
 
     // Then
     expect(state.value.created).toEqual([
-      { bookshelf: bibliothequeFamiliale, role: "OWNER" },
-      { bookshelf: bibliothequeFamiliale, role: "OWNER" },
+      { ...bibliothequeFamiliale, role: "OWNER" },
+      { ...bibliothequeFamiliale, role: "OWNER" },
     ]);
   });
 
@@ -110,7 +110,7 @@ describe("useCreateBookshelf", () => {
     // Then
     expect(state.value).toEqual({
       status: "taken",
-      created: [{ bookshelf: bibliothequeFamiliale, role: "OWNER" }],
+      created: [{ ...bibliothequeFamiliale, role: "OWNER" }],
     });
   });
 

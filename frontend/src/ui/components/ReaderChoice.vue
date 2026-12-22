@@ -2,8 +2,8 @@
 import { Check, Crown, X } from "@lucide/vue";
 import { onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import type { MembershipRole } from "../../domain/Membership";
 import type { Reader } from "../../domain/Reader";
+import type { MembershipRole } from "../../domain/ReaderBookshelf";
 import BusySpinner from "./BusySpinner.vue";
 import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";

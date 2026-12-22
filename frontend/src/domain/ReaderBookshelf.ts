@@ -1,25 +1,23 @@
 import type { Bookshelf } from "./Bookshelf";
 import { nameOrder } from "./nameOrder";
 
-export type MembershipRole = "OWNER" | "VIEWER";
-
-export interface Membership {
-  bookshelf: Bookshelf;
+export interface ReaderBookshelf extends Bookshelf {
   role: MembershipRole;
 }
 
+export type MembershipRole = "OWNER" | "VIEWER";
+
 export function membershipsInOrder(
-  memberships: Membership[],
+  memberships: ReaderBookshelf[],
   defaultBookshelfId: string,
   locale: string,
-): Membership[] {
-  const isDefault = ({ bookshelf }: Membership) =>
-    bookshelf.id === defaultBookshelfId;
+): ReaderBookshelf[] {
+  const isDefault = ({ id }: ReaderBookshelf) => id === defaultBookshelfId;
   const byName = nameOrder(locale);
   return [
     ...memberships.filter(isDefault),
     ...memberships
       .filter((membership) => !isDefault(membership))
-      .sort((a, b) => byName(a.bookshelf.name, b.bookshelf.name)),
+      .sort((a, b) => byName(a.name, b.name)),
   ];
 }

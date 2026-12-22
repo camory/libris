@@ -16,7 +16,7 @@ import { useListCurrentReadings } from "../../../application/useListCurrentReadi
 import { useListLatestBooks } from "../../../application/useListLatestBooks";
 import { useListReaderBookshelves } from "../../../application/useListReaderBookshelves";
 import type { CurrentReader } from "../../../domain/CurrentReader";
-import { membershipsInOrder } from "../../../domain/Membership";
+import { membershipsInOrder } from "../../../domain/ReaderBookshelf";
 import BookStrip from "../../components/BookStrip.vue";
 import BookshelfRow from "../../components/BookshelfRow.vue";
 import BookshelfRowSkeleton from "../../components/BookshelfRowSkeleton.vue";
@@ -147,17 +147,14 @@ void listLatest();
             :aria-label="t('home.bookshelves.label')"
             class="divide-y divide-border"
           >
-            <li
-              v-for="membership in memberships"
-              :key="membership.bookshelf.id"
-            >
+            <li v-for="membership in memberships" :key="membership.id">
               <BookshelfRow
                 :membership="membership"
-                :is-default="membership.bookshelf.id === defaultBookshelfId"
-                :busy="isChoice(membership.bookshelf.id, 'choosing')"
+                :is-default="membership.id === defaultBookshelfId"
+                :busy="isChoice(membership.id, 'choosing')"
                 :locked="chooseState.status === 'choosing'"
-                :failed="isChoice(membership.bookshelf.id, 'unavailable')"
-                @choose="choose(membership.bookshelf.id)"
+                :failed="isChoice(membership.id, 'unavailable')"
+                @choose="choose(membership.id)"
               />
             </li>
             <li v-if="naming">

@@ -17,7 +17,8 @@ describe("FetchBookshelvesApi", () => {
     expect(memberships.length).toBeGreaterThan(0);
     for (const membership of memberships) {
       expect(membership).toEqual({
-        bookshelf: { id: expect.any(String), name: expect.any(String) },
+        id: expect.any(String),
+        name: expect.any(String),
         role: expect.stringMatching(/^(OWNER|VIEWER)$/),
       });
     }

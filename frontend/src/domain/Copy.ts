@@ -1,14 +1,9 @@
-import type { Bookshelf } from "./Bookshelf";
-import type { MembershipRole } from "./Membership";
+import type { ReaderBookshelf } from "./ReaderBookshelf";
 import { nameOrder } from "./nameOrder";
 
 export interface Copy {
   id: string;
   bookshelf: ReaderBookshelf;
-}
-
-export interface ReaderBookshelf extends Bookshelf {
-  role: MembershipRole;
 }
 
 export interface Holding {
