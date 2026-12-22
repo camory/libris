@@ -35,7 +35,7 @@ describe("CatalogueSwitch", () => {
     ]);
   });
 
-  it("marks Ouvrages current on the ouvrages", async () => {
+  it("marks Ouvrages current on the editions", async () => {
     // When
     const screen = await show("/catalogue");
 

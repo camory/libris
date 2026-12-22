@@ -54,7 +54,7 @@ describe("useSaveEdition", () => {
     expect(state.value).toEqual({ status: "saving" });
   });
 
-  it("is saved with the ouvrage Libris answered", async () => {
+  it("is saved with the edition Libris answered", async () => {
     // Given
     const { state, save } = useSaveEdition(
       new FakeEditionsApi({ outcome: "saved", edition: asterixLeGaulois }),

@@ -132,7 +132,7 @@ describe("CardTags", () => {
     ]);
   });
 
-  it("suggests none of the reader's tags on the ouvrage", async () => {
+  it("suggests none of the reader's tags on the edition", async () => {
     // Given
     const { screen } = await show([policier, poleNord], {
       names: ["policier", "politique", "Pôle Nord"],

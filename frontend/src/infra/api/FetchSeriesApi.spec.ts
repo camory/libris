@@ -43,7 +43,7 @@ describe("FetchSeriesApi", () => {
     await expect(series).rejects.toThrow("The series answered 500");
   });
 
-  it("finds the series with its books", async () => {
+  it("finds the series with its editions", async () => {
     // Given
     const api = new FetchSeriesApi(inject("mockBaseUrl"));
 

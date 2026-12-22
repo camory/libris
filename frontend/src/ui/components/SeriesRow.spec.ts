@@ -30,7 +30,7 @@ describe("SeriesRow", () => {
     expect(cover.getAttribute("src")).toBe(asterix.coverUrl);
   });
 
-  it("shows a book icon when the series has no cover", async () => {
+  it("shows a BookOpen icon when the series has no cover", async () => {
     // When
     const { wrapper, screen } = await show({ ...asterix, coverUrl: null });
 
@@ -39,7 +39,7 @@ describe("SeriesRow", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
   });
 
-  it("shows a book icon when the cover does not load", async () => {
+  it("shows a BookOpen icon when the cover does not load", async () => {
     // Given
     const { wrapper, screen } = await show(asterix);
 
@@ -92,7 +92,7 @@ describe("SeriesRow", () => {
     expect(screen.getByText("1 tome")).toBeDefined();
   });
 
-  it("counts in tomes for a book series", async () => {
+  it("counts in tomes for a BOOK series", async () => {
     // When
     const { screen } = await show({ ...asterix, kind: "BOOK", volumeCount: 3 });
 

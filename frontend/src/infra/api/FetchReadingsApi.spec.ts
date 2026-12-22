@@ -53,7 +53,7 @@ describe("FetchReadingsApi", () => {
     });
   });
 
-  it("answers a problem when the ouvrage is not in the reader's catalogue", async () => {
+  it("answers a problem when the edition is not in the reader's catalogue", async () => {
     // Given
     const api = new FetchReadingsApi(inject("mockBaseUrl"));
 
@@ -91,7 +91,7 @@ describe("FetchReadingsApi", () => {
     });
   });
 
-  it("answers the books whose reading has the state", async () => {
+  it("answers the editions whose reading has the state", async () => {
     // Given
     const api = new FetchReadingsApi(inject("mockBaseUrl"));
 

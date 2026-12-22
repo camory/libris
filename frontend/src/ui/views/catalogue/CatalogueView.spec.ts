@@ -86,7 +86,7 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
-  it("shows the switch between the title and the ouvrages", async () => {
+  it("shows the switch between the title and the editions", async () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([{ editions: [asterixLeGaulois], next: null }]),
@@ -178,7 +178,7 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
-  it("lists one row per book of the first page", async () => {
+  it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
       new FakeCatalogueApi([
@@ -245,7 +245,7 @@ describe("CatalogueView", () => {
     expect(within(items[1]!).getByText("Astérix le Gaulois")).toBeDefined();
   });
 
-  it("says that no ouvrage matches the query asked", async () => {
+  it("says that no edition matches the query asked", async () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
@@ -268,7 +268,7 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
-  it("lists no row when no ouvrage matches", async () => {
+  it("lists no row when no edition matches", async () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
@@ -287,7 +287,7 @@ describe("CatalogueView", () => {
     expect(screen.queryAllByRole("listitem")).toEqual([]);
   });
 
-  it("says that no ouvrage matches when Libris answers the nearest", async () => {
+  it("says that no edition matches when Libris answers the nearest", async () => {
     // Given
     const { screen } = open(
       new FakeCatalogueApi([
@@ -1081,7 +1081,7 @@ describe("CatalogueView", () => {
     wrapper.unmount();
   });
 
-  it("lists the ouvrages carrying the tag the address names", async () => {
+  it("lists the editions carrying the tag the address names", async () => {
     // When
     const { screen } = open(mangaCatalogue(), undefined, { tag: "manga" });
     await flushPromises();
@@ -1213,7 +1213,7 @@ describe("CatalogueView", () => {
     screen.getByRole("searchbox");
   });
 
-  it("says in the rows' place that no ouvrage carries the tag", async () => {
+  it("says in the rows' place that no edition carries the tag", async () => {
     // Given
     const { wrapper, screen } = open(mangaCatalogue(), undefined, {
       tag: "pirates",

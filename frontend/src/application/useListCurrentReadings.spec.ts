@@ -10,7 +10,7 @@ import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { useListCurrentReadings } from "./useListCurrentReadings";
 
 describe("useListCurrentReadings", () => {
-  it("lists the ouvrages En cours and À lire in the order Libris answers", async () => {
+  it("lists the editions En cours and À lire in the order Libris answers", async () => {
     // Given
     const readings = new FakeReadingsApi([
       asterixLeGaulois,

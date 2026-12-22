@@ -93,7 +93,7 @@ describe("HomeView", () => {
     expect(wrapper.text()).toContain("Bonjour Chloé");
   });
 
-  it("has no link to add an ouvrage", async () => {
+  it("has no link to add an edition", async () => {
     // Given
     const wrapper = mountHomeView(chloe);
 
@@ -456,7 +456,7 @@ describe("HomeView", () => {
     ).toEqual(["En cours", "À lire", "Mes bibliothèques"]);
   });
 
-  it("draws no block for a state with no ouvrage", async () => {
+  it("draws no block for a state with no edition", async () => {
     // Given
     const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "TO_READ", rating: null },
@@ -474,7 +474,7 @@ describe("HomeView", () => {
     expect(titlesIn(screen, "À lire")).toEqual(["Astérix et ses amis"]);
   });
 
-  it("shows every ouvrage À lire, with nothing after the last", async () => {
+  it("shows every edition À lire, with nothing after the last", async () => {
     // Given
     const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "TO_READ", rating: null }, asterixLeGaulois)
@@ -497,7 +497,7 @@ describe("HomeView", () => {
     expect(offersSeeAll(screen)).toBe(false);
   });
 
-  it("shows every ouvrage En cours, with no Voir tout", async () => {
+  it("shows every edition En cours, with no Voir tout", async () => {
     // Given
     const readings = new FakeReadingsApi(editions)
       .readerHasSet({ state: "READING", rating: null }, asterixLeGaulois)
@@ -584,7 +584,7 @@ describe("HomeView", () => {
     ]);
   });
 
-  it("draws nothing in the strip's place while the latest ouvrages come", async () => {
+  it("draws nothing in the strip's place while the latest editions come", async () => {
     // Given
     const wrapper = mountHomeView(
       chloe,
@@ -606,7 +606,7 @@ describe("HomeView", () => {
     ).toBeDefined();
   });
 
-  it("asks Libris for the latest ouvrages once as it opens", async () => {
+  it("asks Libris for the latest editions once as it opens", async () => {
     // Given
     const catalogue = new FakeCatalogueApi([]).latestAre([lePetitPrince]);
     const latest = vi.spyOn(catalogue, "latest");
@@ -619,7 +619,7 @@ describe("HomeView", () => {
     expect(latest).toHaveBeenCalledTimes(1);
   });
 
-  it("says the latest ouvrages cannot load under the reading lists and above Mes bibliothèques when Libris does not answer", async () => {
+  it("says the latest editions cannot load under the reading lists and above Mes bibliothèques when Libris does not answer", async () => {
     // Given
     const readings = new FakeReadingsApi(editions).readerHasSet(
       { state: "READING", rating: null },

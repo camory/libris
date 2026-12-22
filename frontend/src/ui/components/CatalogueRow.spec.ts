@@ -172,7 +172,7 @@ describe("CatalogueRow", () => {
     ).toBeDefined();
   });
 
-  it("shows the cover, named after the ouvrage", async () => {
+  it("shows the cover, named after the edition", async () => {
     // When
     const { screen } = await show(romanceDawn);
 
@@ -183,7 +183,7 @@ describe("CatalogueRow", () => {
     expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
   });
 
-  it("shows a book icon when the edition has no cover", async () => {
+  it("shows a BookOpen icon when the edition has no cover", async () => {
     // When
     const { wrapper, screen } = await show(lePetitPrince);
 
@@ -192,7 +192,7 @@ describe("CatalogueRow", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
   });
 
-  it("shows a book icon when the cover does not load", async () => {
+  it("shows a BookOpen icon when the cover does not load", async () => {
     // Given
     const { wrapper, screen } = await show(romanceDawn);
 
@@ -215,7 +215,7 @@ describe("CatalogueRow", () => {
     );
   });
 
-  it("leads to its ouvrage's page, the whole row", async () => {
+  it("leads to its edition's page, the whole row", async () => {
     // When
     const { screen } = await show(romanceDawn);
 

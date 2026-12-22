@@ -24,7 +24,7 @@ describe("FetchCatalogueApi", () => {
     expect(page.next).toEqual(aStringOrNull);
   });
 
-  it("asks for the page after the given book", async () => {
+  it("asks for the page after the given edition", async () => {
     // Given
     const api = new FetchCatalogueApi("http://libris.invalid");
     const requested: string[] = [];
@@ -46,7 +46,7 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
-  it("asks the page after the given book for the tag", async () => {
+  it("asks the page after the given edition for the tag", async () => {
     // Given
     const api = new FetchCatalogueApi("http://libris.invalid");
     const requested: string[] = [];
@@ -79,7 +79,7 @@ describe("FetchCatalogueApi", () => {
     await expect(page).rejects.toThrow();
   });
 
-  it("answers the reader's latest ouvrages", async () => {
+  it("answers the reader's latest editions", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 
@@ -160,7 +160,7 @@ describe("FetchCatalogueApi", () => {
     expect(page.near).toBe(true);
   });
 
-  it("searches the page after the given book", async () => {
+  it("searches the page after the given edition", async () => {
     // Given
     const api = new FetchCatalogueApi("http://libris.invalid");
     const requested: string[] = [];
@@ -182,7 +182,7 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
-  it("finds the ouvrage with its copies, its readings and its tags", async () => {
+  it("finds the edition with its copies, its readings and its tags", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 

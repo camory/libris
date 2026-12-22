@@ -154,7 +154,7 @@ describe("EditionPageView", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("shows the card's skeleton while the ouvrage comes, no title", async () => {
+  it("shows the card's skeleton while the edition comes, no title", async () => {
     // Given
     const wrapper = mountEditionPageView(noSuchEdition);
     const before = seen(wrapper);
@@ -169,7 +169,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("says there is no such ouvrage, alone", async () => {
+  it("says there is no such edition, alone", async () => {
     // Given
     const wrapper = mountEditionPageView(noSuchEdition);
 
@@ -197,7 +197,7 @@ describe("EditionPageView", () => {
     expect(wrapper.findAllComponents(CircleAlert)).toHaveLength(1);
   });
 
-  it("shows the ouvrage's card, its title the page's h1", async () => {
+  it("shows the edition's card, its title the page's h1", async () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
@@ -214,7 +214,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("shows the ouvrage's tags under the household's readings", async () => {
+  it("shows the edition's tags under the household's readings", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().householdHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
@@ -421,7 +421,7 @@ describe("EditionPageView", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(2);
   });
 
-  it("asks the ouvrage of each id it is given", async () => {
+  it("asks the edition of each id it is given", async () => {
     // Given
     const libris = new LibrisRecordingAsks();
     const wrapper = mountEditionPageView(libris, asterixLeGaulois.id);
@@ -435,7 +435,7 @@ describe("EditionPageView", () => {
     expect(libris.asked).toEqual([asterixLeGaulois.id, asterixEtSesAmis.id]);
   });
 
-  it("shows the card's skeleton again while another ouvrage comes", async () => {
+  it("shows the card's skeleton again while another edition comes", async () => {
     // Given
     const wrapper = mountEditionPageView(noSuchEdition, asterixLeGaulois.id);
     await flushPromises();
@@ -450,7 +450,7 @@ describe("EditionPageView", () => {
     expect(normalised(wrapper.element)).toBe("Ouvrage introuvable.");
   });
 
-  it("asks the ouvrage on each arrival", async () => {
+  it("asks the edition on each arrival", async () => {
     // Given
     const libris = new LibrisRecordingAsks();
     mountEditionPageView(libris).unmount();
@@ -509,7 +509,7 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
-  it("asks the ouvrage again once the copy is removed", async () => {
+  it("asks the edition again once the copy is removed", async () => {
     // Given
     const wrapper = mountEditionPageView(
       new FakeCatalogueApi(
@@ -536,7 +536,7 @@ describe("EditionPageView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeTruthy();
   });
 
-  it("keeps the card, its spinner turning, while the ouvrage is asked again", async () => {
+  it("keeps the card, its spinner turning, while the edition is asked again", async () => {
     // Given
     const wrapper = mountEditionPageView(
       new LibrisAnsweringOnce({
@@ -737,7 +737,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("offers no pencil on an ouvrage with no ISBN", async () => {
+  it("offers no pencil on an edition with no ISBN", async () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
@@ -867,7 +867,7 @@ describe("EditionPageView", () => {
     ).toBe("Astérix le Gaulois");
   });
 
-  it("saves the edits under the ouvrage's id", async () => {
+  it("saves the edits under the edition's id", async () => {
     // Given
     const editionsApi = new FakeEditionsApi({
       outcome: "saved",
@@ -1031,7 +1031,7 @@ describe("EditionPageView", () => {
     expect(pressedStates(screen)).toEqual(["Lu"]);
   });
 
-  it("shows the reader's state the ouvrage was found with, asking no more", async () => {
+  it("shows the reader's state the edition was found with, asking no more", async () => {
     // Given
     const libris = new LibrisRecordingAsks({
       outcome: "found",
