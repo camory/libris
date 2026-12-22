@@ -82,7 +82,7 @@ screen and the database do not change.
       passes. Realises S1 in part; un-skips nothing, the spec having no
       scenario test.
 
-- [ ] T267 Frontend: the tests' names say edition, never book.
+- [x] T267 Frontend: the tests' names say edition, never book.
       The names the specs, the fixtures and the scenario files alone
       declare say edition where they say book or ouvrage: `theOuvrageOpen`,
       `shownOuvrages` and `noSuchOuvrage` the same with `Edition`, every

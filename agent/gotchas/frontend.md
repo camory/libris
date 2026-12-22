@@ -773,7 +773,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   form's `submit` serving the keyboard's key: `TagsScenarios`' host is
   detached, where jsdom submits no form from a button's click.
 - The home page's latest ouvrages: `CatalogueApi.latest()`, served by
-  `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(books)` and
+  `FetchCatalogueApi`, fake `FakeCatalogueApi`'s `latestAre(editions)` and
   `latestDoNotAnswer()`, which fails that ask alone; none by default; use
   case `useListLatestEditions`, held by `HomeView`; drawn by `EditionStrip`
   (`ui/components`, props `label` and `editions`, nothing for `[]`; since
