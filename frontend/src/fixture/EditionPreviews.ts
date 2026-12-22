@@ -1,6 +1,6 @@
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
 
-export const onePiece1: SourceEdition = {
+export const onePiece1: EditionPreview = {
   isbn13: "9782723488525",
   kind: "MANGA",
   title: "Romance dawn",
@@ -18,7 +18,7 @@ export const onePiece1: SourceEdition = {
   summary: null,
 };
 
-export const onePiece2: SourceEdition = {
+export const onePiece2: EditionPreview = {
   isbn13: "9782723489898",
   kind: "MANGA",
   title: "Aux prises avec Baggy et ses hommes",

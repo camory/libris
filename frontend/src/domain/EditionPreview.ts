@@ -1,26 +1,12 @@
 import { nameOrder } from "./nameOrder";
 
-export type AuthorRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
-
-export type Kind = "BOOK" | "BD" | "MANGA";
-
-export interface SourceAuthor {
-  name: string;
-  role: AuthorRole;
-}
-
-export interface SourceSeries {
-  name: string;
-  volumeNumber: number | null;
-}
-
-export interface SourceEdition {
+export interface EditionPreview {
   isbn13: string;
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: SourceAuthor[];
-  series: SourceSeries | null;
+  authors: Contribution[];
+  series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;
   publicationYear: number | null;
@@ -29,16 +15,30 @@ export interface SourceEdition {
   summary: string | null;
 }
 
-export interface Author {
+export type Kind = "BOOK" | "BD" | "MANGA";
+
+export interface Contribution {
   name: string;
-  roles: AuthorRole[];
+  role: ContributionRole;
+}
+
+export type ContributionRole = "WRITER" | "ARTIST" | "COLOURIST" | "TRANSLATOR";
+
+export interface SeriesEntry {
+  name: string;
+  volumeNumber: number | null;
+}
+
+export interface EditionAuthor {
+  name: string;
+  roles: ContributionRole[];
 }
 
 export function authorsInOrder(
-  authors: SourceAuthor[],
+  authors: Contribution[],
   locale: string,
-): Author[] {
-  const played = new Map<string, AuthorRole[]>();
+): EditionAuthor[] {
+  const played = new Map<string, ContributionRole[]>();
   for (const { name, role } of authors) {
     const roles = played.get(name) ?? [];
     if (!roles.includes(role)) {
@@ -53,22 +53,27 @@ export function authorsInOrder(
 }
 
 export function roleChoicesOf(
-  roles: AuthorRole[],
-): { role: AuthorRole; chosen: boolean }[] {
+  roles: ContributionRole[],
+): { role: ContributionRole; chosen: boolean }[] {
   return ROLES.map((role) => ({ role, chosen: roles.includes(role) }));
 }
 
 export function rolesToggled(
-  roles: AuthorRole[],
-  role: AuthorRole,
-): AuthorRole[] {
+  roles: ContributionRole[],
+  role: ContributionRole,
+): ContributionRole[] {
   return roles.includes(role)
     ? roles.filter((each) => each !== role)
     : [...roles, role].sort(byRole);
 }
 
-function byRole(a: AuthorRole, b: AuthorRole) {
+function byRole(a: ContributionRole, b: ContributionRole) {
   return ROLES.indexOf(a) - ROLES.indexOf(b);
 }
 
-const ROLES: AuthorRole[] = ["WRITER", "ARTIST", "COLOURIST", "TRANSLATOR"];
+const ROLES: ContributionRole[] = [
+  "WRITER",
+  "ARTIST",
+  "COLOURIST",
+  "TRANSLATOR",
+];

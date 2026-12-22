@@ -3,13 +3,13 @@ import { Check, ChevronDown, Trash2 } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { AuthorRefusal } from "../../domain/EditionDraft";
-import { nameStatus } from "../../domain/NameStatus";
 import {
+  type ContributionRole,
+  type Kind,
   roleChoicesOf,
   rolesToggled,
-  type AuthorRole,
-  type Kind,
-} from "../../domain/SourceEdition";
+} from "../../domain/EditionPreview";
+import { nameStatus } from "../../domain/NameStatus";
 import { suggestionsFor } from "../../domain/Suggestion";
 import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";
@@ -24,7 +24,7 @@ const props = defineProps<{
 }>();
 
 const name = defineModel<string>("name", { required: true });
-const roles = defineModel<AuthorRole[]>("roles", { required: true });
+const roles = defineModel<ContributionRole[]>("roles", { required: true });
 
 const emit = defineEmits<{ remove: [] }>();
 

@@ -14,13 +14,14 @@ import type { ReadersApi } from "../application/ReadersApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
+import type { EditionPreview } from "../domain/EditionPreview";
 import type { Member } from "../domain/Member";
 import type { Reader } from "../domain/Reader";
 import type {
   MembershipRole,
   ReaderBookshelf,
 } from "../domain/ReaderBookshelf";
-import type { SourceEdition } from "../domain/SourceEdition";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -39,7 +40,6 @@ import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
@@ -449,7 +449,7 @@ describe("Bookshelves", () => {
     });
   }
 
-  function aSourceKnows(edition: SourceEdition): IsbnApi {
+  function aSourceKnows(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: null,

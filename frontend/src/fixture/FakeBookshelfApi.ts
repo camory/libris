@@ -1,10 +1,10 @@
 import type { AddAnswer, BookshelfApi } from "../application/BookshelfApi";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
 
 export class FakeBookshelfApi implements BookshelfApi {
   readonly asked: {
     bookshelfId: string;
-    edition: SourceEdition;
+    edition: EditionPreview;
     coverSource?: string | null;
   }[] = [];
 
@@ -18,7 +18,7 @@ export class FakeBookshelfApi implements BookshelfApi {
 
   add(
     bookshelfId: string,
-    edition: SourceEdition,
+    edition: EditionPreview,
     coverSource?: string | null,
   ): Promise<AddAnswer> {
     this.asked.push(

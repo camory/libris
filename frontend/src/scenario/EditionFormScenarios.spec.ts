@@ -16,7 +16,8 @@ import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
 import type { CoverCandidate } from "../domain/Cover";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -35,7 +36,6 @@ import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -483,7 +483,7 @@ describe("Edition form", () => {
   });
 
   function aSourceKnows(
-    edition: SourceEdition,
+    edition: EditionPreview,
     covers: CoverCandidate[] = [],
   ): IsbnApi {
     return new FakeIsbnApi({

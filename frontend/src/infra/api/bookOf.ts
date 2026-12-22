@@ -1,5 +1,5 @@
 import type { Book } from "../../domain/Book";
-import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 
 export interface BookResponse {
@@ -8,7 +8,7 @@ export interface BookResponse {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: { name: string; role: AuthorRole }[];
+  authors: { name: string; role: ContributionRole }[];
   series: { name: string; volumeNumber: number | null } | null;
   collection: string | null;
   publisher: string | null;

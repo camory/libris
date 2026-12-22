@@ -1,32 +1,32 @@
+import type {
+  Contribution,
+  EditionAuthor,
+  EditionPreview,
+  Kind,
+} from "./EditionPreview";
 import { languageCode } from "./Language";
 import { nameOrder } from "./nameOrder";
-import type {
-  Author,
-  Kind,
-  SourceAuthor,
-  SourceEdition,
-} from "./SourceEdition";
 
 export interface EditionDraft {
   kind: Kind;
   title: string;
   subtitle: string;
   series: string;
-  volume: string;
+  volumeNumber: string;
   collection: string;
   publisher: string;
-  year: string;
+  publicationYear: string;
   language: string;
-  pages: string;
+  pageCount: string;
   summary: string;
-  authors: Author[];
+  authors: EditionAuthor[];
 }
 
 export function editionOf(
   isbn13: string,
   draft: EditionDraft,
   locale: string,
-): SourceEdition {
+): EditionPreview {
   const language = text(draft.language);
   const series = text(draft.series);
   return {
@@ -34,21 +34,21 @@ export function editionOf(
     kind: draft.kind,
     title: draft.title.trim(),
     subtitle: text(draft.subtitle),
-    authors: sourceAuthorsOf(draft.authors),
+    authors: contributionsOf(draft.authors),
     series:
       series === null
         ? null
-        : { name: series, volumeNumber: number(draft.volume) },
+        : { name: series, volumeNumber: number(draft.volumeNumber) },
     collection: text(draft.collection),
     publisher: text(draft.publisher),
-    publicationYear: number(draft.year),
+    publicationYear: number(draft.publicationYear),
     language: language === null ? null : languageCode(language, locale),
-    pageCount: number(draft.pages),
+    pageCount: number(draft.pageCount),
     summary: text(draft.summary),
   };
 }
 
-function sourceAuthorsOf(authors: Author[]): SourceAuthor[] {
+function contributionsOf(authors: EditionAuthor[]): Contribution[] {
   return authors.flatMap(({ name, roles }) => {
     const trimmed = text(name);
     return trimmed === null
@@ -67,10 +67,14 @@ export type Refusals = Partial<
 export function refusalsOf(draft: EditionDraft, locale: string): Refusals {
   const refusals: Refusals = {};
   if (text(draft.title) === null) refusals.title = "missing";
-  if (text(draft.volume) !== null && text(draft.series) === null) {
-    refusals.volume = "withoutSeries";
+  if (text(draft.volumeNumber) !== null && text(draft.series) === null) {
+    refusals.volumeNumber = "withoutSeries";
   }
-  for (const field of ["volume", "year", "pages"] as const) {
+  for (const field of [
+    "volumeNumber",
+    "publicationYear",
+    "pageCount",
+  ] as const) {
     const digits = text(draft[field]);
     if (digits !== null && !isWholeNumber(digits)) {
       refusals[field] = "invalidNumber";
@@ -86,7 +90,7 @@ export function refusalsOf(draft: EditionDraft, locale: string): Refusals {
 export type AuthorRefusal = "twice" | "missingRole";
 
 export function authorRefusalsOf(
-  authors: Author[],
+  authors: EditionAuthor[],
   locale: string,
 ): (AuthorRefusal | null)[] {
   const byName = nameOrder(locale);

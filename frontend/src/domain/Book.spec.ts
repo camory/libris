@@ -6,7 +6,7 @@ import {
   publishersOf,
   type Book,
 } from "./Book";
-import type { AuthorRole, SourceAuthor } from "./SourceEdition";
+import type { Contribution, ContributionRole } from "./EditionPreview";
 
 describe("booksInOrder", () => {
   it("sorts the editions by tome", () => {
@@ -227,10 +227,10 @@ describe("authorsOf", () => {
   });
 });
 
-const goscinny: SourceAuthor = { name: "René Goscinny", role: "WRITER" };
-const uderzo: SourceAuthor = { name: "Albert Uderzo", role: "ARTIST" };
+const goscinny: Contribution = { name: "René Goscinny", role: "WRITER" };
+const uderzo: Contribution = { name: "Albert Uderzo", role: "ARTIST" };
 
-function bell(role: AuthorRole): SourceAuthor {
+function bell(role: ContributionRole): Contribution {
   return { name: "Anthea Bell", role };
 }
 
@@ -257,7 +257,7 @@ function tome(volumeNumber: number | null, title: string): Book {
 function album(
   volumeNumber: number,
   publisher: string | null,
-  authors: SourceAuthor[],
+  authors: Contribution[],
 ): Book {
   return { ...tome(volumeNumber, `Album ${volumeNumber}`), publisher, authors };
 }

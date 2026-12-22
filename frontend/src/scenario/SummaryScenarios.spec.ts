@@ -10,7 +10,7 @@ import type { CatalogueApi } from "../application/CatalogueApi";
 import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
 import { bibliothequeDeLea } from "../fixture/Books";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -39,7 +39,7 @@ const lines = [
   "Des druides celtes au crâne de l'évêque Aubert en passant par la forêt de Scissy, le lieutenant Clotilde Dumont pensait avoir tout entendu en prenant son poste à la gendarmerie du Mont… Mais ses idées sont vite chamboulées lorsque, suite à un éboulement, un mystérieux sanctuaire est mis à jour.",
 ];
 
-const montTombe: SourceEdition = {
+const montTombe: EditionPreview = {
   isbn13: "9782344008980",
   kind: "BD",
   title: "Mont Tombe",
@@ -104,7 +104,7 @@ describe("Summary", () => {
     expect(summaryParagraphs(screen)).toEqual(lines);
   });
 
-  function theHouseHolds(edition: SourceEdition): IsbnApi {
+  function theHouseHolds(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: montTombeHeld.id,

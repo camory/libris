@@ -1,5 +1,5 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
-import type { SourceEdition } from "../../domain/SourceEdition";
+import type { EditionPreview } from "../../domain/EditionPreview";
 import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
@@ -15,7 +15,7 @@ export class FetchBookshelfApi implements BookshelfApi {
 
   async add(
     bookshelfId: string,
-    edition: SourceEdition,
+    edition: EditionPreview,
     coverSource?: string | null,
   ): Promise<AddAnswer> {
     const response = await fetch(

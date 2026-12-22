@@ -9,6 +9,7 @@ import type { App } from "vue";
 import type { BarcodeScanner } from "../application/BarcodeScanner";
 import type { IsbnAnswer, IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -26,7 +27,6 @@ import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 import { WebStorageBeepSetting } from "../infra/storage/WebStorageBeepSetting";
 
 type Screen = BoundFunctions<typeof queries>;

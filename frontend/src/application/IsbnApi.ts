@@ -1,15 +1,15 @@
 import type { InjectionKey } from "vue";
 import type { Copy } from "../domain/Copy";
 import type { CoverCandidate } from "../domain/Cover";
+import type { EditionPreview } from "../domain/EditionPreview";
 import type { BookReadings } from "../domain/Reading";
-import type { SourceEdition } from "../domain/SourceEdition";
 import type { Tag } from "../domain/Tag";
 
 export type IsbnAnswer =
   | {
       outcome: "found";
       id: string | null;
-      edition: SourceEdition;
+      edition: EditionPreview;
       copies: Copy[];
       covers: CoverCandidate[];
       readings: BookReadings;

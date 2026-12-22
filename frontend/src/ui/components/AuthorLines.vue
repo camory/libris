@@ -3,11 +3,11 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   authorsInOrder,
+  type Contribution,
   type Kind,
-  type SourceAuthor,
-} from "../../domain/SourceEdition";
+} from "../../domain/EditionPreview";
 
-const props = defineProps<{ authors: SourceAuthor[]; kind: Kind }>();
+const props = defineProps<{ authors: Contribution[]; kind: Kind }>();
 
 const { t, locale } = useI18n();
 

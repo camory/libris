@@ -46,7 +46,7 @@ screen and the database do not change.
       and `npm test` passes. Realises S1 in part; un-skips nothing, the
       spec having no scenario test.
 
-- [ ] T258 Frontend: the edition preview says the glossary's words.
+- [x] T258 Frontend: the edition preview says the glossary's words.
       What an edition says of itself is an `EditionPreview`, shown by an
       `EditionPreviewCard`; its place in a series is a `SeriesEntry`, an
       author's part a `Contribution` with a `ContributionRole`, an author

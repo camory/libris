@@ -1,6 +1,6 @@
 import type { Book } from "./Book";
+import type { Kind } from "./EditionPreview";
 import { nameOrder } from "./nameOrder";
-import type { Kind } from "./SourceEdition";
 
 export interface Series {
   id: string;

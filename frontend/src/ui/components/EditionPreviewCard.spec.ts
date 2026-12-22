@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
-import type { SourceAuthor, SourceEdition } from "../../domain/SourceEdition";
-import { onePiece1 } from "../../fixture/SourceEditions";
+import type { Contribution, EditionPreview } from "../../domain/EditionPreview";
+import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import BusySpinner from "./BusySpinner.vue";
-import SourceEditionCard from "./SourceEditionCard.vue";
+import EditionPreviewCard from "./EditionPreviewCard.vue";
 
-const barelyKnown: SourceEdition = {
+const barelyKnown: EditionPreview = {
   ...onePiece1,
   subtitle: null,
   authors: [],
@@ -24,7 +24,7 @@ const barelyKnown: SourceEdition = {
   summary: null,
 };
 
-const asterix1: SourceEdition = {
+const asterix1: EditionPreview = {
   ...onePiece1,
   kind: "BD",
   title: "Astérix le Gaulois",
@@ -36,7 +36,7 @@ const asterix1: SourceEdition = {
   series: { name: "Astérix", volumeNumber: 1 },
 };
 
-const lAmiFritz: SourceEdition = {
+const lAmiFritz: EditionPreview = {
   ...onePiece1,
   kind: "BOOK",
   title: "L'ami Fritz",
@@ -102,7 +102,7 @@ const lines = [
   "Des druides celtes au crâne de l'évêque Aubert en passant par la forêt de Scissy, le lieutenant Clotilde Dumont pensait avoir tout entendu en prenant son poste à la gendarmerie du Mont… Mais ses idées sont vite chamboulées lorsque, suite à un éboulement, un mystérieux sanctuaire est mis à jour.",
 ];
 
-describe("SourceEditionCard", () => {
+describe("EditionPreviewCard", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
     Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
@@ -181,7 +181,7 @@ describe("SourceEditionCard", () => {
 
   it("says scénario and dessin under a manga", () => {
     // Given
-    const drawnByAnother: SourceEdition = {
+    const drawnByAnother: EditionPreview = {
       ...onePiece1,
       authors: [
         { name: "Eiichirō Oda", role: "WRITER" },
@@ -208,7 +208,7 @@ describe("SourceEditionCard", () => {
 
   it("sorts its authors by their first role", () => {
     // Given
-    const drawnFirst: SourceEdition = {
+    const drawnFirst: EditionPreview = {
       ...asterix1,
       authors: [
         { name: "Albert Uderzo", role: "ARTIST" },
@@ -228,7 +228,7 @@ describe("SourceEditionCard", () => {
 
   it("says texte and illustration under a livre", () => {
     // Given
-    const illustrated: SourceEdition = {
+    const illustrated: EditionPreview = {
       ...lAmiFritz,
       authors: [
         { name: "Erckmann", role: "WRITER" },
@@ -248,7 +248,7 @@ describe("SourceEditionCard", () => {
 
   it("reads the same roles in another order as the same set", () => {
     // Given
-    const inAnyOrder: SourceEdition = {
+    const inAnyOrder: EditionPreview = {
       ...onePiece1,
       authors: [
         { name: "Eiichirō Oda", role: "WRITER" },
@@ -268,7 +268,7 @@ describe("SourceEditionCard", () => {
 
   it("names an author listed twice under one role once, with the role once", () => {
     // Given
-    const listedTwice: SourceEdition = {
+    const listedTwice: EditionPreview = {
       ...onePiece1,
       authors: [
         { name: "Eiichirō Oda", role: "WRITER" },
@@ -287,7 +287,7 @@ describe("SourceEditionCard", () => {
 
   it("tells apart the authors whose sets of roles differ", () => {
     // Given
-    const drawnTogether: SourceEdition = {
+    const drawnTogether: EditionPreview = {
       ...onePiece1,
       authors: [
         { name: "Eiichirō Oda", role: "WRITER" },
@@ -317,7 +317,7 @@ describe("SourceEditionCard", () => {
 
   it("says couleurs and traduction under every kind", () => {
     // Given
-    const authors: SourceAuthor[] = [
+    const authors: Contribution[] = [
       { name: "Jérémy Petiqueux", role: "COLOURIST" },
       { name: "Sylvain Chollet", role: "TRANSLATOR" },
     ];
@@ -360,7 +360,7 @@ describe("SourceEditionCard", () => {
 
   it("gives no row to a field the sources did not give", () => {
     // Given
-    const partly: SourceEdition = {
+    const partly: EditionPreview = {
       ...onePiece1,
       collection: null,
       publisher: null,
@@ -733,7 +733,7 @@ describe("SourceEditionCard", () => {
 
   it("shows the série alone when the sources gave it no tome", () => {
     // Given
-    const standalone: SourceEdition = {
+    const standalone: EditionPreview = {
       ...onePiece1,
       series: { name: "One piece", volumeNumber: null },
     };
@@ -1243,7 +1243,7 @@ describe("SourceEditionCard", () => {
   }
 
   function show(
-    edition: SourceEdition,
+    edition: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     held = false,
@@ -1252,7 +1252,7 @@ describe("SourceEditionCard", () => {
   }
 
   function screen(
-    edition: SourceEdition,
+    edition: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     held = false,
@@ -1266,7 +1266,7 @@ describe("SourceEditionCard", () => {
   }
 
   function card(
-    edition: SourceEdition,
+    edition: EditionPreview,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     held = false,
@@ -1283,7 +1283,7 @@ describe("SourceEditionCard", () => {
       disabled?: boolean;
     } = {},
   ) {
-    return mount(SourceEditionCard, {
+    return mount(EditionPreviewCard, {
       props: { edition, copies, covers, held, pageTitle, shownSource, disabled },
       slots: {
         ...(corner === undefined ? {} : { corner }),

@@ -1,10 +1,10 @@
 import { flushPromises } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Copy } from "../domain/Copy";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeBookshelfApi } from "../fixture/FakeBookshelfApi";
 import { FakeMeApi } from "../fixture/FakeMeApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 import type { AddAnswer } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
 import { useAddBookToBookshelf } from "./useAddBookToBookshelf";

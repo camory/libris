@@ -3,7 +3,7 @@ import { fireEvent, within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthorRefusal } from "../../domain/EditionDraft";
-import type { AuthorRole, Kind } from "../../domain/SourceEdition";
+import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { createLibrisI18n } from "../i18n";
 import AuthorBox from "./AuthorBox.vue";
 
@@ -602,7 +602,7 @@ describe("AuthorBox", () => {
 
   function screen(
     name: string,
-    roles: AuthorRole[],
+    roles: ContributionRole[],
     kind: Kind,
     authorNames: string[] | null = null,
     refusal?: AuthorRefusal | null,
@@ -615,7 +615,7 @@ describe("AuthorBox", () => {
 
   function box(
     name: string,
-    roles: AuthorRole[],
+    roles: ContributionRole[],
     kind: Kind,
     attachTo?: HTMLElement,
     authorNames: string[] | null = null,

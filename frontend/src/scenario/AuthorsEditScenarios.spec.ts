@@ -14,7 +14,8 @@ import type { IsbnApi } from "../application/IsbnApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
+import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../fixture/FakeBarcodeScanner";
@@ -33,11 +34,10 @@ import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
 import { lea } from "../fixture/Readers";
-import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const asterix1: SourceEdition = {
+const asterix1: EditionPreview = {
   isbn13: "9782012101333",
   kind: "BD",
   title: "Astérix le Gaulois",
@@ -401,7 +401,7 @@ describe("Authors edit", () => {
     expect(sentAuthors(add)).toEqual([onePiece1.authors]);
   });
 
-  function aSourceKnows(edition: SourceEdition): IsbnApi {
+  function aSourceKnows(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: null,
@@ -443,7 +443,7 @@ describe("Authors edit", () => {
   }
 
   async function formOf(
-    edition: SourceEdition,
+    edition: EditionPreview,
     world: { add?: BookshelfApi; authors?: AuthorsApi },
   ) {
     const screen = open({ isbn: aSourceKnows(edition), ...world });

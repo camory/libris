@@ -1,8 +1,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Book } from "../../domain/Book";
+import type { Contribution, Kind } from "../../domain/EditionPreview";
 import type { SeriesWithBooks } from "../../domain/Series";
-import type { Kind, SourceAuthor } from "../../domain/SourceEdition";
 import { createLibrisI18n } from "../i18n";
 import SeriesCard from "./SeriesCard.vue";
 
@@ -147,8 +147,8 @@ describe("SeriesCard", () => {
   });
 });
 
-const goscinny: SourceAuthor = { name: "René Goscinny", role: "WRITER" };
-const uderzo: SourceAuthor = { name: "Albert Uderzo", role: "ARTIST" };
+const goscinny: Contribution = { name: "René Goscinny", role: "WRITER" };
+const uderzo: Contribution = { name: "Albert Uderzo", role: "ARTIST" };
 
 function show(series: SeriesWithBooks) {
   return mount(SeriesCard, {
@@ -170,7 +170,7 @@ function words(element: Element) {
 function owning(
   kind: Kind | null,
   tomes: (number | null)[],
-  authors: SourceAuthor[] = [],
+  authors: Contribution[] = [],
   publishers: string[] = [],
 ): SeriesWithBooks {
   return {
@@ -188,7 +188,7 @@ function owning(
 function book(
   kind: Kind,
   volumeNumber: number | null,
-  authors: SourceAuthor[],
+  authors: Contribution[],
   publisher: string | null,
 ): Book {
   return {

@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Book } from "../../domain/Book";
 import { bookshelvesHolding } from "../../domain/Copy";
-import { authorsInOrder } from "../../domain/SourceEdition";
+import { authorsInOrder } from "../../domain/EditionPreview";
 import RowCover from "./RowCover.vue";
 
 const props = defineProps<{ book: Book; withoutSeriesName?: boolean }>();

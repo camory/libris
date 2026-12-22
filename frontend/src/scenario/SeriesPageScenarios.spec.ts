@@ -9,8 +9,8 @@ import type { App } from "vue";
 import type { SeriesApi } from "../application/SeriesApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
+import type { Contribution, Kind } from "../domain/EditionPreview";
 import type { SeriesWithBooks } from "../domain/Series";
-import type { Kind, SourceAuthor } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import {
   asterixEtSesAmis,
@@ -296,7 +296,7 @@ describe("Series page", () => {
     volumeNumber: number,
     title: string,
     publisher: string,
-    authors: SourceAuthor[],
+    authors: Contribution[],
   ): Book {
     return {
       id: crypto.randomUUID(),

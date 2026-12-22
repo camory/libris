@@ -17,14 +17,14 @@ import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { CoverCandidate } from "../../../domain/Cover";
-import type { SourceEdition } from "../../../domain/SourceEdition";
+import type { EditionPreview } from "../../../domain/EditionPreview";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import EditionForm from "../../components/EditionForm.vue";
+import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
-import SourceEditionCard from "../../components/SourceEditionCard.vue";
 
 const props = defineProps<{ id: string }>();
 
@@ -101,7 +101,7 @@ function edit() {
   void listAuthorNames();
 }
 
-async function saveEdits(edition: SourceEdition) {
+async function saveEdits(edition: EditionPreview) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
   show(saveState.value.book);
@@ -165,7 +165,7 @@ const covers = computed<CoverCandidate[]>(() => {
         </template>
       </EditionForm>
     </template>
-    <SourceEditionCard
+    <EditionPreviewCard
       v-else-if="state.status === 'found'"
       :edition="state.book"
       :copies="state.book.copies"
@@ -203,7 +203,7 @@ const covers = computed<CoverCandidate[]>(() => {
           @open="listTagNames"
         />
       </template>
-    </SourceEditionCard>
+    </EditionPreviewCard>
     <FindFailureMessage
       v-else
       :status="state.status"

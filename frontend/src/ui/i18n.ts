@@ -123,7 +123,7 @@ const fr = {
         existing: "Existante",
         new: "Nouvelle",
       },
-      volume: {
+      volumeNumber: {
         BOOK: "Tome",
         BD: "Album",
         MANGA: "Tome",
@@ -146,9 +146,9 @@ const fr = {
       },
       collection: "Collection",
       publisher: "Éditeur",
-      year: "Année",
+      publicationYear: "Année",
       language: "Langue",
-      pages: "Pages",
+      pageCount: "Pages",
       summary: "Résumé",
       refusal: {
         missing: "Titre manquant",

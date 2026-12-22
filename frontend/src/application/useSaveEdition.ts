@@ -1,6 +1,6 @@
 import { ref, type Ref } from "vue";
 import type { Book } from "../domain/Book";
-import type { SourceEdition } from "../domain/SourceEdition";
+import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionDetails, EditionsApi } from "./EditionsApi";
 
 export type SaveState =
@@ -11,12 +11,12 @@ export type SaveState =
 
 export function useSaveEdition(editionsApi: EditionsApi): {
   state: Ref<SaveState>;
-  save: (id: string, edition: SourceEdition) => Promise<void>;
+  save: (id: string, edition: EditionPreview) => Promise<void>;
   reset: () => void;
 } {
   const state = ref<SaveState>({ status: "ready" });
 
-  async function save(id: string, edition: SourceEdition) {
+  async function save(id: string, edition: EditionPreview) {
     state.value = { status: "saving" };
     try {
       const answer = await editionsApi.save(id, detailsOf(edition));
@@ -36,7 +36,7 @@ export function useSaveEdition(editionsApi: EditionsApi): {
   return { state, save, reset };
 }
 
-function detailsOf(edition: SourceEdition): EditionDetails {
+function detailsOf(edition: EditionPreview): EditionDetails {
   const details = { ...edition };
   Reflect.deleteProperty(details, "isbn13");
   return details;

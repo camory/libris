@@ -302,3 +302,21 @@ Format:
   one line of `domain/ReaderBookshelf.ts`.
 - Left over: nothing; T258 to T260 take the other rows of *Names,
   frontend*.
+
+## 2026-12-22 — T258 The edition preview says the glossary's words — done
+- Did: the frontend calls what an edition says of itself an
+  `EditionPreview`, drawn by `EditionPreviewCard`, with `SeriesEntry`,
+  `Contribution`, `ContributionRole` and `EditionAuthor`; the draft says
+  `volumeNumber`, `publicationYear` and `pageCount`.
+- Decided: `EditionForm`'s index `volumeAt` follows its field as
+  `volumeNumberAt`. The wire types of `bookOf` and `FetchIsbnApi` keep
+  their inline `{ name; role }`, which now names `ContributionRole`, and
+  do not become `Contribution`: the wire types belong to T265. In a file
+  whose imports were not in order on `main` (`IsbnView.spec.ts`), a moved
+  import went to its place among its neighbours and nothing else moved.
+- Deviations from the brief: none in the approach. Two commit subjects
+  run past D10's 72 characters: the fourth has 73 and the sixth 80. They
+  were not amended, since the rule is never to rewrite history. The
+  squash takes the PR title.
+- Left over: nothing; T259 and T260 take the other rows of *Names,
+  frontend*, T265 the wire's `contributions`.

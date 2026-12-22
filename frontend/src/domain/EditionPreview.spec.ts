@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorsInOrder, roleChoicesOf, rolesToggled } from "./SourceEdition";
+import { authorsInOrder, roleChoicesOf, rolesToggled } from "./EditionPreview";
 
 describe("authorsInOrder", () => {
   it("answers an author listed under several roles once, each role once, in the order scénario, dessin, couleurs, traduction", () => {
