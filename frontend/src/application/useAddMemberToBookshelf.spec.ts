@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { KnownReader } from "../domain/KnownReader";
 import type { Member } from "../domain/Member";
+import type { Reader } from "../domain/Reader";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
 import { useAddMemberToBookshelf } from "./useAddMemberToBookshelf";
 
@@ -112,25 +112,25 @@ const salon: Bookshelf = {
   name: "Salon",
 };
 
-const lea: KnownReader = {
+const lea: Reader = {
   id: "0199c0de-1000-7000-8000-000000000002",
   displayName: "Léa",
 };
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };
 
-function owner(reader: KnownReader): Member {
+function owner(reader: Reader): Member {
   return { reader, role: "OWNER" };
 }
 
-function viewer(reader: KnownReader): Member {
+function viewer(reader: Reader): Member {
   return { reader, role: "VIEWER" };
 }

@@ -1,5 +1,5 @@
 import type { ReadersApi } from "../../application/ReadersApi";
-import type { KnownReader } from "../../domain/KnownReader";
+import type { Reader } from "../../domain/Reader";
 
 interface ReaderResponse {
   id: string;
@@ -9,7 +9,7 @@ interface ReaderResponse {
 export class FetchReadersApi implements ReadersApi {
   constructor(private readonly baseUrl: string) {}
 
-  async known(): Promise<KnownReader[]> {
+  async known(): Promise<Reader[]> {
     const response = await fetch(`${this.baseUrl}/api/v1/readers`, {
       headers: { Accept: "application/json, application/problem+json" },
     });

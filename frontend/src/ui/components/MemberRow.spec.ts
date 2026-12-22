@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { KnownReader } from "../../domain/KnownReader";
 import type { Member } from "../../domain/Member";
+import type { Reader } from "../../domain/Reader";
 import { normalised } from "../../fixture/normalised";
 import { createLibrisI18n } from "../i18n";
 import MemberRow from "./MemberRow.vue";
@@ -39,12 +39,12 @@ describe("MemberRow", () => {
   }
 });
 
-const lea: KnownReader = {
+const lea: Reader = {
   id: "0199c0de-1000-7000-8000-000000000002",
   displayName: "Léa",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };

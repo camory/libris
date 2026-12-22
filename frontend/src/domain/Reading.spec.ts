@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KnownReader } from "./KnownReader";
+import type { Reader } from "./Reader";
 import { householdInOrder, readingToggled } from "./Reading";
 import type { HouseholdReading } from "./Reading";
 
@@ -85,7 +85,7 @@ describe("householdInOrder", () => {
   });
 });
 
-function readingOf(reader: KnownReader): HouseholdReading {
+function readingOf(reader: Reader): HouseholdReading {
   return { reader, state: "FINISHED", rating: null };
 }
 
@@ -93,17 +93,17 @@ function readerNames(readings: HouseholdReading[]): string[] {
   return readings.map((reading) => reading.reader.displayName);
 }
 
-const tom: KnownReader = {
+const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };
 
-const emile: KnownReader = {
+const emile: Reader = {
   id: "0199c0de-1000-7000-8000-000000000009",
   displayName: "Émile",
 };
 
-const zoe: KnownReader = {
+const zoe: Reader = {
   id: "0199c0de-1000-7000-8000-000000000008",
   displayName: "Zoé",
 };

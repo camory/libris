@@ -6,8 +6,8 @@ import type {
   FindAnswer,
 } from "../application/BookshelvesApi";
 import type { Bookshelf } from "../domain/Bookshelf";
-import type { KnownReader } from "../domain/KnownReader";
 import type { Membership, MembershipRole } from "../domain/Membership";
+import type { Reader } from "../domain/Reader";
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
@@ -22,7 +22,7 @@ export class FakeBookshelvesApi implements BookshelvesApi {
       memberships: Membership[] | Error;
       create?: CreateAnswer | Error;
       find?: FindAnswer | Error;
-      adds?: KnownReader | Error;
+      adds?: Reader | Error;
       defaultChosen?: ((bookshelf: Bookshelf) => void) | Error;
     },
   ) {

@@ -1,4 +1,4 @@
-export interface KnownReader {
+export interface Reader {
   id: string;
   displayName: string;
 }

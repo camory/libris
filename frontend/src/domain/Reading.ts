@@ -1,4 +1,4 @@
-import type { KnownReader } from "./KnownReader";
+import type { Reader } from "./Reader";
 import { nameOrder } from "./nameOrder";
 
 export type ReadingState = "TO_READ" | "READING" | "FINISHED" | "ABANDONED";
@@ -9,7 +9,7 @@ export interface Reading {
 }
 
 export interface HouseholdReading extends Reading {
-  reader: KnownReader;
+  reader: Reader;
 }
 
 export interface BookReadings {

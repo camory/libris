@@ -10,7 +10,7 @@ import type { App } from "vue";
 import type { BookshelfApi } from "../application/BookshelfApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Book } from "../domain/Book";
-import type { KnownReader } from "../domain/KnownReader";
+import type { Reader } from "../domain/Reader";
 import { bibliothequeDeLea, romanceDawn } from "../fixture/Books";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -34,7 +34,7 @@ import { onePiece1 } from "../fixture/SourceEditions";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const tom: KnownReader = {
+const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Tom",
 };

@@ -1,10 +1,10 @@
 import type { ReadersApi } from "../application/ReadersApi";
-import type { KnownReader } from "../domain/KnownReader";
+import type { Reader } from "../domain/Reader";
 
 export class FakeReadersApi implements ReadersApi {
-  constructor(private readonly readers: KnownReader[] | Error) {}
+  constructor(private readonly readers: Reader[] | Error) {}
 
-  known(): Promise<KnownReader[]> {
+  known(): Promise<Reader[]> {
     return this.readers instanceof Error
       ? Promise.reject(this.readers)
       : Promise.resolve([...this.readers]);

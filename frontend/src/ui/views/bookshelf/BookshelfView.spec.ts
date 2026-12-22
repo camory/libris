@@ -12,8 +12,8 @@ import {
 } from "../../../application/BookshelvesApi";
 import { meApiKey } from "../../../application/MeApi";
 import { readersApiKey } from "../../../application/ReadersApi";
-import type { KnownReader } from "../../../domain/KnownReader";
 import type { Member } from "../../../domain/Member";
+import type { Reader } from "../../../domain/Reader";
 import { bibliothequeDeLea, salon } from "../../../fixture/Books";
 import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
@@ -25,19 +25,19 @@ import PageTitleSkeleton from "../../components/PageTitleSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import BookshelfView from "./BookshelfView.vue";
 
-const leaToOthers: KnownReader = { id: lea.id, displayName: lea.displayName };
+const leaToOthers: Reader = { id: lea.id, displayName: lea.displayName };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };
 
-const elodie: KnownReader = {
+const elodie: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Élodie",
 };
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
@@ -56,8 +56,8 @@ const salonOwned: FindAnswer = {
 
 const mountBookshelfView = (
   find: FindAnswer | Error,
-  readers: KnownReader[] = [],
-  adds?: KnownReader | Error,
+  readers: Reader[] = [],
+  adds?: Reader | Error,
 ) =>
   mount(BookshelfView, {
     props: { id: salon.id },
@@ -471,10 +471,10 @@ describe("BookshelfView", () => {
 
 type Screen = BoundFunctions<typeof queries>;
 
-function owner(reader: KnownReader): Member {
+function owner(reader: Reader): Member {
   return { reader, role: "OWNER" };
 }
 
-function viewer(reader: KnownReader): Member {
+function viewer(reader: Reader): Member {
   return { reader, role: "VIEWER" };
 }

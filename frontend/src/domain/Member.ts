@@ -1,9 +1,9 @@
-import type { KnownReader } from "./KnownReader";
+import type { Reader } from "./Reader";
 import type { MembershipRole } from "./Membership";
 import { nameOrder } from "./nameOrder";
 
 export interface Member {
-  reader: KnownReader;
+  reader: Reader;
   role: MembershipRole;
 }
 
@@ -26,10 +26,10 @@ export function membersInOrder(
 }
 
 export function nonMembersInOrder(
-  readers: KnownReader[],
+  readers: Reader[],
   members: Member[],
   locale: string,
-): KnownReader[] {
+): Reader[] {
   const memberIds = new Set(members.map((member) => member.reader.id));
   const byName = nameOrder(locale);
   return readers

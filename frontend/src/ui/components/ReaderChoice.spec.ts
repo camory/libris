@@ -6,7 +6,7 @@ import {
 } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { KnownReader } from "../../domain/KnownReader";
+import type { Reader } from "../../domain/Reader";
 import { createLibrisI18n } from "../i18n";
 import ReaderChoice from "./ReaderChoice.vue";
 
@@ -256,12 +256,12 @@ describe("ReaderChoice", () => {
 
 type Screen = BoundFunctions<typeof queries>;
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };

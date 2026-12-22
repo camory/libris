@@ -14,9 +14,9 @@ import type { ReadersApi } from "../application/ReadersApi";
 import { createLibrisApp } from "../createLibrisApp";
 import type { Bookshelf } from "../domain/Bookshelf";
 import type { Copy } from "../domain/Copy";
-import type { KnownReader } from "../domain/KnownReader";
 import type { Member } from "../domain/Member";
 import type { Membership, MembershipRole } from "../domain/Membership";
+import type { Reader } from "../domain/Reader";
 import type { SourceEdition } from "../domain/SourceEdition";
 import { FakeAppUpdate } from "../fixture/FakeAppUpdate";
 import { FakeAuthorsApi } from "../fixture/FakeAuthorsApi";
@@ -60,19 +60,19 @@ const mangas: Bookshelf = {
   name: "Mangas",
 };
 
-const leaToOthers: KnownReader = { id: lea.id, displayName: lea.displayName };
+const leaToOthers: Reader = { id: lea.id, displayName: lea.displayName };
 
-const elodie: KnownReader = {
+const elodie: Reader = {
   id: "0199c0de-1000-7000-8000-000000000003",
   displayName: "Élodie",
 };
 
-const hugo: KnownReader = {
+const hugo: Reader = {
   id: "0199c0de-1000-7000-8000-000000000004",
   displayName: "Hugo",
 };
 
-const marc: KnownReader = {
+const marc: Reader = {
   id: "0199c0de-1000-7000-8000-000000000005",
   displayName: "Marc",
 };
@@ -431,7 +431,7 @@ describe("Bookshelves", () => {
   }
 
   function librisAdds(
-    reader: KnownReader,
+    reader: Reader,
     bookshelf: Bookshelf,
     ...members: Member[]
   ) {
@@ -480,11 +480,11 @@ describe("Bookshelves", () => {
     return new TypeError("Failed to fetch");
   }
 
-  function owner(reader: KnownReader): Member {
+  function owner(reader: Reader): Member {
     return { reader, role: "OWNER" };
   }
 
-  function viewer(reader: KnownReader): Member {
+  function viewer(reader: Reader): Member {
     return { reader, role: "VIEWER" };
   }
 
@@ -551,11 +551,7 @@ describe("Bookshelves", () => {
     );
   }
 
-  async function add(
-    screen: Screen,
-    reader: KnownReader,
-    role: MembershipRole,
-  ) {
+  async function add(screen: Screen, reader: Reader, role: MembershipRole) {
     await fireEvent.click(
       await screen.findByRole("button", { name: "Ajouter un membre" }),
     );
