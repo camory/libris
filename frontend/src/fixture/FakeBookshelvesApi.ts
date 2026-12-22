@@ -22,7 +22,7 @@ export class FakeBookshelvesApi implements BookshelvesApi {
 
   constructor(
     private readonly answers: {
-      memberships: ReaderBookshelf[] | Error;
+      readerBookshelves: ReaderBookshelf[] | Error;
       create?: CreateAnswer | Error;
       find?: FindAnswer | Error;
       adds?: Reader | Error;
@@ -30,9 +30,9 @@ export class FakeBookshelvesApi implements BookshelvesApi {
     },
   ) {
     this.held =
-      answers.memberships instanceof Error
-        ? answers.memberships
-        : [...answers.memberships];
+      answers.readerBookshelves instanceof Error
+        ? answers.readerBookshelves
+        : [...answers.readerBookshelves];
     const find = answers.find ?? new Error("no find in this scenario");
     this.found =
       find instanceof Error || find.outcome === "problem"
@@ -40,7 +40,7 @@ export class FakeBookshelvesApi implements BookshelvesApi {
         : { ...find, members: [...find.members] };
   }
 
-  memberships(): Promise<ReaderBookshelf[]> {
+  readerBookshelves(): Promise<ReaderBookshelf[]> {
     return this.held instanceof Error
       ? Promise.reject(this.held)
       : Promise.resolve([...this.held]);

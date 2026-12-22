@@ -12,7 +12,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: { outcome: "found", bookshelf: salon, members: [lea, marc] },
       }),
       new FakeReadersApi([]),
@@ -89,7 +89,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -110,7 +110,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -136,7 +136,7 @@ describe("useFindBookshelf", () => {
     // Given
     const { state, find } = useFindBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -161,7 +161,7 @@ describe("useFindBookshelf", () => {
 
 function findAnswering(find: FindAnswer | Error) {
   return useFindBookshelf(
-    new FakeBookshelvesApi({ memberships: [], find }),
+    new FakeBookshelvesApi({ readerBookshelves: [], find }),
     new FakeReadersApi([]),
   );
 }

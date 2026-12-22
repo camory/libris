@@ -173,7 +173,7 @@ describe("Bookshelves", () => {
   it("S4 A member opens a bookshelf, a reader who does not belong to it", async () => {
     // Given
     const libris = new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "problem", type: "/problems/not-found" },
     });
 
@@ -219,7 +219,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
         defaultChosen: (bookshelf) => me.defaultIs(bookshelf),
       }),
       {
@@ -279,7 +279,7 @@ describe("Bookshelves", () => {
 
   it("S9 Libris unavailable, the home page's bookshelves", async () => {
     // Given
-    const libris = new FakeBookshelvesApi({ memberships: noAnswer() });
+    const libris = new FakeBookshelvesApi({ readerBookshelves: noAnswer() });
 
     // When
     const screen = open("/", libris);
@@ -299,7 +299,7 @@ describe("Bookshelves", () => {
   it("S9 Libris unavailable, opening a bookshelf", async () => {
     // Given
     const libris = new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: noAnswer(),
     });
 
@@ -319,7 +319,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf)],
         create: noAnswer(),
       }),
     );
@@ -344,7 +344,7 @@ describe("Bookshelves", () => {
     const screen = open(
       `/bibliotheques/${salon.id}`,
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf)],
         find: {
           outcome: "found",
           bookshelf: salon,
@@ -377,7 +377,7 @@ describe("Bookshelves", () => {
     const screen = open(
       "/",
       new FakeBookshelvesApi({
-        memberships: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
+        readerBookshelves: [ownerOf(lea.defaultBookshelf), ownerOf(salon)],
         defaultChosen: noAnswer(),
       }),
     );
@@ -405,32 +405,34 @@ describe("Bookshelves", () => {
     ).toBeDefined();
   });
 
-  function leaBelongsTo(...memberships: ReaderBookshelf[]): BookshelvesApi {
-    return new FakeBookshelvesApi({ memberships });
+  function leaBelongsTo(
+    ...readerBookshelves: ReaderBookshelf[]
+  ): BookshelvesApi {
+    return new FakeBookshelvesApi({ readerBookshelves });
   }
 
   function librisCreates(
     bookshelf: Bookshelf,
-    ...memberships: ReaderBookshelf[]
+    ...readerBookshelves: ReaderBookshelf[]
   ): BookshelvesApi {
     return new FakeBookshelvesApi({
-      memberships,
+      readerBookshelves,
       create: { outcome: "created", bookshelf },
     });
   }
 
   function librisRefusesTheName(
-    ...memberships: ReaderBookshelf[]
+    ...readerBookshelves: ReaderBookshelf[]
   ): BookshelvesApi {
     return new FakeBookshelvesApi({
-      memberships,
+      readerBookshelves,
       create: { outcome: "problem", type: "/problems/conflict" },
     });
   }
 
   function librisHolds(bookshelf: Bookshelf, ...members: Member[]) {
     return new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "found", bookshelf, members },
     });
   }
@@ -441,7 +443,7 @@ describe("Bookshelves", () => {
     ...members: Member[]
   ) {
     return new FakeBookshelvesApi({
-      memberships: [ownerOf(lea.defaultBookshelf)],
+      readerBookshelves: [ownerOf(lea.defaultBookshelf)],
       find: { outcome: "found", bookshelf, members },
       adds: reader,
     });

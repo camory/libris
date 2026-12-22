@@ -7,17 +7,17 @@ export interface ReaderBookshelf extends Bookshelf {
 
 export type MembershipRole = "OWNER" | "VIEWER";
 
-export function membershipsInOrder(
-  memberships: ReaderBookshelf[],
+export function readerBookshelvesInOrder(
+  readerBookshelves: ReaderBookshelf[],
   defaultBookshelfId: string,
   locale: string,
 ): ReaderBookshelf[] {
   const isDefault = ({ id }: ReaderBookshelf) => id === defaultBookshelfId;
   const byName = nameOrder(locale);
   return [
-    ...memberships.filter(isDefault),
-    ...memberships
-      .filter((membership) => !isDefault(membership))
+    ...readerBookshelves.filter(isDefault),
+    ...readerBookshelves
+      .filter((bookshelf) => !isDefault(bookshelf))
       .sort((a, b) => byName(a.name, b.name)),
   ];
 }

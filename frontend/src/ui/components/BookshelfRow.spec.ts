@@ -155,16 +155,16 @@ describe("BookshelfRow", () => {
   });
 
   async function show(
-    membership: ReaderBookshelf,
+    bookshelf: ReaderBookshelf,
     isDefault: boolean,
     choice: Choice = {},
   ) {
-    return (await mountRow(membership, isDefault, choice))
+    return (await mountRow(bookshelf, isDefault, choice))
       .element as HTMLElement;
   }
 
   async function mountRow(
-    membership: ReaderBookshelf,
+    bookshelf: ReaderBookshelf,
     isDefault: boolean,
     choice: Choice = {},
   ) {
@@ -172,7 +172,7 @@ describe("BookshelfRow", () => {
     await router.push("/");
     await router.isReady();
     return mount(BookshelfRow, {
-      props: { membership, isDefault, ...choice },
+      props: { bookshelf, isDefault, ...choice },
       global: { plugins: [createLibrisI18n(), router] },
     });
   }

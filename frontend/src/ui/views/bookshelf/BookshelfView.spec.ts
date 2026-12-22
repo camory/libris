@@ -66,7 +66,7 @@ const mountBookshelfView = (
       provide: {
         [meApiKey]: new FakeMeApi(lea),
         [bookshelvesApiKey]: new FakeBookshelvesApi({
-          memberships: [],
+          readerBookshelves: [],
           find,
           adds,
         }),

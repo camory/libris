@@ -4,7 +4,7 @@ import type { BookshelvesApi } from "./BookshelvesApi";
 
 export type ReaderBookshelvesState =
   | { status: "loading" }
-  | { status: "listed"; memberships: ReaderBookshelf[] }
+  | { status: "listed"; readerBookshelves: ReaderBookshelf[] }
   | { status: "unavailable" };
 
 export function useListReaderBookshelves(bookshelvesApi: BookshelvesApi): {
@@ -17,7 +17,7 @@ export function useListReaderBookshelves(bookshelvesApi: BookshelvesApi): {
     try {
       state.value = {
         status: "listed",
-        memberships: await bookshelvesApi.memberships(),
+        readerBookshelves: await bookshelvesApi.readerBookshelves(),
       };
     } catch {
       state.value = { status: "unavailable" };

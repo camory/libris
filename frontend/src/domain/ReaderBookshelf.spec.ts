@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Bookshelf } from "./Bookshelf";
-import { membershipsInOrder, type ReaderBookshelf } from "./ReaderBookshelf";
+import {
+  readerBookshelvesInOrder,
+  type ReaderBookshelf,
+} from "./ReaderBookshelf";
 
-describe("membershipsInOrder", () => {
+describe("readerBookshelvesInOrder", () => {
   it("puts the reader's default first", () => {
     expect(
-      membershipsInOrder(
+      readerBookshelvesInOrder(
         [ownerOf(etagereDuSalon), ownerOf(salon)],
         salon.id,
         "fr",
@@ -15,7 +18,7 @@ describe("membershipsInOrder", () => {
 
   it("then the others by name, ignoring case and accents", () => {
     expect(
-      membershipsInOrder(
+      readerBookshelvesInOrder(
         [
           ownerOf(salon),
           viewerOf(mangas),

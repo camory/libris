@@ -57,7 +57,7 @@ describe("useAddMemberToBookshelf", () => {
     // Given
     const { state, add } = useAddMemberToBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         find: { outcome: "found", bookshelf: salon, members: [owner(lea)] },
         adds: new TypeError("Failed to fetch"),
       }),
@@ -97,7 +97,7 @@ describe("useAddMemberToBookshelf", () => {
 
 function addingHugoToSalon() {
   return new FakeBookshelvesApi({
-    memberships: [],
+    readerBookshelves: [],
     find: {
       outcome: "found",
       bookshelf: salon,

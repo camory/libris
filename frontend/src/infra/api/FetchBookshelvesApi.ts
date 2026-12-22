@@ -42,7 +42,7 @@ const problems = new Map([
 export class FetchBookshelvesApi implements BookshelvesApi {
   constructor(private readonly baseUrl: string) {}
 
-  async memberships(): Promise<ReaderBookshelf[]> {
+  async readerBookshelves(): Promise<ReaderBookshelf[]> {
     const response = await fetch(`${this.baseUrl}/api/v1/bookshelves`, {
       headers: { Accept: "application/json, application/problem+json" },
     });

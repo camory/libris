@@ -416,7 +416,7 @@ describe("Remove a copy", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: world.catalogue ?? new FakeCatalogueApi([]),
-        bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
+        bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),
         seriesApi: new FakeSeriesApi([]),
         copiesApi:

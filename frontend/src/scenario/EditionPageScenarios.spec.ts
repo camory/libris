@@ -180,7 +180,7 @@ describe("Edition page", () => {
         barcodeScanner: new FakeBarcodeScanner(false),
         appUpdate: new FakeAppUpdate(),
         catalogueApi: world.catalogue,
-        bookshelvesApi: new FakeBookshelvesApi({ memberships: [] }),
+        bookshelvesApi: new FakeBookshelvesApi({ readerBookshelves: [] }),
         readersApi: new FakeReadersApi([]),
         seriesApi: world.series ?? new FakeSeriesApi([]),
         copiesApi: new FakeCopiesApi(new Error("no removal in this scenario")),

@@ -21,7 +21,7 @@ export type ChooseDefaultAnswer =
   { outcome: "chosen" } | { outcome: "problem"; type: string };
 
 export interface BookshelvesApi {
-  memberships(): Promise<ReaderBookshelf[]>;
+  readerBookshelves(): Promise<ReaderBookshelf[]>;
   create(name: string): Promise<CreateAnswer>;
   find(id: string): Promise<FindAnswer>;
   addMember(

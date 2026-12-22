@@ -5,10 +5,12 @@ import { chloe } from "../fixture/Readers";
 import { useListReaderBookshelves } from "./useListReaderBookshelves";
 
 describe("useListReaderBookshelves", () => {
-  it("lists the reader's memberships", async () => {
+  it("lists the reader's bookshelves", async () => {
     // Given
     const { state, list } = useListReaderBookshelves(
-      new FakeBookshelvesApi({ memberships: [viewerOfSalon, ownerOfDefault] }),
+      new FakeBookshelvesApi({
+        readerBookshelves: [viewerOfSalon, ownerOfDefault],
+      }),
     );
     const before = state.value;
 
@@ -19,14 +21,16 @@ describe("useListReaderBookshelves", () => {
     expect(before).toEqual({ status: "loading" });
     expect(state.value).toEqual({
       status: "listed",
-      memberships: [viewerOfSalon, ownerOfDefault],
+      readerBookshelves: [viewerOfSalon, ownerOfDefault],
     });
   });
 
   it("is unavailable when Libris does not answer", async () => {
     // Given
     const { state, list } = useListReaderBookshelves(
-      new FakeBookshelvesApi({ memberships: new TypeError("Failed to fetch") }),
+      new FakeBookshelvesApi({
+        readerBookshelves: new TypeError("Failed to fetch"),
+      }),
     );
 
     // When

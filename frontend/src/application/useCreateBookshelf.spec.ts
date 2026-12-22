@@ -9,7 +9,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -30,7 +30,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -50,7 +50,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "problem", type: "/problems/conflict" },
       }),
     );
@@ -66,7 +66,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: new TypeError("Failed to fetch"),
       }),
     );
@@ -82,7 +82,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "problem", type: "/problems/validation" },
       }),
     );
@@ -118,7 +118,7 @@ describe("useCreateBookshelf", () => {
     // Given
     const { state, create } = useCreateBookshelf(
       new FakeBookshelvesApi({
-        memberships: [],
+        readerBookshelves: [],
         create: { outcome: "created", bookshelf: bibliothequeFamiliale },
       }),
     );
@@ -138,7 +138,7 @@ const bibliothequeFamiliale: Bookshelf = {
 
 class LibrisAnsweringInTurn extends FakeBookshelvesApi {
   constructor(private readonly inTurn: CreateAnswer[]) {
-    super({ memberships: [] });
+    super({ readerBookshelves: [] });
   }
 
   override create(): Promise<CreateAnswer> {
