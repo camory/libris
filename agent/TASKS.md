@@ -23,11 +23,12 @@ Contract: release `v1.0.0` of `camory/libris-api`, after `v0.23.0`: names
 only, every path, property and schema the spec lists renamed and no old
 name kept, so no order of the sides keeps the pair compatible and the
 release says both move together (D04). The spec orders its slices: the
-frontend's names (T257 to T260) and its addresses (T261), then the
-backend's names (T262, T263), all on `v0.23.0`, changing no byte on the
-wire, each deployable alone; then the pins, the backend's in T264, the
-frontend's in T265, with no deploy between them: staging takes T264 and
-T265 together. No other task touches the contract (D04).
+frontend's names (T257 to T259, T266, T267, T260) and its addresses
+(T261), then the backend's names (T262, T263), all on `v0.23.0`,
+changing no byte on the wire, each deployable alone; then the pins, the
+backend's in T264, the frontend's in T265, with no deploy between them:
+staging takes T264 and T265 together. No other task touches the
+contract (D04).
 
 The spec has slices and no scenario, so no task un-skips a scenario test:
 each is a foundation, every scenario test running today stays green and
@@ -56,15 +57,42 @@ screen and the database do not change.
       left in the frontend's sources, and `npm test` passes. Realises S1
       in part; un-skips nothing, the spec having no scenario test.
 
-- [ ] T259 Frontend: a held edition says Edition, never Book.
+- [ ] T259 Frontend: a held edition's types say Edition, never Book.
       A held edition is an `Edition`, a page of the catalogue a
       `CataloguePage`, a series with its editions `SeriesWithEditions`,
       an edition's readings `EditionReadings`, the add
-      `useAddCopyToBookshelf`; every other identifier and test name that
-      says book or ouvrage says edition, `Bookshelf`, the kind `BOOK` and
-      the icon `BookOpen` kept (D10). None is left in the frontend's
-      sources, and `npm test` passes. Realises S1 in part; un-skips
-      nothing, the spec having no scenario test.
+      `useAddCopyToBookshelf`, held in a variable of that name; a file
+      named after one of those types takes its new name, the fixture of
+      the held editions too (D10). None of those five rows of *Names,
+      frontend* is left in the frontend's sources, and `npm test` passes.
+      Realises S1 in part; un-skips nothing, the spec having no scenario
+      test.
+
+- [ ] T266 Frontend: the code's other names say edition, never book.
+      Every name the frontend's code declares that says book or ouvrage,
+      outside the specs, the fixtures and the scenario files, says
+      edition: a field, a parameter, a variable, a function, a type, a
+      component, a composable and a key of the messages, the field of a
+      domain type taking the name the contract `v1.0.0` gives it
+      (`editions`, `editionId`); a test follows where it must to compile
+      or to name what it tests. `Bookshelf`, the kind `BOOK` and the icon
+      `BookOpen` kept, and so are the hand-written types of the wire and
+      the properties they read, as `v0.23.0` names them, which are T265's
+      (D04, D10). The words on screen do not change, and `npm test`
+      passes. Realises S1 in part; un-skips nothing, the spec having no
+      scenario test.
+
+- [ ] T267 Frontend: the tests' names say edition, never book.
+      The names the specs, the fixtures and the scenario files alone
+      declare say edition where they say book or ouvrage: `theOuvrageOpen`,
+      `shownOuvrages` and `noSuchOuvrage` the same with `Edition`, every
+      helper, variable and fixture besides; every test name that says book
+      or ouvrage says edition, a scenario test's title excepted, which
+      bears its scenario's (D07, D10). Apart from the hand-written types
+      of the wire, the properties they read and the words on screen, no
+      identifier and no test name of the frontend says book or ouvrage,
+      and `npm test` passes. Realises S1 in part; un-skips nothing, the
+      spec having no scenario test.
 
 - [ ] T260 Frontend: no name says household or house.
       Another reader's reading is a `ReaderReading`, an edition's readings
