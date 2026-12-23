@@ -39,7 +39,7 @@ class HoldEditionTest {
     HoldEdition(editions, seriesRepository, awaitedCovers, coverWorker, withoutTransaction(), editEdition)
 
   @Test
-  fun `the house lacking the ISBN gains the edition`() {
+  fun `Libris lacking the ISBN gains the edition`() {
     // When
     val edition = holdEdition(onePieceTomeOne())
 
@@ -64,7 +64,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the edition the house gains refers to the series of its name`() {
+  fun `the edition Libris gains refers to the series of its name`() {
     // When
     val edition = holdEdition(onePieceTomeOne())
 
@@ -75,7 +75,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `a series name the house holds, in another capitalisation, reaches the stored series`() {
+  fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
     val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
 
@@ -88,7 +88,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `an ISBN the house holds reaches the existing edition`() {
+  fun `an ISBN Libris holds reaches the existing edition`() {
     // Given
     val held = holdEdition(onePieceTomeOne())
 
@@ -101,7 +101,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `an ISBN the house holds is written with the fields sent, its id, ISBN and cover name kept`() {
+  fun `an ISBN Libris holds is written with the fields sent, its id, ISBN and cover name kept`() {
     // Given
     val held = Edition(
       id = EditionId.new(),
@@ -145,7 +145,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the edition the house gains awaits its cover from the chosen source`() {
+  fun `the edition Libris gains awaits its cover from the chosen source`() {
     // When
     holdEdition(onePieceTomeOne().copy(coverSource = INVENTAIRE))
 
@@ -163,7 +163,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the ouvrage without an ISBN gives the house a new edition every time`() {
+  fun `the ouvrage without an ISBN gives Libris a new edition every time`() {
     // Given
     val withoutIsbn = onePieceTomeOne().copy(isbn = null)
     val first = holdEdition(withoutIsbn)
@@ -178,7 +178,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `an ISBN the house holds awaits no second cover`() {
+  fun `an ISBN Libris holds awaits no second cover`() {
     // Given
     holdEdition(onePieceTomeOne().copy(coverSource = INVENTAIRE))
 
@@ -205,7 +205,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the edition the house gains wakes the worker`() {
+  fun `the edition Libris gains wakes the worker`() {
     // When
     holdEdition(onePieceTomeOne())
 
@@ -214,7 +214,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `an ISBN the house holds wakes no worker`() {
+  fun `an ISBN Libris holds wakes no worker`() {
     // Given
     holdEdition(onePieceTomeOne())
 

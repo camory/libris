@@ -32,7 +32,7 @@ class EditEditionTest {
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
 
   @Test
-  fun `an edition the house lacks is no such edition`() {
+  fun `an edition Libris lacks is no such edition`() {
     // Given
     editions.insert(asterixLeGaulois())
 
@@ -76,7 +76,7 @@ class EditEditionTest {
   }
 
   @Test
-  fun `a series name the house holds, in another capitalisation, reaches the stored series`() {
+  fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
     editions.insert(asterixLeGaulois())
     val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
@@ -125,7 +125,7 @@ class EditEditionTest {
   }
 
   @Test
-  fun `the edition answered is the one the house holds after the write`() {
+  fun `the edition answered is the one Libris holds after the write`() {
     // Given
     val editions = EditionsRespellingAuthors(mapOf("rene goscinny" to "René Goscinny"))
     editions.insert(asterixLeGaulois())

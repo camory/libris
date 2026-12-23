@@ -44,7 +44,7 @@ class ReadersViewOfTest {
   }
 
   @Test
-  fun `another reader's reading of the edition is the household's in the view`() {
+  fun `another reader's reading of the edition is among the other readers' readings in the view`() {
     // Given
     val lea = ReaderId.new()
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
@@ -59,7 +59,7 @@ class ReadersViewOfTest {
   }
 
   @Test
-  fun `the reader's own reading is not among the household's`() {
+  fun `the reader's own reading is not among the other readers'`() {
     // Given
     val lea = readerNamed("lea", "Léa").also { readers.insert(it) }
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }

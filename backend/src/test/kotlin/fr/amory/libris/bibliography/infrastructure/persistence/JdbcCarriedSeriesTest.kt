@@ -18,7 +18,7 @@ class JdbcCarriedSeriesTest @Autowired constructor(
   private val editions: JdbcEditionRepository,
   private val seriesRepository: JdbcSeriesRepository) {
   @Test
-  fun `the series an edition is in is found, not another of the house`() {
+  fun `the series an edition is in is found, not another series`() {
     // Given
     val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
     seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))

@@ -74,7 +74,7 @@ class AddCopyToBookshelfTest {
     )
 
   @Test
-  fun `the house lacking the ISBN gains the edition and the copy, added by the reader, now`() {
+  fun `Libris lacking the ISBN gains the edition and the copy, added by the reader, now`() {
     // Given
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
@@ -129,7 +129,7 @@ class AddCopyToBookshelfTest {
   }
 
   @Test
-  fun `the reader's view of an edition the house holds comes with the add`() {
+  fun `the reader's view of an edition Libris holds comes with the add`() {
     // Given
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)

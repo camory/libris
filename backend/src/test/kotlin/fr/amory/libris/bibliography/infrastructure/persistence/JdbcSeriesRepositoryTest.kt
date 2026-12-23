@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired
 @JdbcSliceTest
 class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesRepository: JdbcSeriesRepository) {
   @Test
-  fun `a series new to the house is stored under its name`() {
+  fun `a series new to Libris is stored under its name`() {
     // Given
     val series = Series(SeriesId.new(), "One piece")
 
@@ -24,7 +24,7 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name the house holds, in another capitalisation, answers the series stored`() {
+  fun `a name Libris knows, in another capitalisation, answers the series stored`() {
     // Given
     val first = Series(SeriesId.new(), "One piece")
     seriesRepository.findOrInsert(first)
@@ -39,7 +39,7 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name the house holds, in other accents, answers the series stored`() {
+  fun `a name Libris knows, in other accents, answers the series stored`() {
     // Given
     val first = Series(SeriesId.new(), "Astérix")
     seriesRepository.findOrInsert(first)
@@ -54,7 +54,7 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name the house holds, with spaces at its ends, answers the series stored`() {
+  fun `a name Libris knows, with spaces at its ends, answers the series stored`() {
     // Given
     val first = Series(SeriesId.new(), "Astérix")
     seriesRepository.findOrInsert(first)
@@ -84,7 +84,7 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name matching another series of the house leaves it as stored, an own series given`() {
+  fun `a name matching another series Libris knows leaves it as stored, an own series given`() {
     // Given
     val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
     val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))

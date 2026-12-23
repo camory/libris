@@ -68,7 +68,7 @@ class LookupIsbnForReaderTest {
   private val now = MutableClock().instant()
 
   @Test
-  fun `an ISBN the house lacks is answered by the sources, with no copy`() {
+  fun `an ISBN Libris lacks is answered by the sources, with no copy`() {
     // Given
     val lookupIsbnForReader = lookupAsking(LookupAnswering(Known(A_PREVIEW.copy(title = "Romance dawn"), null)))
 
