@@ -179,13 +179,13 @@ class EditEditionTest {
 }
 
 private class EditionsRespellingAuthors(
-  private val houseSpellings: Map<String, String>,
+  private val storedSpellings: Map<String, String>,
   private val editions: EditionsInMemory = EditionsInMemory()) : EditionRepository by editions {
   override fun update(edition: Edition) =
     editions.update(edition.copy(contributions = Contributions.of(edition.contributions.map { respelled(it) })))
 
   private fun respelled(contribution: Contribution): Contribution =
-    contribution.copy(name = houseSpellings[contribution.name] ?: contribution.name)
+    contribution.copy(name = storedSpellings[contribution.name] ?: contribution.name)
 }
 
 private val ASTERIX_LE_GAULOIS = EditionId.new()
