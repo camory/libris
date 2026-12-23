@@ -1900,7 +1900,7 @@ describe("IsbnView", () => {
     // Then
     expect(pressedStates(screen)).toEqual(["En cours"]);
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line!).getByText("Tom");
     within(line!).getByText("Lu");
     within(line!).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
@@ -2421,7 +2421,7 @@ describe("IsbnView", () => {
       .map((star: HTMLElement) => star.getAttribute("aria-label"));
   }
 
-  function householdLines(screen: Screen) {
+  function otherReadersLines(screen: Screen) {
     const lines = screen.queryByRole("list", {
       name: "Lectures de la maison",
     });

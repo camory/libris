@@ -55,7 +55,7 @@ const asterix1: EditionPreview = {
   summary: null,
 };
 
-const houseAuthors = [
+const knownAuthors = [
   "René Goscinny",
   "Albert Uderzo",
   "Pierre Christin",
@@ -231,7 +231,7 @@ describe("Authors edit", () => {
     const add = librisAdds(on(lea.defaultBookshelf));
     const screen = await formOf(onePiece1, {
       add,
-      authors: theHouseHoldsTheAuthors("Eiichirō Oda"),
+      authors: librisKnowsTheAuthors("Eiichirō Oda"),
     });
 
     // When
@@ -251,7 +251,7 @@ describe("Authors edit", () => {
   it("S6 The authors of the house are suggested, the suggestions", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -273,7 +273,7 @@ describe("Authors edit", () => {
   it("S6 The authors of the house are suggested, a tap", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
     await fill(names(screen)[0], "rené gos");
     await waitFor(() => expect(suggestions(screen)).toEqual(["René Goscinny"]));
@@ -292,7 +292,7 @@ describe("Authors edit", () => {
   it("S6 The authors of the house are suggested, Existant", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -307,7 +307,7 @@ describe("Authors edit", () => {
   it("S6 The authors of the house are suggested, Nouveau", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -417,7 +417,7 @@ describe("Authors edit", () => {
     return new FakeIsbnApi({ outcome: "problem", type: "/problems/not-found" });
   }
 
-  function theHouseHoldsTheAuthors(...authorNames: string[]): AuthorsApi {
+  function librisKnowsTheAuthors(...authorNames: string[]): AuthorsApi {
     return new FakeAuthorsApi(authorNames);
   }
 
@@ -531,7 +531,7 @@ describe("Authors edit", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent?.trim() ?? "")
-      .filter((name) => houseAuthors.includes(name));
+      .filter((name) => knownAuthors.includes(name));
   }
 
   function addAuthor(screen: Screen) {

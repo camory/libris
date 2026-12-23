@@ -188,8 +188,8 @@ describe("Reading", () => {
     const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // Then
-    await waitFor(() => expect(householdLines(screen)).toHaveLength(2));
-    const [first, second] = householdLines(screen);
+    await waitFor(() => expect(otherReadersLines(screen)).toHaveLength(2));
+    const [first, second] = otherReadersLines(screen);
     within(first).getByText("Tom");
     within(first).getByText("En cours");
     within(first).getByRole("img", { name: "Note\u00a0: 4 étoiles" });
@@ -212,7 +212,7 @@ describe("Reading", () => {
 
     // Then
     await waitFor(() => expect(chosenStates(screen)).toEqual(["Lu"]));
-    expect(householdLines(screen)).toEqual([]);
+    expect(otherReadersLines(screen)).toEqual([]);
   });
 
   it("S9 Libris unavailable, choosing a state", async () => {
@@ -289,7 +289,7 @@ describe("Reading", () => {
     await screen.findByText("Romance dawn");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
     expect(shownRating(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("Lu");
     within(line).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
@@ -384,7 +384,7 @@ describe("Reading", () => {
     await screen.findByText("Dans aucune de vos bibliothèques");
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
     expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual([]);
-    expect(householdLines(screen)).toEqual([]);
+    expect(otherReadersLines(screen)).toEqual([]);
   });
 
   it("S7 The reader's current readings", async () => {
@@ -569,7 +569,7 @@ describe("Reading", () => {
       .map((each) => each.getAttribute("aria-label"));
   }
 
-  function householdLines(screen: Screen) {
+  function otherReadersLines(screen: Screen) {
     const lines = screen.queryByRole("list", {
       name: "Lectures de la maison",
     });

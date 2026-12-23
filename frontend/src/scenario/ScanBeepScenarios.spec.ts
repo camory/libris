@@ -94,7 +94,7 @@ describe("Scan beep", () => {
     // Given
     const beeper = new FakeBeeper();
     const camera = theCameraOpen();
-    const isbn = theHouseHolds();
+    const isbn = librisHolds();
     const screen = await open({ beeper, camera, isbn });
 
     // When
@@ -230,7 +230,7 @@ describe("Scan beep", () => {
     };
   }
 
-  function theHouseHolds(): FakeIsbnApi {
+  function librisHolds(): FakeIsbnApi {
     return new FakeIsbnApi(found());
   }
 
@@ -254,7 +254,7 @@ describe("Scan beep", () => {
     app = createLibrisApp(
       {
         meApi: new FakeMeApi(lea),
-        isbnApi: world.isbn ?? theHouseHolds(),
+        isbnApi: world.isbn ?? librisHolds(),
         bookshelfApi: new FakeBookshelfApi(
           new Error("no add in this scenario"),
         ),

@@ -50,7 +50,7 @@ const openLibrary: CoverCandidate = {
   url: "https://covers.openlibrary.org/b/isbn/9782723488525-L.jpg?default=false",
 };
 
-const houseSeries = [
+const knownSeries = [
   "Pierrot",
   "Spirou et Fantasio",
   "Piège",
@@ -265,7 +265,7 @@ describe("Edition form", () => {
   it("S7 The series of the house are suggested, the suggestions", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -287,7 +287,7 @@ describe("Edition form", () => {
   it("S7 The series of the house are suggested, a tap", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
     await fill(screen, "Série", "one pi");
     await waitFor(() => expect(suggestions(screen)).toEqual(["One piece"]));
@@ -304,7 +304,7 @@ describe("Edition form", () => {
   it("S7 The series of the house are suggested, Existante", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -319,7 +319,7 @@ describe("Edition form", () => {
   it("S7 The series of the house are suggested, Nouvelle", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -508,7 +508,7 @@ describe("Edition form", () => {
     });
   }
 
-  function theHouseHoldsTheSeries(...names: string[]): SeriesApi {
+  function librisKnowsTheSeries(...names: string[]): SeriesApi {
     return new FakeSeriesApi([], undefined, names);
   }
 
@@ -623,7 +623,7 @@ describe("Edition form", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent?.trim() ?? "")
-      .filter((name) => houseSeries.includes(name));
+      .filter((name) => knownSeries.includes(name));
   }
 
   async function tapAdd(screen: Screen) {

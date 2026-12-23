@@ -272,7 +272,7 @@ describe("Remove a copy", () => {
     const second = on(owned, "4f5a6b7c-8d9e-4f0a-8b1c-2d3e4f5a6b7c");
     const removal = librisRemoves();
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece2, [first, second]),
+      isbn: librisHolds(onePiece2, [first, second]),
       copies: removal,
     });
     await ask(screen, "9782723489898");
@@ -351,7 +351,7 @@ describe("Remove a copy", () => {
     return new FakeCatalogueApi([], finds);
   }
 
-  function theHouseHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
+  function librisHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",

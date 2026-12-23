@@ -1147,7 +1147,7 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixLeGaulois, { readingsApi });
 
     // Then
-    const lines = householdLines(screen);
+    const lines = otherReadersLines(screen);
     expect(lines).toHaveLength(1);
     within(lines[0]!).getByText("Tom");
     expect(
@@ -1181,7 +1181,7 @@ describe("EditionPageView", () => {
         .compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      message.compareDocumentPosition(householdLines(screen)[0]!) &
+      message.compareDocumentPosition(otherReadersLines(screen)[0]!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -1205,7 +1205,7 @@ describe("EditionPageView", () => {
     await tapSave(screen);
 
     // Then
-    const lines = householdLines(screen);
+    const lines = otherReadersLines(screen);
     expect(lines).toHaveLength(1);
     within(lines[0]!).getByText("Tom");
   });
@@ -1358,7 +1358,7 @@ async function tapStar(screen: ReturnType<typeof within>, star: string) {
   await flushPromises();
 }
 
-function householdLines(screen: ReturnType<typeof within>) {
+function otherReadersLines(screen: ReturnType<typeof within>) {
   const lines = screen.queryByRole("list", { name: "Lectures de la maison" });
   return lines === null ? [] : within(lines).getAllByRole("listitem");
 }

@@ -78,7 +78,7 @@ describe("Card answers", () => {
     await screen.findByText("Dans Bibliothèque de Léa");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
     expect(shownRating(screen)).toEqual(["Note : 3 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("Lu");
     within(line).getByRole("img", { name: "Note : 5 étoiles" });
@@ -90,7 +90,7 @@ describe("Card answers", () => {
 
   it("S3 The add answers the edition it stored, the card whole", async () => {
     // Given
-    const isbn = theHouseDoesNotHoldOnePiece1();
+    const isbn = librisDoesNotHoldOnePiece1();
     const screen = open({ isbn, add: theAddStoresRomanceDawn() });
     await ask(screen, "9782723488525");
 
@@ -103,7 +103,7 @@ describe("Card answers", () => {
     await screen.findByText("Dans Bibliothèque de Léa");
     await waitFor(() => expect(chosenStates(screen)).toEqual([]));
     expect(shownRating(screen)).toEqual([]);
-    expect(householdLines(screen)).toEqual([]);
+    expect(otherReadersLines(screen)).toEqual([]);
     expect(shownTags(screen)).toEqual([]);
     expect(screen.queryByText(loadFailedSentence)).toBeNull();
     expect(isbn.asked).toEqual(["9782723488525"]);
@@ -113,7 +113,7 @@ describe("Card answers", () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn]);
     const screen = open({
-      isbn: theHouseDoesNotHoldOnePiece1(),
+      isbn: librisDoesNotHoldOnePiece1(),
       add: theAddStoresRomanceDawn(),
       readings,
     });
@@ -173,7 +173,7 @@ describe("Card answers", () => {
     await screen.findByText("Dans Bibliothèque de Léa");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["Lu"]));
     expect(shownRating(screen)).toEqual(["Note : 4 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("À lire");
     within(line).getByRole("img", { name: "Note : 2 étoiles" });
@@ -183,7 +183,7 @@ describe("Card answers", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  function theHouseDoesNotHoldOnePiece1() {
+  function librisDoesNotHoldOnePiece1() {
     return new FakeIsbnApi({
       outcome: "found",
       id: null,
@@ -295,7 +295,7 @@ describe("Card answers", () => {
       .map((each) => each.getAttribute("aria-label"));
   }
 
-  function householdLines(screen: Screen) {
+  function otherReadersLines(screen: Screen) {
     const lines = screen.queryByRole("list", {
       name: "Lectures de la maison",
     });

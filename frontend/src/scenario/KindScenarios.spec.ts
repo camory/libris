@@ -42,7 +42,7 @@ describe("Kind", () => {
 
   it("S1 A manga", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece1) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece1) });
 
     // When
     await ask(screen, "9782723488525");
@@ -56,7 +56,7 @@ describe("Kind", () => {
     expect(card).not.toContain("dessin");
   });
 
-  function theHouseHolds(edition: EditionPreview): IsbnApi {
+  function librisHolds(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",

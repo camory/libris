@@ -57,7 +57,7 @@ describe("Fast entry", () => {
 
   it("S1 Typed ISBN, found, with hyphens", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece1) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece1) });
 
     // When
     await ask(screen, "978-2-7234-8852-5");
@@ -68,7 +68,7 @@ describe("Fast entry", () => {
 
   it("S1 Typed ISBN, found, the old ten", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece1) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece1) });
 
     // When
     await ask(screen, "2723488527");
@@ -80,7 +80,7 @@ describe("Fast entry", () => {
   it("S1 Typed ISBN, found, the camera open", async () => {
     // Given
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece1),
+      isbn: librisHolds(onePiece1),
       scanner: new FakeBarcodeScanner(true, new Promise(() => {})),
     });
     await screen.findByRole("button", { name: "Fermer la caméra" });
@@ -102,7 +102,7 @@ describe("Fast entry", () => {
 
     // When
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece1),
+      isbn: librisHolds(onePiece1),
       scanner: new CameraBarcodeScanner(),
     });
 
@@ -112,7 +112,7 @@ describe("Fast entry", () => {
 
   it("S3 Not an ISBN, wrong length", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece1) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece1) });
 
     // When
     await ask(screen, "978272348852");
@@ -125,7 +125,7 @@ describe("Fast entry", () => {
 
   it("S3 Not an ISBN, wrong check digit", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece1) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece1) });
 
     // When
     await ask(screen, "9782723488526");
@@ -172,7 +172,7 @@ describe("Fast entry", () => {
     );
   }
 
-  function theHouseHolds(edition: EditionPreview): IsbnApi {
+  function librisHolds(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",

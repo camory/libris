@@ -40,7 +40,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const houseNames = [
+const knownNames = [
   "sport",
   "politique",
   "manga",
@@ -106,7 +106,7 @@ describe("Tags", () => {
 
   it("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
     // Given
-    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const tags = new FakeTagsApi().seesTheNames(...knownNames);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
     await fireEvent.input(field(screen), { target: { value: "prê" } });
@@ -185,7 +185,7 @@ describe("Tags", () => {
   it("S6 The names suggested", async () => {
     // Given
     const tags = new FakeTagsApi()
-      .seesTheNames(...houseNames)
+      .seesTheNames(...knownNames)
       .readerHasPut(["policier"], asterixLeGaulois);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
@@ -201,7 +201,7 @@ describe("Tags", () => {
 
   it("S6 The names suggested, more than five", async () => {
     // Given
-    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const tags = new FakeTagsApi().seesTheNames(...knownNames);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
 
@@ -615,7 +615,7 @@ describe("Tags", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent.trim())
-      .filter((name) => houseNames.includes(name));
+      .filter((name) => knownNames.includes(name));
   }
 
   function shownEditions(screen: Screen) {
