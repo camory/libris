@@ -219,7 +219,7 @@ search results and a series' page alike, so one task changes all three;
 its seven scenario tests are the frontend's, over the fakes. The look of
 the row against the spec's *Screen* is Tophe's, on the Pixel.
 
-- [ ] T269 Frontend: a row titled as its series says the subtitle.
+- [x] T269 Frontend: a row titled as its series says the subtitle.
       In the catalogue, its search results and a series' page, the row of
       an edition titled as its series (it has a series, and its title and
       the series' name are the same ignoring case and accents, whatever

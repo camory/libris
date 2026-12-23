@@ -42,7 +42,7 @@ describe("Row title", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 A row titled as its series says the subtitle, a row of the catalogue", async () => {
+  it("S1 A row titled as its series says the subtitle, a row of the catalogue", async () => {
     // Given
     const catalogue = theCatalogueHolds(onePiece1);
 
@@ -56,7 +56,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S1 A row titled as its series says the subtitle, a title and a series' name that differ by case and accents", async () => {
+  it("S1 A row titled as its series says the subtitle, a title and a series' name that differ by case and accents", async () => {
     // Given
     const catalogue = theCatalogueHolds(
       edition({
@@ -78,7 +78,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S1 A row titled as its series says the subtitle, a row of the series' page", async () => {
+  it("S1 A row titled as its series says the subtitle, a row of the series' page", async () => {
     // Given
     const series = theSeriesHolds("One Piece", onePiece1);
 
@@ -94,7 +94,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S2 A row titled as its series with no subtitle keeps its title", async () => {
+  it("S2 A row titled as its series with no subtitle keeps its title", async () => {
     // Given
     const catalogue = theCatalogueHolds({ ...onePiece1, subtitle: null });
 
@@ -108,7 +108,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S3 A row with a title of its own keeps it, an edition of a series under another title", async () => {
+  it("S3 A row with a title of its own keeps it, an edition of a series under another title", async () => {
     // Given
     const catalogue = theCatalogueHolds(
       edition({
@@ -130,7 +130,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S3 A row with a title of its own keeps it, a title that holds the series' name and more", async () => {
+  it("S3 A row with a title of its own keeps it, a title that holds the series' name and more", async () => {
     // Given
     const catalogue = theCatalogueHolds({
       ...onePiece1,
@@ -147,7 +147,7 @@ describe("Row title", () => {
     ]);
   });
 
-  it.skip("S3 A row with a title of its own keeps it, an edition with no series", async () => {
+  it("S3 A row with a title of its own keeps it, an edition with no series", async () => {
     // Given
     const catalogue = theCatalogueHolds(
       edition({

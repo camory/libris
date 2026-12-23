@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { bookshelvesHolding } from "../../domain/Copy";
-import type { Edition } from "../../domain/Edition";
+import { isTitledAsItsSeries, type Edition } from "../../domain/Edition";
 import { authorsInOrder } from "../../domain/EditionPreview";
 import RowCover from "./RowCover.vue";
 
@@ -28,6 +28,12 @@ const overline = computed(() => {
     volume: series.volumeNumber,
   });
 });
+
+const title = computed(() =>
+  isTitledAsItsSeries(props.edition, locale.value)
+    ? (props.edition.subtitle ?? props.edition.title)
+    : props.edition.title,
+);
 
 const authors = computed(() =>
   authorsInOrder(props.edition.contributions, locale.value)
@@ -58,7 +64,7 @@ const bookshelves = computed(() =>
         {{ overline }}
       </p>
       {{ " " }}
-      <p class="text-row-title">{{ edition.title }}</p>
+      <p class="text-row-title">{{ title }}</p>
       {{ " " }}
       <p class="text-body">{{ authors }}</p>
       {{ " " }}

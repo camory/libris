@@ -229,6 +229,86 @@ describe("CatalogueRow", () => {
     );
   });
 
+  it("says the subtitle in the title's place when titled as its series", async () => {
+    // Given
+    const titledAsItsSeries: Edition = {
+      ...romanceDawn,
+      title: "One piece",
+      subtitle: "À l'aube d'une grande aventure",
+    };
+
+    // When
+    const { wrapper } = await show(titledAsItsSeries);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "One piece · tome 1 À l'aube d'une grande aventure Eiichirō Oda Bibliothèque de Léa · 2 exemplaires, Salon",
+    );
+  });
+
+  it("keeps its own title beside a subtitle", async () => {
+    // Given
+    const subtitled: Edition = {
+      ...asterixLeGaulois,
+      subtitle: "Une aventure d'Astérix",
+    };
+
+    // When
+    const { wrapper } = await show(subtitled);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "Astérix · album 1 Astérix le Gaulois René Goscinny, Albert Uderzo Bibliothèque de Léa",
+    );
+  });
+
+  it("keeps the title when titled as its series with no subtitle", async () => {
+    // Given
+    const titledAsItsSeries: Edition = { ...romanceDawn, title: "One piece" };
+
+    // When
+    const { wrapper } = await show(titledAsItsSeries);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "One piece · tome 1 One piece Eiichirō Oda Bibliothèque de Léa · 2 exemplaires, Salon",
+    );
+  });
+
+  it("keeps its title with no series beside a subtitle", async () => {
+    // Given
+    const subtitled: Edition = {
+      ...lePetitPrince,
+      subtitle: "Avec les aquarelles de l'auteur",
+    };
+
+    // When
+    const { wrapper } = await show(subtitled);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "Le Petit Prince Antoine de Saint-Exupéry Bibliothèque de Léa",
+    );
+  });
+
+  it("names its cover after the title when it says the subtitle", async () => {
+    // Given
+    const titledAsItsSeries: Edition = {
+      ...romanceDawn,
+      title: "One piece",
+      subtitle: "À l'aube d'une grande aventure",
+    };
+
+    // When
+    const { screen } = await show(titledAsItsSeries);
+
+    // Then
+    const cover = screen.getByRole("img", {
+      name: "Couverture de One piece",
+    });
+    expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
+  });
+
   async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");

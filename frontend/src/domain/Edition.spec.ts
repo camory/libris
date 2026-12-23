@@ -3,6 +3,7 @@ import {
   authorsOf,
   editionsAndGapsInOrder,
   editionsInOrder,
+  isTitledAsItsSeries,
   publishersOf,
   type Edition,
 } from "./Edition";
@@ -224,6 +225,52 @@ describe("authorsOf", () => {
 
     // Then
     expect(authors).toEqual(["René Goscinny"]);
+  });
+});
+
+describe("isTitledAsItsSeries", () => {
+  it("is not titled as its series under another title", () => {
+    // Given
+    const edition = tome(1, "Astérix le Gaulois");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(false);
+  });
+
+  it("is titled as its series under the series' name", () => {
+    // Given
+    const edition = tome(1, "Astérix");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(true);
+  });
+
+  it("is titled as its series ignoring case and accents", () => {
+    // Given
+    const edition = tome(1, "asterix");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(true);
+  });
+
+  it("is not titled as its series under a title holding the series' name and more", () => {
+    // Given
+    const edition = tome(1, "Astérix, tome 1");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(false);
   });
 });
 
