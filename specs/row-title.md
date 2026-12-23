@@ -4,7 +4,7 @@
 row says *One Piece* twice and never the words that tell it from the next
 tome; the row then says the name once and the subtitle. Now, because the
 catalogue and a series' page of a manga read as one sentence repeated.
-**Status:** draft
+**Status:** done 2026-12-23
 
 ## Scenarios
 
@@ -86,6 +86,11 @@ aventure*, with *One Piece* said once; a tome of the same series with no
 subtitle still reads *One Piece* under its tome; *Astérix le Gaulois*
 reads as before. Tap the series *One Piece* in *Séries* and read the same
 rows under *Tome 1*, *Tome 2*.
+
+Checked by Tophe on staging, recorded on 2026-12-23. Staging holds no
+*One Piece* titled as its series: its rows titled as their series are
+*Dragon Quest* 16 and 30, with a subtitle, and *La gardienne des
+concubines* 2 and *Les Carnets de l'apothicaire* 7, with none.
 
 ## Tasks
 

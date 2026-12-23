@@ -211,34 +211,11 @@
   titles that said ouvrage say edition; the refactor left behaviour as it
   was.
 
-## Row title — specs/row-title.md
-
-Contract: none, an `Edition` already carries its `subtitle`, so no task
-moves a pin (D04). The row is the catalogue's, drawn by the catalogue, its
-search results and a series' page alike, so one task changes all three;
-its seven scenario tests are the frontend's, over the fakes. The look of
-the row against the spec's *Screen* is Tophe's, on the Pixel.
-
-- [x] T269 Frontend: a row titled as its series says the subtitle.
-      In the catalogue, its search results and a series' page, the row of
-      an edition titled as its series (it has a series, and its title and
-      the series' name are the same ignoring case and accents, whatever
-      its kind) with a subtitle says the subtitle in the row title step,
-      in the title's place and wrapping as a title does, and the title no
-      more; the overline over it stays, *One Piece · tome 1* or *Tome 1*
-      on a series' page, and the cover's name still says the title (U02).
-      With no subtitle, a title of its own, or no series, the row reads as
-      before; the card, an edition's page and the home page's strips read
-      as before. Whether a title is titled as its series is a pure rule of
-      the domain (D05). Realises S1, S2, S3; un-skips the seven frontend
-      tests, S1's three red today, S2's and S3's four green and staying so.
-
-*Done (Tophe, on the Pixel, from the installed app on staging): open
-*Catalogue* and read the row of *One Piece* 1, *One Piece · tome 1* over
-*À l'aube d'une grande aventure*, with *One Piece* said once; a tome of the
-same series with no subtitle still reads *One Piece* under its tome;
-*Astérix le Gaulois* reads as before. Tap the series *One Piece* in
-*Séries* and read the same rows under *Tome 1*, *Tome 2*.*
+- Row title, T269, done 2026-12-23, `specs/row-title.md`: in the
+  catalogue, its search results and a series' page, the row of an edition
+  titled as its series says the subtitle where the title stood, and the
+  title when it has no subtitle; every other row reads as before; checked
+  from the phone on staging.
 
 ## Questions for the human
 
