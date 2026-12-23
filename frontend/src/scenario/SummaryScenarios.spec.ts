@@ -95,7 +95,7 @@ describe("Summary", () => {
     const catalogue = librisAnswers(montTombeHeld);
 
     // When
-    const screen = open(`/catalogue/ouvrages/${montTombeHeld.id}`, {
+    const screen = open(`/catalogue/editions/${montTombeHeld.id}`, {
       catalogue,
     });
 

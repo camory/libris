@@ -336,7 +336,7 @@ describe("Held edition edit", () => {
   }
 
   function pageOf(edition: Edition) {
-    return `/catalogue/ouvrages/${edition.id}`;
+    return `/catalogue/editions/${edition.id}`;
   }
 
   async function formOfThePage(world: { save?: EditionsApi }) {

@@ -107,12 +107,12 @@ describe("Edition page", () => {
   it.each([
     {
       case: "Libris answers no such ouvrage",
-      address: "/catalogue/ouvrages/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7",
+      address: "/catalogue/editions/3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7",
       problem: "/problems/not-found",
     },
     {
       case: "an id that is not one",
-      address: "/catalogue/ouvrages/asterix",
+      address: "/catalogue/editions/asterix",
       problem: "/problems/validation",
     },
   ])("S2 No such ouvrage, $case", async ({ address, problem }) => {
@@ -133,7 +133,7 @@ describe("Edition page", () => {
     const catalogue = librisDoesNotAnswer();
 
     // When
-    const screen = open(`/catalogue/ouvrages/${held.id}`, { catalogue });
+    const screen = open(`/catalogue/editions/${held.id}`, { catalogue });
 
     // Then
     await screen.findByText(

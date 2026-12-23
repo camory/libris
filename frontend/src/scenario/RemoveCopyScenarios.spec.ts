@@ -55,7 +55,7 @@ const joined = { ...salon, role: "VIEWER" as const };
 
 const trashName = { name: "Retirer un exemplaire" };
 
-const page = `/catalogue/ouvrages/${asterixLeGaulois.id}`;
+const page = `/catalogue/editions/${asterixLeGaulois.id}`;
 
 describe("Remove a copy", () => {
   const host = document.createElement("div");

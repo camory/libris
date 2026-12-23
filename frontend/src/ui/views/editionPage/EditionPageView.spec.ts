@@ -1478,7 +1478,7 @@ const romanceDawnOnceOnLea: Edition = {
   copies: romanceDawnTwiceOnLea.copies.slice(1),
 };
 
-const romanceDawnPage = `/catalogue/ouvrages/${romanceDawn.id}`;
+const romanceDawnPage = `/catalogue/editions/${romanceDawn.id}`;
 
 const romanceDawnViewedOnSalon: Edition = {
   ...romanceDawn,

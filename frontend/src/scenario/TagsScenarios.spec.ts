@@ -429,7 +429,7 @@ describe("Tags", () => {
     const tags = new FakeTagsApi()
       .readerHasPut(["manga", "à prêter"], romanceDawn)
       .anotherReaderHasPut(["à prêter"], asterixLeGaulois);
-    const screen = open(`/catalogue/ouvrages/${romanceDawn.id}`, {
+    const screen = open(`/catalogue/editions/${romanceDawn.id}`, {
       catalogue: editions,
       tags,
     });
@@ -529,7 +529,7 @@ describe("Tags", () => {
   );
 
   async function theEditionOpen(edition: Edition, tags: FakeTagsApi) {
-    const screen = open(`/catalogue/ouvrages/${edition.id}`, {
+    const screen = open(`/catalogue/editions/${edition.id}`, {
       catalogue: [edition],
       tags,
     });
