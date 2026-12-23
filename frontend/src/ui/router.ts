@@ -32,7 +32,6 @@ export function createLibrisRouter() {
           },
           { path: "series", component: SeriesView },
           { path: "series/:id", component: SeriesPageView, props: true },
-          { path: "ouvrages/:id", component: EditionPageView, props: true },
           { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
