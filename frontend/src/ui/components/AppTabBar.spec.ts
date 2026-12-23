@@ -41,7 +41,7 @@ describe("AppTabBar", () => {
 
   it("marks Accueil as the screen shown on a bookshelf", async () => {
     // When
-    const { screen } = await open(`/bibliotheques/${salon.id}`);
+    const { screen } = await open(`/bookshelves/${salon.id}`);
 
     // Then
     expect(screen.getByRole("link", { current: "page" })).toBe(
