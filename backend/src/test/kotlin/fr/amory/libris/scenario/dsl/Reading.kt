@@ -16,10 +16,10 @@ fun Reader.hasSet(reading: Reading, of: Edition) {
 }
 
 fun Reader.readingOf(edition: Edition): Reading? =
-  libris.get(this, "/api/v1/books/${edition.id}") { read<EditionReadings>(it) }.value.myReading
+  libris.get(this, "/api/v1/editions/${edition.id}") { read<EditionReadings>(it) }.value.myReading
 
 fun Reader.readerReadingsOf(edition: Edition): List<ReaderReading> =
-  libris.get(this, "/api/v1/books/${edition.id}") { read<EditionReadings>(it) }.value.readings
+  libris.get(this, "/api/v1/editions/${edition.id}") { read<EditionReadings>(it) }.value.readings
 
 fun Reader.readings(state: String): List<Edition> =
   libris.get(this, "/api/v1/me/readings?state={state}", state) { read<List<Edition>>(it) }.value

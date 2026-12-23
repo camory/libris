@@ -52,7 +52,7 @@ class CatalogueController(
   private val findCatalogueEdition: FindCatalogueEdition,
   private val saveEdition: SaveEdition,
   private val listLatestEditions: ListLatestEditions) {
-  @GetMapping("/api/v1/books")
+  @GetMapping("/api/v1/editions")
   fun editions(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
@@ -63,14 +63,14 @@ class CatalogueController(
     return ResponseEntity.ok(CataloguePageResponse.from(page))
   }
 
-  @GetMapping("/api/v1/books/{id}")
+  @GetMapping("/api/v1/editions/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
       is Found      -> foundResponseOf(result)
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
-  @PutMapping("/api/v1/books/{id}")
+  @PutMapping("/api/v1/editions/{id}")
   fun save(
     @AuthenticationPrincipal reader: Reader,
     @PathVariable("id") id: UUID,
