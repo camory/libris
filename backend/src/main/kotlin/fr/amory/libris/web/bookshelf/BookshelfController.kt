@@ -25,7 +25,7 @@ import fr.amory.libris.library.domain.bookshelf.MembershipRole
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.NewEditionValidation.Accepted
 import fr.amory.libris.web.bookshelf.NewEditionValidation.Refused
-import fr.amory.libris.web.catalogue.HouseholdReadingResponse
+import fr.amory.libris.web.catalogue.ReaderReadingResponse
 import fr.amory.libris.web.problem.CONFLICT_PROBLEM
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
@@ -160,7 +160,7 @@ data class AddedCopyResponse(
   val bookshelf: ReaderBookshelfResponse,
   val bookId: String,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>,
+  val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
     fun from(added: Added): AddedCopyResponse =
@@ -169,7 +169,7 @@ data class AddedCopyResponse(
         bookshelf = ReaderBookshelfResponse.from(added.copy.bookshelf),
         bookId = added.editionId.value.toString(),
         myReading = added.readersView.reading?.let { ReadingResponse.from(it) },
-        readings = added.readersView.readings.map { HouseholdReadingResponse.from(it) },
+        readings = added.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = added.readersView.tags.map { TagResponse.from(it) },
       )
   }

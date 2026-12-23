@@ -170,13 +170,13 @@ data class AnnotatedEditionResponse(
   val coverUrl: String?,
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>,
+  val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<ReaderReading>,
+      readings: List<ReaderReading>,
       tags: List<HouseholdTag>): AnnotatedEditionResponse =
       AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
@@ -195,22 +195,22 @@ data class AnnotatedEditionResponse(
         coverUrl = held.edition.coverName?.let { coverPathOf(it) },
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
-        readings = householdReadings.map { HouseholdReadingResponse.from(it) },
+        readings = readings.map { ReaderReadingResponse.from(it) },
         tags = tags.map { TagResponse.from(it) },
       )
   }
 }
 
-data class HouseholdReadingResponse(
+data class ReaderReadingResponse(
   val reader: ReaderResponse,
   val state: ReadingState?,
   val rating: Int?) {
   companion object {
-    fun from(householdReading: ReaderReading): HouseholdReadingResponse =
-      HouseholdReadingResponse(
-        reader = ReaderResponse(householdReading.readerId.value.toString(), householdReading.displayName),
-        state = householdReading.state,
-        rating = householdReading.rating?.value,
+    fun from(readerReading: ReaderReading): ReaderReadingResponse =
+      ReaderReadingResponse(
+        reader = ReaderResponse(readerReading.readerId.value.toString(), readerReading.displayName),
+        state = readerReading.state,
+        rating = readerReading.rating?.value,
       )
   }
 }
