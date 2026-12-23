@@ -19,9 +19,11 @@ export const contributionsWithNameAndRole = expect.toSatisfy(
   (value: unknown) =>
     Array.isArray(value) &&
     value.every(
-      (author) =>
-        typeof author.name === "string" &&
-        ["WRITER", "ARTIST", "COLOURIST", "TRANSLATOR"].includes(author.role),
+      (contribution) =>
+        typeof contribution.name === "string" &&
+        ["WRITER", "ARTIST", "COLOURIST", "TRANSLATOR"].includes(
+          contribution.role,
+        ),
     ),
   "contributions with a name and a role",
 );
