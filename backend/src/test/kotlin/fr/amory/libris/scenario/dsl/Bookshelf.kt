@@ -26,7 +26,7 @@ data class AddedCopy(
   val tags: List<Tag>)
 
 fun Reader.adds(edition: NewEdition, to: Bookshelf): Answer<AddedCopy> =
-  libris.post(this, "/api/v1/bookshelves/${to.id}/books", edition) { read<AddedCopy>(it) }
+  libris.post(this, "/api/v1/bookshelves/${to.id}/copies", edition) { read<AddedCopy>(it) }
 
 fun Reader.hasAdded(edition: NewEdition, to: Bookshelf): Copy =
   adds(edition, to).value.let { Copy(it.id, it.bookshelf) }

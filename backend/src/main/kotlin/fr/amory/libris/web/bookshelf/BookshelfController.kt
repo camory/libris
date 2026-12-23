@@ -74,7 +74,7 @@ class BookshelfController(
       FindBookshelfResult.NoSuchBookshelf -> notFound()
     }
 
-  @PostMapping("/api/v1/bookshelves/{id}/books")
+  @PostMapping("/api/v1/bookshelves/{id}/copies")
   fun add(
     @AuthenticationPrincipal reader: Reader,
     @PathVariable("id") id: UUID,
