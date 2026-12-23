@@ -1,6 +1,6 @@
 package fr.amory.libris.scenario.dsl
 
-data class NewBook(
+data class NewEdition(
   val isbn13: String,
   val kind: String,
   val title: String,
@@ -25,11 +25,11 @@ data class AddedCopy(
   val readings: List<HouseholdReading>,
   val tags: List<Tag>)
 
-fun Reader.adds(book: NewBook, to: Bookshelf): Answer<AddedCopy> =
-  libris.post(this, "/api/v1/bookshelves/${to.id}/books", book) { read<AddedCopy>(it) }
+fun Reader.adds(edition: NewEdition, to: Bookshelf): Answer<AddedCopy> =
+  libris.post(this, "/api/v1/bookshelves/${to.id}/books", edition) { read<AddedCopy>(it) }
 
-fun Reader.hasAdded(book: NewBook, to: Bookshelf): Copy =
-  adds(book, to).value.let { Copy(it.id, it.bookshelf) }
+fun Reader.hasAdded(edition: NewEdition, to: Bookshelf): Copy =
+  adds(edition, to).value.let { Copy(it.id, it.bookshelf) }
 
-fun Reader.hasAdded(vararg books: NewBook, to: Bookshelf): List<Copy> =
-  books.map { hasAdded(it, to) }
+fun Reader.hasAdded(vararg editions: NewEdition, to: Bookshelf): List<Copy> =
+  editions.map { hasAdded(it, to) }

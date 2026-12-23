@@ -5,7 +5,7 @@ import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.OWNER
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
@@ -141,7 +141,7 @@ class RemoveCopyScenarios @Autowired constructor(
 
   private companion object {
     val ASTERIX_LE_GAULOIS =
-      NewBook(
+      NewEdition(
         isbn13 = "9782012101333",
         kind = "BD",
         title = "Astérix le Gaulois",

@@ -6,12 +6,12 @@ import fr.amory.libris.scenario.dsl.HouseholdReading
 import fr.amory.libris.scenario.dsl.KnownReader
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Reading
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
-import fr.amory.libris.scenario.dsl.bookOf
 import fr.amory.libris.scenario.dsl.catalogue
+import fr.amory.libris.scenario.dsl.editionOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasSet
 import fr.amory.libris.scenario.dsl.householdReadingsOf
@@ -20,7 +20,7 @@ import fr.amory.libris.scenario.dsl.readingOf
 import fr.amory.libris.scenario.dsl.readings
 import fr.amory.libris.scenario.dsl.removes
 import fr.amory.libris.scenario.dsl.sets
-import fr.amory.libris.scenario.dsl.unknownBook
+import fr.amory.libris.scenario.dsl.unknownEdition
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
@@ -40,7 +40,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   fun `S1 A reader sets their reading`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val book = lea.editionOf(ONE_PIECE_1.isbn13)
 
     // When
     val chosen = lea.sets(Reading(state = "READING"), of = book)
@@ -56,7 +56,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   fun `S2 A reader clears their reading`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val book = lea.editionOf(ONE_PIECE_1.isbn13)
     lea.hasSet(Reading(state = "READING", rating = 3), of = book)
 
     // When
@@ -74,7 +74,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   fun `S3 A reading Libris refuses`(reading: Reading, field: String) {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val book = lea.editionOf(ONE_PIECE_1.isbn13)
     lea.hasSet(Reading(state = "READING", rating = 3), of = book)
 
     // When
@@ -88,7 +88,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   @Test
   fun `S4 An ouvrage outside the reader's catalogue, an edition Libris does not know`() {
     // Given
-    val book = libris.unknownBook()
+    val book = libris.unknownEdition()
 
     // When
     val answer = lea.sets(Reading(state = "TO_READ", rating = 4), of = book)
@@ -103,7 +103,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ONE_PIECE_1, to = sam.defaultBookshelf)
-    val book = sam.bookOf(ONE_PIECE_1.isbn13)
+    val book = sam.editionOf(ONE_PIECE_1.isbn13)
 
     // When
     val answer = lea.sets(Reading(state = "TO_READ", rating = 4), of = book)
@@ -122,7 +122,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(zoe, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val book = lea.editionOf(ONE_PIECE_1.isbn13)
     lea.hasSet(Reading(state = "FINISHED", rating = 5), of = book)
     tom.hasSet(Reading(state = "READING"), of = book)
     zoe.hasSet(Reading(rating = 2), of = book)
@@ -143,7 +143,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   fun `S6 A reading kept out of the catalogue`() {
     // Given
     val copy = lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val book = lea.editionOf(ONE_PIECE_1.isbn13)
     lea.hasSet(Reading(state = "READING", rating = 4), of = book)
 
     // When
@@ -158,18 +158,18 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
 
     // Then
     lea.readingOf(book) shouldBe Reading(state = "READING", rating = 4)
-    lea.readings("READING") shouldBe listOf(lea.bookOf(ONE_PIECE_1.isbn13))
+    lea.readings("READING") shouldBe listOf(lea.editionOf(ONE_PIECE_1.isbn13))
   }
 
   @Test
   fun `S7 The reader's current readings`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, ONE_PIECE_3, ONE_PIECE_4, ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    val romanceDawn = lea.bookOf(ONE_PIECE_1.isbn13)
-    val baggy = lea.bookOf(ONE_PIECE_2.isbn13)
-    val piege = lea.bookOf(ONE_PIECE_3.isbn13)
-    val clairDeLune = lea.bookOf(ONE_PIECE_4.isbn13)
-    val asterix = lea.bookOf(ASTERIX_LE_GAULOIS.isbn13)
+    val romanceDawn = lea.editionOf(ONE_PIECE_1.isbn13)
+    val baggy = lea.editionOf(ONE_PIECE_2.isbn13)
+    val piege = lea.editionOf(ONE_PIECE_3.isbn13)
+    val clairDeLune = lea.editionOf(ONE_PIECE_4.isbn13)
+    val asterix = lea.editionOf(ASTERIX_LE_GAULOIS.isbn13)
     lea.hasSet(Reading(state = "READING"), of = baggy)
     clock.advance(1.minutes)
     lea.hasSet(Reading(state = "READING"), of = romanceDawn)
@@ -202,7 +202,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     val ONE_PIECE_2 = onePiece("9782723489898", "Aux prises avec Baggy et ses hommes", 2)
     val ONE_PIECE_3 = onePiece("9782723489904", "Piège", 3)
     val ONE_PIECE_4 = onePiece("9782723490221", "L'attaque au clair de lune", 4)
-    val ASTERIX_LE_GAULOIS = NewBook(
+    val ASTERIX_LE_GAULOIS = NewEdition(
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
@@ -212,7 +212,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
     )
 
     fun onePiece(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,

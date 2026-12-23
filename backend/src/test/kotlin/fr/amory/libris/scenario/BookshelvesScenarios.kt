@@ -4,7 +4,7 @@ import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.CONFLICT
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role
 import fr.amory.libris.scenario.dsl.Role.OWNER
 import fr.amory.libris.scenario.dsl.Role.VIEWER
@@ -276,7 +276,7 @@ class BookshelvesScenarios @Autowired constructor(private val libris: Libris) {
     @JvmField
     val ADDED_AS = listOf(argumentSet("added as owner", OWNER), argumentSet("added as viewer", VIEWER))
 
-    val ONE_PIECE_1 = NewBook(
+    val ONE_PIECE_1 = NewEdition(
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",

@@ -17,7 +17,7 @@ data class EditionDetails(
   val pageCount: Int?,
   val summary: String?)
 
-val NewBook.details: EditionDetails
+val NewEdition.details: EditionDetails
   get() = EditionDetails(
     kind, title, subtitle, authors, series, collection, publisher, publicationYear, language, pageCount, summary,
   )

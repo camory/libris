@@ -3,14 +3,14 @@ package fr.amory.libris.scenario
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasCreated
 import fr.amory.libris.scenario.dsl.opens
-import fr.amory.libris.scenario.dsl.unknownBook
+import fr.amory.libris.scenario.dsl.unknownEdition
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -44,7 +44,7 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
   fun `S2 No such ouvrage, an edition Libris does not know`() {
     // Given
     val lea = libris.reader("lea", "Léa")
-    val book = libris.unknownBook()
+    val book = libris.unknownEdition()
 
     // When
     val answer = lea.opens(book)
@@ -70,7 +70,7 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
 
   private companion object {
     val ASTERIX_LE_GAULOIS =
-      NewBook(
+      NewEdition(
         isbn13 = "9782012101333",
         kind = "BD",
         title = "Astérix le Gaulois",

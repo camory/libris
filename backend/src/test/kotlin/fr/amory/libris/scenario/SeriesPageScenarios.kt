@@ -3,7 +3,7 @@ package fr.amory.libris.scenario
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.hasAdded
@@ -80,7 +80,7 @@ class SeriesPageScenarios @Autowired constructor(private val libris: Libris) {
     val NARUTO_1 = manga("9782871294146", "Naruto Uzumaki", "Naruto", "Masashi Kishimoto", 1)
 
     fun manga(isbn: String, title: String, series: String, author: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,

@@ -2,16 +2,16 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.scenario.dsl.Author
-import fr.amory.libris.scenario.dsl.Book
+import fr.amory.libris.scenario.dsl.Edition
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.OWNER
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasCreated
-import fr.amory.libris.scenario.dsl.latestBooks
+import fr.amory.libris.scenario.dsl.latestEditions
 import fr.amory.libris.scenario.dsl.removes
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -35,7 +35,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     lea.hasAdded(EMILE, to = salon)
 
     // When
-    val latest = lea.latestBooks()
+    val latest = lea.latestEditions()
 
     // Then
     latest.titles() shouldBe listOf(EMILE.title, ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
@@ -56,7 +56,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     lea.hasAdded(ROMANCE_DAWN, to = salon)
 
     // Then
-    lea.latestBooks().titles() shouldBe listOf(ROMANCE_DAWN.title, EMILE.title, ASTERIX_LE_GAULOIS.title)
+    lea.latestEditions().titles() shouldBe listOf(ROMANCE_DAWN.title, EMILE.title, ASTERIX_LE_GAULOIS.title)
   }
 
   @Test
@@ -68,13 +68,13 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
     clock.advance(1.minutes)
     val mostRecent = lea.hasAdded(ROMANCE_DAWN, to = salon)
-    lea.latestBooks().titles() shouldBe listOf(ROMANCE_DAWN.title, ASTERIX_LE_GAULOIS.title)
+    lea.latestEditions().titles() shouldBe listOf(ROMANCE_DAWN.title, ASTERIX_LE_GAULOIS.title)
 
     // When
     lea.removes(mostRecent)
 
     // Then
-    lea.latestBooks().titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
+    lea.latestEditions().titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
   }
 
   @Test
@@ -83,13 +83,13 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     lea.hasAdded(ROMANCE_DAWN, to = lea.defaultBookshelf)
     clock.advance(1.minutes)
     val last = lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    lea.latestBooks().titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
+    lea.latestEditions().titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
 
     // When
     lea.removes(last)
 
     // Then
-    lea.latestBooks().titles() shouldBe listOf(ROMANCE_DAWN.title)
+    lea.latestEditions().titles() shouldBe listOf(ROMANCE_DAWN.title)
   }
 
   @Test
@@ -104,9 +104,9 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     clock.advance(1.minutes)
 
     // When
-    val before = lea.latestBooks()
+    val before = lea.latestEditions()
     sam.hasAdded(lea, VIEWER, to = sam.defaultBookshelf)
-    val after = lea.latestBooks()
+    val after = lea.latestEditions()
 
     // Then
     before.titles() shouldBe listOf(EMILE.title, ROMANCE_DAWN.title)
@@ -127,9 +127,9 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     clock.advance(1.minutes)
 
     // When
-    val before = lea.latestBooks()
+    val before = lea.latestEditions()
     sam.hasAdded(lea, VIEWER, to = sam.defaultBookshelf)
-    val after = lea.latestBooks()
+    val after = lea.latestEditions()
 
     // Then
     before.titles() shouldBe listOf(EMILE.title, ASTERIX_LE_GAULOIS.title, ROMANCE_DAWN.title)
@@ -145,7 +145,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     }
 
     // When
-    val latest = lea.latestBooks()
+    val latest = lea.latestEditions()
 
     // Then
     latest.titles() shouldBe (11 downTo 2).map { roman(it).title }
@@ -157,18 +157,18 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     lea.hasAdded(ROMANCE_DAWN, EMILE, ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
 
     // When
-    val latest = lea.latestBooks()
+    val latest = lea.latestEditions()
 
     // Then
     latest.titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, EMILE.title, ROMANCE_DAWN.title)
     latest shouldBe lea.catalogue().books
   }
 
-  private fun List<Book>.titles() =
+  private fun List<Edition>.titles() =
     map { it.title }
 
   private companion object {
-    val ROMANCE_DAWN = NewBook(
+    val ROMANCE_DAWN = NewEdition(
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
@@ -176,7 +176,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
       series = SeriesEntry("One Piece", 1),
       publisher = "Glénat",
     )
-    val ASTERIX_LE_GAULOIS = NewBook(
+    val ASTERIX_LE_GAULOIS = NewEdition(
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
@@ -184,7 +184,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
       series = SeriesEntry("Astérix", 1),
       publisher = "Hachette",
     )
-    val EMILE = NewBook(
+    val EMILE = NewEdition(
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
@@ -192,7 +192,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
     )
 
     fun roman(number: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),

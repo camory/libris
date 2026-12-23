@@ -7,7 +7,7 @@ import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Bookshelf
 import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Reader
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.Sources
@@ -131,7 +131,7 @@ class BookshelfScenarios @Autowired constructor(
     sources.wereNotAsked()
   }
 
-  private fun addedWithItsCover(reader: Reader, book: NewBook): Copy {
+  private fun addedWithItsCover(reader: Reader, book: NewEdition): Copy {
     openLibrary.hasCover(book.isbn13, TALL_JPEG)
     val copy = reader.hasAdded(book, to = reader.defaultBookshelf)
     reader.awaitsCoverOf(book.isbn13)
@@ -163,7 +163,7 @@ class BookshelfScenarios @Autowired constructor(
     )
 
     fun onePiece(isbn: String, title: String, subtitle: String?, volume: Int, coverSource: String? = null) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,

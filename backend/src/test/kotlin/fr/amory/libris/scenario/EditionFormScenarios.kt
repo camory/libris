@@ -3,7 +3,7 @@ package fr.amory.libris.scenario
 import fr.amory.libris.bibliography.fixture.BnfStubs
 import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.adds
 import fr.amory.libris.scenario.dsl.asks
@@ -66,7 +66,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
 
   private companion object {
     const val MONT_TOMBE = "9782344008980"
-    val MONT_TOMBE_AS_EDITED = NewBook(
+    val MONT_TOMBE_AS_EDITED = NewEdition(
       isbn13 = MONT_TOMBE,
       kind = "BD",
       title = "La dernière légende du Mont-Saint-Michel",
@@ -82,7 +82,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
     val LA_SERPE_D_OR = bd("9782012101340", "La serpe d'or", "Astérix", 2)
 
     fun manga(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -92,7 +92,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
       )
 
     fun bd(isbn: String, title: String, series: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,

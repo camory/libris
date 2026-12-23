@@ -2,7 +2,7 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.hasAdded
@@ -86,7 +86,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
     val EMILE = book("9782013224895", "Émile et les détectives")
 
     fun manga(isbn: String, title: String, series: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -96,7 +96,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun bd(isbn: String, title: String, series: String, volume: Int?) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,
@@ -106,7 +106,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun book(isbn: String, title: String) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BOOK",
         title = title,
@@ -115,7 +115,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun roman(number: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),

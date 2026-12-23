@@ -2,7 +2,7 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.hasAdded
@@ -65,7 +65,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
     val LE_PETIT_PRINCE = book("9782070612758", "Le Petit Prince", "Antoine de Saint-Exupéry")
 
     fun manga(isbn: String, title: String, series: String, author: String, volume: Int = 1) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -75,7 +75,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun bd(isbn: String, title: String, series: String, author: String) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,
@@ -85,7 +85,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun book(isbn: String, title: String, author: String) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BOOK",
         title = title,
