@@ -6,8 +6,8 @@ import type {
   ReadingState,
 } from "../../domain/Reading";
 import FailureMessage from "./FailureMessage.vue";
-import HouseholdReadings from "./HouseholdReadings.vue";
 import RatingStars from "./RatingStars.vue";
+import ReaderReadings from "./ReaderReadings.vue";
 import ReadingStateChips from "./ReadingStateChips.vue";
 
 defineProps<{
@@ -42,6 +42,6 @@ const { t } = useI18n();
       @rate="$emit('rate', $event)"
     />
     <FailureMessage v-if="failed" :sentence="t('reading.error')" />
-    <HouseholdReadings :readings="others" />
+    <ReaderReadings :readings="others" />
   </div>
 </template>

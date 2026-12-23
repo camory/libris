@@ -14,7 +14,7 @@ const lines = computed(() => othersInOrder(props.readings, locale.value));
 </script>
 
 <template>
-  <ul v-if="lines.length > 0" :aria-label="t('reading.household')">
+  <ul v-if="lines.length > 0" :aria-label="t('reading.others')">
     <li
       v-for="reading in lines"
       :key="reading.reader.id"

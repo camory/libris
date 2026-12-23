@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { Reader } from "../../domain/Reader";
 import type { ReaderReading } from "../../domain/Reading";
 import { createLibrisI18n } from "../i18n";
-import HouseholdReadings from "./HouseholdReadings.vue";
+import ReaderReadings from "./ReaderReadings.vue";
 
-describe("HouseholdReadings", () => {
+describe("ReaderReadings", () => {
   it("names the list Lectures de la maison, one line per reading", () => {
     // When
     const lines = within(
@@ -101,7 +101,7 @@ describe("HouseholdReadings", () => {
 });
 
 function mountLines(readings: ReaderReading[]) {
-  return mount(HouseholdReadings, {
+  return mount(ReaderReadings, {
     props: { readings },
     global: { plugins: [createLibrisI18n()] },
   });
