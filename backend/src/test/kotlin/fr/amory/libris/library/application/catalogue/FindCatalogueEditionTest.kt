@@ -18,7 +18,7 @@ import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -114,7 +114,7 @@ class FindCatalogueEditionTest {
     result.shouldBeInstanceOf<Found>().readersView shouldBe ReadersView(
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
-      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+      listOf(Tag(PIRATES_TAG, mine = false)),
     )
   }
 

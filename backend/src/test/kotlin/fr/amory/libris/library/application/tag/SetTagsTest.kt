@@ -48,8 +48,8 @@ class SetTagsTest {
 
     // Then
     result.shouldBeInstanceOf<Kept>().tags shouldContainExactlyInAnyOrder listOf(
-      HouseholdTag(MANGA, mine = true),
-      HouseholdTag(A_PRETER, mine = true),
+      Tag(MANGA, mine = true),
+      Tag(A_PRETER, mine = true),
     )
     val stored = readerTagsRepository.stored.single()
     stored.readerId shouldBe LEA
@@ -88,7 +88,7 @@ class SetTagsTest {
 
     // Then
     val replaced = first.copy(names = TagNames.of(listOf(A_PRETER)).shouldNotBeNull())
-    result shouldBe Kept(listOf(HouseholdTag(A_PRETER, mine = true)))
+    result shouldBe Kept(listOf(Tag(A_PRETER, mine = true)))
     readerTagsRepository.stored shouldBe listOf(replaced)
     transactions.recorded.last() shouldBe Transaction(before = listOf(first), after = listOf(replaced))
   }
@@ -123,8 +123,8 @@ class SetTagsTest {
 
     // Then
     result.shouldBeInstanceOf<Kept>().tags shouldContainExactlyInAnyOrder listOf(
-      HouseholdTag(MANGA, mine = true),
-      HouseholdTag(PIRATES, mine = false),
+      Tag(MANGA, mine = true),
+      Tag(PIRATES, mine = false),
     )
   }
 
@@ -142,7 +142,7 @@ class SetTagsTest {
     val result = setTags(LEA, ROMANCE_DAWN, null)
 
     // Then
-    result shouldBe Kept(listOf(HouseholdTag(MANGA, mine = false)))
+    result shouldBe Kept(listOf(Tag(MANGA, mine = false)))
     readerTagsRepository.stored shouldBe listOf(toms)
   }
 

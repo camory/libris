@@ -21,7 +21,7 @@ import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.catalogue.ReaderReading
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
@@ -151,7 +151,7 @@ class AddCopyToBookshelfTest {
     result.shouldBeInstanceOf<Added>().readersView shouldBe ReadersView(
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
-      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+      listOf(Tag(PIRATES_TAG, mine = false)),
     )
   }
 

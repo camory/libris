@@ -13,7 +13,7 @@ import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.Reading
@@ -177,7 +177,7 @@ data class AnnotatedEditionResponse(
       held: HeldEdition,
       readersReading: Reading?,
       readings: List<ReaderReading>,
-      tags: List<HouseholdTag>): AnnotatedEditionResponse =
+      tags: List<Tag>): AnnotatedEditionResponse =
       AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,

@@ -2,7 +2,7 @@ package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.application.catalogue.readerReadingsOf
-import fr.amory.libris.library.application.tag.householdTagsOf
+import fr.amory.libris.library.application.tag.readersTagsOf
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
@@ -18,6 +18,6 @@ class ReadersViewOf(
     ReadersView(
       readings.findByReaderAndEdition(readerId, editionId),
       readerReadingsOf(readings, readers, readerId, editionId),
-      householdTagsOf(readerTagsRepository, readerId, editionId),
+      readersTagsOf(readerTagsRepository, readerId, editionId),
     )
 }

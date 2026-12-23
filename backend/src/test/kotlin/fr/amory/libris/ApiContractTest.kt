@@ -80,10 +80,10 @@ import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.reading.SetReadingResult
 import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
-import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.application.tag.ListTagNames
 import fr.amory.libris.library.application.tag.SetTags
 import fr.amory.libris.library.application.tag.SetTagsResult
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -519,7 +519,7 @@ private val MANGA_TAG = TagName("manga")
 
 private val TO_LEND_TAG = TagName("à prêter")
 
-private val CONTRACTEERS_AND_EVES_TAGS = listOf(HouseholdTag(MANGA_TAG, true), HouseholdTag(TO_LEND_TAG, false))
+private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
