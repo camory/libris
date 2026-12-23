@@ -74,6 +74,13 @@ export function authorsOf(editions: Edition[], locale: string): string[] {
     .map(({ name }) => name);
 }
 
+export function isTitledAsItsSeries(
+  edition: Edition,
+  locale: string,
+): boolean {
+  return false;
+}
+
 function firstSpelling(
   byName: (a: string, b: string) => number,
 ): (name: string) => string {
