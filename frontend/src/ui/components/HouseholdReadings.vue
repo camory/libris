@@ -2,9 +2,9 @@
 import { Star } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { householdInOrder, type HouseholdReading } from "../../domain/Reading";
+import { householdInOrder, type ReaderReading } from "../../domain/Reading";
 
-const props = defineProps<{ readings: HouseholdReading[] }>();
+const props = defineProps<{ readings: ReaderReading[] }>();
 
 const { t, locale } = useI18n();
 

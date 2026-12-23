@@ -34,7 +34,7 @@ import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
   EditionReadings,
-  HouseholdReading,
+  ReaderReading,
   ReadingChange,
 } from "../../../domain/Reading";
 import type { Tag } from "../../../domain/Tag";
@@ -297,7 +297,7 @@ async function send(edition: EditionPreview) {
 
 interface EditionOfCard {
   id: string;
-  household: HouseholdReading[];
+  household: ReaderReading[];
 }
 </script>
 

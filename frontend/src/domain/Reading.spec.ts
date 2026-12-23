@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Reader } from "./Reader";
 import { householdInOrder, readingToggled } from "./Reading";
-import type { HouseholdReading } from "./Reading";
+import type { ReaderReading } from "./Reading";
 
 describe("readingToggled", () => {
   it("clears the state held when it is chosen again, the rating kept", () => {
@@ -85,11 +85,11 @@ describe("householdInOrder", () => {
   });
 });
 
-function readingOf(reader: Reader): HouseholdReading {
+function readingOf(reader: Reader): ReaderReading {
   return { reader, state: "FINISHED", rating: null };
 }
 
-function readerNames(readings: HouseholdReading[]): string[] {
+function readerNames(readings: ReaderReading[]): string[] {
   return readings.map((reading) => reading.reader.displayName);
 }
 

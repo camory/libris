@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import type {
-  HouseholdReading,
+  ReaderReading,
   Reading,
   ReadingState,
 } from "../../domain/Reading";
@@ -15,7 +15,7 @@ defineProps<{
   choosing: ReadingState | null;
   giving: number | null;
   failed: boolean;
-  household: HouseholdReading[];
+  household: ReaderReading[];
 }>();
 
 defineEmits<{

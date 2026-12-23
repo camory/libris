@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { asterixLeGaulois } from "../fixture/Editions";
-import type { HouseholdReading, Reading } from "../domain/Reading";
+import type { ReaderReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
@@ -29,7 +29,7 @@ describe("useFindCatalogueEdition", () => {
   it("answers the readings of the edition found", async () => {
     // Given
     const reading: Reading = { state: "READING", rating: null };
-    const chloes: HouseholdReading = {
+    const chloes: ReaderReading = {
       reader: { id: chloe.id, displayName: chloe.displayName },
       state: "FINISHED",
       rating: 4,

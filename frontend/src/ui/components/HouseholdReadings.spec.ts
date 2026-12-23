@@ -3,7 +3,7 @@ import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Reader } from "../../domain/Reader";
-import type { HouseholdReading } from "../../domain/Reading";
+import type { ReaderReading } from "../../domain/Reading";
 import { createLibrisI18n } from "../i18n";
 import HouseholdReadings from "./HouseholdReadings.vue";
 
@@ -100,7 +100,7 @@ describe("HouseholdReadings", () => {
   });
 });
 
-function mountLines(readings: HouseholdReading[]) {
+function mountLines(readings: ReaderReading[]) {
   return mount(HouseholdReadings, {
     props: { readings },
     global: { plugins: [createLibrisI18n()] },
