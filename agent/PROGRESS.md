@@ -408,3 +408,26 @@ Format:
   lines the brief counted, each an address alone; `ReadingScenarios.spec.ts`
   keeps the one line Prettier would rewrite on `main`.
 - Left over: nothing; T265 takes the wire's names (`/api/v1/books…`).
+
+## 2026-12-23 — T262 A held edition says Edition, never Book — done
+- Did: no identifier and no test title of the backend says book, but the
+  wire (`/api/v1/books…`, `{bookId}`, `books`, `bookId`), the kind `BOOK`
+  and `KindScenarios`' `S3 A book`: `AddCopyToBookshelf`, `AddCopyResult`,
+  `NewEditionRequest`, `EditionResponse`, `AnnotatedEditionResponse`,
+  `CataloguePageResponse`, `SeriesWithEditionsResponse`, the DSL's
+  `Edition`, `CataloguePage`, `SeriesWithEditions`, `NewEdition`.
+- Decided: nothing the brief left open. The seven moves ran as planned,
+  one commit each, with word-bounded `sed` and `perl` that skipped the
+  backticked titles; the renamed DSL imports were put back in order by a
+  small sort, since `detekt --auto-correct` does not reorder them here.
+  The three guards went red as the brief measured: `GET /api/v1/books ->
+  200 (generated)`, the six `PUT /api/v1/me/readings/{bookId}` cases, and
+  `SeriesPageScenarios`' S1 on a missing `editions`.
+- Deviations from the brief: none in the approach. The second criterion's
+  `grep -E "AddBook|NewBook"` still answers `NewBookshelfRequest.kt`, which
+  it answered on `main` too: `Bookshelf` is kept, and the file was left.
+  The backend's diff is the prototype's: 39 files, 373 lines added, 370
+  removed.
+- Left over: T263 takes household and house, T264 the wire's names and
+  the pin; the ouvrage titles of `HoldEditionTest` and `SaveEditionTest`
+  went to `agent/PROPOSED.md`; the PR proposes D10's new examples.

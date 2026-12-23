@@ -21,6 +21,9 @@
 - Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
   import `catalogue` (`HouseholdReading`, `householdReadingsOf`) and `tag`,
   which import the root back: a cycle in one layer (T256, 2026-12-21).
+- Backend tests: three titles say ouvrage, a word the glossary keeps off the
+  code: `HoldEditionTest`'s two "the ouvrage without an ISBN …" and
+  `SaveEditionTest`'s "… as on the ouvrage's page" (T262, 2026-12-23).
 
 ## Loop, CI and gate
 

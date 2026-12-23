@@ -114,7 +114,7 @@ screen and the database do not change.
       and `npm test` passes. Realises S2; un-skips nothing, the spec
       having no scenario test.
 
-- [ ] T262 Backend: a held edition says Edition, never Book.
+- [x] T262 Backend: a held edition says Edition, never Book.
       The add is `AddCopyToBookshelf` answering an `AddCopyResult` and sent
       a `NewEdition`, a held edition an `EditionResponse`, with the
       reader's view an `AnnotatedEditionResponse`, a page of the catalogue

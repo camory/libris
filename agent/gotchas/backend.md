@@ -104,7 +104,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the split in the same cycle, since detekt fails that green.
 - `UnusedPrivateMember` fails two private overloads of one name that are
   called only from lambdas (`map { responseOf(it) }`), though both are used;
-  give them distinct names (`bookOf`, `copyOf`).
+  give them distinct names (`editionOf`, `copyOf`).
 - `LongParameterList` counts a test class's `@Autowired` constructor too
   (`ApiContractTest` at seven); `@Suppress("LongParameterList")` goes on its
   own line above the class, since an annotation inside
@@ -416,7 +416,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   type boolean`, `FAIL_ON_NULL_FOR_PRIMITIVES`): a non-null `Boolean` or
   `Int` added to a DSL type fails every live scenario reading that type
   until the backend sends it. So `SearchPage`, read by the search
-  scenarios alone, holds `near`, and `BookPage`, read by the catalogue's,
+  scenarios alone, holds `near`, and `CataloguePage`, read by the catalogue's,
   does not (measured 2026-11-11, the backend on `v0.18.0`).
 - A contract `pattern` is ECMAScript, a Kotlin `Regex` is Java's engine:
   Java's `\S` matches every Unicode space but the ASCII ones, the no-break
@@ -565,7 +565,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   gains fails `compileTestKotlin` there until that double implements it.
 - `householdReadingsOf`, in `library.application.catalogue.HouseholdReadingReads.kt`,
   shared by `FindCatalogueEdition`, `LookupIsbnForReader` (T251) and
-  `AddBookToBookshelf` (T252),
+  `AddCopyToBookshelf` (T252),
   answers a household reading only for a reader
   `ReaderRepository.findByIds` answers, so their tests store each reader of a
   reading in `ReadersInMemory`, the viewer too when a case is about their
@@ -580,7 +580,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `householdTagsOf`, in `library.application.tag.HouseholdTagReads.kt`,
   answers every reader's tags on an edition, each name once, `mine` when
   one of the reader's, whatever copies the other readers hold:
-  `FindCatalogueEdition`, `LookupIsbnForReader`, `AddBookToBookshelf` and
+  `FindCatalogueEdition`, `LookupIsbnForReader`, `AddCopyToBookshelf` and
   both branches of `SetTags` answer it, the set reading it back after its write (T214).
 - `JdbcReaderTagsRepository`'s `insert` opens with `LOCK TABLE tag_name IN
   SHARE ROW EXCLUSIVE MODE` (`LOCK_TAG_NAMES`), and so does `removingTags`,
@@ -626,7 +626,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside
-  `AddBookToBookshelf`'s, `EditEdition` inside the add's since T158)
+  `AddCopyToBookshelf`'s, `EditEdition` inside the add's since T158)
   opens a block of its own, which Spring's
   `TransactionTemplate` joins to the caller's. `TransactionsObserving` would
   record it as a second transaction: the caller's test builds the callee over
