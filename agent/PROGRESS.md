@@ -282,3 +282,14 @@ Format:
   (`/api/v1/editions`, `AddCopyToBookshelf`, `useAddCopyToBookshelf`,
   `EditionResponse.from`, `NewEditionRequest.validate`), changed with
   Tophe in the same pull request.
+
+## 2026-12-23 — T268 Three test titles say edition, never ouvrage — done
+- Did: `HoldEditionTest`'s two cases on an edition without an ISBN and
+  `SaveEditionTest`'s case on a reader's copies say edition where they
+  said ouvrage; outside the scenarios only `EditionPreviews`' French title does.
+- Decided: nothing beyond the brief, three `refactor(backend)` commits,
+  one title each.
+- Deviations from the brief: none. The third commit's subject runs to 73
+  characters, one past the limit; it was not amended, since history is
+  not rewritten, and the squash commit takes the PR title (68).
+- Left over: nothing.
