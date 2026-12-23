@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v0.23.0` since T253); it
+  `camory/libris-api` (`v1.0.0` since T265); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -46,7 +46,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   the document declares: the client's `response.json()` then throws
   `SyntaxError: Unexpected token 'A', "Accept hea"...`. That header is what
   makes the three problem cases of `FetchIsbnApi.spec.ts` possible.
-- An operation with two success responses, `PUT /me/readings/{bookId}`'s
+- An operation with two success responses, `PUT /me/readings/{editionId}`'s
   `200` and `204`, is answered only for the keyed pairs of id and body its
   spec holds: any other valid request gets `418` and the plain text
   `matches no scenario and has no primary response: 200 and 204 both

@@ -144,7 +144,7 @@ screen and the database do not change.
       new properties, their only change. Realises S4; un-skips nothing,
       the spec having no scenario test. Not deployed before T265.
 
-- [ ] T265 Frontend: the frontend asks the contract `v1.0.0`.
+- [x] T265 Frontend: the frontend asks the contract `v1.0.0`.
       `vitest.global-setup.ts` pins `v1.0.0` (D04): the clients' tests
       against the mock are the first red. Each client asks the new paths
       and reads the new properties, its hand-written types bearing the
