@@ -277,7 +277,8 @@ Format:
   Tophe* left, done by the phase: the frontend's `Source…` names, the
   contract's `Book` for a held edition, and `Problem.type`'s description,
   reworded in `v1.0.0`.
-- Left over: D02 and D10 of `docs/ARCHITECTURE.md` still give
-  `/api/v1/books`, `AddBookToBookshelf`, `useAddBookToBookshelf`,
-  `BookResponse.from` and `NewBookRequest.validate` as examples, Tophe's
-  to change; the phase *Tidy* waits for the planner.
+- Left over: the phase *Tidy* waits for the planner. D02 and D10 of
+  `docs/ARCHITECTURE.md` give the renamed code as their examples
+  (`/api/v1/editions`, `AddCopyToBookshelf`, `useAddCopyToBookshelf`,
+  `EditionResponse.from`, `NewEditionRequest.validate`), changed with
+  Tophe in the same pull request.

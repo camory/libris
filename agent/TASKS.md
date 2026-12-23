@@ -209,12 +209,6 @@
 
 ## Questions for the human
 
-- **Rename, the architecture's examples**: D02 names `web.catalogue` for
-  `/api/v1/books`, and D10 `AddBookToBookshelf`, `BookResponse.from`,
-  `NewBookRequest.validate` and `useAddBookToBookshelf`; after T259,
-  T262 and T264 they name code that no longer exists. Each of those
-  tasks proposes the new wording in its pull request; the document is
-  yours to change.
 - **Photo scan, not planned**: `specs/photo-scan.md` is still `draft`;
   its *Open* still waits on the card answers, done since 2026-12-21; its
   *Contract* names no release of `camory/libris-api`, which by the
