@@ -3,7 +3,7 @@ package fr.amory.libris.fixture
 import fr.amory.libris.bibliography.application.cover.FindCover
 import fr.amory.libris.bibliography.application.edition.ListAuthorNames
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
-import fr.amory.libris.library.application.AddBookToBookshelf
+import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberToBookshelf
 import fr.amory.libris.library.application.ChooseDefaultBookshelf
 import fr.amory.libris.library.application.CreateBookshelf
@@ -50,7 +50,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
     WelcomeReader::class,
     LookupIsbnForReader::class,
     FindDefaultBookshelf::class,
-    AddBookToBookshelf::class,
+    AddCopyToBookshelf::class,
     BrowseCatalogue::class,
     FindCover::class,
     ListReaderBookshelves::class,

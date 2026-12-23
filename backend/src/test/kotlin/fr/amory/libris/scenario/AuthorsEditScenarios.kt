@@ -2,7 +2,7 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.adds
 import fr.amory.libris.scenario.dsl.asks
 import fr.amory.libris.scenario.dsl.authorNames
@@ -48,7 +48,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
     val LE_SCEPTRE_D_OTTOKAR = tintin("9782203001077", "Le Sceptre d'Ottokar")
     val ONE_PIECE_1 = onePiece("9782723488525", "Romance dawn")
     val ONE_PIECE_2 = onePiece("9782723489898", "Aux prises avec Baggy et ses hommes")
-    val ASTERIX_LE_GAULOIS = NewBook(
+    val ASTERIX_LE_GAULOIS = NewEdition(
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
@@ -58,7 +58,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
     )
 
     fun tintin(isbn: String, title: String) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,
@@ -68,7 +68,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun onePiece(isbn: String, title: String) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,

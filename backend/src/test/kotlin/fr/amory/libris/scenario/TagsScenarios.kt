@@ -3,14 +3,14 @@ package fr.amory.libris.scenario
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.Tag
-import fr.amory.libris.scenario.dsl.bookOf
 import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.catalogueOf
 import fr.amory.libris.scenario.dsl.catalogueRowsOf
+import fr.amory.libris.scenario.dsl.editionOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasSetTags
 import fr.amory.libris.scenario.dsl.invalid
@@ -19,7 +19,7 @@ import fr.amory.libris.scenario.dsl.searches
 import fr.amory.libris.scenario.dsl.setsTags
 import fr.amory.libris.scenario.dsl.tagNames
 import fr.amory.libris.scenario.dsl.tagsOf
-import fr.amory.libris.scenario.dsl.unknownBook
+import fr.amory.libris.scenario.dsl.unknownEdition
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -38,29 +38,29 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S1 A reader puts a tag on an ouvrage`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
 
     // When
-    val answer = lea.setsTags("manga", on = book)
+    val answer = lea.setsTags("manga", on = edition)
 
     // Then
     answer.value shouldBe listOf(Tag("manga", mine = true))
-    lea.tagsOf(book) shouldBe listOf(Tag("manga", mine = true))
+    lea.tagsOf(edition) shouldBe listOf(Tag("manga", mine = true))
   }
 
   @Test
   fun `S2 A reader removes their tag, the tag gone`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
 
     // When
-    val answer = lea.setsTags(on = book)
+    val answer = lea.setsTags(on = edition)
 
     // Then
     answer.value.shouldBeEmpty()
-    lea.tagsOf(book).shouldBeEmpty()
+    lea.tagsOf(edition).shouldBeEmpty()
   }
 
   @Test
@@ -69,16 +69,16 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
-    tom.hasSetTags("manga", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
+    tom.hasSetTags("manga", on = edition)
 
     // When
-    val answer = lea.setsTags(on = book)
+    val answer = lea.setsTags(on = edition)
 
     // Then
     answer.value shouldBe listOf(Tag("manga", mine = false))
-    lea.tagsOf(book) shouldBe listOf(Tag("manga", mine = false))
+    lea.tagsOf(edition) shouldBe listOf(Tag("manga", mine = false))
   }
 
   @Test
@@ -87,12 +87,12 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
-    tom.hasSetTags("manga", "pirates", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
+    tom.hasSetTags("manga", "pirates", on = edition)
 
     // When
-    val tags = lea.tagsOf(book)
+    val tags = lea.tagsOf(edition)
 
     // Then
     tags shouldContainExactlyInAnyOrder listOf(Tag("manga", mine = true), Tag("pirates", mine = false))
@@ -104,8 +104,8 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
-    tom.hasSetTags("shōnen", on = lea.bookOf(ONE_PIECE_1.isbn13))
-    val baggy = lea.bookOf(ONE_PIECE_2.isbn13)
+    tom.hasSetTags("shōnen", on = lea.editionOf(ONE_PIECE_1.isbn13))
+    val baggy = lea.editionOf(ONE_PIECE_2.isbn13)
 
     // When
     val answer = lea.setsTags("Shonen", on = baggy)
@@ -119,31 +119,31 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S4 A tag lands on the name the house has, a list carrying a name under two spellings`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
 
     // When
-    val answer = lea.setsTags("Shōnen", "shonen", on = book)
+    val answer = lea.setsTags("Shōnen", "shonen", on = edition)
 
     // Then
     answer.value shouldBe listOf(Tag("Shōnen", mine = true))
-    lea.tagsOf(book) shouldBe listOf(Tag("Shōnen", mine = true))
+    lea.tagsOf(edition) shouldBe listOf(Tag("Shōnen", mine = true))
   }
 
   @Test
   fun `S5 A name nobody uses is forgotten`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
 
     // When
-    lea.setsTags(on = book)
+    lea.setsTags(on = edition)
 
     // Then
     lea.tagNames().shouldBeEmpty()
 
     // When
-    val respelled = lea.setsTags("Manga", on = book)
+    val respelled = lea.setsTags("Manga", on = edition)
 
     // Then
     respelled.value shouldBe listOf(Tag("Manga", mine = true))
@@ -156,13 +156,13 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val sam = libris.reader("sam", "Sam")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     val (_, leaving) = lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
-    val romanceDawn = lea.bookOf(ONE_PIECE_1.isbn13)
+    val romanceDawn = lea.editionOf(ONE_PIECE_1.isbn13)
     lea.hasSetTags("manga", on = romanceDawn)
     tom.hasSetTags("pirates", on = romanceDawn)
-    lea.hasSetTags("à prêter", on = lea.bookOf(ONE_PIECE_2.isbn13))
+    lea.hasSetTags("à prêter", on = lea.editionOf(ONE_PIECE_2.isbn13))
     lea.removes(leaving)
     sam.hasAdded(LA_SERPE_D_OR, to = sam.defaultBookshelf)
-    sam.hasSetTags("gaulois", on = sam.bookOf(LA_SERPE_D_OR.isbn13))
+    sam.hasSetTags("gaulois", on = sam.editionOf(LA_SERPE_D_OR.isbn13))
 
     // When
     val names = lea.tagNames()
@@ -176,24 +176,24 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S7 A tag Libris refuses`(names: List<String>) {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
 
     // When
-    val answer = lea.setsTags(*names.toTypedArray(), on = book)
+    val answer = lea.setsTags(*names.toTypedArray(), on = edition)
 
     // Then
     answer.refusal shouldBe invalid("tags")
-    lea.tagsOf(book) shouldBe listOf(Tag("manga", mine = true))
+    lea.tagsOf(edition) shouldBe listOf(Tag("manga", mine = true))
   }
 
   @Test
   fun `S8 An ouvrage outside the reader's catalogue, an edition Libris does not know`() {
     // Given
-    val book = libris.unknownBook()
+    val edition = libris.unknownEdition()
 
     // When
-    val answer = lea.setsTags("manga", on = book)
+    val answer = lea.setsTags("manga", on = edition)
 
     // Then
     answer.refusal shouldBe NOT_FOUND
@@ -205,23 +205,23 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ONE_PIECE_1, to = sam.defaultBookshelf)
-    val book = sam.bookOf(ONE_PIECE_1.isbn13)
+    val edition = sam.editionOf(ONE_PIECE_1.isbn13)
 
     // When
-    val answer = lea.setsTags("manga", on = book)
+    val answer = lea.setsTags("manga", on = edition)
 
     // Then
     answer.refusal shouldBe NOT_FOUND
     sam.hasAdded(lea, VIEWER, to = sam.defaultBookshelf)
-    lea.tagsOf(book).shouldBeEmpty()
+    lea.tagsOf(edition).shouldBeEmpty()
   }
 
   @Test
   fun `S9 A tag kept out of the catalogue`() {
     // Given
     val copy = lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ONE_PIECE_1.isbn13)
-    lea.hasSetTags("manga", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSetTags("manga", on = edition)
 
     // When
     lea.removes(copy)
@@ -233,7 +233,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
 
     // Then
-    lea.tagsOf(book) shouldBe listOf(Tag("manga", mine = true))
+    lea.tagsOf(edition) shouldBe listOf(Tag("manga", mine = true))
   }
 
   @Test
@@ -243,10 +243,10 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val sam = libris.reader("sam", "Sam")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, LA_SERPE_D_OR, to = lea.defaultBookshelf)
-    lea.hasSetTags("manga", on = lea.bookOf(ONE_PIECE_1.isbn13))
-    tom.hasSetTags("manga", on = lea.bookOf(ONE_PIECE_2.isbn13))
+    lea.hasSetTags("manga", on = lea.editionOf(ONE_PIECE_1.isbn13))
+    tom.hasSetTags("manga", on = lea.editionOf(ONE_PIECE_2.isbn13))
     sam.hasAdded(ONE_PIECE_3, to = sam.defaultBookshelf)
-    sam.hasSetTags("manga", on = sam.bookOf(ONE_PIECE_3.isbn13))
+    sam.hasSetTags("manga", on = sam.editionOf(ONE_PIECE_3.isbn13))
 
     // When
     val page = lea.catalogueOf(tag = "manga")
@@ -280,7 +280,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S10 The catalogue narrowed to a tag, a tag nobody put`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    lea.hasSetTags("manga", on = lea.bookOf(ONE_PIECE_1.isbn13))
+    lea.hasSetTags("manga", on = lea.editionOf(ONE_PIECE_1.isbn13))
 
     // When
     val page = lea.catalogueOf(tag = "pirates")
@@ -294,8 +294,8 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S10 The catalogue narrowed to a tag, a tag and words at once`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, LA_SERPE_D_OR, to = lea.defaultBookshelf)
-    lea.hasSetTags("à prêter", on = lea.bookOf(ONE_PIECE_2.isbn13))
-    lea.hasSetTags("à prêter", on = lea.bookOf(LA_SERPE_D_OR.isbn13))
+    lea.hasSetTags("à prêter", on = lea.editionOf(ONE_PIECE_2.isbn13))
+    lea.hasSetTags("à prêter", on = lea.editionOf(LA_SERPE_D_OR.isbn13))
 
     // When
     val answer = lea.searches("one piece", among = "à prêter")
@@ -312,7 +312,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(EMILE, ONE_PIECE_1, to = lea.defaultBookshelf)
-    tom.hasSetTags("policier", on = lea.bookOf(EMILE.isbn13))
+    tom.hasSetTags("policier", on = lea.editionOf(EMILE.isbn13))
 
     // When
     val answer = lea.searches(words)
@@ -326,7 +326,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   fun `S11 The search finds a tag's name, the tag removed`() {
     // Given
     lea.hasAdded(EMILE, ONE_PIECE_1, to = lea.defaultBookshelf)
-    val emile = lea.bookOf(EMILE.isbn13)
+    val emile = lea.editionOf(EMILE.isbn13)
     lea.hasSetTags("policier", on = emile)
 
     // When
@@ -354,7 +354,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val ONE_PIECE_1 = onePiece("9782723488525", "Romance dawn", 1)
     val ONE_PIECE_2 = onePiece("9782723489898", "Aux prises avec Baggy et ses hommes", 2)
     val ONE_PIECE_3 = onePiece("9782723489904", "Piège", 3)
-    val LA_SERPE_D_OR = NewBook(
+    val LA_SERPE_D_OR = NewEdition(
       isbn13 = "9782012101340",
       kind = "BD",
       title = "La serpe d'or",
@@ -362,7 +362,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
       series = SeriesEntry("Astérix", 2),
       publisher = "Hachette",
     )
-    val EMILE = NewBook(
+    val EMILE = NewEdition(
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
@@ -370,7 +370,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     )
 
     fun onePiece(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -380,7 +380,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun roman(number: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),

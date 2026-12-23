@@ -77,7 +77,7 @@ class FindCatalogueSeriesTest {
     val result = findCatalogueSeries(lea, ONE_PIECE.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().books shouldBe listOf(
+    result.shouldBeInstanceOf<Found>().editions shouldBe listOf(
       HeldEdition(
         ROMANCE_DAWN,
         SeriesEntry("One piece", 1),
@@ -87,7 +87,7 @@ class FindCatalogueSeriesTest {
   }
 
   @Test
-  fun `an edition on two of the reader's bookshelves is one book with both copies`() {
+  fun `an edition on two of the reader's bookshelves is one edition with both copies`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     val salon = bookshelfOf("Salon", Membership(sam, OWNER), Membership(lea, VIEWER))
@@ -98,7 +98,7 @@ class FindCatalogueSeriesTest {
     val result = findCatalogueSeries(lea, ONE_PIECE.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().books.single().copies shouldContainExactlyInAnyOrder listOf(
+    result.shouldBeInstanceOf<Found>().editions.single().copies shouldContainExactlyInAnyOrder listOf(
       CopyOnBookshelf(leasCopy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER)),
       CopyOnBookshelf(salonsCopy.id, ReaderBookshelf(salon.id, "Salon", VIEWER)),
     )
@@ -116,7 +116,7 @@ class FindCatalogueSeriesTest {
     val result = findCatalogueSeries(lea, ONE_PIECE.id)
 
     // Then
-    result.shouldBeInstanceOf<Found>().books.single().copies shouldBe listOf(
+    result.shouldBeInstanceOf<Found>().editions.single().copies shouldBe listOf(
       CopyOnBookshelf(leasCopy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER)),
     )
   }

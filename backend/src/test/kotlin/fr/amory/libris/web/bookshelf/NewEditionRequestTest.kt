@@ -3,13 +3,13 @@ package fr.amory.libris.web.bookshelf
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.cover.CoverSource.INVENTAIRE
-import fr.amory.libris.web.bookshelf.NewBookValidation.Accepted
-import fr.amory.libris.web.bookshelf.NewBookValidation.Refused
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Accepted
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Refused
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 
-class NewBookRequestTest {
+class NewEditionRequestTest {
   @Test
   fun `a blank title is refused`() {
     // Given
@@ -56,7 +56,7 @@ class NewBookRequestTest {
   }
 
   @Test
-  fun `the name of a source becomes the book's source`() {
+  fun `the name of a source becomes the edition's source`() {
     // Given
     val request = romanceDawn(coverSource = "inventaire.io")
 
@@ -79,7 +79,7 @@ class NewBookRequestTest {
     author: String = "Eiichirō Oda",
     series: String = "One Piece",
     coverSource: String? = null) =
-    NewBookRequest(
+    NewEditionRequest(
       isbn13 = isbn13,
       kind = MANGA,
       title = title,

@@ -34,9 +34,9 @@ import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.fixture.WebSliceTest
-import fr.amory.libris.library.application.AddBookResult.Added
-import fr.amory.libris.library.application.AddBookResult.NotAnOwner
-import fr.amory.libris.library.application.AddBookToBookshelf
+import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
+import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberResult
 import fr.amory.libris.library.application.AddMemberResult.AlreadyAMember
 import fr.amory.libris.library.application.AddMemberResult.UnknownReader
@@ -123,7 +123,7 @@ class ApiContractTest @Autowired constructor(
   private val welcomeReader: WelcomeReader,
   private val lookupIsbnForReader: LookupIsbnForReader,
   private val findDefaultBookshelf: FindDefaultBookshelf,
-  private val addBookToBookshelf: AddBookToBookshelf,
+  private val addCopyToBookshelf: AddCopyToBookshelf,
   private val browseCatalogue: BrowseCatalogue,
   private val findCover: FindCover,
   private val listReaderBookshelves: ListReaderBookshelves,
@@ -148,7 +148,7 @@ class ApiContractTest @Autowired constructor(
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
-    addingABookAnswers()
+    addingAnEditionAnswers()
     catalogueAnswers()
     coversAnswer()
     bookshelvesAnswer()
@@ -159,16 +159,16 @@ class ApiContractTest @Autowired constructor(
     choosingTheDefaultAnswers()
     seriesAnswer()
     findingASeriesAnswers()
-    findingABookAnswers()
+    findingAnEditionAnswers()
     seriesNamesAnswer()
     authorNamesAnswer()
     removingACopyAnswers()
-    savingABookAnswers()
+    savingAnEditionAnswers()
     settingAReadingAnswers()
     listingReadingsAnswers()
     settingTagsAnswers()
     tagNamesAnswer()
-    latestBooksAnswer()
+    latestEditionsAnswer()
   }
 
   private fun contracteerIsWelcomed() {
@@ -191,8 +191,8 @@ class ApiContractTest @Autowired constructor(
       )
   }
 
-  private fun addingABookAnswers() {
-    given(addBookToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
+  private fun addingAnEditionAnswers() {
+    given(addCopyToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
       .willReturn(
         Added(
           CONTRACTEER_COPY,
@@ -200,7 +200,7 @@ class ApiContractTest @Autowired constructor(
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
-    given(addBookToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
+    given(addCopyToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
       .willReturn(NotAnOwner)
   }
 
@@ -264,7 +264,7 @@ class ApiContractTest @Autowired constructor(
     given(findCatalogueSeries(CONTRACTEER.id, NOT_IN_MY_CATALOGUE)).willReturn(FindCatalogueSeriesResult.NoSuchSeries)
   }
 
-  private fun findingABookAnswers() {
+  private fun findingAnEditionAnswers() {
     val contracteer = ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
     given(findCatalogueEdition(contracteer, EditionId(any() ?: EDITION_NOT_IN_MY_CATALOGUE.value)))
       .willReturn(
@@ -291,10 +291,10 @@ class ApiContractTest @Autowired constructor(
     given(removeCopy(CONTRACTEER.id, NOT_MY_COPY)).willReturn(NoSuchCopy)
   }
 
-  private fun savingABookAnswers() {
+  private fun savingAnEditionAnswers() {
     given(saveEdition(CONTRACTEER.id, ONE_PIECE_2, EDIT_ONE_PIECE_2))
       .willReturn(SaveEditionResult.Saved(ASTERIX_1_HELD))
-    given(saveEdition(CONTRACTEER.id, UNKNOWN_BOOK, EDIT_ONE_PIECE_2)).willReturn(SaveEditionResult.NoSuchEdition)
+    given(saveEdition(CONTRACTEER.id, UNKNOWN_EDITION, EDIT_ONE_PIECE_2)).willReturn(SaveEditionResult.NoSuchEdition)
   }
 
   private fun settingAReadingAnswers() {
@@ -327,7 +327,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(listOf(MANGA_TAG, TO_LEND_TAG))
   }
 
-  private fun latestBooksAnswer() {
+  private fun latestEditionsAnswer() {
     given(listLatestEditions(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
       .willReturn(listOf(ASTERIX_1_HELD))
   }
@@ -499,7 +499,7 @@ private val EDIT_ONE_PIECE_2 = EditionDetails(
   summary = "Luffy et Zoro affrontent le pirate Baggy le clown.",
 )
 
-private val UNKNOWN_BOOK = EditionId(UUID.fromString("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"))
+private val UNKNOWN_EDITION = EditionId(UUID.fromString("2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d"))
 
 private val FOUR_STARS = Rating(4)
 

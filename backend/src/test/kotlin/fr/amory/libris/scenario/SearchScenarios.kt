@@ -2,11 +2,11 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.SeriesEntry
-import fr.amory.libris.scenario.dsl.bookOf
 import fr.amory.libris.scenario.dsl.catalogueRowsOf
 import fr.amory.libris.scenario.dsl.details
+import fr.amory.libris.scenario.dsl.editionOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasSaved
 import fr.amory.libris.scenario.dsl.searches
@@ -102,7 +102,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
   fun `S5 An edition is found by what it holds now, an edition whose title a reader changed`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
-    lea.hasSaved(lea.bookOf(ONE_PIECE_1.isbn13), ONE_PIECE_1.details.copy(title = "À l'aube d'une grande aventure"))
+    lea.hasSaved(lea.editionOf(ONE_PIECE_1.isbn13), ONE_PIECE_1.details.copy(title = "À l'aube d'une grande aventure"))
 
     // When
     val byNewTitle = lea.searches("grande aventure")
@@ -141,7 +141,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val ONE_PIECE_2 = onePiece("9782723489898", "Aux prises avec Baggy et ses hommes", 2)
     val ONE_PIECE_12 = onePiece("9782723492577", "La légende est en marche", 12)
     val ONE_PIECE_20 = onePiece("9782723494762", "Bataille décisive à Alubarna", 20)
-    val LE_LOTUS_BLEU = NewBook(
+    val LE_LOTUS_BLEU = NewEdition(
       isbn13 = "9782203001046",
       kind = "BD",
       title = "Le Lotus bleu",
@@ -150,7 +150,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       publisher = "Casterman",
       language = "fr",
     )
-    val EMILE = NewBook(
+    val EMILE = NewEdition(
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
@@ -159,7 +159,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     )
 
     fun asterix(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,
@@ -170,7 +170,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun onePiece(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -181,7 +181,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       )
 
     fun roman(number: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),

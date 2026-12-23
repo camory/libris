@@ -31,11 +31,11 @@ class TagController(
   @PutMapping("/api/v1/me/tags/{bookId}")
   fun set(
     @AuthenticationPrincipal reader: Reader,
-    @PathVariable("bookId") bookId: UUID,
+    @PathVariable("bookId") editionId: UUID,
     @RequestBody texts: List<String>): ResponseEntity<Any> =
     when (val tagList = TagList.of(texts)) {
       is Refused -> validationProblem(listOf(tagList.error)).asResponse()
-      is Names   -> responseOf(setTags(reader.id, EditionId(bookId), tagList.names))
+      is Names   -> responseOf(setTags(reader.id, EditionId(editionId), tagList.names))
     }
 
   @GetMapping("/api/v1/tag-names")

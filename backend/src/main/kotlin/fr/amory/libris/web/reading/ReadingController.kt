@@ -8,7 +8,7 @@ import fr.amory.libris.library.application.reading.SetReadingResult.Forgotten
 import fr.amory.libris.library.application.reading.SetReadingResult.Kept
 import fr.amory.libris.library.application.reading.SetReadingResult.NoSuchEdition
 import fr.amory.libris.library.domain.reader.Reader
-import fr.amory.libris.web.catalogue.BookResponse
+import fr.amory.libris.web.catalogue.EditionResponse
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
@@ -37,17 +37,17 @@ class ReadingController(
   @PutMapping("/api/v1/me/readings/{bookId}")
   fun set(
     @AuthenticationPrincipal reader: Reader,
-    @PathVariable("bookId") bookId: UUID,
+    @PathVariable("bookId") editionId: UUID,
     @RequestBody request: ReadingRequest): ResponseEntity<Any> =
     when (val validation = request.validate()) {
       is Refused  -> validationProblem(validation.errors).asResponse()
-      is Accepted -> responseOf(setReading(reader.id, EditionId(bookId), validation.state, validation.rating))
+      is Accepted -> responseOf(setReading(reader.id, EditionId(editionId), validation.state, validation.rating))
     }
 
   @GetMapping("/api/v1/me/readings")
   fun list(@AuthenticationPrincipal reader: Reader, @RequestParam("state") state: String?): ResponseEntity<Any> {
     val listed = listedStateOf(state) ?: return notAListedState().asResponse()
-    return ResponseEntity.ok(listReadings(reader.id, listed).map { BookResponse.from(it) })
+    return ResponseEntity.ok(listReadings(reader.id, listed).map { EditionResponse.from(it) })
   }
 
   private fun responseOf(result: SetReadingResult): ResponseEntity<Any> =

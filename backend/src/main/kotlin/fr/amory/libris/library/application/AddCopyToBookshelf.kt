@@ -2,9 +2,9 @@ package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.application.edition.HoldEdition
 import fr.amory.libris.bibliography.application.edition.NewEdition
-import fr.amory.libris.library.application.AddBookResult.Added
-import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
-import fr.amory.libris.library.application.AddBookResult.NotAnOwner
+import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
@@ -18,14 +18,14 @@ import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
 
 @Service
-class AddBookToBookshelf(
+class AddCopyToBookshelf(
   private val holdEdition: HoldEdition,
   private val copies: CopyRepository,
   private val bookshelves: BookshelfRepository,
   private val readersViewOf: ReadersViewOf,
   private val transactions: TransactionOperations,
   private val clock: Clock) {
-  operator fun invoke(readerId: ReaderId, bookshelfId: BookshelfId, newEdition: NewEdition): AddBookResult {
+  operator fun invoke(readerId: ReaderId, bookshelfId: BookshelfId, newEdition: NewEdition): AddCopyResult {
     val bookshelf = bookshelves.findById(bookshelfId)?.takeIf { it.hasMember(readerId) }
     return when {
       bookshelf == null              -> NoSuchBookshelf
@@ -34,7 +34,7 @@ class AddBookToBookshelf(
     }
   }
 
-  private fun added(readerId: ReaderId, bookshelf: Bookshelf, newEdition: NewEdition): AddBookResult {
+  private fun added(readerId: ReaderId, bookshelf: Bookshelf, newEdition: NewEdition): AddCopyResult {
     val copy = transactions.execute {
       val edition = holdEdition(newEdition)
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }

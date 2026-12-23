@@ -11,7 +11,7 @@ import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Cover
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Reader
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.Size
@@ -360,7 +360,7 @@ class CoversScenarios @Autowired constructor(
       onePiece(ONE_PIECE_1, "Romance dawn", 1, coverSource)
 
     fun onePiece(isbn: String, title: String, volume: Int, coverSource: String?) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
@@ -371,7 +371,7 @@ class CoversScenarios @Autowired constructor(
       )
 
     fun lesNeronia(coverSource: String?) =
-      NewBook(
+      NewEdition(
         isbn13 = LES_NERONIA,
         kind = "BD",
         title = "Les Neronia",

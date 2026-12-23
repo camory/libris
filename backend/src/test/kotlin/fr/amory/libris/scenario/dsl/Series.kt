@@ -4,13 +4,13 @@ import java.util.UUID
 
 data class Series(val id: String?, val name: String)
 
-data class SeriesWithBooks(val name: String, val books: List<Book>)
+data class SeriesWithEditions(val name: String, val books: List<Edition>)
 
 fun Reader.series(): List<Series> =
   libris.get(this, "/api/v1/series") { read<List<Series>>(it) }.value
 
-fun Reader.opens(series: Series): Answer<SeriesWithBooks> =
-  libris.get(this, "/api/v1/series/${series.id}") { read<SeriesWithBooks>(it) }
+fun Reader.opens(series: Series): Answer<SeriesWithEditions> =
+  libris.get(this, "/api/v1/series/${series.id}") { read<SeriesWithEditions>(it) }
 
 fun Libris.unknownSeries() =
   Series(UUID.randomUUID().toString(), "Inconnue")

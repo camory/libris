@@ -7,20 +7,20 @@ import fr.amory.libris.scenario.dsl.Copy
 import fr.amory.libris.scenario.dsl.Cover
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.SeriesEntry
 import fr.amory.libris.scenario.dsl.adds
 import fr.amory.libris.scenario.dsl.asks
 import fr.amory.libris.scenario.dsl.authorNames
 import fr.amory.libris.scenario.dsl.awaitsCoverOf
-import fr.amory.libris.scenario.dsl.bookOf
 import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.details
+import fr.amory.libris.scenario.dsl.editionOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.opens
 import fr.amory.libris.scenario.dsl.saves
 import fr.amory.libris.scenario.dsl.seriesNames
-import fr.amory.libris.scenario.dsl.unknownBook
+import fr.amory.libris.scenario.dsl.unknownEdition
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -55,13 +55,13 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S4 The ouvrage is saved as edited`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = lea.defaultBookshelf)
-    val book = lea.catalogue().books.single()
+    val edition = lea.catalogue().books.single()
 
     // When
-    val answer = lea.saves(book, ASTERIX_LE_GAULOIS_AS_EDITED)
+    val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
 
     // Then
-    val page = lea.opens(book).value
+    val page = lea.opens(edition).value
     page.title shouldBe "Astérix le Gaulois"
     page.subtitle shouldBe "Une aventure d'Astérix"
     page.series shouldBe SeriesEntry("Astérix", 1)
@@ -74,10 +74,10 @@ class HeldEditionEditScenarios @Autowired constructor(
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = sam.defaultBookshelf)
-    val book = sam.catalogue().books.single()
+    val edition = sam.catalogue().books.single()
 
     // When
-    val answer = lea.saves(book, ASTERIX_LE_GAULOIS_AS_EDITED)
+    val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
 
     // Then
     answer.value.title shouldBe "Astérix le Gaulois"
@@ -93,10 +93,10 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S5 Its own name is respelled for the house, its series`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR, to = lea.defaultBookshelf)
-    val book = lea.bookOf(ASTERIX_LE_GAULOIS.isbn13)
+    val edition = lea.editionOf(ASTERIX_LE_GAULOIS.isbn13)
 
     // When
-    lea.saves(book, ASTERIX_LE_GAULOIS.details.copy(series = SeriesEntry("asterix", 1)))
+    lea.saves(edition, ASTERIX_LE_GAULOIS.details.copy(series = SeriesEntry("asterix", 1)))
 
     // Then
     lea.asks(LA_SERPE_D_OR.isbn13).value.series shouldBe SeriesEntry("asterix", 2)
@@ -107,10 +107,10 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S5 Its own name is respelled for the house, another series of the house`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR, LE_LOTUS_BLEU, to = lea.defaultBookshelf)
-    val book = lea.bookOf(LA_SERPE_D_OR.isbn13)
+    val edition = lea.editionOf(LA_SERPE_D_OR.isbn13)
 
     // When
-    lea.saves(book, LA_SERPE_D_OR.details.copy(series = SeriesEntry("tintin ", 2)))
+    lea.saves(edition, LA_SERPE_D_OR.details.copy(series = SeriesEntry("tintin ", 2)))
 
     // Then
     lea.asks(LA_SERPE_D_OR.isbn13).value.series shouldBe SeriesEntry("Tintin", 2)
@@ -121,10 +121,13 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S5 Its own name is respelled for the house, its author`() {
     // Given
     lea.hasAdded(LE_LOTUS_BLEU, LE_SCEPTRE_D_OTTOKAR, to = lea.defaultBookshelf)
-    val book = lea.bookOf(LE_LOTUS_BLEU.isbn13)
+    val edition = lea.editionOf(LE_LOTUS_BLEU.isbn13)
 
     // When
-    lea.saves(book, LE_LOTUS_BLEU.details.copy(authors = listOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))))
+    lea.saves(
+      edition,
+      LE_LOTUS_BLEU.details.copy(authors = listOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))),
+    )
 
     // Then
     lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.authors shouldBe
@@ -136,10 +139,10 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S5 Its own name is respelled for the house, another author of the house`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR.copy(authors = emptyList()), to = lea.defaultBookshelf)
-    val book = lea.bookOf(LA_SERPE_D_OR.isbn13)
+    val edition = lea.editionOf(LA_SERPE_D_OR.isbn13)
 
     // When
-    lea.saves(book, LA_SERPE_D_OR.details.copy(authors = listOf(Author("rene goscinny", "WRITER"))))
+    lea.saves(edition, LA_SERPE_D_OR.details.copy(authors = listOf(Author("rene goscinny", "WRITER"))))
 
     // Then
     lea.asks(LA_SERPE_D_OR.isbn13).value.authors shouldBe setOf(Author("René Goscinny", "WRITER"))
@@ -162,11 +165,11 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S6 A name no edition carries is not suggested`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    val book = lea.catalogue().books.single()
+    val edition = lea.catalogue().books.single()
 
     // When
     lea.saves(
-      book,
+      edition,
       ASTERIX_LE_GAULOIS.details.copy(
         series = SeriesEntry("Tintin", 1),
         authors = listOf(Author("Albert Uderzo", "ARTIST")),
@@ -181,10 +184,10 @@ class HeldEditionEditScenarios @Autowired constructor(
   @Test
   fun `S7 An edition Libris does not know is not saved`() {
     // Given
-    val book = libris.unknownBook()
+    val edition = libris.unknownEdition()
 
     // When
-    val answer = lea.saves(book, ASTERIX_LE_GAULOIS.details.copy(series = SeriesEntry("Tintin", 1)))
+    val answer = lea.saves(edition, ASTERIX_LE_GAULOIS.details.copy(series = SeriesEntry("Tintin", 1)))
 
     // Then
     answer.refusal shouldBe NOT_FOUND
@@ -193,7 +196,7 @@ class HeldEditionEditScenarios @Autowired constructor(
 
   private companion object {
     val TALL_JPEG = recordedBytes("covers/tall.jpg")
-    val ONE_PIECE_1 = NewBook(
+    val ONE_PIECE_1 = NewEdition(
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
@@ -203,7 +206,7 @@ class HeldEditionEditScenarios @Autowired constructor(
       language = "fr",
       coverSource = "Open Library",
     )
-    val ASTERIX_LE_GAULOIS_AS_STORED = NewBook(
+    val ASTERIX_LE_GAULOIS_AS_STORED = NewEdition(
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Asterix le gaulois",
@@ -223,7 +226,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     val LE_SCEPTRE_D_OTTOKAR = tintin("9782203001077", "Le Sceptre d'Ottokar", 8)
 
     fun asterix(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,
@@ -234,7 +237,7 @@ class HeldEditionEditScenarios @Autowired constructor(
       )
 
     fun tintin(isbn: String, title: String, volume: Int) =
-      NewBook(
+      NewEdition(
         isbn13 = isbn,
         kind = "BD",
         title = title,

@@ -5,7 +5,7 @@ import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
-import fr.amory.libris.scenario.dsl.NewBook
+import fr.amory.libris.scenario.dsl.NewEdition
 import fr.amory.libris.scenario.dsl.Role.OWNER
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
@@ -37,14 +37,14 @@ class RemoveCopyScenarios @Autowired constructor(
     // Given
     val lea = libris.reader("lea", "Léa")
     val (first, second) = lea.hasAdded(ASTERIX_LE_GAULOIS, ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    val book = lea.catalogue().books.single()
+    val edition = lea.catalogue().books.single()
 
     // When
     val answer = lea.removes(first)
 
     // Then
     answer.refusal.shouldBeNull()
-    lea.opens(book).value.copies shouldBe listOf(second)
+    lea.opens(edition).value.copies shouldBe listOf(second)
   }
 
   @Test
@@ -54,7 +54,7 @@ class RemoveCopyScenarios @Autowired constructor(
     openLibrary.hasCover(ASTERIX_LE_GAULOIS.isbn13, TALL_JPEG)
     val copy = lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
     lea.awaitsCoverOf(ASTERIX_LE_GAULOIS.isbn13)
-    val book = lea.catalogue().books.single()
+    val edition = lea.catalogue().books.single()
     sources.forgetRequests()
 
     // When
@@ -62,9 +62,9 @@ class RemoveCopyScenarios @Autowired constructor(
 
     // Then
     answer.refusal.shouldBeNull()
-    lea.opens(book).refusal shouldBe NOT_FOUND
+    lea.opens(edition).refusal shouldBe NOT_FOUND
     val card = lea.asks(ASTERIX_LE_GAULOIS.isbn13).value
-    card.id shouldBe book.id
+    card.id shouldBe edition.id
     card.title shouldBe "Astérix le Gaulois"
     card.copies.shouldBeEmpty()
     sources.wereNotAsked()
@@ -95,10 +95,10 @@ class RemoveCopyScenarios @Autowired constructor(
     sam.hasAdded(lea, VIEWER, to = salon)
     val leasCopy = lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
     val salonsCopy = sam.hasAdded(ASTERIX_LE_GAULOIS, to = salon)
-    val book = lea.catalogue().books.single()
+    val edition = lea.catalogue().books.single()
 
     // When
-    val roles = lea.rolesOn(book)
+    val roles = lea.rolesOn(edition)
 
     // Then
     roles shouldBe mapOf(leasCopy to OWNER, salonsCopy to VIEWER)
@@ -108,7 +108,7 @@ class RemoveCopyScenarios @Autowired constructor(
 
     // Then
     answer.refusal shouldBe NOT_FOUND
-    lea.opens(book).value.copies shouldContainExactlyInAnyOrder listOf(leasCopy, salonsCopy)
+    lea.opens(edition).value.copies shouldContainExactlyInAnyOrder listOf(leasCopy, salonsCopy)
   }
 
   @Test
@@ -141,7 +141,7 @@ class RemoveCopyScenarios @Autowired constructor(
 
   private companion object {
     val ASTERIX_LE_GAULOIS =
-      NewBook(
+      NewEdition(
         isbn13 = "9782012101333",
         kind = "BD",
         title = "Astérix le Gaulois",

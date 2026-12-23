@@ -2,13 +2,13 @@ package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 
-sealed class AddBookResult {
+sealed class AddCopyResult {
   data class Added(
     val copy: CopyOnBookshelf,
     val editionId: EditionId,
-    val readersView: ReadersView) : AddBookResult()
+    val readersView: ReadersView) : AddCopyResult()
 
-  data object NoSuchBookshelf : AddBookResult()
+  data object NoSuchBookshelf : AddCopyResult()
 
-  data object NotAnOwner : AddBookResult()
+  data object NotAnOwner : AddCopyResult()
 }

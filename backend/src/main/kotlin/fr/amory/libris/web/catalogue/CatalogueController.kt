@@ -53,14 +53,14 @@ class CatalogueController(
   private val saveEdition: SaveEdition,
   private val listLatestEditions: ListLatestEditions) {
   @GetMapping("/api/v1/books")
-  fun books(
+  fun editions(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
     @RequestParam("tag") tag: String?,
     @RequestParam("after") after: UUID?): ResponseEntity<Any> {
     val tagName = tag?.let { TagName.of(it) ?: return notATagName().asResponse() }
     val page = browseCatalogue(reader.id, q?.let(CatalogueQuery::of), tagName, after?.let { EditionId(it) })
-    return ResponseEntity.ok(BookPageResponse.from(page))
+    return ResponseEntity.ok(CataloguePageResponse.from(page))
   }
 
   @GetMapping("/api/v1/books/{id}")
@@ -82,7 +82,7 @@ class CatalogueController(
 
   @GetMapping("/api/v1/me/latest-books")
   fun latest(@AuthenticationPrincipal reader: Reader): ResponseEntity<Any> =
-    ResponseEntity.ok(listLatestEditions(reader.id).map { BookResponse.from(it) })
+    ResponseEntity.ok(listLatestEditions(reader.id).map { EditionResponse.from(it) })
 
   private fun notATagName(): ProblemDetail =
     validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
@@ -91,31 +91,31 @@ class CatalogueController(
     val view = found.readersView
     return ResponseEntity
       .status(OK)
-      .body(BookDetailsResponse.from(found.held, view.reading, view.householdReadings, view.tags))
+      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.householdReadings, view.tags))
   }
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
-      is Saved                        -> ResponseEntity.status(OK).body(BookResponse.from(result.held))
+      is Saved                        -> ResponseEntity.status(OK).body(EditionResponse.from(result.held))
       SaveEditionResult.NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 }
 
-data class BookPageResponse(
-  val books: List<BookResponse>,
+data class CataloguePageResponse(
+  val books: List<EditionResponse>,
   val next: String?,
   val near: Boolean) {
   companion object {
-    fun from(page: CataloguePage): BookPageResponse =
-      BookPageResponse(
-        books = page.held.map { BookResponse.from(it) },
+    fun from(page: CataloguePage): CataloguePageResponse =
+      CataloguePageResponse(
+        books = page.held.map { EditionResponse.from(it) },
         next = page.next?.value?.toString(),
         near = page.near,
       )
   }
 }
 
-data class BookResponse(
+data class EditionResponse(
   val id: String,
   val isbn13: String?,
   val kind: Kind,
@@ -132,8 +132,8 @@ data class BookResponse(
   val coverUrl: String?,
   val copies: List<CopyResponse>) {
   companion object {
-    fun from(held: HeldEdition): BookResponse =
-      BookResponse(
+    fun from(held: HeldEdition): EditionResponse =
+      EditionResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
         kind = held.edition.kind,
@@ -153,7 +153,7 @@ data class BookResponse(
   }
 }
 
-data class BookDetailsResponse(
+data class AnnotatedEditionResponse(
   val id: String,
   val isbn13: String?,
   val kind: Kind,
@@ -177,8 +177,8 @@ data class BookDetailsResponse(
       held: HeldEdition,
       readersReading: Reading?,
       householdReadings: List<HouseholdReading>,
-      tags: List<HouseholdTag>): BookDetailsResponse =
-      BookDetailsResponse(
+      tags: List<HouseholdTag>): AnnotatedEditionResponse =
+      AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
         kind = held.edition.kind,
