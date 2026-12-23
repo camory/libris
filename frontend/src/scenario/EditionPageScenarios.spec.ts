@@ -100,7 +100,7 @@ describe("Edition page", () => {
       level: 1,
       name: "Astérix le Gaulois",
     });
-    expect(window.location.pathname).toBe(`/catalogue/ouvrages/${held.id}`);
+    expect(window.location.pathname).toBe(`/catalogue/editions/${held.id}`);
     expect(rows(screen)).toEqual(["Dans Bibliothèque de Léa", "Dans Salon"]);
   });
 

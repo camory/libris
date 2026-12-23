@@ -222,7 +222,7 @@ describe("CatalogueRow", () => {
     // Then
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe(
-      `/catalogue/ouvrages/${romanceDawn.id}`,
+      `/catalogue/editions/${romanceDawn.id}`,
     );
     expect(normalised(link)).toBe(
       "One piece · tome 1 Romance dawn Eiichirō Oda Bibliothèque de Léa · 2 exemplaires, Salon",
