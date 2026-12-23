@@ -291,6 +291,24 @@ describe("CatalogueRow", () => {
     );
   });
 
+  it("names its cover after the title when it says the subtitle", async () => {
+    // Given
+    const titledAsItsSeries: Edition = {
+      ...romanceDawn,
+      title: "One piece",
+      subtitle: "À l'aube d'une grande aventure",
+    };
+
+    // When
+    const { screen } = await show(titledAsItsSeries);
+
+    // Then
+    const cover = screen.getByRole("img", {
+      name: "Couverture de One piece",
+    });
+    expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
+  });
+
   async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
