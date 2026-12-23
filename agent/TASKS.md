@@ -214,7 +214,7 @@ the run that ticks the task removes its entry. A refactor of the backend's
 tests, three titles. It touches no contract (D04), no production code and
 no scenario test, whose titles are the specs' words and Tophe's.
 
-- [ ] T268 Backend tests: the three titles of its entry say edition, never ouvrage.
+- [x] T268 Backend tests: the three titles of its entry say edition, never ouvrage.
       Refactor, its entry T268: the two titles of the held edition's
       tests and the one of the save's tests that say ouvrage say edition,
       the glossary's word in code, an edition's page for the page (D10).
