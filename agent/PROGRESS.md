@@ -283,30 +283,20 @@ Format:
   `EditionResponse.from`, `NewEditionRequest.validate`), changed with
   Tophe in the same pull request.
 
-## 2026-12-23 — T268 Three test titles say edition, never ouvrage — done
-- Did: `HoldEditionTest`'s two cases on an edition without an ISBN and
-  `SaveEditionTest`'s case on a reader's copies say edition where they
-  said ouvrage; outside the scenarios only `EditionPreviews`' French title does.
-- Decided: nothing beyond the brief, three `refactor(backend)` commits,
-  one title each.
-- Deviations from the brief: none. The third commit's subject runs to 73
-  characters, one past the limit; it was not amended, since history is
-  not rewritten, and the squash commit takes the PR title (68).
+## 2026-12-23 — Tidy done, with Tophe
+- Did: T268 is ticked; the phase *Tidy* of `agent/TASKS.md` is one line
+  under *Done*.
+- Decided: its entry moved to `agent/archive/progress-tidy-2026-12-23.md`,
+  with the row title's.
 - Left over: nothing.
 
-## 2026-12-23 — T269 A row titled as its series says the subtitle — done
-- Did: `isTitledAsItsSeries(edition, locale)` in `domain/Edition.ts`;
-  `CatalogueRow` says the subtitle in its row title when the edition is
-  titled as its series and has one. The seven row-title scenarios run.
-- Decided: the row's shown title is one `title` computed of
-  `CatalogueRow`, below `overline`, in the order the template reads them;
-  the cover's `alt` keeps `edition.title`.
-- Deviations from the brief: step 2's red was read over a stub answering
-  `true`, the green then answering `false`, the brief's "answering nothing
-  true" read as a stub whose answer the case refutes. Two commit subjects
-  run past 72 characters (74 for step 2, 73 for step 10); not amended,
-  since history is not rewritten, and the squash commit takes the PR
-  title. Steps 2 and 3 left a parameter unread, ESLint red on
-  the intermediate commits; the gate ran on the final tree only.
-- Left over: the look of the row against the spec's *Screen*, on the
-  Pixel, is Tophe's.
+## 2026-12-23 — Row title done, with Tophe
+- Did: Tophe walked the *Done* of `specs/row-title.md` from the phone, on
+  staging (`sha-de96ca6`). The spec is done; the Row title section (T269)
+  of `agent/TASKS.md` is one line under *Done*.
+- Decided: its entry moved to `agent/archive/progress-row-title.md`, as
+  the phases before it did. Staging holds no *One Piece* titled as its
+  series: its rows titled as their series are *Dragon Quest* 16 and 30,
+  with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
+  l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
+- Left over: nothing.
