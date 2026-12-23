@@ -18,22 +18,20 @@
 
 ## Tidy
 
-- Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
-  import `catalogue` (`ReaderReading`, `readerReadingsOf`) and `tag`,
-  which import the root back: a cycle in one layer (T256, 2026-12-21).
-- Backend tests: three titles say ouvrage, a word the glossary keeps off the
-  code: `HoldEditionTest`'s two "the ouvrage without an ISBN …" and
-  `SaveEditionTest`'s "… as on the ouvrage's page" (T262, 2026-12-23).
-
 ## Loop, CI and gate
 
 ## Promoted
 
+- Backend tests: three titles say ouvrage, a word the glossary keeps off the
+  code: `HoldEditionTest`'s two "the ouvrage without an ISBN …" and
+  `SaveEditionTest`'s "… as on the ouvrage's page" (T262, 2026-12-23).
+
 ## With Tophe
 
-- Frontend: `domain/SourceEdition.ts`'s `Source…` types (backend
-  `EditionPreview`, `Contribution`) sit even in `Book`; use cases mix `Book`
-  and `Edition`. Rename, the names Tophe's (photo scan walk, 2026-12-19).
+- Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
+  import `catalogue` (`ReaderReading`, `readerReadingsOf`) and `tag`,
+  which import the root back: a cycle in one layer; where the two reads
+  belong is Tophe's to decide (T256, 2026-12-21).
 - Backend: `BnfSource` builds its cover candidate on the constant
   `https://catalogue.bnf.fr/couverture` while `libris.sources.bnf-covers-url`
   exists; build it on the setting, with `FastEntryScenarios` reading the
@@ -49,13 +47,6 @@
   outcomes to messages, and the `Fetch*Api` specs assert outcomes; the
   failure Givens of thirteen scenario test files change with it, Tophe's
   (found reviewing contract v0.8.0 with Tophe, 2026-09-30).
-- Contract: `Problem.type` in `camory/libris-api` is described as "a slug
-  the client switches on", while since T060 both clients read the HTTP
-  status and fall back on `type`; reword it at the next contract release
-  (found on T060, 2026-10-06).
-- Contract and PRD §3: the API says `Book` for a stored edition, `Edition`
-  for its fields (`bookId`, `/books/{id}`); choose the words, then a
-  breaking release, a task per side (card answers spec, 2026-12-20).
 - Loop: `sandbox_down` runs `compose down`, which leaves the one-off `run`
   container, so an interrupted loop leaves the agent running and spending.
   Remove the run containers too (`docker compose rm -sf agent`, to verify),
@@ -68,7 +59,7 @@
 - Gate: nothing runs Prettier, so `src/domain/Copy.ts`,
   `src/scenario/CoversScenarios.spec.ts`,
   `src/scenario/ReadingScenarios.spec.ts` and
-  `src/ui/components/SourceEditionCard.spec.ts` are unformatted on `main`
+  `src/ui/components/EditionPreviewCard.spec.ts` are unformatted on `main`
   and `npm run format` rewrites them. Add a `prettier --check` to the
   frontend gate and format the four (found on T032, decided 2026-11-14).
 - Frontend tests: `SearchScenarios` writes a `later()` of its own, a
