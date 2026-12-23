@@ -115,7 +115,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   }
 
   @Test
-  fun `S5 The household's readings`() {
+  fun `S5 The other readers' readings`() {
     // Given
     val tom = libris.reader("tom", "Tom")
     val zoe = libris.reader("zoe", "Zoé")

@@ -38,7 +38,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
   }
 
   @Test
-  fun `S5 The ouvrage is added as edited, a series of the house`() {
+  fun `S5 The ouvrage is added as edited, a series Libris knows`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
 
@@ -51,7 +51,7 @@ class EditionFormScenarios @Autowired constructor(private val libris: Libris, pr
   }
 
   @Test
-  fun `S7 The series of the house are suggested`() {
+  fun `S7 The series Libris knows are suggested`() {
     // Given
     val sam = libris.reader("sam", "Sam")
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)

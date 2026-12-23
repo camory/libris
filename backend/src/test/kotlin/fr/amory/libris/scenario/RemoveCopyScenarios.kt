@@ -48,7 +48,7 @@ class RemoveCopyScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S2 The reader removes their last copy, the house's last`() {
+  fun `S2 The reader removes their last copy, the last Libris holds`() {
     // Given
     val lea = libris.reader("lea", "Léa")
     openLibrary.hasCover(ASTERIX_LE_GAULOIS.isbn13, TALL_JPEG)

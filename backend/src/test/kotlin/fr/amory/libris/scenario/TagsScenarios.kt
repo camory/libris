@@ -82,7 +82,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  fun `S3 The household's tags`() {
+  fun `S3 The readers' tags`() {
     // Given
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -99,7 +99,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  fun `S4 A tag lands on the name the house has, a name put under the spelling the house has`() {
+  fun `S4 A tag lands on the name Libris has, a name put under the spelling Libris has`() {
     // Given
     val tom = libris.reader("tom", "Tom")
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -116,7 +116,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  fun `S4 A tag lands on the name the house has, a list carrying a name under two spellings`() {
+  fun `S4 A tag lands on the name Libris has, a list carrying a name under two spellings`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
     val edition = lea.editionOf(ONE_PIECE_1.isbn13)

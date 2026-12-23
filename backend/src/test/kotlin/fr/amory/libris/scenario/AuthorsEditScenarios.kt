@@ -17,7 +17,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  fun `S5 An author of the house is matched by name`() {
+  fun `S5 An author Libris knows is matched by name`() {
     // Given
     lea.hasAdded(LE_LOTUS_BLEU, to = lea.defaultBookshelf)
 
@@ -30,7 +30,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
   }
 
   @Test
-  fun `S6 The authors of the house are suggested`() {
+  fun `S6 The authors Libris knows are suggested`() {
     // Given
     val sam = libris.reader("sam", "Sam")
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
