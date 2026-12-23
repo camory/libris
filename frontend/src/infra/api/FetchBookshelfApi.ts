@@ -32,7 +32,7 @@ export class FetchBookshelfApi implements BookshelfApi {
           kind: edition.kind,
           title: edition.title,
           subtitle: edition.subtitle,
-          authors: edition.authors,
+          contributions: edition.contributions,
           series: edition.series,
           collection: edition.collection,
           publisher: edition.publisher,

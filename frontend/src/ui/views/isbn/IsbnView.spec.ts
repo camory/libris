@@ -333,7 +333,7 @@ describe("IsbnView", () => {
 
   it("brings back on the cross the authors removed in the form", async () => {
     // Given
-    const author = onePiece1.authors[0].name;
+    const author = onePiece1.contributions[0].name;
     const screen = open(new FakeIsbnApi(found));
     await ask(screen, "9782723488525");
     await press(screen, "Modifier");

@@ -435,7 +435,7 @@ describe("Search", () => {
     isbn13: "9782723488525",
     kind: "MANGA",
     title: "Romance dawn",
-    authors: [{ name: "Eiichirō Oda", role: "WRITER" }],
+    contributions: [{ name: "Eiichirō Oda", role: "WRITER" }],
     series: { name: "One piece", volumeNumber: 1 },
   });
 
@@ -452,7 +452,7 @@ describe("Search", () => {
       isbn13: null,
       kind: "BOOK",
       subtitle: null,
-      authors: [
+      contributions: [
         { name: "René Goscinny", role: "WRITER" },
         { name: "Albert Uderzo", role: "ARTIST" },
       ],
@@ -642,7 +642,9 @@ describe("Search", () => {
               ? edition.series.name
               : `${edition.series.name} · ${edition.kind === "BD" ? "album" : "tome"} ${edition.series.volumeNumber}`,
           ];
-    const authors = edition.authors.map((author) => author.name).join(", ");
+    const authors = edition.contributions
+      .map((author) => author.name)
+      .join(", ");
     const bookshelves = [
       ...new Set(edition.copies.map((copy) => copy.bookshelf)),
     ]

@@ -44,7 +44,7 @@ const laSerpeDOr: Edition = {
   kind: "BD",
   title: "La Serpe d'or",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -304,7 +304,7 @@ describe("Series page", () => {
       kind: "BD",
       title,
       subtitle: null,
-      authors,
+      contributions: authors,
       series: { name: "Astérix", volumeNumber },
       collection: null,
       publisher,
@@ -335,7 +335,7 @@ describe("Series page", () => {
         kind,
         title: `${name} ${tome}`,
         subtitle: null,
-        authors: [],
+        contributions: [],
         series: { name, volumeNumber: tome },
         collection: null,
         publisher: null,

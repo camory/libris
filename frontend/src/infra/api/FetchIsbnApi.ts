@@ -11,7 +11,7 @@ interface IsbnResponse extends ReadingsResponse {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: { name: string; role: ContributionRole }[];
+  contributions: { name: string; role: ContributionRole }[];
   series: { name: string; volumeNumber: number | null } | null;
   collection: string | null;
   publisher: string | null;
@@ -54,7 +54,7 @@ export class FetchIsbnApi implements IsbnApi {
           kind: body.kind,
           title: body.title,
           subtitle: body.subtitle,
-          authors: body.authors,
+          contributions: body.contributions,
           series: body.series,
           collection: body.collection,
           publisher: body.publisher,

@@ -27,7 +27,7 @@ describe("useSaveEdition", () => {
           kind: "MANGA",
           title: "Aux prises avec Baggy et ses hommes",
           subtitle: null,
-          authors: [
+          contributions: [
             { name: "Eiichirō Oda", role: "WRITER" },
             { name: "Eiichirō Oda", role: "ARTIST" },
           ],

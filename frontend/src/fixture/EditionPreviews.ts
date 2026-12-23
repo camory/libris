@@ -5,7 +5,7 @@ export const onePiece1: EditionPreview = {
   kind: "MANGA",
   title: "Romance dawn",
   subtitle: "à l'aube d'une grande aventure",
-  authors: [
+  contributions: [
     { name: "Eiichirō Oda", role: "WRITER" },
     { name: "Eiichirō Oda", role: "ARTIST" },
   ],
@@ -23,7 +23,7 @@ export const onePiece2: EditionPreview = {
   kind: "MANGA",
   title: "Aux prises avec Baggy et ses hommes",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "Eiichirō Oda", role: "WRITER" },
     { name: "Eiichirō Oda", role: "ARTIST" },
   ],

@@ -95,7 +95,7 @@ describe("editionOf", () => {
     const edition = read(draft);
 
     // Then
-    expect(edition.authors).toEqual([
+    expect(edition.contributions).toEqual([
       { name: "Albert Uderzo", role: "ARTIST" },
       { name: "Albert Uderzo", role: "COLOURIST" },
       { name: "René Goscinny", role: "WRITER" },
@@ -113,7 +113,7 @@ describe("editionOf", () => {
     const edition = read(draft);
 
     // Then
-    expect(edition.authors).toEqual([
+    expect(edition.contributions).toEqual([
       { name: "Albert Uderzo", role: "ARTIST" },
     ]);
   });
@@ -132,7 +132,7 @@ describe("editionOf", () => {
     const edition = read(draft);
 
     // Then
-    expect(edition.authors).toEqual([
+    expect(edition.contributions).toEqual([
       { name: "René Goscinny", role: "WRITER" },
     ]);
   });
@@ -151,7 +151,7 @@ describe("editionOf", () => {
     const edition = read(draft);
 
     // Then
-    expect(edition.authors).toEqual([
+    expect(edition.contributions).toEqual([
       { name: "Albert Uderzo", role: "ARTIST" },
     ]);
   });

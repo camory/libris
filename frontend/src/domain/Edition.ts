@@ -14,7 +14,7 @@ export interface Edition {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: Contribution[];
+  contributions: Contribution[];
   series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;
@@ -66,7 +66,7 @@ export function authorsOf(editions: Edition[], locale: string): string[] {
   const spelled = firstSpelling(nameOrder(locale));
   return authorsInOrder(
     editionsInOrder(editions, locale)
-      .flatMap(({ authors }) => authors)
+      .flatMap(({ contributions }) => contributions)
       .map(({ name, role }) => ({ name: spelled(name), role })),
     locale,
   )

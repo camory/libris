@@ -15,7 +15,7 @@ export const aKind = expect.toSatisfy(
   "one of the kinds the API answers",
 );
 
-export const authorsWithNameAndRole = expect.toSatisfy(
+export const contributionsWithNameAndRole = expect.toSatisfy(
   (value: unknown) =>
     Array.isArray(value) &&
     value.every(
@@ -23,7 +23,7 @@ export const authorsWithNameAndRole = expect.toSatisfy(
         typeof author.name === "string" &&
         ["WRITER", "ARTIST", "COLOURIST", "TRANSLATOR"].includes(author.role),
     ),
-  "authors with a name and a role",
+  "contributions with a name and a role",
 );
 
 export const candidatesWithSourceAndUrl = expect.toSatisfy(
@@ -69,7 +69,7 @@ export const anEdition = {
   kind: aKind,
   title: expect.any(String),
   subtitle: aStringOrNull,
-  authors: authorsWithNameAndRole,
+  contributions: contributionsWithNameAndRole,
   series: aSeriesOrNull,
   collection: aStringOrNull,
   publisher: aStringOrNull,

@@ -44,7 +44,7 @@ const montTombe: EditionPreview = {
   kind: "BD",
   title: "Mont Tombe",
   subtitle: "la dernière légende du Mont-Saint-Michel",
-  authors: [
+  contributions: [
     { name: "Izu", role: "WRITER" },
     { name: "Albert Sechao", role: "ARTIST" },
   ],

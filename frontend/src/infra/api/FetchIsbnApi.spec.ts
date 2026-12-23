@@ -4,7 +4,7 @@ import {
   aNumberOrNull,
   aSeriesOrNull,
   aStringOrNull,
-  authorsWithNameAndRole,
+  contributionsWithNameAndRole,
   candidatesWithSourceAndUrl,
   copiesWithIdAndReaderBookshelf,
 } from "../../fixture/EditionShapes";
@@ -33,7 +33,7 @@ describe("FetchIsbnApi", () => {
       kind: aKind,
       title: expect.any(String),
       subtitle: aStringOrNull,
-      authors: authorsWithNameAndRole,
+      contributions: contributionsWithNameAndRole,
       series: aSeriesOrNull,
       collection: aStringOrNull,
       publisher: aStringOrNull,
@@ -155,7 +155,7 @@ describe("FetchIsbnApi", () => {
       kind: "MANGA",
       title: "Romance dawn",
       subtitle: "à l'aube d'une grande aventure",
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Eiichirō Oda", role: "ARTIST" },
       ],
@@ -187,7 +187,7 @@ describe("FetchIsbnApi", () => {
     expect(answer.edition).toMatchObject({
       isbn13: "9782723488525",
       title: "Romance dawn",
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Eiichirō Oda", role: "ARTIST" },
       ],

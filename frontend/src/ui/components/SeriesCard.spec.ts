@@ -197,7 +197,7 @@ function edition(
     kind,
     title: `One piece ${volumeNumber}`,
     subtitle: null,
-    authors,
+    contributions: authors,
     series: { name: "One piece", volumeNumber },
     collection: null,
     publisher,

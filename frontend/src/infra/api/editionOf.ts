@@ -8,7 +8,7 @@ export interface BookResponse {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: { name: string; role: ContributionRole }[];
+  contributions: { name: string; role: ContributionRole }[];
   series: { name: string; volumeNumber: number | null } | null;
   collection: string | null;
   publisher: string | null;
@@ -27,9 +27,9 @@ export function editionOf(edition: BookResponse): Edition {
     kind: edition.kind,
     title: edition.title,
     subtitle: edition.subtitle,
-    authors: edition.authors.map((author) => ({
-      name: author.name,
-      role: author.role,
+    contributions: edition.contributions.map((contribution) => ({
+      name: contribution.name,
+      role: contribution.role,
     })),
     series: edition.series,
     collection: edition.collection,

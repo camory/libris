@@ -90,7 +90,7 @@ const values = reactive<Record<Field, string>>({
 const summary = ref(text(answered?.summary));
 let lastKey = 0;
 const authors = ref(
-  authorsInOrder(answered?.authors ?? [], locale.value).map(keyed),
+  authorsInOrder(answered?.contributions ?? [], locale.value).map(keyed),
 );
 const offered = computed<Partial<Record<Field, string[]>>>(() => ({
   series: props.seriesNames ?? [],

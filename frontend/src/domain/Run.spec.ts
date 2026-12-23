@@ -84,7 +84,7 @@ function tome(volumeNumber: number | null): Edition {
     kind: "MANGA",
     title: `One piece ${volumeNumber}`,
     subtitle: null,
-    authors: [],
+    contributions: [],
     series: { name: "One piece", volumeNumber },
     collection: null,
     publisher: null,
