@@ -20,7 +20,7 @@ data class Copy(val id: String, val bookshelf: Bookshelf)
 data class AddedCopy(
   val id: String,
   val bookshelf: Bookshelf,
-  val bookId: String,
+  val editionId: String,
   val myReading: Reading?,
   val readings: List<ReaderReading>,
   val tags: List<Tag>)

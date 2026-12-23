@@ -158,7 +158,7 @@ data class MemberResponse(
 data class AddedCopyResponse(
   val id: String,
   val bookshelf: ReaderBookshelfResponse,
-  val bookId: String,
+  val editionId: String,
   val myReading: ReadingResponse?,
   val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
@@ -167,7 +167,7 @@ data class AddedCopyResponse(
       AddedCopyResponse(
         id = added.copy.copyId.value.toString(),
         bookshelf = ReaderBookshelfResponse.from(added.copy.bookshelf),
-        bookId = added.editionId.value.toString(),
+        editionId = added.editionId.value.toString(),
         myReading = added.readersView.reading?.let { ReadingResponse.from(it) },
         readings = added.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = added.readersView.tags.map { TagResponse.from(it) },
