@@ -9,7 +9,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.F
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.NoSuchSeries
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
 import fr.amory.libris.library.domain.reader.Reader
-import fr.amory.libris.web.catalogue.BookResponse
+import fr.amory.libris.web.catalogue.EditionResponse
 import fr.amory.libris.web.cover.coverPathOf
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.asResponse
@@ -35,7 +35,7 @@ class SeriesController(
   @GetMapping("/api/v1/series/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueSeries(reader.id, SeriesId(id))) {
-      is Found     -> ResponseEntity.status(OK).body(SeriesWithBooksResponse.from(result))
+      is Found     -> ResponseEntity.status(OK).body(SeriesWithEditionsResponse.from(result))
       NoSuchSeries -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -62,22 +62,22 @@ data class SeriesResponse(
   }
 }
 
-data class SeriesWithBooksResponse(
+data class SeriesWithEditionsResponse(
   val id: String,
   val name: String,
   val volumeCount: Int,
   val coverUrl: String?,
   val kind: Kind?,
-  val books: List<BookResponse>) {
+  val books: List<EditionResponse>) {
   companion object {
-    fun from(found: Found): SeriesWithBooksResponse =
-      SeriesWithBooksResponse(
+    fun from(found: Found): SeriesWithEditionsResponse =
+      SeriesWithEditionsResponse(
         id = found.series.id.value.toString(),
         name = found.series.name,
         volumeCount = found.series.volumeCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
-        books = found.books.map { BookResponse.from(it) },
+        books = found.books.map { EditionResponse.from(it) },
       )
   }
 }
