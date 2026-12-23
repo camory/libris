@@ -163,7 +163,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the ouvrage without an ISBN gives Libris a new edition every time`() {
+  fun `the edition without an ISBN gives Libris a new edition every time`() {
     // Given
     val withoutIsbn = onePieceTomeOne().copy(isbn = null)
     val first = holdEdition(withoutIsbn)
