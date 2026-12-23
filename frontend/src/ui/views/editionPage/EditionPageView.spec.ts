@@ -216,7 +216,7 @@ describe("EditionPageView", () => {
 
   it("shows the edition's tags under the household's readings", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().householdHasSet(
+    const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
       asterixLeGaulois,
     );
@@ -1138,7 +1138,7 @@ describe("EditionPageView", () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "READING", rating: 4 }],
         asterixLeGaulois,
       );
@@ -1161,7 +1161,7 @@ describe("EditionPageView", () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "READING", rating: 4 }],
         asterixLeGaulois,
       );
@@ -1188,7 +1188,7 @@ describe("EditionPageView", () => {
 
   it("keeps the household's lines once the edition is saved", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().householdHasSet(
+    const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
       asterixWithIsbn,
     );

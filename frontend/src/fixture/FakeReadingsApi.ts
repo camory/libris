@@ -9,7 +9,7 @@ import type {
 export class FakeReadingsApi implements ReadingsApi {
   readonly asked: { editionId: string; reading: Reading }[] = [];
   private readonly mine = new Map<string, Reading>();
-  private readonly household = new Map<string, ReaderReading[]>();
+  private readonly others = new Map<string, ReaderReading[]>();
   private answering = true;
 
   constructor(private readonly catalogue: Edition[] = []) {}
@@ -19,8 +19,8 @@ export class FakeReadingsApi implements ReadingsApi {
     return this;
   }
 
-  householdHasSet(readings: ReaderReading[], of: Edition): this {
-    this.household.set(of.id, readings);
+  anotherReaderHasSet(readings: ReaderReading[], of: Edition): this {
+    this.others.set(of.id, readings);
     return this;
   }
 
@@ -33,7 +33,7 @@ export class FakeReadingsApi implements ReadingsApi {
     const mine = this.mine.get(editionId);
     return {
       mine: mine === undefined ? null : { ...mine },
-      others: (this.household.get(editionId) ?? []).map((each) => ({
+      others: (this.others.get(editionId) ?? []).map((each) => ({
         ...each,
       })),
     };

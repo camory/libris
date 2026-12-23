@@ -176,7 +176,7 @@ describe("Reading", () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois])
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [
           { reader: zoe, state: "FINISHED", rating: null },
           { reader: tom, state: "READING", rating: 4 },
@@ -261,7 +261,7 @@ describe("Reading", () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "FINISHED", rating: 5 }],
         romanceDawn,
       );
@@ -358,7 +358,7 @@ describe("Reading", () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "FINISHED", rating: 5 }],
         romanceDawn,
       );

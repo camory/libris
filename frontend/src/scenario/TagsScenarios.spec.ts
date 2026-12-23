@@ -157,7 +157,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], asterixLeGaulois)
-      .householdHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
+      .anotherReaderHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
 
     // When
     const screen = await theEditionOpen(asterixLeGaulois, tags);
@@ -243,7 +243,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(tenNames, asterixLeGaulois)
-      .householdHasPut(["manga", "pirates"], asterixLeGaulois);
+      .anotherReaderHasPut(["manga", "pirates"], asterixLeGaulois);
 
     // When
     const screen = await theEditionOpen(asterixLeGaulois, tags);
@@ -304,7 +304,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], romanceDawn)
-      .householdHasPut(["pirates"], romanceDawn);
+      .anotherReaderHasPut(["pirates"], romanceDawn);
     const screen = open("/isbn", {
       catalogue: [romanceDawn],
       tags,
@@ -398,7 +398,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], romanceDawn)
-      .householdHasPut(["pirates"], romanceDawn);
+      .anotherReaderHasPut(["pirates"], romanceDawn);
     const screen = open("/isbn", {
       catalogue: [],
       tags,
@@ -428,7 +428,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga", "à prêter"], romanceDawn)
-      .householdHasPut(["à prêter"], asterixLeGaulois);
+      .anotherReaderHasPut(["à prêter"], asterixLeGaulois);
     const screen = open(`/catalogue/ouvrages/${romanceDawn.id}`, {
       catalogue: editions,
       tags,

@@ -1,7 +1,7 @@
 import { afterEach, assert, describe, expect, inject, it, vi } from "vitest";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { lea } from "../../fixture/Readers";
-import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
+import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchBookshelfApi } from "./FetchBookshelfApi";
 
@@ -49,7 +49,7 @@ describe("FetchBookshelfApi", () => {
     expect(answer.editionId).toEqual(expect.any(String));
     expect(answer.readings).toEqual({
       mine: aReadingOrNull,
-      others: householdReadings,
+      others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
   });

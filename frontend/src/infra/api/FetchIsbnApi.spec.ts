@@ -8,7 +8,7 @@ import {
   candidatesWithSourceAndUrl,
   copiesWithIdAndReaderBookshelf,
 } from "../../fixture/EditionShapes";
-import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
+import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchIsbnApi } from "./FetchIsbnApi";
 
@@ -68,7 +68,7 @@ describe("FetchIsbnApi", () => {
     assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
     expect(answer.readings).toEqual({
       mine: aReadingOrNull,
-      others: householdReadings,
+      others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
   });

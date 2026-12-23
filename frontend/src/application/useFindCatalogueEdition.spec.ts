@@ -40,7 +40,7 @@ describe("useFindCatalogueEdition", () => {
         { outcome: "found", edition: asterixLeGaulois },
         new FakeReadingsApi()
           .readerHasSet(reading, asterixLeGaulois)
-          .householdHasSet([chloes], asterixLeGaulois),
+          .anotherReaderHasSet([chloes], asterixLeGaulois),
       ),
     );
 
