@@ -37,7 +37,7 @@ class FastEntryScenarios @Autowired constructor(
       kind = "MANGA",
       title = "Romance dawn",
       subtitle = "à l'aube d'une grande aventure",
-      authors = setOf(Author("Eiichirō Oda", "WRITER")),
+      contributions = setOf(Author("Eiichirō Oda", "WRITER")),
       series = SeriesEntry("One piece", 1),
       collection = "Shonen manga",
       publisher = "Glénat",
@@ -78,7 +78,7 @@ class FastEntryScenarios @Autowired constructor(
     // Then
     val card = answer.value
     card.title shouldBe "Romance dawn"
-    card.authors.first().name shouldBe "Eiichirō Oda"
+    card.contributions.first().name shouldBe "Eiichirō Oda"
     card.pageCount shouldBe 207
     card.publicationYear shouldBe 2013
   }
@@ -95,7 +95,7 @@ class FastEntryScenarios @Autowired constructor(
     // Then
     val card = answer.value
     card.title shouldBe "Space Wars - Chapitre 1"
-    card.authors.map { it.name } shouldContainExactlyInAnyOrder listOf("Baba", "Stéphane Lapuss'", "Tartuff")
+    card.contributions.map { it.name } shouldContainExactlyInAnyOrder listOf("Baba", "Stéphane Lapuss'", "Tartuff")
     card.publisher shouldBe "KENNES EDITIONS"
   }
 

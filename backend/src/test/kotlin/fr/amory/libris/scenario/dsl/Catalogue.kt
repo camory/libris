@@ -7,7 +7,7 @@ data class Edition(
   val isbn13: String?,
   val title: String,
   val subtitle: String?,
-  val authors: Set<Author>,
+  val contributions: Set<Author>,
   val series: SeriesEntry?,
   val copies: List<Copy>,
   val coverUrl: String?)
@@ -45,7 +45,7 @@ fun Libris.unknownEdition() =
     isbn13 = null,
     title = "Inconnu",
     subtitle = null,
-    authors = emptySet(),
+    contributions = emptySet(),
     series = null,
     copies = emptyList(),
     coverUrl = null,
