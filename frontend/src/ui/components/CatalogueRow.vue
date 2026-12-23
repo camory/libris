@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { bookshelvesHolding } from "../../domain/Copy";
-import type { Edition } from "../../domain/Edition";
+import { isTitledAsItsSeries, type Edition } from "../../domain/Edition";
 import { authorsInOrder } from "../../domain/EditionPreview";
 import RowCover from "./RowCover.vue";
 
@@ -29,7 +29,11 @@ const overline = computed(() => {
   });
 });
 
-const title = computed(() => props.edition.subtitle ?? props.edition.title);
+const title = computed(() =>
+  isTitledAsItsSeries(props.edition, locale.value)
+    ? (props.edition.subtitle ?? props.edition.title)
+    : props.edition.title,
+);
 
 const authors = computed(() =>
   authorsInOrder(props.edition.contributions, locale.value)

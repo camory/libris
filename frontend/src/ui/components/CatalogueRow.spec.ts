@@ -246,6 +246,22 @@ describe("CatalogueRow", () => {
     );
   });
 
+  it("keeps its own title beside a subtitle", async () => {
+    // Given
+    const subtitled: Edition = {
+      ...asterixLeGaulois,
+      subtitle: "Une aventure d'Astérix",
+    };
+
+    // When
+    const { wrapper } = await show(subtitled);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "Astérix · album 1 Astérix le Gaulois René Goscinny, Albert Uderzo Bibliothèque de Léa",
+    );
+  });
+
   async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
