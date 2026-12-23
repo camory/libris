@@ -47,7 +47,7 @@ class SeriesController(
 data class SeriesResponse(
   val id: String,
   val name: String,
-  val volumeCount: Int,
+  val editionCount: Int,
   val coverUrl: String?,
   val kind: Kind?) {
   companion object {
@@ -55,7 +55,7 @@ data class SeriesResponse(
       SeriesResponse(
         id = series.id.value.toString(),
         name = series.name,
-        volumeCount = series.volumeCount,
+        editionCount = series.editionCount,
         coverUrl = series.coverName?.let { coverPathOf(it) },
         kind = series.kind,
       )
@@ -65,7 +65,7 @@ data class SeriesResponse(
 data class SeriesWithEditionsResponse(
   val id: String,
   val name: String,
-  val volumeCount: Int,
+  val editionCount: Int,
   val coverUrl: String?,
   val kind: Kind?,
   val editions: List<EditionResponse>) {
@@ -74,7 +74,7 @@ data class SeriesWithEditionsResponse(
       SeriesWithEditionsResponse(
         id = found.series.id.value.toString(),
         name = found.series.name,
-        volumeCount = found.series.volumeCount,
+        editionCount = found.series.editionCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
         editions = found.editions.map { EditionResponse.from(it) },
