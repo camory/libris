@@ -77,7 +77,7 @@ data class SeriesWithEditionsResponse(
         volumeCount = found.series.volumeCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
-        books = found.books.map { EditionResponse.from(it) },
+        books = found.editions.map { EditionResponse.from(it) },
       )
   }
 }

@@ -37,11 +37,11 @@ class ReadingController(
   @PutMapping("/api/v1/me/readings/{bookId}")
   fun set(
     @AuthenticationPrincipal reader: Reader,
-    @PathVariable("bookId") bookId: UUID,
+    @PathVariable("bookId") editionId: UUID,
     @RequestBody request: ReadingRequest): ResponseEntity<Any> =
     when (val validation = request.validate()) {
       is Refused  -> validationProblem(validation.errors).asResponse()
-      is Accepted -> responseOf(setReading(reader.id, EditionId(bookId), validation.state, validation.rating))
+      is Accepted -> responseOf(setReading(reader.id, EditionId(editionId), validation.state, validation.rating))
     }
 
   @GetMapping("/api/v1/me/readings")

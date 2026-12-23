@@ -53,7 +53,7 @@ class CatalogueController(
   private val saveEdition: SaveEdition,
   private val listLatestEditions: ListLatestEditions) {
   @GetMapping("/api/v1/books")
-  fun books(
+  fun editions(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
     @RequestParam("tag") tag: String?,
