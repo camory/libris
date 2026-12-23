@@ -42,7 +42,7 @@ const asterix1: EditionPreview = {
   kind: "BD",
   title: "Astérix le Gaulois",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -381,7 +381,7 @@ describe("Authors edit", () => {
 
     // Then
     await screen.findByRole("heading", { name: "Romance dawn" });
-    expect(sentAuthors(add)).toEqual([onePiece1.authors]);
+    expect(sentAuthors(add)).toEqual([onePiece1.contributions]);
   });
 
   it("S9 An empty row is dropped, spaces alone and no role", async () => {
@@ -398,7 +398,7 @@ describe("Authors edit", () => {
 
     // Then
     await screen.findByRole("heading", { name: "Romance dawn" });
-    expect(sentAuthors(add)).toEqual([onePiece1.authors]);
+    expect(sentAuthors(add)).toEqual([onePiece1.contributions]);
   });
 
   function aSourceKnows(edition: EditionPreview): IsbnApi {
@@ -547,6 +547,6 @@ describe("Authors edit", () => {
   }
 
   function sentAuthors(add: FakeBookshelfApi) {
-    return add.asked.map(({ edition }) => edition.authors);
+    return add.asked.map(({ edition }) => edition.contributions);
   }
 });

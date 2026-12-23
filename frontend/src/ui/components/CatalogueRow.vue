@@ -30,7 +30,7 @@ const overline = computed(() => {
 });
 
 const authors = computed(() =>
-  authorsInOrder(props.edition.authors, locale.value)
+  authorsInOrder(props.edition.contributions, locale.value)
     .map(({ name }) => name)
     .join(", "),
 );

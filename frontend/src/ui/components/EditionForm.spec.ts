@@ -14,7 +14,7 @@ const asterix1: EditionPreview = {
   ...onePiece1,
   kind: "BD",
   title: "Astérix le Gaulois",
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -243,7 +243,7 @@ describe("EditionForm", () => {
     // When
     const fields = screen({
       ...asterix1,
-      authors: [
+      contributions: [
         { name: "Albert Uderzo", role: "ARTIST" },
         { name: "René Goscinny", role: "WRITER" },
       ],
@@ -404,7 +404,7 @@ describe("EditionForm", () => {
 
     // Then
     expect(wrapper.emitted("send")?.[0]?.[0]).toMatchObject({
-      authors: [
+      contributions: [
         { name: "Eiichiro Oda", role: "WRITER" },
         { name: "Eiichiro Oda", role: "ARTIST" },
       ],
@@ -423,9 +423,9 @@ describe("EditionForm", () => {
     await tapAdd(fields);
 
     // Then
-    const name = onePiece1.authors[0]?.name;
+    const name = onePiece1.contributions[0]?.name;
     expect(wrapper.emitted("send")?.[0]?.[0]).toMatchObject({
-      authors: [
+      contributions: [
         { name, role: "WRITER" },
         { name, role: "TRANSLATOR" },
       ],
@@ -681,7 +681,7 @@ describe("EditionForm", () => {
           kind: "BOOK",
           title: "Astérix",
           subtitle: null,
-          authors: [],
+          contributions: [],
           series: null,
           collection: null,
           publisher: null,

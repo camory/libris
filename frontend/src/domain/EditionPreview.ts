@@ -5,7 +5,7 @@ export interface EditionPreview {
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: Contribution[];
+  contributions: Contribution[];
   series: SeriesEntry | null;
   collection: string | null;
   publisher: string | null;

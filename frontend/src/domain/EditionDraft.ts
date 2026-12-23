@@ -34,7 +34,7 @@ export function editionOf(
     kind: draft.kind,
     title: draft.title.trim(),
     subtitle: text(draft.subtitle),
-    authors: contributionsOf(draft.authors),
+    contributions: contributionsOf(draft.authors),
     series:
       series === null
         ? null

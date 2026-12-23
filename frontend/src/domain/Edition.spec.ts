@@ -241,7 +241,7 @@ function tome(volumeNumber: number | null, title: string): Edition {
     kind: "BD",
     title,
     subtitle: null,
-    authors: [],
+    contributions: [],
     series: { name: "Astérix", volumeNumber },
     collection: null,
     publisher: null,
@@ -259,5 +259,9 @@ function album(
   publisher: string | null,
   authors: Contribution[],
 ): Edition {
-  return { ...tome(volumeNumber, `Album ${volumeNumber}`), publisher, authors };
+  return {
+    ...tome(volumeNumber, `Album ${volumeNumber}`),
+    publisher,
+    contributions: authors,
+  };
 }

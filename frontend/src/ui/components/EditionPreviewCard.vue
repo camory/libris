@@ -98,7 +98,7 @@ onMounted(() => {
           <p v-if="edition.subtitle" class="text-lead text-muted">
             {{ edition.subtitle }}
           </p>
-          <AuthorLines :authors="edition.authors" :kind="edition.kind" />
+          <AuthorLines :authors="edition.contributions" :kind="edition.kind" />
         </div>
         <slot name="corner" />
       </div>

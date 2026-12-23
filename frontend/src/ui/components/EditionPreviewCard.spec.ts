@@ -14,7 +14,7 @@ import EditionPreviewCard from "./EditionPreviewCard.vue";
 const barelyKnown: EditionPreview = {
   ...onePiece1,
   subtitle: null,
-  authors: [],
+  contributions: [],
   series: null,
   collection: null,
   publisher: null,
@@ -29,7 +29,7 @@ const asterix1: EditionPreview = {
   kind: "BD",
   title: "Astérix le Gaulois",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -41,7 +41,7 @@ const lAmiFritz: EditionPreview = {
   kind: "BOOK",
   title: "L'ami Fritz",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "Erckmann", role: "WRITER" },
     { name: "Chatrian", role: "WRITER" },
   ],
@@ -183,7 +183,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const drawnByAnother: EditionPreview = {
       ...onePiece1,
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Boichi", role: "ARTIST" },
       ],
@@ -210,7 +210,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const drawnFirst: EditionPreview = {
       ...asterix1,
-      authors: [
+      contributions: [
         { name: "Albert Uderzo", role: "ARTIST" },
         { name: "René Goscinny", role: "WRITER" },
       ],
@@ -230,7 +230,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const illustrated: EditionPreview = {
       ...lAmiFritz,
-      authors: [
+      contributions: [
         { name: "Erckmann", role: "WRITER" },
         { name: "Théophile Schuler", role: "ARTIST" },
       ],
@@ -250,7 +250,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const inAnyOrder: EditionPreview = {
       ...onePiece1,
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Eiichirō Oda", role: "ARTIST" },
         { name: "Boichi", role: "ARTIST" },
@@ -270,7 +270,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const listedTwice: EditionPreview = {
       ...onePiece1,
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Boichi", role: "WRITER" },
@@ -289,7 +289,7 @@ describe("EditionPreviewCard", () => {
     // Given
     const drawnTogether: EditionPreview = {
       ...onePiece1,
-      authors: [
+      contributions: [
         { name: "Eiichirō Oda", role: "WRITER" },
         { name: "Eiichirō Oda", role: "ARTIST" },
         { name: "Boichi", role: "WRITER" },
@@ -306,7 +306,7 @@ describe("EditionPreviewCard", () => {
 
   it("shows no author line when the sources named no author", () => {
     // When
-    const card = show({ ...onePiece1, authors: [] });
+    const card = show({ ...onePiece1, contributions: [] });
 
     // Then
     expect(card).not.toContain("Eiichirō Oda");
@@ -324,7 +324,7 @@ describe("EditionPreviewCard", () => {
 
     // When
     const cards = [onePiece1, asterix1, lAmiFritz].map((edition) =>
-      show({ ...edition, authors }),
+      show({ ...edition, contributions: authors }),
     );
 
     // Then

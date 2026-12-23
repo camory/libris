@@ -20,7 +20,7 @@ describe("FetchSeriesApi", () => {
       expect(each).toEqual({
         id: expect.any(String),
         name: expect.any(String),
-        volumeCount: expect.any(Number),
+        editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
         kind: aKindOrNull,
       });
@@ -56,7 +56,7 @@ describe("FetchSeriesApi", () => {
       series: {
         id: expect.any(String),
         name: expect.any(String),
-        volumeCount: expect.any(Number),
+        editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
         kind: aKindOrNull,
         editions: expect.any(Array),

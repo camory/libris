@@ -101,7 +101,7 @@ describe("CatalogueRow", () => {
     // Given
     const drawnFirst: Edition = {
       ...asterixLeGaulois,
-      authors: [
+      contributions: [
         { name: "Albert Uderzo", role: "ARTIST" },
         { name: "René Goscinny", role: "WRITER" },
       ],

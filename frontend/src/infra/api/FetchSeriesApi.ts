@@ -1,19 +1,19 @@
 import type { FindSeriesAnswer, SeriesApi } from "../../application/SeriesApi";
 import type { Kind } from "../../domain/EditionPreview";
 import type { Series } from "../../domain/Series";
-import { editionOf, type BookResponse } from "./editionOf";
+import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
 interface SeriesResponse {
   id: string;
   name: string;
-  volumeCount: number;
+  editionCount: number;
   coverUrl: string | null;
   kind: Kind | null;
 }
 
-interface SeriesWithBooksResponse extends SeriesResponse {
-  books: BookResponse[];
+interface SeriesWithEditionsResponse extends SeriesResponse {
+  editions: EditionResponse[];
 }
 
 export class FetchSeriesApi implements SeriesApi {
@@ -39,10 +39,10 @@ export class FetchSeriesApi implements SeriesApi {
     );
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
-    const body = (await response.json()) as SeriesWithBooksResponse;
+    const body = (await response.json()) as SeriesWithEditionsResponse;
     return {
       outcome: "found",
-      series: { ...seriesOf(body), editions: body.books.map(editionOf) },
+      series: { ...seriesOf(body), editions: body.editions.map(editionOf) },
     };
   }
 
@@ -61,7 +61,7 @@ function seriesOf(series: SeriesResponse): Series {
   return {
     id: series.id,
     name: series.name,
-    volumeCount: series.volumeCount,
+    editionCount: series.editionCount,
     coverUrl: series.coverUrl,
     kind: series.kind,
   };

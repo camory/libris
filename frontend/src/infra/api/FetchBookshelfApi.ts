@@ -1,13 +1,11 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
 import type { EditionPreview } from "../../domain/EditionPreview";
-import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-import { readingsOf, type ReadingsResponse } from "./readingsOf";
+import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
-interface AddedCopyResponse extends CopyResponse, ReadingsResponse {
-  bookId: string;
-  tags: Tag[];
+interface AddedCopyResponse extends CopyResponse, ReadersViewResponse {
+  editionId: string;
 }
 
 export class FetchBookshelfApi implements BookshelfApi {
@@ -19,7 +17,7 @@ export class FetchBookshelfApi implements BookshelfApi {
     coverSource?: string | null,
   ): Promise<AddAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/books`,
+      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/copies`,
       {
         method: "POST",
         headers: {
@@ -32,7 +30,7 @@ export class FetchBookshelfApi implements BookshelfApi {
           kind: edition.kind,
           title: edition.title,
           subtitle: edition.subtitle,
-          authors: edition.authors,
+          contributions: edition.contributions,
           series: edition.series,
           collection: edition.collection,
           publisher: edition.publisher,
@@ -49,7 +47,7 @@ export class FetchBookshelfApi implements BookshelfApi {
       return {
         outcome: "added",
         copy: copyOf(body),
-        editionId: body.bookId,
+        editionId: body.editionId,
         readings: readingsOf(body),
         tags: body.tags,
       };

@@ -35,7 +35,7 @@ type Screen = BoundFunctions<typeof queries>;
 const onePiece: Series = {
   id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
   name: "One piece",
-  volumeCount: 3,
+  editionCount: 3,
   coverUrl:
     "/api/v1/covers/51aa137dfc73ec01925c94b5951649898ac8e50e911a392afb7af90baae87535",
   kind: "MANGA",
@@ -44,7 +44,7 @@ const onePiece: Series = {
 const asterix: Series = {
   id: "4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80",
   name: "Astérix",
-  volumeCount: 6,
+  editionCount: 6,
   coverUrl:
     "/api/v1/covers/63dacaf17234db7995b80673af35f7cebb45ba7c0b514c11ffd8b143fc05ec27",
   kind: "BD",
@@ -53,7 +53,7 @@ const asterix: Series = {
 const lesCarnetsDeLApothicaire: Series = {
   id: "5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8091",
   name: "Les Carnets de l'apothicaire",
-  volumeCount: 1,
+  editionCount: 1,
   coverUrl:
     "/api/v1/covers/bca2696091a9d263f2fc7dd08a8819fb719f07c1db310800be1aa5f1d9bcf293",
   kind: "MANGA",
@@ -62,7 +62,7 @@ const lesCarnetsDeLApothicaire: Series = {
 const emileEtMargot: Series = {
   id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
   name: "Émile et Margot",
-  volumeCount: 2,
+  editionCount: 2,
   coverUrl:
     "/api/v1/covers/1195b7fd675382e4f9e5a8d43073b64554deaae6892fb890c66997ae4e8bcfd2",
   kind: "BD",
@@ -71,7 +71,7 @@ const emileEtMargot: Series = {
 const lastman: Series = {
   id: "6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8091a2",
   name: "Lastman",
-  volumeCount: 3,
+  editionCount: 3,
   coverUrl:
     "/api/v1/covers/9a3c1f0e7b5d4e2a8c6b0d9f1e3a5c7b9d0f2e4a6c8b0d1f3e5a7c9b1d2f4e6a",
   kind: null,
@@ -80,7 +80,7 @@ const lastman: Series = {
 const dragonQuest: Series = {
   id: "3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f",
   name: "Dragon quest",
-  volumeCount: 2,
+  editionCount: 2,
   coverUrl: null,
   kind: "MANGA",
 };

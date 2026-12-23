@@ -477,3 +477,24 @@ Format:
   together. The DSL's type `Author` keeps its name (a follow-up for
   Tophe in the PR), and the PR proposes D02's `web.catalogue` example
   as `/api/v1/editions`.
+
+## 2026-12-23 — T265 The frontend asks the contract v1.0.0 — done
+- Did: the frontend pins `v1.0.0` and asks `/api/v1/editions…`,
+  `/api/v1/me/latest-editions` and `POST …/copies`, reading `editions`,
+  `editionId`, `contributions` and `editionCount`; each wire type bears its
+  schema's name, and `Edition`, `EditionPreview` and `Series` take
+  `contributions` and `editionCount`.
+- Decided: nothing the brief left open. The ten steps ran as planned, one
+  commit each, the pin alone and red first; every red count matched the
+  brief's (18, 22, 15, 14, 13, 5, 4, 9, 2, 1, 0). `contributions` was
+  renamed on the lines `vue-tsc` named, then on the brief's list of
+  untyped objects; `SeriesPageScenarios`' `owns()` held one more such
+  object, which `vue-tsc` named once the first ones were fixed.
+  `volumeCount` took a word-bounded `sed` over every file, each use being
+  the series' count.
+- Deviations from the brief: none in the approach. The self-review added
+  a commit renaming the item of `contributionsWithNameAndRole`'s predicate
+  from `author` to `contribution`. The scenario files' word diff counts
+  14/15 and 10/10, as the prototype's.
+- Left over: nothing of the spec; T264 and T265 deploy together, and
+  Tophe's *Done* walk closes `specs/rename.md`.

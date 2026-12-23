@@ -17,7 +17,7 @@ export const asterixLeGaulois: Edition = {
   kind: "BD",
   title: "Astérix le Gaulois",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -43,7 +43,7 @@ export const asterixEtSesAmis: Edition = {
   kind: "BD",
   title: "Astérix et ses amis",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "René Goscinny", role: "WRITER" },
     { name: "Albert Uderzo", role: "ARTIST" },
   ],
@@ -69,7 +69,7 @@ export const lePetitPrince: Edition = {
   kind: "BOOK",
   title: "Le Petit Prince",
   subtitle: null,
-  authors: [{ name: "Antoine de Saint-Exupéry", role: "WRITER" }],
+  contributions: [{ name: "Antoine de Saint-Exupéry", role: "WRITER" }],
   series: null,
   collection: null,
   publisher: null,
@@ -92,7 +92,7 @@ export const romanceDawn: Edition = {
   kind: "MANGA",
   title: "Romance dawn",
   subtitle: null,
-  authors: [
+  contributions: [
     { name: "Eiichirō Oda", role: "WRITER" },
     { name: "Eiichirō Oda", role: "ARTIST" },
   ],

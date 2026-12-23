@@ -3,7 +3,7 @@ import type {
   EditionsApi,
   SaveAnswer,
 } from "../../application/EditionsApi";
-import { editionOf, type BookResponse } from "./editionOf";
+import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
 export class FetchEditionsApi implements EditionsApi {
@@ -11,7 +11,7 @@ export class FetchEditionsApi implements EditionsApi {
 
   async save(id: string, edition: EditionDetails): Promise<SaveAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/books/${encodeURIComponent(id)}`,
+      `${this.baseUrl}/api/v1/editions/${encodeURIComponent(id)}`,
       {
         method: "PUT",
         headers: {
@@ -24,7 +24,7 @@ export class FetchEditionsApi implements EditionsApi {
     );
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
-    const body = (await response.json()) as BookResponse;
+    const body = (await response.json()) as EditionResponse;
     return { outcome: "saved", edition: editionOf(body) };
   }
 }

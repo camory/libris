@@ -1,17 +1,16 @@
 import type { IsbnApi, IsbnAnswer } from "../../application/IsbnApi";
 import type { ContributionRole, Kind } from "../../domain/EditionPreview";
-import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";
-import { readingsOf, type ReadingsResponse } from "./readingsOf";
+import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
-interface IsbnResponse extends ReadingsResponse {
+interface IsbnLookupResponse extends ReadersViewResponse {
   id: string | null;
   isbn13: string;
   kind: Kind;
   title: string;
   subtitle: string | null;
-  authors: { name: string; role: ContributionRole }[];
+  contributions: { name: string; role: ContributionRole }[];
   series: { name: string; volumeNumber: number | null } | null;
   collection: string | null;
   publisher: string | null;
@@ -21,7 +20,6 @@ interface IsbnResponse extends ReadingsResponse {
   summary: string | null;
   copies: CopyResponse[];
   covers: { source: string; url: string }[];
-  tags: Tag[];
 }
 
 const problems = new Map([
@@ -45,7 +43,7 @@ export class FetchIsbnApi implements IsbnApi {
       throw new Error("The session has expired");
     }
     if (response.status === 200) {
-      const body = (await response.json()) as IsbnResponse;
+      const body = (await response.json()) as IsbnLookupResponse;
       return {
         outcome: "found",
         id: body.id,
@@ -54,7 +52,7 @@ export class FetchIsbnApi implements IsbnApi {
           kind: body.kind,
           title: body.title,
           subtitle: body.subtitle,
-          authors: body.authors,
+          contributions: body.contributions,
           series: body.series,
           collection: body.collection,
           publisher: body.publisher,

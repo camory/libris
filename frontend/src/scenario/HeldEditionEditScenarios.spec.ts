@@ -206,7 +206,7 @@ describe("Held edition edit", () => {
           kind: "BD",
           title: "Astérix le Gaulois",
           subtitle: "Une aventure d'Astérix",
-          authors: [
+          contributions: [
             { name: "René Goscinny", role: "WRITER" },
             { name: "Albert Uderzo", role: "ARTIST" },
           ],
