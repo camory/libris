@@ -610,7 +610,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   last row right after finding it.
 - The screens sort names with `nameOrder(locale)` (`src/domain/nameOrder.ts`,
   `Intl.Collator` at `sensitivity: "base"`), the component passing
-  `useI18n().locale.value` (`authorsInOrder`, `bookshelvesHolding`). Spaces
+  `useI18n().locale.value` (`authorsInOrder`, `bookshelvesHolding`), and
+  match two names by a comparison of zero through it (`firstSpelling`,
+  `isTitledAsItsSeries` of `domain/Edition.ts`, since T269). Spaces
   count, so *À lire* sorts before *Albums*, and *Øre* equals *Ore*, unlike
   the backend's `BookshelfName` folding. The sandbox's default locale is
   `en-US`: a collator built with no locale is not the screen's.
