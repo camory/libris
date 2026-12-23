@@ -2,23 +2,16 @@
 
 **Why:** PRD §4.7. A reader holding a book the sources do not know, or an
 old book with no ISBN, photographs it and gets its form filled, then adds
-it as any other ouvrage. Now, because the lookup page has the place for a
+it as any other edition. Now, because the lookup page has the place for a
 third way in, and the photo scan was measured on six real books.
 **Status:** draft
-
-## Open
-
-Named here, not guessed; each is Tophe's before planning.
-
-- **The add answering the id of the edition it stored**, which S13
-  stands on: `specs/card-answers.md`, to ship before this one is planned.
 
 ## Scenarios
 
 The lookup, its card, its form and the add are those of
 `specs/fast-entry.md`, `specs/edition-form.md` and `specs/lookup-page.md`.
 This spec adds a third way in beside the field, the photo square, and the
-ouvrage without ISBN that it makes possible.
+edition without ISBN that it makes possible.
 
 A photo scan always starts again: what it gives replaces whatever was under
 the field, a card, a form the reader had edited, or nothing. The photo scan
@@ -116,7 +109,7 @@ Then the field holds the ISBN read
 
 The source's record wins over the photos; the same holds for an ISBN
 Libris holds, whose card shows with its copies. Proof: frontend scenario
-test over the fakes, the photo scan answering an ISBN and the lookup a book.
+test over the fakes, the photo scan answering an ISBN and the lookup an edition.
 
 **S6 Photos of an ISBN no source knows give the form filled** · frontend
 
@@ -203,7 +196,7 @@ Then Libris answers what they say of the edition, each field when it was read
 ```
 
 The fields are those of the form but the page count: kind, title,
-subtitle, authors with their roles, series and volume number, collection,
+subtitle, contributions, series and volume number, collection,
 publisher, publication year, language, summary. Proof: the photo scan
 verified by Contracteer on both sides; backend scenario test over the
 stubbed photo scan service, one recorded answer of *Murena* 14.
@@ -227,8 +220,8 @@ Six rules, one case each or more:
   typed one (fast-entry S3), its check digit *X* included.
 - **An ISBN whose check digit is wrong**, of ten digits or thirteen, is
   not read.
-- **A value of the wrong shape** (a year that is no year, a kind or a role
-  that is none of Libris's, a language Libris does not know) is left
+- **A value of the wrong shape** (a year that is no year, a kind or a
+  contribution role that is none of Libris's, a language Libris does not know) is left
   out, the rest answered.
 - **A name is answered as read**: a surname alone stays a surname alone.
 
@@ -256,34 +249,35 @@ case, the stub failing, then late. A photo shrunk to 2000 px weighs under
 1 MB in the measurements. A request weighs at most 13 MB, which whatever
 stands in front of Libris lets through.
 
-**S13 An ouvrage without ISBN is added** · frontend, backend
+**S13 An edition without ISBN is added** · frontend, backend
 
 ```gherkin
 Given a form with no ISBN, its title filled
 
-When the reader adds the ouvrage
+When the reader adds the edition
 
-Then the ouvrage is in the reader's default bookshelf, with one copy
+Then the edition has one copy, on the reader's default bookshelf
 	And its page shows what the form held, and no ISBN line
 	And its cover is the stand-in
 	And the screen shows its card, with that copy, its reading and its tags
 ```
 
 The add is that of edition-form S5, its ISBN absent; the contract already
-carries an edition with none. The card is that of an add with an ISBN,
-the field empty, its reading and its tags asked by the id the add
-answers. Proof: frontend scenario test over the fakes, the add asked with
-no ISBN, the card then asking the reading of the id answered; backend
-scenario test over HTTP, the ouvrage then read from its page and found in the catalogue.
+carries an edition with none. The card is that of an add with an ISBN
+(card-answers S3), the field empty: its copy, its readings and its tags
+are those the add answers, and nothing is asked after it. Proof: frontend
+scenario test over the fakes, the add asked with no ISBN, the card showing
+what the add answered and no lookup asked; backend scenario test over
+HTTP, the edition then read from its page and found in the catalogue.
 
-**S14 Two books without ISBN are two ouvrages** · backend
+**S14 Two books without ISBN are two editions** · backend
 
 ```gherkin
-Given a held ouvrage without ISBN
+Given a held edition without ISBN
 
 When a reader adds a book without ISBN that says the same of itself
 
-Then Libris holds two ouvrages
+Then Libris holds two editions
 	And each is corrected from its page as any other
 ```
 
@@ -334,7 +328,7 @@ States:
   the photos still there.
 - **Form without ISBN** (S7, S13): the field empty, the form with no ISBN
   line, the stand-in cover, *Ajouter à ma bibliothèque*.
-- **Card without ISBN** (S13): the field empty, the card of the ouvrage
+- **Card without ISBN** (S13): the field empty, the card of the edition
   added, with its copy, its reading and its tags.
 - **No photo scan** (S1): no photo square; the screen of the lookup page.
 
@@ -343,17 +337,19 @@ lookup page.
 
 ## Contract
 
-Two additions to `camory/libris-api`, to write and release with Tophe,
-under the names below. The add is unchanged: `NewBook.isbn13` is already
-nullable.
+Two additions to `camory/libris-api`, to write and release with Tophe as
+`v1.1.0`, under the names below. The add is unchanged: the `isbn13` of a
+`NewEdition` is already nullable, and its answer, an `AddedCopy`, already
+carries the card.
 
 - `GET /api/v1/me`: `CurrentReader` gains a required boolean,
   `photoScan`, true when this Libris can read photos.
 - `POST /api/v1/photo-scans`: request `multipart/form-data`, one to
   four parts `photos`, each a picture of 3 MB at most; response `200` a
-  `PhotoScan`,
-  the fields of S10 and `isbn13`, every one nullable, the authors an array
-  that may be empty; `400` the validation problem; `404` the not-found problem,
+  `PhotoScan`, a schema of its own, the fields of S10 under the names
+  `EditionDetails` gives them, and `isbn13`, every one nullable but
+  `contributions`, an array that may be empty, `series` a `SeriesEntry`
+  or null; `400` the validation problem; `404` the not-found problem,
   on a Libris with no key; `503` the photo scan unavailable,
   `/problems/photo-scan-unavailable`.
 
@@ -364,7 +360,7 @@ three squares on the field's line. Tap the photo square: the camera
 closes, the block shows with its advice. Take *Murena* 14, which no source
 knows: photograph its cover, its title page, its legal page and its back,
 tap *Lire les photos*; within a few seconds the form shows with its ISBN,
-title, authors, series and album number, publisher and year; correct what
+title, authors, series and volume number, publisher and year; correct what
 is wrong and add it. Take *Le Cadeau de César* of 1974, which has no ISBN:
 the same, the form carrying no ISBN; add it and find it in the catalogue,
 its page with no ISBN line; correct its title from its page. Photograph a
@@ -380,7 +376,7 @@ measured, kept in the code as it was run.
 
 Out of this spec: a cover from a photo; a photo scan merged with a source's
 record; recognising a book without ISBN Libris already holds; an ISBN
-given later to an ouvrage that has none; a form without ISBN opened by
+given later to an edition that has none; a form without ISBN opened by
 hand, with no photo scan; completing an author's name; the page count; the
 nine-digit SBN of the books before 1970, which is not read; a
 ceiling on what the photo scans cost; a search on a bookshop's site; the
