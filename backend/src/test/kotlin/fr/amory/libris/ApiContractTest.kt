@@ -144,7 +144,7 @@ class ApiContractTest @Autowired constructor(
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
   private val listLatestEditions: ListLatestEditions) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v0.23.0/openapi.yaml")
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.0.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
