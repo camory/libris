@@ -57,7 +57,7 @@ class SaveEditionTest {
   }
 
   @Test
-  fun `a copy on a bookshelf the reader belongs to is answered as on the ouvrage's page`() {
+  fun `a copy on a bookshelf the reader belongs to is answered as on the edition's page`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
