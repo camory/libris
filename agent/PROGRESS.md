@@ -395,3 +395,16 @@ Format:
   item went to `agent/gotchas/every-run.md`. The frontend's diff is the
   prototype's: 45 files, 260 lines added, 262 removed.
 - Left over: nothing; T261 takes the routes, T265 the wire's names.
+
+## 2026-12-23 — T261 The pages have English addresses — done
+- Did: a bookshelf opens at `/bookshelves/:id` and an edition's page at
+  `/catalogue/editions/:id`, every link of `BookshelfRow`, `CatalogueRow`
+  and `EditionStrip` leading there; the two French routes are gone.
+- Decided: nothing the brief left open. The seven steps ran as planned,
+  each address added beside the old one, its links moved, then the old
+  route removed under its own red case in `AppTabBar.spec.ts`; every red
+  count matched the brief's (7, 1, 1, 42, 4, 7, 1).
+- Deviations from the brief: none. The scenario files' diff is the 36
+  lines the brief counted, each an address alone; `ReadingScenarios.spec.ts`
+  keeps the one line Prettier would rewrite on `main`.
+- Left over: nothing; T265 takes the wire's names (`/api/v1/books…`).

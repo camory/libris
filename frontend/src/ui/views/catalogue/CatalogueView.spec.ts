@@ -425,8 +425,8 @@ describe("CatalogueView", () => {
     expect(
       list.queryAllByRole("link").map((link) => link.getAttribute("href")),
     ).toEqual([
-      `/catalogue/ouvrages/${asterixLeGaulois.id}`,
-      `/catalogue/ouvrages/${romanceDawn.id}`,
+      `/catalogue/editions/${asterixLeGaulois.id}`,
+      `/catalogue/editions/${romanceDawn.id}`,
     ]);
     expect(list.queryAllByRole("button")).toEqual([]);
   });

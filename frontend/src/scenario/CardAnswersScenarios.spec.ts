@@ -208,7 +208,7 @@ describe("Card answers", () => {
 
   async function theEditionOpen(edition: Edition, readings: FakeReadingsApi) {
     const screen = open({
-      path: `/catalogue/ouvrages/${edition.id}`,
+      path: `/catalogue/editions/${edition.id}`,
       isbn: new FakeIsbnApi(new Error("no lookup on this page")),
       catalogue: new FakeCatalogueApi(
         [{ editions: [edition], next: null }],

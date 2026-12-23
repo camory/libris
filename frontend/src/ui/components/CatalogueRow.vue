@@ -46,7 +46,7 @@ const bookshelves = computed(() =>
 
 <template>
   <RouterLink
-    :to="`/catalogue/ouvrages/${edition.id}`"
+    :to="`/catalogue/editions/${edition.id}`"
     class="flex gap-3.5 p-3.5"
   >
     <RowCover

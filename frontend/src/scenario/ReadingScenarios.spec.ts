@@ -453,7 +453,7 @@ describe("Reading", () => {
   });
 
   async function theEditionOpen(edition: Edition, readings: FakeReadingsApi) {
-    const screen = open(`/catalogue/ouvrages/${edition.id}`, {
+    const screen = open(`/catalogue/editions/${edition.id}`, {
       catalogue: [edition],
       readings,
     });
@@ -525,7 +525,7 @@ describe("Reading", () => {
         (item) =>
           editions.find(
             ({ id }) =>
-              item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
+              item.getAttribute("href") === `/catalogue/editions/${id}`,
           )?.title,
       );
   }

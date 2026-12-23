@@ -159,7 +159,7 @@ describe("Bookshelves", () => {
     );
 
     // When
-    const screen = open(`/bibliotheques/${salon.id}`, libris);
+    const screen = open(`/bookshelves/${salon.id}`, libris);
 
     // Then
     await screen.findByRole("heading", { name: "Salon" });
@@ -178,7 +178,7 @@ describe("Bookshelves", () => {
     });
 
     // When
-    const screen = open(`/bibliotheques/${salon.id}`, libris);
+    const screen = open(`/bookshelves/${salon.id}`, libris);
 
     // Then
     await screen.findByText("Bibliothèque introuvable.");
@@ -200,7 +200,7 @@ describe("Bookshelves", () => {
   ] as const)("S5 An owner adds a member, $case", async ({ role, then }) => {
     // Given
     const screen = open(
-      `/bibliotheques/${salon.id}`,
+      `/bookshelves/${salon.id}`,
       librisAdds(hugo, salon, owner(leaToOthers), viewer(marc)),
       { readers: new FakeReadersApi([leaToOthers, marc, hugo]) },
     );
@@ -304,7 +304,7 @@ describe("Bookshelves", () => {
     });
 
     // When
-    const screen = open(`/bibliotheques/${salon.id}`, libris);
+    const screen = open(`/bookshelves/${salon.id}`, libris);
 
     // Then
     await screen.findByText(
@@ -342,7 +342,7 @@ describe("Bookshelves", () => {
   it("S9 Libris unavailable, adding a member", async () => {
     // Given
     const screen = open(
-      `/bibliotheques/${salon.id}`,
+      `/bookshelves/${salon.id}`,
       new FakeBookshelvesApi({
         readerBookshelves: [ownerOf(lea.defaultBookshelf)],
         find: {

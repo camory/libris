@@ -29,7 +29,7 @@ const role = computed(() => {
   <div>
     <div class="relative flex items-center">
       <RouterLink
-        :to="`/bibliotheques/${bookshelf.id}`"
+        :to="`/bookshelves/${bookshelf.id}`"
         class="flex min-w-0 flex-1 flex-col gap-1 p-3.5 after:absolute after:inset-0"
       >
         <p class="text-row-title">{{ bookshelf.name }}</p>

@@ -41,12 +41,20 @@ describe("AppTabBar", () => {
 
   it("marks Accueil as the screen shown on a bookshelf", async () => {
     // When
-    const { screen } = await open(`/bibliotheques/${salon.id}`);
+    const { screen } = await open(`/bookshelves/${salon.id}`);
 
     // Then
     expect(screen.getByRole("link", { current: "page" })).toBe(
       screen.getByRole("link", { name: "Accueil" }),
     );
+  });
+
+  it("marks no tab on a bookshelf's former address", async () => {
+    // When
+    const { screen } = await open(`/bibliotheques/${salon.id}`);
+
+    // Then
+    expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
   it("marks Ajouter as the screen shown on the lookup screen", async () => {
@@ -94,13 +102,23 @@ describe("AppTabBar", () => {
   it("marks Catalogue as the screen shown on an edition's page", async () => {
     // When
     const { screen } = await open(
-      "/catalogue/ouvrages/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
+      "/catalogue/editions/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
     );
 
     // Then
     expect(screen.getByRole("link", { current: "page" })).toBe(
       screen.getByRole("link", { name: "Catalogue" }),
     );
+  });
+
+  it("marks no tab on an edition's former address", async () => {
+    // When
+    const { screen } = await open(
+      "/catalogue/ouvrages/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
+    );
+
+    // Then
+    expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
   it("shows a house for Accueil, a barcode for Ajouter and spines for Catalogue", async () => {

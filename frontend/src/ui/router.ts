@@ -15,7 +15,7 @@ export function createLibrisRouter() {
         path: "/",
         children: [
           { path: "", component: HomeView },
-          { path: "bibliotheques/:id", component: BookshelfView, props: true },
+          { path: "bookshelves/:id", component: BookshelfView, props: true },
         ],
       },
       { path: "/isbn", component: IsbnView },
@@ -32,7 +32,7 @@ export function createLibrisRouter() {
           },
           { path: "series", component: SeriesView },
           { path: "series/:id", component: SeriesPageView, props: true },
-          { path: "ouvrages/:id", component: EditionPageView, props: true },
+          { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
     ],

@@ -45,7 +45,7 @@ describe("BookshelfRow", () => {
 
     // Then
     expect(within(row).getByRole("link").getAttribute("href")).toBe(
-      `/bibliotheques/${salon.id}`,
+      `/bookshelves/${salon.id}`,
     );
   });
 

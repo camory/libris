@@ -225,7 +225,7 @@ describe("Home", () => {
     // Then
     await screen.findByRole("heading", { level: 1, name: "Romance dawn" });
     expect(window.location.pathname).toBe(
-      `/catalogue/ouvrages/${romanceDawn.id}`,
+      `/catalogue/editions/${romanceDawn.id}`,
     );
   });
 

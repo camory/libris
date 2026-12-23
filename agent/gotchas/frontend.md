@@ -485,7 +485,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   with `getByRole("link", { current: "page" })`, a template styles it with
   `exact-active-class`. *Accueil* (since T082) and *Catalogue* (since T096)
   are the exceptions: `/` is a component-less parent of `""` (`HomeView`)
-  and `bibliotheques/:id`, `/catalogue` one of `""` (`CatalogueView`) and
+  and `bookshelves/:id`, `/catalogue` one of `""` (`CatalogueView`) and
   `series` (`SeriesView`), and each tab is a `RouterLink` `custom` slot
   writing `aria-current` and `text-accent` from `isActive`, so every screen
   nested under its parent marks it, while `/isbn` marks neither. A screen
@@ -512,7 +512,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   Pixel 2026-09-19). A view that fills the screen writes `min-h-full` on its
   `<main>`, never `h-full`, or content longer than the viewport is clipped
   instead of scrolling.
-- vue-router decodes a route parameter (`/bibliotheques/a%2Fb` gives `id`
+- vue-router decodes a route parameter (`/bookshelves/a%2Fb` gives `id`
   `"a/b"`), so a client that puts an id read from the address into a path
   writes `encodeURIComponent(id)`, or `/`, `?` and `#` reach a path the
   contract does not declare, where the mock answers an empty `404` and

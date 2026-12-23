@@ -32,8 +32,8 @@ describe("EditionStrip", () => {
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
     ).toEqual([
-      `/catalogue/ouvrages/${romanceDawn.id}`,
-      `/catalogue/ouvrages/${lePetitPrince.id}`,
+      `/catalogue/editions/${romanceDawn.id}`,
+      `/catalogue/editions/${lePetitPrince.id}`,
     ]);
   });
 
