@@ -206,22 +206,39 @@
   bookshelf's page and an edition's page have English addresses, and an
   old one is an address Libris does not know; nothing else on screen
   changed; checked from the phone on staging, both sides deployed together.
+- Tidy, T268, done 2026-12-23, `agent/PROPOSED.md`: the entry Tophe
+  promoted on 2026-12-23, one refactor of the backend's tests; the three
+  titles that said ouvrage say edition; the refactor left behaviour as it
+  was.
 
-## Tidy — agent/PROPOSED.md
+## Row title — specs/row-title.md
 
-The entry of *Promoted*, prefixed with the ID of the task that takes it;
-the run that ticks the task removes its entry. A refactor of the backend's
-tests, three titles. It touches no contract (D04), no production code and
-no scenario test, whose titles are the specs' words and Tophe's.
+Contract: none, an `Edition` already carries its `subtitle`, so no task
+moves a pin (D04). The row is the catalogue's, drawn by the catalogue, its
+search results and a series' page alike, so one task changes all three;
+its seven scenario tests are the frontend's, over the fakes. The look of
+the row against the spec's *Screen* is Tophe's, on the Pixel.
 
-- [x] T268 Backend tests: the three titles of its entry say edition, never ouvrage.
-      Refactor, its entry T268: the two titles of the held edition's
-      tests and the one of the save's tests that say ouvrage say edition,
-      the glossary's word in code, an edition's page for the page (D10).
-      Behaviour stays as it is: each test asserts what it asserted, only
-      its title changes. Checked by a search: outside the scenario tests,
-      no test of the backend says ouvrage but in a French title it holds
-      as data; `cd backend && ./gradlew check` stays green.
+- [ ] T269 Frontend: a row titled as its series says the subtitle.
+      In the catalogue, its search results and a series' page, the row of
+      an edition titled as its series (it has a series, and its title and
+      the series' name are the same ignoring case and accents, whatever
+      its kind) with a subtitle says the subtitle in the row title step,
+      in the title's place and wrapping as a title does, and the title no
+      more; the overline over it stays, *One Piece · tome 1* or *Tome 1*
+      on a series' page, and the cover's name still says the title (U02).
+      With no subtitle, a title of its own, or no series, the row reads as
+      before; the card, an edition's page and the home page's strips read
+      as before. Whether a title is titled as its series is a pure rule of
+      the domain (D05). Realises S1, S2, S3; un-skips the seven frontend
+      tests, S1's three red today, S2's and S3's four green and staying so.
+
+*Done (Tophe, on the Pixel, from the installed app on staging): open
+*Catalogue* and read the row of *One Piece* 1, *One Piece · tome 1* over
+*À l'aube d'une grande aventure*, with *One Piece* said once; a tome of the
+same series with no subtitle still reads *One Piece* under its tome;
+*Astérix le Gaulois* reads as before. Tap the series *One Piece* in
+*Séries* and read the same rows under *Tome 1*, *Tome 2*.*
 
 ## Questions for the human
 

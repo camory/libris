@@ -88,3 +88,5 @@ reads as before. Tap the series *One Piece* in *Séries* and read the same
 rows under *Tome 1*, *Tome 2*.
 
 ## Tasks
+
+- T269 — S1, S2, S3 — frontend
