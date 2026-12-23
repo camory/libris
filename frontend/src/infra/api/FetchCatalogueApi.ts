@@ -28,7 +28,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     if (tag !== undefined) parameters.set("tag", tag);
     const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
     const body = await this.bodyAt<BookPageResponse>(
-      `${this.baseUrl}/api/v1/books${query}`,
+      `${this.baseUrl}/api/v1/editions${query}`,
     );
     return pageOf(body);
   }
@@ -37,14 +37,14 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     const parameters = new URLSearchParams({ q: query });
     if (after !== null) parameters.set("after", after);
     const body = await this.bodyAt<SearchPageResponse>(
-      `${this.baseUrl}/api/v1/books?${parameters.toString()}`,
+      `${this.baseUrl}/api/v1/editions?${parameters.toString()}`,
     );
     return { ...pageOf(body), near: body.near };
   }
 
   async find(id: string): Promise<FindEditionAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/books/${encodeURIComponent(id)}`,
+      `${this.baseUrl}/api/v1/editions/${encodeURIComponent(id)}`,
       {
         headers: { Accept: "application/json, application/problem+json" },
       },
@@ -63,7 +63,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
 
   async latest(): Promise<Edition[]> {
     const body = await this.bodyAt<BookResponse[]>(
-      `${this.baseUrl}/api/v1/me/latest-books`,
+      `${this.baseUrl}/api/v1/me/latest-editions`,
     );
     return body.map(editionOf);
   }

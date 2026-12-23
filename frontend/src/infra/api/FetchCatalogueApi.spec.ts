@@ -42,7 +42,7 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(requested).toEqual([
-      "http://libris.invalid/api/v1/books?after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+      "http://libris.invalid/api/v1/editions?after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     ]);
   });
 
@@ -64,7 +64,7 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(requested).toEqual([
-      "http://libris.invalid/api/v1/books?after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50&tag=%C3%A0+pr%C3%AAter",
+      "http://libris.invalid/api/v1/editions?after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50&tag=%C3%A0+pr%C3%AAter",
     ]);
   });
 
@@ -111,7 +111,7 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(requested).toEqual([
-      "http://libris.invalid/api/v1/books?q=la+serpe+d%27or",
+      "http://libris.invalid/api/v1/editions?q=la+serpe+d%27or",
     ]);
   });
 
@@ -178,7 +178,7 @@ describe("FetchCatalogueApi", () => {
 
     // Then
     expect(requested).toEqual([
-      "http://libris.invalid/api/v1/books?q=goscinny&after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+      "http://libris.invalid/api/v1/editions?q=goscinny&after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
     ]);
   });
 
