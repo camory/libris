@@ -70,7 +70,7 @@ describe("FetchTagsApi", () => {
     });
   });
 
-  it("answers the household's tag names", async () => {
+  it("answers the tag names Libris knows", async () => {
     // Given
     const api = new FetchTagsApi(inject("mockBaseUrl"));
 

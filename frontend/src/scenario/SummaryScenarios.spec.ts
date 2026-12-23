@@ -80,7 +80,7 @@ describe("Summary", () => {
 
   it("S2 A summary in several lines, on the lookup", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(montTombe) });
+    const screen = open("/isbn", { isbn: librisHolds(montTombe) });
 
     // When
     await ask(screen, "9782344008980");
@@ -104,14 +104,14 @@ describe("Summary", () => {
     expect(summaryParagraphs(screen)).toEqual(lines);
   });
 
-  function theHouseHolds(edition: EditionPreview): IsbnApi {
+  function librisHolds(edition: EditionPreview): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: montTombeHeld.id,
       edition,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

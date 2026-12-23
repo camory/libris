@@ -241,7 +241,7 @@ const fr = {
   },
   reading: {
     error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
-    household: "Lectures de la maison",
+    others: "Lectures de la maison",
     label: "État de lecture",
     rating: "Note\u00A0: {count} étoile | Note\u00A0: {count} étoiles",
     state: {

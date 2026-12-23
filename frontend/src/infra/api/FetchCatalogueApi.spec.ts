@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { anEdition, aStringOrNull } from "../../fixture/EditionShapes";
-import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
+import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchCatalogueApi } from "./FetchCatalogueApi";
 
@@ -194,7 +194,7 @@ describe("FetchCatalogueApi", () => {
       outcome: "found",
       edition: anEdition,
       tags: someTags,
-      readings: { mine: aReadingOrNull, household: householdReadings },
+      readings: { mine: aReadingOrNull, others: readerReadings },
     });
   });
 

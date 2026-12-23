@@ -23,7 +23,7 @@ export const aReadingOrNull = expect.toSatisfy(
   "a reading or null",
 );
 
-export const householdReadings = expect.toSatisfy(
+export const readerReadings = expect.toSatisfy(
   (value: unknown) =>
     Array.isArray(value) &&
     value.every(
@@ -34,5 +34,5 @@ export const householdReadings = expect.toSatisfy(
         typeof reading.reader.id === "string" &&
         typeof reading.reader.displayName === "string",
     ),
-  "household readings, each with its reader",
+  "other readers' readings, each with its reader",
 );

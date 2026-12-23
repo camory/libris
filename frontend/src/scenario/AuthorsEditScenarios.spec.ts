@@ -55,7 +55,7 @@ const asterix1: EditionPreview = {
   summary: null,
 };
 
-const houseAuthors = [
+const knownAuthors = [
   "René Goscinny",
   "Albert Uderzo",
   "Pierre Christin",
@@ -226,12 +226,12 @@ describe("Authors edit", () => {
     ]);
   });
 
-  it("S5 An author of the house is matched by name", async () => {
+  it("S5 An author Libris knows is matched by name", async () => {
     // Given
     const add = librisAdds(on(lea.defaultBookshelf));
     const screen = await formOf(onePiece1, {
       add,
-      authors: theHouseHoldsTheAuthors("Eiichirō Oda"),
+      authors: librisKnowsTheAuthors("Eiichirō Oda"),
     });
 
     // When
@@ -248,10 +248,10 @@ describe("Authors edit", () => {
     ]);
   });
 
-  it("S6 The authors of the house are suggested, the suggestions", async () => {
+  it("S6 The authors Libris knows are suggested, the suggestions", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -270,10 +270,10 @@ describe("Authors edit", () => {
     expect(names(screen)[0].value).toBe(" RE ");
   });
 
-  it("S6 The authors of the house are suggested, a tap", async () => {
+  it("S6 The authors Libris knows are suggested, a tap", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
     await fill(names(screen)[0], "rené gos");
     await waitFor(() => expect(suggestions(screen)).toEqual(["René Goscinny"]));
@@ -289,10 +289,10 @@ describe("Authors edit", () => {
     await screen.findByText("Existant");
   });
 
-  it("S6 The authors of the house are suggested, Existant", async () => {
+  it("S6 The authors Libris knows are suggested, Existant", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -304,10 +304,10 @@ describe("Authors edit", () => {
     expect(names(screen)[0].value).toBe(" rené GOSCINNY ");
   });
 
-  it("S6 The authors of the house are suggested, Nouveau", async () => {
+  it("S6 The authors Libris knows are suggested, Nouveau", async () => {
     // Given
     const screen = await formOf(onePiece1, {
-      authors: theHouseHoldsTheAuthors(...houseAuthors),
+      authors: librisKnowsTheAuthors(...knownAuthors),
     });
 
     // When
@@ -408,7 +408,7 @@ describe("Authors edit", () => {
       edition,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -417,7 +417,7 @@ describe("Authors edit", () => {
     return new FakeIsbnApi({ outcome: "problem", type: "/problems/not-found" });
   }
 
-  function theHouseHoldsTheAuthors(...authorNames: string[]): AuthorsApi {
+  function librisKnowsTheAuthors(...authorNames: string[]): AuthorsApi {
     return new FakeAuthorsApi(authorNames);
   }
 
@@ -437,7 +437,7 @@ describe("Authors edit", () => {
       outcome: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -531,7 +531,7 @@ describe("Authors edit", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent?.trim() ?? "")
-      .filter((name) => houseAuthors.includes(name));
+      .filter((name) => knownAuthors.includes(name));
   }
 
   function addAuthor(screen: Screen) {

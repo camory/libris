@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import type {
-  HouseholdReading,
+  ReaderReading,
   Reading,
   ReadingState,
 } from "../../domain/Reading";
 import FailureMessage from "./FailureMessage.vue";
-import HouseholdReadings from "./HouseholdReadings.vue";
 import RatingStars from "./RatingStars.vue";
+import ReaderReadings from "./ReaderReadings.vue";
 import ReadingStateChips from "./ReadingStateChips.vue";
 
 defineProps<{
@@ -15,7 +15,7 @@ defineProps<{
   choosing: ReadingState | null;
   giving: number | null;
   failed: boolean;
-  household: HouseholdReading[];
+  others: ReaderReading[];
 }>();
 
 defineEmits<{
@@ -42,6 +42,6 @@ const { t } = useI18n();
       @rate="$emit('rate', $event)"
     />
     <FailureMessage v-if="failed" :sentence="t('reading.error')" />
-    <HouseholdReadings :readings="household" />
+    <ReaderReadings :readings="others" />
   </div>
 </template>

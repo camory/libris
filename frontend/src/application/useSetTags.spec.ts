@@ -45,7 +45,7 @@ describe("useSetTags", () => {
   it("shows the tags Libris answers", async () => {
     // Given
     const { state, show, put } = useSetTags(
-      new FakeTagsApi().householdHasPut(["à lire"], asterixLeGaulois),
+      new FakeTagsApi().anotherReaderHasPut(["à lire"], asterixLeGaulois),
     );
     show([manga]);
 
@@ -149,7 +149,7 @@ describe("useSetTags", () => {
     const { state, show, remove } = useSetTags(
       new FakeTagsApi()
         .readerHasPut(["manga", "à prêter"], asterixLeGaulois)
-        .householdHasPut(["à lire"], asterixLeGaulois),
+        .anotherReaderHasPut(["à lire"], asterixLeGaulois),
     );
     show([manga, aPreter, aLire]);
 

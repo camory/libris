@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { asterixLeGaulois } from "../fixture/Editions";
-import type { HouseholdReading, Reading } from "../domain/Reading";
+import type { ReaderReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
@@ -21,7 +21,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({
       status: "found",
       edition: asterixLeGaulois,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   });
@@ -29,7 +29,7 @@ describe("useFindCatalogueEdition", () => {
   it("answers the readings of the edition found", async () => {
     // Given
     const reading: Reading = { state: "READING", rating: null };
-    const chloes: HouseholdReading = {
+    const chloes: ReaderReading = {
       reader: { id: chloe.id, displayName: chloe.displayName },
       state: "FINISHED",
       rating: 4,
@@ -40,7 +40,7 @@ describe("useFindCatalogueEdition", () => {
         { outcome: "found", edition: asterixLeGaulois },
         new FakeReadingsApi()
           .readerHasSet(reading, asterixLeGaulois)
-          .householdHasSet([chloes], asterixLeGaulois),
+          .anotherReaderHasSet([chloes], asterixLeGaulois),
       ),
     );
 
@@ -49,7 +49,7 @@ describe("useFindCatalogueEdition", () => {
 
     // Then
     expect(state.value).toMatchObject({
-      readings: { mine: reading, household: [chloes] },
+      readings: { mine: reading, others: [chloes] },
     });
   });
 
@@ -189,7 +189,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({
       status: "found",
       edition: renamed,
-      readings: { mine: reading, household: [] },
+      readings: { mine: reading, others: [] },
       tags: [],
     });
   });

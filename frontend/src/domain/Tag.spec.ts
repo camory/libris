@@ -40,7 +40,7 @@ describe("namesToSuggest", () => {
     expect(names).toEqual(["politique", "Pôle Nord"]);
   });
 
-  it("keeps the names of the household's tags", () => {
+  it("keeps the names of the other readers' tags", () => {
     // When
     const names = namesToSuggest(
       ["policier", "politique", "Pôle Nord"],
@@ -69,7 +69,7 @@ describe("hasRoomForATag", () => {
     expect(room).toBe(true);
   });
 
-  it("does not count the household's tags", () => {
+  it("does not count the other readers' tags", () => {
     // When
     const room = hasRoomForATag([...tagsOfTheReader(9), pirates, aPreter]);
 

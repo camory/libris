@@ -172,11 +172,11 @@ describe("Reading", () => {
     ]);
   });
 
-  it("S5 The household's readings", async () => {
+  it("S5 The other readers' readings", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois])
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [
           { reader: zoe, state: "FINISHED", rating: null },
           { reader: tom, state: "READING", rating: 4 },
@@ -188,8 +188,8 @@ describe("Reading", () => {
     const screen = await theEditionOpen(asterixLeGaulois, readings);
 
     // Then
-    await waitFor(() => expect(householdLines(screen)).toHaveLength(2));
-    const [first, second] = householdLines(screen);
+    await waitFor(() => expect(otherReadersLines(screen)).toHaveLength(2));
+    const [first, second] = otherReadersLines(screen);
     within(first).getByText("Tom");
     within(first).getByText("En cours");
     within(first).getByRole("img", { name: "Note\u00a0: 4 étoiles" });
@@ -200,7 +200,7 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 5 étoiles"]);
   });
 
-  it("S5 The household's readings, with none", async () => {
+  it("S5 The other readers' readings, with none", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: "FINISHED", rating: 5 },
@@ -212,7 +212,7 @@ describe("Reading", () => {
 
     // Then
     await waitFor(() => expect(chosenStates(screen)).toEqual(["Lu"]));
-    expect(householdLines(screen)).toEqual([]);
+    expect(otherReadersLines(screen)).toEqual([]);
   });
 
   it("S9 Libris unavailable, choosing a state", async () => {
@@ -261,7 +261,7 @@ describe("Reading", () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "FINISHED", rating: 5 }],
         romanceDawn,
       );
@@ -276,7 +276,7 @@ describe("Reading", () => {
         covers: [],
         readings: {
           mine: { state: "TO_READ", rating: 3 },
-          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+          others: [{ reader: tom, state: "FINISHED", rating: 5 }],
         },
         tags: [],
       },
@@ -289,7 +289,7 @@ describe("Reading", () => {
     await screen.findByText("Romance dawn");
     await waitFor(() => expect(chosenStates(screen)).toEqual(["À lire"]));
     expect(shownRating(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line).getByText("Tom");
     within(line).getByText("Lu");
     within(line).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
@@ -309,7 +309,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [],
           covers: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
           tags: [],
         },
         {
@@ -318,7 +318,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [copy],
           covers: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
           tags: [],
         },
       ],
@@ -326,7 +326,7 @@ describe("Reading", () => {
         outcome: "added",
         copy,
         editionId: romanceDawn.id,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
     });
@@ -358,7 +358,7 @@ describe("Reading", () => {
     // Given
     const readings = new FakeReadingsApi([romanceDawn])
       .readerHasSet({ state: "TO_READ", rating: 3 }, romanceDawn)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "FINISHED", rating: 5 }],
         romanceDawn,
       );
@@ -371,7 +371,7 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: [],
         covers: [],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       },
     });
@@ -384,7 +384,7 @@ describe("Reading", () => {
     await screen.findByText("Dans aucune de vos bibliothèques");
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
     expect(screen.queryAllByRole("button", { name: /^Note\u00a0: / })).toEqual([]);
-    expect(householdLines(screen)).toEqual([]);
+    expect(otherReadersLines(screen)).toEqual([]);
   });
 
   it("S7 The reader's current readings", async () => {
@@ -569,7 +569,7 @@ describe("Reading", () => {
       .map((each) => each.getAttribute("aria-label"));
   }
 
-  function householdLines(screen: Screen) {
+  function otherReadersLines(screen: Screen) {
     const lines = screen.queryByRole("list", {
       name: "Lectures de la maison",
     });

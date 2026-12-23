@@ -214,9 +214,9 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("shows the edition's tags under the household's readings", async () => {
+  it("shows the edition's tags under the other readers' readings", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().householdHasSet(
+    const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
       asterixLeGaulois,
     );
@@ -385,7 +385,7 @@ describe("EditionPageView", () => {
     );
   });
 
-  it("shows the stored cover as the house's, with no button", async () => {
+  it("shows the stored cover as Libris's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
       { outcome: "found", edition: romanceDawnOnlyViewed },
@@ -542,7 +542,7 @@ describe("EditionPageView", () => {
       new LibrisAnsweringOnce({
         outcome: "found",
         edition: romanceDawnTwiceOnLea,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
       romanceDawn.id,
@@ -666,7 +666,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       edition: romanceDawnOnceOnLea,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
     const router = await routerOn(romanceDawnPage);
@@ -787,7 +787,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("says Existante in Série for a series of the house", async () => {
+  it("says Existante in Série for a series Libris knows", async () => {
     // Given
     const screen = await pageOf(asterixWithIsbn, {
       seriesApi: new FakeSeriesApi([], undefined, ["Astérix"]),
@@ -800,7 +800,7 @@ describe("EditionPageView", () => {
     expect(screen.getByText("Existante")).toBeDefined();
   });
 
-  it("says Existant for an author of the house", async () => {
+  it("says Existant for an author Libris knows", async () => {
     // Given
     const screen = await pageOf(asterixWithIsbn, {
       authorsApi: new FakeAuthorsApi(["René Goscinny"]),
@@ -1036,7 +1036,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       edition: asterixLeGaulois,
-      readings: { mine: { state: "FINISHED", rating: null }, household: [] },
+      readings: { mine: { state: "FINISHED", rating: null }, others: [] },
       tags: [],
     });
 
@@ -1134,11 +1134,11 @@ describe("EditionPageView", () => {
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
   });
 
-  it("shows the household's lines under the reader's stars", async () => {
+  it("shows the other readers' lines under the reader's stars", async () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "READING", rating: 4 }],
         asterixLeGaulois,
       );
@@ -1147,7 +1147,7 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixLeGaulois, { readingsApi });
 
     // Then
-    const lines = householdLines(screen);
+    const lines = otherReadersLines(screen);
     expect(lines).toHaveLength(1);
     within(lines[0]!).getByText("Tom");
     expect(
@@ -1157,11 +1157,11 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
-  it("says the reading was not saved under the stars, above the household's lines", async () => {
+  it("says the reading was not saved under the stars, above the other readers' lines", async () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
-      .householdHasSet(
+      .anotherReaderHasSet(
         [{ reader: tom, state: "READING", rating: 4 }],
         asterixLeGaulois,
       );
@@ -1181,14 +1181,14 @@ describe("EditionPageView", () => {
         .compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      message.compareDocumentPosition(householdLines(screen)[0]!) &
+      message.compareDocumentPosition(otherReadersLines(screen)[0]!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
-  it("keeps the household's lines once the edition is saved", async () => {
+  it("keeps the other readers' lines once the edition is saved", async () => {
     // Given
-    const readingsApi = new FakeReadingsApi().householdHasSet(
+    const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
       asterixWithIsbn,
     );
@@ -1205,7 +1205,7 @@ describe("EditionPageView", () => {
     await tapSave(screen);
 
     // Then
-    const lines = householdLines(screen);
+    const lines = otherReadersLines(screen);
     expect(lines).toHaveLength(1);
     within(lines[0]!).getByText("Tom");
   });
@@ -1358,7 +1358,7 @@ async function tapStar(screen: ReturnType<typeof within>, star: string) {
   await flushPromises();
 }
 
-function householdLines(screen: ReturnType<typeof within>) {
+function otherReadersLines(screen: ReturnType<typeof within>) {
   const lines = screen.queryByRole("list", { name: "Lectures de la maison" });
   return lines === null ? [] : within(lines).getAllByRole("listitem");
 }

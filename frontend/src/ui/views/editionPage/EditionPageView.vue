@@ -188,7 +188,7 @@ const covers = computed<CoverCandidate[]>(() => {
           :choosing="reading.choosing"
           :giving="reading.giving"
           :failed="reading.failed"
-          :household="state.readings.household"
+          :others="state.readings.others"
           @choose="setReading(id, { state: $event })"
           @rate="setReading(id, { rating: $event })"
         />

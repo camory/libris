@@ -30,7 +30,7 @@ const openLibrary: CoverCandidate = {
   url: "https://covers.openlibrary.org/b/id/1-L.jpg",
 };
 
-const houseSeries = [
+const knownSeries = [
   "Pierrot",
   "Spirou et Fantasio",
   "Piège",
@@ -497,7 +497,7 @@ describe("EditionForm", () => {
     expect(covers.getByText("inventaire.io")).toBeDefined();
   });
 
-  it("shows the house's cover with no dots when held", () => {
+  it("shows the stored cover with no dots when held", () => {
     // Given
     const cover = { source: "Libris", url: "/api/v1/books/8b3f/cover" };
 
@@ -1045,7 +1045,7 @@ describe("EditionForm", () => {
 
   it("suggests under Série the names that contain the text", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     await fireEvent.focus(fields.getByRole("textbox", { name: "Série" }));
 
     // When
@@ -1063,7 +1063,7 @@ describe("EditionForm", () => {
 
   it("suggests nothing while Série has not the focus", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
 
     // When
     await typeIn(fields, "Série", "pie");
@@ -1075,7 +1075,7 @@ describe("EditionForm", () => {
   it("fills Série with the tapped name and closes them", async () => {
     // Given
     const wrapper = form(onePiece1, [], [], {
-      seriesNames: houseSeries,
+      seriesNames: knownSeries,
       attachTo: document.body,
     });
     const fields = within(wrapper.element as HTMLElement);
@@ -1098,7 +1098,7 @@ describe("EditionForm", () => {
 
   it("offers them again on the next keystroke", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     await fireEvent.focus(fields.getByRole("textbox", { name: "Série" }));
     await typeIn(fields, "Série", "one pi");
     await fireEvent.click(fields.getByRole("button", { name: "One piece" }));
@@ -1112,7 +1112,7 @@ describe("EditionForm", () => {
 
   it("closes them when Série is left", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     const series = fields.getByRole("textbox", { name: "Série" });
     await fireEvent.focus(series);
     await typeIn(fields, "Série", "pie");
@@ -1126,7 +1126,7 @@ describe("EditionForm", () => {
 
   it("offers them again when Série takes the focus anew", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     const series = fields.getByRole("textbox", { name: "Série" });
     await fireEvent.focus(series);
     await typeIn(fields, "Série", "one pi");
@@ -1142,7 +1142,7 @@ describe("EditionForm", () => {
 
   it("keeps the focus in Série while a row is pressed", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     await fireEvent.focus(fields.getByRole("textbox", { name: "Série" }));
     await typeIn(fields, "Série", "one pi");
 
@@ -1158,7 +1158,7 @@ describe("EditionForm", () => {
   it("brings Série to the top when it takes the focus", async () => {
     // Given
     const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     const series = fields.getByRole("textbox", { name: "Série" });
 
     // When
@@ -1169,7 +1169,7 @@ describe("EditionForm", () => {
     expect(scrollIntoView.mock.contexts[0]).toBe(series);
   });
 
-  it("suggests under an author's box the house's names", async () => {
+  it("suggests under an author's box the names Libris knows", async () => {
     // Given
     const fields = screen(onePiece1, [], [], {
       authorNames: ["René Goscinny", "Albert Uderzo", "Hergé"],
@@ -1184,9 +1184,9 @@ describe("EditionForm", () => {
     expect(suggestions(fields)).toEqual(["Albert Uderzo", "Hergé"]);
   });
 
-  it("says Existante in Série for a series of the house", () => {
+  it("says Existante in Série for a series Libris knows", () => {
     // When
-    const wrapper = form(onePiece1, [], [], { seriesNames: houseSeries });
+    const wrapper = form(onePiece1, [], [], { seriesNames: knownSeries });
 
     // Then
     const fields = within(wrapper.element as HTMLElement);
@@ -1195,9 +1195,9 @@ describe("EditionForm", () => {
     expect(fields.queryByText("Nouvelle")).toBeNull();
   });
 
-  it("says Nouvelle for a name the house does not hold", async () => {
+  it("says Nouvelle for a name Libris does not know", async () => {
     // Given
-    const wrapper = form(onePiece1, [], [], { seriesNames: houseSeries });
+    const wrapper = form(onePiece1, [], [], { seriesNames: knownSeries });
     const fields = within(wrapper.element as HTMLElement);
 
     // When
@@ -1268,7 +1268,7 @@ describe("EditionForm", () => {
 
   it("says no word in Langue", async () => {
     // Given
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
     await typeIn(fields, "Série", "");
 
     // When
@@ -1282,7 +1282,7 @@ describe("EditionForm", () => {
   it("does not scroll Langue on focus", async () => {
     // Given
     const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
-    const fields = screen(onePiece1, [], [], { seriesNames: houseSeries });
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
 
     // When
     await fireEvent.focus(fields.getByRole("textbox", { name: "Langue" }));

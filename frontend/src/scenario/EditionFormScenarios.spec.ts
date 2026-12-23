@@ -50,7 +50,7 @@ const openLibrary: CoverCandidate = {
   url: "https://covers.openlibrary.org/b/isbn/9782723488525-L.jpg?default=false",
 };
 
-const houseSeries = [
+const knownSeries = [
   "Pierrot",
   "Spirou et Fantasio",
   "Piège",
@@ -262,10 +262,10 @@ describe("Edition form", () => {
     ).toBeNull();
   });
 
-  it("S7 The series of the house are suggested, the suggestions", async () => {
+  it("S7 The series Libris knows are suggested, the suggestions", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -284,10 +284,10 @@ describe("Edition form", () => {
     expect(field(screen, "Série").value).toBe(" PIE ");
   });
 
-  it("S7 The series of the house are suggested, a tap", async () => {
+  it("S7 The series Libris knows are suggested, a tap", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
     await fill(screen, "Série", "one pi");
     await waitFor(() => expect(suggestions(screen)).toEqual(["One piece"]));
@@ -301,10 +301,10 @@ describe("Edition form", () => {
     await screen.findByText("Existante");
   });
 
-  it("S7 The series of the house are suggested, Existante", async () => {
+  it("S7 The series Libris knows are suggested, Existante", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -316,10 +316,10 @@ describe("Edition form", () => {
     expect(field(screen, "Série").value).toBe(" one PIÉCE ");
   });
 
-  it("S7 The series of the house are suggested, Nouvelle", async () => {
+  it("S7 The series Libris knows are suggested, Nouvelle", async () => {
     // Given
     const screen = await formOfOnePiece1({
-      names: theHouseHoldsTheSeries(...houseSeries),
+      names: librisKnowsTheSeries(...knownSeries),
     });
 
     // When
@@ -492,7 +492,7 @@ describe("Edition form", () => {
       edition,
       copies: [],
       covers,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -508,7 +508,7 @@ describe("Edition form", () => {
     });
   }
 
-  function theHouseHoldsTheSeries(...names: string[]): SeriesApi {
+  function librisKnowsTheSeries(...names: string[]): SeriesApi {
     return new FakeSeriesApi([], undefined, names);
   }
 
@@ -528,7 +528,7 @@ describe("Edition form", () => {
       outcome: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -623,7 +623,7 @@ describe("Edition form", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent?.trim() ?? "")
-      .filter((name) => houseSeries.includes(name));
+      .filter((name) => knownSeries.includes(name));
   }
 
   async function tapAdd(screen: Screen) {

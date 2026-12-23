@@ -51,7 +51,7 @@ describe("Bookshelf", () => {
   it("S4 The ouvrage is already in a bookshelf", async () => {
     // Given
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece2, [
+      isbn: librisHolds(onePiece2, [
         on(lea.defaultBookshelf, "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61"),
         on(salon, "7a2e3d4c-5b6a-4f70-9c81-2d3e4f5a6b72"),
       ]),
@@ -68,7 +68,7 @@ describe("Bookshelf", () => {
 
   it("S4 The ouvrage is already in a bookshelf, none of the reader's", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece2, []) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece2, []) });
 
     // When
     await ask(screen, "9782723489898");
@@ -121,14 +121,14 @@ describe("Bookshelf", () => {
     expect(addButton(screen)).toBeDefined();
   });
 
-  function theHouseHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
+  function librisHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
       edition,
       copies,
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -140,7 +140,7 @@ describe("Bookshelf", () => {
       edition,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -154,7 +154,7 @@ describe("Bookshelf", () => {
       outcome: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

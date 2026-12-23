@@ -47,7 +47,7 @@ describe("Catalogue", () => {
     vi.unstubAllGlobals();
   });
 
-  it("S1 The catalogue lists the house's editions", async () => {
+  it("S1 The catalogue lists the reader's editions", async () => {
     // Given
     const catalogue = librisAnswers({
       editions: [

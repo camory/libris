@@ -67,7 +67,7 @@ const found: IsbnAnswer = {
   edition: onePiece1,
   copies: [],
   covers: [],
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -106,7 +106,7 @@ const onLeasBookshelf: IsbnAnswer = {
     },
   ],
   covers: [],
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -127,7 +127,7 @@ const added: AddAnswer = {
     bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
   },
   editionId: held.id!,
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -196,7 +196,7 @@ describe("IsbnView", () => {
     expect(api.asked).toEqual([]);
   });
 
-  it("shows the card of an ISBN the house lacks, with its pencil", async () => {
+  it("shows the card of an ISBN Libris lacks, with its pencil", async () => {
     // Given
     const api = new FakeIsbnApi(found);
     const screen = open(api);
@@ -368,7 +368,7 @@ describe("IsbnView", () => {
     ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
   });
 
-  it("opens the form of a held ISBN with the house's cover alone", async () => {
+  it("opens the form of a held ISBN with the stored cover alone", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi({
@@ -444,7 +444,7 @@ describe("IsbnView", () => {
     ).toBe("https://inventaire.io/img/1");
   });
 
-  it("shows the card of an ISBN the house holds", async () => {
+  it("shows the card of an ISBN Libris holds", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));
 
@@ -456,7 +456,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
   });
 
-  it("offers the pencil on the card of an ISBN the house holds with none of the reader's copies", async () => {
+  it("offers the pencil on the card of an ISBN Libris holds with none of the reader's copies", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));
 
@@ -496,7 +496,7 @@ describe("IsbnView", () => {
         },
       ],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     };
     const screen = open(new FakeIsbnApi(shelved));
@@ -1339,7 +1339,7 @@ describe("IsbnView", () => {
     ]);
   });
 
-  it("adds the edition of the card of an ISBN the house holds", async () => {
+  it("adds the edition of the card of an ISBN Libris holds", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
     const screen = open(new FakeIsbnApi(held), undefined, bookshelfApi);
@@ -1584,7 +1584,7 @@ describe("IsbnView", () => {
     ).toBe(false);
   });
 
-  it("removes a copy from the card of an ISBN the house holds", async () => {
+  it("removes a copy from the card of an ISBN Libris holds", async () => {
     // Given
     const isbnApi = new FakeIsbnApi(heldTwiceOnLeas);
     const copiesApi = new FakeCopiesApi({ outcome: "removed" });
@@ -1650,7 +1650,7 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
-  it("shows the card as the house holds it once the copy it added is removed", async () => {
+  it("shows the card as Libris holds it once the copy it added is removed", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi(covered),
@@ -1881,14 +1881,14 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
-  it("shows the reader's reading and the household's on the card of a copy of theirs", async () => {
+  it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
         readings: {
           mine: { state: "READING", rating: 4 },
-          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+          others: [{ reader: tom, state: "FINISHED", rating: 5 }],
         },
       }),
       { readings: new FakeReadingsApi() },
@@ -1900,7 +1900,7 @@ describe("IsbnView", () => {
     // Then
     expect(pressedStates(screen)).toEqual(["En cours"]);
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 4 étoiles"]);
-    const [line] = householdLines(screen);
+    const [line] = otherReadersLines(screen);
     within(line!).getByText("Tom");
     within(line!).getByText("Lu");
     within(line!).getByRole("img", { name: "Note\u00a0: 5 étoiles" });
@@ -1912,7 +1912,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1937,7 +1937,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1962,7 +1962,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1986,7 +1986,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...held,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings: new FakeReadingsApi() },
     );
@@ -2006,7 +2006,7 @@ describe("IsbnView", () => {
       readings: new FakeReadingsApi(),
       bookshelfApi: new FakeBookshelfApi({
         ...added,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
     });
     await ask(screen, "9782723488525");
@@ -2062,7 +2062,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       {
         readings: new FakeReadingsApi(),
@@ -2078,7 +2078,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
-  it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
+  it("shows the reader's tags and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
       new FakeIsbnApi({
@@ -2421,7 +2421,7 @@ describe("IsbnView", () => {
       .map((star: HTMLElement) => star.getAttribute("aria-label"));
   }
 
-  function householdLines(screen: Screen) {
+  function otherReadersLines(screen: Screen) {
     const lines = screen.queryByRole("list", {
       name: "Lectures de la maison",
     });

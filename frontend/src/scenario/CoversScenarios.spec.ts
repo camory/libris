@@ -210,7 +210,7 @@ describe("Covers", () => {
   it("S10 A held edition offers its own cover", async () => {
     // Given
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece1, [on(lea.defaultBookshelf)], [libris]),
+      isbn: librisHolds(onePiece1, [on(lea.defaultBookshelf)], [libris]),
     });
 
     // When
@@ -228,7 +228,7 @@ describe("Covers", () => {
   it("S10 A held edition offers its own cover, not yet stored", async () => {
     // Given
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece1, [on(lea.defaultBookshelf)], []),
+      isbn: librisHolds(onePiece1, [on(lea.defaultBookshelf)], []),
     });
 
     // When
@@ -279,12 +279,12 @@ describe("Covers", () => {
       edition,
       copies: [],
       covers,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
 
-  function theHouseHolds(
+  function librisHolds(
     edition: EditionPreview,
     copies: Copy[],
     covers: CoverCandidate[],
@@ -295,7 +295,7 @@ describe("Covers", () => {
       edition,
       copies,
       covers,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -305,7 +305,7 @@ describe("Covers", () => {
       outcome: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

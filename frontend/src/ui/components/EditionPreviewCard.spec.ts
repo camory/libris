@@ -654,7 +654,7 @@ describe("EditionPreviewCard", () => {
     expect(card).not.toContain("BnF");
   });
 
-  it("draws no dot under the cover of an edition the house holds", () => {
+  it("draws no dot under the cover of an edition Libris holds", () => {
     // When
     const card = screen(onePiece1, [], [libris], true);
 
@@ -662,7 +662,7 @@ describe("EditionPreviewCard", () => {
     expect(dots(card)).toEqual([]);
   });
 
-  it("names no source under the cover of an edition the house holds", () => {
+  it("names no source under the cover of an edition Libris holds", () => {
     // When
     const card = show(onePiece1, [], [libris], true);
 
@@ -670,7 +670,7 @@ describe("EditionPreviewCard", () => {
     expect(card).not.toContain("Libris");
   });
 
-  it("shows the house's cover for an edition the house holds", () => {
+  it("shows the stored cover for an edition Libris holds", () => {
     // When
     const covers = screen(onePiece1, [], [libris], true).getAllByRole("img");
 
@@ -680,7 +680,7 @@ describe("EditionPreviewCard", () => {
     expect(covers[0].getAttribute("alt")).toBe("Couverture de Romance dawn");
   });
 
-  it("offers a dot for a candidate named Libris when the house does not hold the edition", () => {
+  it("offers a dot for a candidate named Libris when Libris does not hold the edition", () => {
     // When
     const card = screen(onePiece1, [], [libris]);
 

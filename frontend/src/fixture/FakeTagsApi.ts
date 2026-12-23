@@ -5,7 +5,7 @@ import type { Tag } from "../domain/Tag";
 export class FakeTagsApi implements TagsApi {
   readonly asked: { editionId: string; names: string[] }[] = [];
   private readonly mine = new Map<string, string[]>();
-  private readonly household = new Map<string, string[]>();
+  private readonly others = new Map<string, string[]>();
   private seen: string[] | Error = [];
   private answering = true;
 
@@ -14,8 +14,8 @@ export class FakeTagsApi implements TagsApi {
     return this;
   }
 
-  householdHasPut(names: string[], on: Edition): this {
-    this.household.set(on.id, [...names]);
+  anotherReaderHasPut(names: string[], on: Edition): this {
+    this.others.set(on.id, [...names]);
     return this;
   }
 
@@ -36,9 +36,9 @@ export class FakeTagsApi implements TagsApi {
 
   keptOf(editionId: string): Tag[] {
     const mine = this.mine.get(editionId) ?? [];
-    const household = this.household.get(editionId) ?? [];
-    const mineAlone = mine.filter((name) => !household.includes(name));
-    return [...household, ...mineAlone].map((name) => ({
+    const others = this.others.get(editionId) ?? [];
+    const mineAlone = mine.filter((name) => !others.includes(name));
+    return [...others, ...mineAlone].map((name) => ({
       name,
       mine: mine.includes(name),
     }));

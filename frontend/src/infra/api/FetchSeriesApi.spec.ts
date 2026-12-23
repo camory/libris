@@ -108,7 +108,7 @@ describe("FetchSeriesApi", () => {
     });
   });
 
-  it("answers the names of the house's series", async () => {
+  it("answers the names of the series Libris knows", async () => {
     // Given
     const api = new FetchSeriesApi(inject("mockBaseUrl"));
 

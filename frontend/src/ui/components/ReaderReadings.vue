@@ -2,19 +2,19 @@
 import { Star } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { householdInOrder, type HouseholdReading } from "../../domain/Reading";
+import { othersInOrder, type ReaderReading } from "../../domain/Reading";
 
-const props = defineProps<{ readings: HouseholdReading[] }>();
+const props = defineProps<{ readings: ReaderReading[] }>();
 
 const { t, locale } = useI18n();
 
 const stars = [1, 2, 3, 4, 5];
 
-const lines = computed(() => householdInOrder(props.readings, locale.value));
+const lines = computed(() => othersInOrder(props.readings, locale.value));
 </script>
 
 <template>
-  <ul v-if="lines.length > 0" :aria-label="t('reading.household')">
+  <ul v-if="lines.length > 0" :aria-label="t('reading.others')">
     <li
       v-for="reading in lines"
       :key="reading.reader.id"

@@ -8,7 +8,7 @@ import {
   candidatesWithSourceAndUrl,
   copiesWithIdAndReaderBookshelf,
 } from "../../fixture/EditionShapes";
-import { aReadingOrNull, householdReadings } from "../../fixture/ReadingShapes";
+import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
 import { FetchIsbnApi } from "./FetchIsbnApi";
 
@@ -57,7 +57,7 @@ describe("FetchIsbnApi", () => {
     expect(answer.copies).toEqual(copiesWithIdAndReaderBookshelf);
   });
 
-  it("answers the reader's reading, the household's and the tags beside the copies", async () => {
+  it("answers the reader's reading, the other readers' and the tags beside the copies", async () => {
     // Given
     const api = new FetchIsbnApi(inject("mockBaseUrl"), () => {});
 
@@ -68,7 +68,7 @@ describe("FetchIsbnApi", () => {
     assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
     expect(answer.readings).toEqual({
       mine: aReadingOrNull,
-      household: householdReadings,
+      others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
   });

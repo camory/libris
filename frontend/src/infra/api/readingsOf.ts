@@ -1,6 +1,6 @@
 import type {
   EditionReadings,
-  HouseholdReading,
+  ReaderReading,
   Reading,
 } from "../../domain/Reading";
 
@@ -9,19 +9,19 @@ export interface ReadingResponse {
   rating: number | null;
 }
 
-interface HouseholdReadingResponse extends ReadingResponse {
+interface ReaderReadingResponse extends ReadingResponse {
   reader: { id: string; displayName: string };
 }
 
 export interface ReadingsResponse {
   myReading: ReadingResponse | null;
-  readings: HouseholdReadingResponse[];
+  readings: ReaderReadingResponse[];
 }
 
 export function readingsOf(body: ReadingsResponse): EditionReadings {
   return {
     mine: body.myReading === null ? null : readingOf(body.myReading),
-    household: body.readings.map(householdReadingOf),
+    others: body.readings.map(readerReadingOf),
   };
 }
 
@@ -29,9 +29,7 @@ export function readingOf(reading: ReadingResponse): Reading {
   return { state: reading.state, rating: reading.rating };
 }
 
-function householdReadingOf(
-  reading: HouseholdReadingResponse,
-): HouseholdReading {
+function readerReadingOf(reading: ReaderReadingResponse): ReaderReading {
   return {
     ...readingOf(reading),
     reader: { id: reading.reader.id, displayName: reading.reader.displayName },

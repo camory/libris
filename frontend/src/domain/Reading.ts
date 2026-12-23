@@ -8,13 +8,13 @@ export interface Reading {
   rating: number | null;
 }
 
-export interface HouseholdReading extends Reading {
+export interface ReaderReading extends Reading {
   reader: Reader;
 }
 
 export interface EditionReadings {
   mine: Reading | null;
-  household: HouseholdReading[];
+  others: ReaderReading[];
 }
 
 export type ReadingChange = { state: ReadingState } | { rating: number };
@@ -30,12 +30,12 @@ export function readingToggled(
   return { ...reading, ...change };
 }
 
-export function householdInOrder(
-  household: HouseholdReading[],
+export function othersInOrder(
+  others: ReaderReading[],
   locale: string,
-): HouseholdReading[] {
+): ReaderReading[] {
   const byName = nameOrder(locale);
-  return [...household].sort((a, b) =>
+  return [...others].sort((a, b) =>
     byName(a.reader.displayName, b.reader.displayName),
   );
 }

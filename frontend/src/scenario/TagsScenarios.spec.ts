@@ -40,7 +40,7 @@ import { lea } from "../fixture/Readers";
 
 type Screen = BoundFunctions<typeof queries>;
 
-const houseNames = [
+const knownNames = [
   "sport",
   "politique",
   "manga",
@@ -106,7 +106,7 @@ describe("Tags", () => {
 
   it("S1 A reader puts a tag on an ouvrage, a suggested name tapped", async () => {
     // Given
-    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const tags = new FakeTagsApi().seesTheNames(...knownNames);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
     await fireEvent.input(field(screen), { target: { value: "prê" } });
@@ -153,11 +153,11 @@ describe("Tags", () => {
     await waitFor(() => expect(shownTags(page)).toEqual(["manga"]));
   });
 
-  it("S3 The household's tags", async () => {
+  it("S3 The readers' tags", async () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], asterixLeGaulois)
-      .householdHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
+      .anotherReaderHasPut(["pirates", "manga", "À prêter"], asterixLeGaulois);
 
     // When
     const screen = await theEditionOpen(asterixLeGaulois, tags);
@@ -169,7 +169,7 @@ describe("Tags", () => {
     expect(removableTags(screen)).toEqual(["manga"]);
   });
 
-  it("S3 The household's tags, with none", async () => {
+  it("S3 The readers' tags, with none", async () => {
     // Given
     const tags = new FakeTagsApi();
 
@@ -185,7 +185,7 @@ describe("Tags", () => {
   it("S6 The names suggested", async () => {
     // Given
     const tags = new FakeTagsApi()
-      .seesTheNames(...houseNames)
+      .seesTheNames(...knownNames)
       .readerHasPut(["policier"], asterixLeGaulois);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
@@ -201,7 +201,7 @@ describe("Tags", () => {
 
   it("S6 The names suggested, more than five", async () => {
     // Given
-    const tags = new FakeTagsApi().seesTheNames(...houseNames);
+    const tags = new FakeTagsApi().seesTheNames(...knownNames);
     const screen = await theEditionOpen(asterixLeGaulois, tags);
     await fireEvent.click(plus(screen));
 
@@ -243,7 +243,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(tenNames, asterixLeGaulois)
-      .householdHasPut(["manga", "pirates"], asterixLeGaulois);
+      .anotherReaderHasPut(["manga", "pirates"], asterixLeGaulois);
 
     // When
     const screen = await theEditionOpen(asterixLeGaulois, tags);
@@ -304,7 +304,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], romanceDawn)
-      .householdHasPut(["pirates"], romanceDawn);
+      .anotherReaderHasPut(["pirates"], romanceDawn);
     const screen = open("/isbn", {
       catalogue: [romanceDawn],
       tags,
@@ -318,7 +318,7 @@ describe("Tags", () => {
           { name: "manga", mine: true },
           { name: "pirates", mine: false },
         ],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
       },
     });
 
@@ -349,7 +349,7 @@ describe("Tags", () => {
           copies: [],
           covers: [],
           tags: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
         },
         {
           outcome: "found",
@@ -358,14 +358,14 @@ describe("Tags", () => {
           copies: [copy],
           covers: [],
           tags: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
         },
       ],
       add: new FakeBookshelfApi({
         outcome: "added",
         copy,
         editionId: romanceDawn.id,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
     });
@@ -398,7 +398,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga"], romanceDawn)
-      .householdHasPut(["pirates"], romanceDawn);
+      .anotherReaderHasPut(["pirates"], romanceDawn);
     const screen = open("/isbn", {
       catalogue: [],
       tags,
@@ -409,7 +409,7 @@ describe("Tags", () => {
         copies: [],
         covers: [],
         tags: [],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
       },
     });
 
@@ -428,7 +428,7 @@ describe("Tags", () => {
     // Given
     const tags = new FakeTagsApi()
       .readerHasPut(["manga", "à prêter"], romanceDawn)
-      .householdHasPut(["à prêter"], asterixLeGaulois);
+      .anotherReaderHasPut(["à prêter"], asterixLeGaulois);
     const screen = open(`/catalogue/ouvrages/${romanceDawn.id}`, {
       catalogue: editions,
       tags,
@@ -615,7 +615,7 @@ describe("Tags", () => {
     return screen
       .queryAllByRole("button")
       .map((button) => button.textContent.trim())
-      .filter((name) => houseNames.includes(name));
+      .filter((name) => knownNames.includes(name));
   }
 
   function shownEditions(screen: Screen) {

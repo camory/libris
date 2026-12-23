@@ -72,7 +72,7 @@ describe("Held edition edit", () => {
 
   it("S1 A held ISBN with none of the reader's copies shows the pencil, none of the reader's copies", async () => {
     // Given
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece2, []) });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece2, []) });
 
     // When
     await ask(screen, "9782723489898");
@@ -88,7 +88,7 @@ describe("Held edition edit", () => {
   it("S1 A held ISBN with none of the reader's copies shows the pencil, a copy of the reader's", async () => {
     // Given
     const screen = open("/isbn", {
-      isbn: theHouseHolds(onePiece2, [on(lea.defaultBookshelf)]),
+      isbn: librisHolds(onePiece2, [on(lea.defaultBookshelf)]),
     });
 
     // When
@@ -106,7 +106,7 @@ describe("Held edition edit", () => {
   it("S2 A held ISBN is added as edited", async () => {
     // Given
     const add = librisAdds(on(lea.defaultBookshelf));
-    const screen = open("/isbn", { isbn: theHouseHolds(onePiece2, []), add });
+    const screen = open("/isbn", { isbn: librisHolds(onePiece2, []), add });
     await ask(screen, "9782723489898");
 
     // When
@@ -298,14 +298,14 @@ describe("Held edition edit", () => {
     expect(save.asked).toEqual([]);
   });
 
-  function theHouseHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
+  function librisHolds(edition: EditionPreview, copies: Copy[]): IsbnApi {
     return new FakeIsbnApi({
       outcome: "found",
       id: "8b3f4e5d-6c7a-4b8c-9d0e-1f2a3b4c5d6e",
       edition,
       copies,
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -326,7 +326,7 @@ describe("Held edition edit", () => {
       outcome: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

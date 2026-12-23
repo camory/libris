@@ -241,7 +241,7 @@ describe("Lookup page", () => {
       edition: onePiece1,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
