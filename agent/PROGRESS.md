@@ -374,3 +374,24 @@ Format:
   removes 356 where the brief counted 376 and 357, the same 44 files.
 - Left over: nothing; T260 takes the household, T261 the routes, T265 the
   wire's names (`{ books: … }`, `{ bookId }`, `/api/v1/books…`).
+
+## 2026-12-23 — T260 No name says household or house — done
+- Did: no identifier and no test title of the frontend says household or
+  house, `AppTabBar`'s `House` aside: `ReaderReading`, the readings'
+  `others`, `ReaderReadings`, the fakes' `anotherReaderHasSet` and
+  `anotherReaderHasPut`, the Givens `librisHolds…`; the fifteen scenario
+  tests of the seven renamed scenarios bear their new titles.
+- Decided: nothing the brief left open. The renames were made name by name
+  with word-bounded `sed` and checked by `vue-tsc`, the suite and the
+  criteria's greps; the 37 other titles by a script over the brief's
+  phrase table, applied to the spec files but `AppTabBar.spec.ts`.
+- Deviations from the brief: none in the approach. Of the five specs the
+  brief names red when the field is renamed alone, four went red;
+  `useAddCopyToBookshelf.spec.ts` stayed green, its expectation reading the
+  same literal as its Given, and `vue-tsc` reds it instead on its typed
+  constant. The brief counted 40 other titles; the title command found 37
+  besides `AppTabBar`'s. The brief's title command prints the file and an
+  empty title, its `$1` reset by the inner match; it counts right, and the
+  item went to `agent/gotchas/every-run.md`. The frontend's diff is the
+  prototype's: 45 files, 260 lines added, 262 removed.
+- Left over: nothing; T261 takes the routes, T265 the wire's names.

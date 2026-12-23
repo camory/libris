@@ -148,7 +148,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `AuthorsApi.names()` (`authorsApiKey`), fakes `FakeSeriesApi` (names
   third) and `FakeAuthorsApi`, both held by `IsbnView` through
   `useListNames`, whose `names` is `null` until answered and when Libris
-  does not answer, never `[]` then: the form tells "the house holds none"
+  does not answer, never `[]` then: the form tells "Libris knows none"
   from "unknown".
 - While a bookshelf's row asks its removal, its *Dans …* text is gone, so
   "no *Dans Chambre*" holds before the removal answers: count the trashes
@@ -185,7 +185,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The readings: port `ReadingsApi` (`readingsApiKey`), domain
   `domain/Reading.ts`, use cases `useSetReading` and
   `useListCurrentReadings`, fake `FakeReadingsApi` (Givens `readerHasSet`,
-  `householdHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
+  `anotherReaderHasSet`), shapes `fixture/ReadingShapes.ts`; drawn by
   `CardReading` on `EditionPageView` and `IsbnView`, and by `HomeView`.
 - In `IsbnView` a holder read through `.value` after an await may be
   another lookup's: `search` replaces them all, `dropRemovedCopy` the
@@ -755,8 +755,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   prop through), use case `useSetTags` (`put` and `remove`, both through
   `set` with `namesOfMine`; `failed` from a failure until the next
   send or `show`), fake `FakeTagsApi` (Givens
-  `readerHasPut`, `householdHasPut`, `seesTheNames`; answers the
-  household's names first, then the reader's alone, never sorted), given
+  `readerHasPut`, `anotherReaderHasPut`, `seesTheNames`; answers the
+  other readers' names first, then the reader's alone, never sorted), given
   fourth to `FakeCatalogueApi`, steps `typeInTheTagField` and
   `putTheTag` (`fixture/typeInTheTagField.ts`, `fixture/putTheTag.ts`),
   which the view specs tap through, shapes `fixture/TagShapes.ts`; drawn

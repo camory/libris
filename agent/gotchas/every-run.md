@@ -69,6 +69,9 @@ true; the diary keeps the date it was found.
   GitHub. The sandbox is the other way round: Node 24, `npm` and
   `/usr/local/bin/contracteer` are there and there is no `docker`, so a run
   inside it calls the gate directly.
+- In a Perl one-liner, `print "$1" if $1 =~ /x/` prints an empty
+  capture: the successful inner match resets `$1`. The line still counts
+  right; copy the capture first (`my $t = $1;`) to read it (T260).
 
 ## Contract and release
 - The contract is OpenAPI 3.1.0 since `v0.9.0`, 3.0.3 before: a field that

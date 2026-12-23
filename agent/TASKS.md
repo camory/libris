@@ -94,7 +94,7 @@ screen and the database do not change.
       and `npm test` passes. Realises S1 in part; un-skips nothing, the
       spec having no scenario test.
 
-- [ ] T260 Frontend: no name says household or house.
+- [x] T260 Frontend: no name says household or house.
       Another reader's reading is a `ReaderReading`, an edition's readings
       hold the reader's own and the `others`, and the fakes say
       `anotherReaderHasSet` and `anotherReaderHasPut`; no identifier and
