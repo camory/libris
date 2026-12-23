@@ -7,7 +7,7 @@ import { problemOf, validationOrNotFound } from "./problemOf";
 interface SeriesResponse {
   id: string;
   name: string;
-  volumeCount: number;
+  editionCount: number;
   coverUrl: string | null;
   kind: Kind | null;
 }
@@ -61,7 +61,7 @@ function seriesOf(series: SeriesResponse): Series {
   return {
     id: series.id,
     name: series.name,
-    volumeCount: series.volumeCount,
+    editionCount: series.editionCount,
     coverUrl: series.coverUrl,
     kind: series.kind,
   };

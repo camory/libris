@@ -176,7 +176,7 @@ function owning(
   return {
     id: "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
     name: "One piece",
-    volumeCount: tomes.length,
+    editionCount: tomes.length,
     coverUrl: null,
     kind,
     editions: tomes.map((tome, i) =>

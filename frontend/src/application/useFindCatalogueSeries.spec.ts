@@ -89,7 +89,7 @@ const asterixId = "4f60718a-b2c3-4d4e-8f60-718293a4b5c6";
 const asterix: SeriesWithEditions = {
   id: asterixId,
   name: "Astérix",
-  volumeCount: 2,
+  editionCount: 2,
   coverUrl: null,
   kind: "BD",
   editions: [asterixEtSesAmis, asterixLeGaulois],

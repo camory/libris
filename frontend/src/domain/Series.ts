@@ -5,7 +5,7 @@ import { nameOrder } from "./nameOrder";
 export interface Series {
   id: string;
   name: string;
-  volumeCount: number;
+  editionCount: number;
   coverUrl: string | null;
   kind: Kind | null;
 }

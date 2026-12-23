@@ -67,7 +67,7 @@ const laSerpeDOr: Edition = {
 const asterix: SeriesWithEditions = {
   id: "4f60718a-b2c3-4d4e-8f60-718293a4b5c6",
   name: "Astérix",
-  volumeCount: 3,
+  editionCount: 3,
   coverUrl: null,
   kind: "BD",
   editions: [asterixEtSesAmis, laSerpeDOr, asterixLeGaulois],
@@ -169,7 +169,7 @@ describe("Series page", () => {
     const editions: SeriesWithEditions = {
       id: "6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e",
       name: "Astérix",
-      volumeCount: 4,
+      editionCount: 4,
       coverUrl: null,
       kind: "BD",
       editions: [
@@ -326,7 +326,7 @@ describe("Series page", () => {
     return {
       id: "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
       name,
-      volumeCount: tomes.length,
+      editionCount: tomes.length,
       coverUrl: null,
       kind,
       editions: tomes.map((tome) => ({

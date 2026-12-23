@@ -58,7 +58,7 @@ const held: Edition = {
 const asterix: SeriesWithEditions = {
   id: "4f60718a-b2c3-4d4e-8f60-718293a4b5c6",
   name: "Astérix",
-  volumeCount: 1,
+  editionCount: 1,
   coverUrl: null,
   kind: "BD",
   editions: [held],

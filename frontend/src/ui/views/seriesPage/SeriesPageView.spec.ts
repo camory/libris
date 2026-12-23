@@ -347,7 +347,7 @@ const tintinId = "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b";
 const asterix: SeriesWithEditions = {
   id: asterixId,
   name: "Astérix",
-  volumeCount: 2,
+  editionCount: 2,
   coverUrl: null,
   kind: "BD",
   editions: [asterixEtSesAmis, asterixLeGaulois],

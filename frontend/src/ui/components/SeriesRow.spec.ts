@@ -54,7 +54,7 @@ describe("SeriesRow", () => {
 
   it("counts the albums of a BD series", async () => {
     // When
-    const { screen } = await show({ ...asterix, kind: "BD", volumeCount: 6 });
+    const { screen } = await show({ ...asterix, kind: "BD", editionCount: 6 });
 
     // Then
     expect(screen.getByText("6 albums")).toBeDefined();
@@ -62,7 +62,7 @@ describe("SeriesRow", () => {
 
   it("counts one album", async () => {
     // When
-    const { screen } = await show({ ...asterix, kind: "BD", volumeCount: 1 });
+    const { screen } = await show({ ...asterix, kind: "BD", editionCount: 1 });
 
     // Then
     expect(screen.getByText("1 album")).toBeDefined();
@@ -73,7 +73,7 @@ describe("SeriesRow", () => {
     const { screen } = await show({
       ...asterix,
       kind: "MANGA",
-      volumeCount: 3,
+      editionCount: 3,
     });
 
     // Then
@@ -85,7 +85,7 @@ describe("SeriesRow", () => {
     const { screen } = await show({
       ...asterix,
       kind: "MANGA",
-      volumeCount: 1,
+      editionCount: 1,
     });
 
     // Then
@@ -94,7 +94,11 @@ describe("SeriesRow", () => {
 
   it("counts in tomes for a BOOK series", async () => {
     // When
-    const { screen } = await show({ ...asterix, kind: "BOOK", volumeCount: 3 });
+    const { screen } = await show({
+      ...asterix,
+      kind: "BOOK",
+      editionCount: 3,
+    });
 
     // Then
     expect(screen.getByText("3 tomes")).toBeDefined();
@@ -102,7 +106,7 @@ describe("SeriesRow", () => {
 
   it("counts in tomes when the editions differ in kind", async () => {
     // When
-    const { screen } = await show({ ...asterix, kind: null, volumeCount: 3 });
+    const { screen } = await show({ ...asterix, kind: null, editionCount: 3 });
 
     // Then
     expect(screen.getByText("3 tomes")).toBeDefined();
@@ -157,7 +161,7 @@ describe("SeriesRow", () => {
 const asterix: Series = {
   id: "4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80",
   name: "Astérix",
-  volumeCount: 6,
+  editionCount: 6,
   coverUrl:
     "/api/v1/covers/63dacaf17234db7995b80673af35f7cebb45ba7c0b514c11ffd8b143fc05ec27",
   kind: "BD",

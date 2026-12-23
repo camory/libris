@@ -11,8 +11,8 @@ const { t } = useI18n();
 const count = computed(() =>
   t(
     `series.count.${props.series.kind}`,
-    { count: props.series.volumeCount },
-    props.series.volumeCount,
+    { count: props.series.editionCount },
+    props.series.editionCount,
   ),
 );
 </script>
