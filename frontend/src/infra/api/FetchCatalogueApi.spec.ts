@@ -31,7 +31,7 @@ describe("FetchCatalogueApi", () => {
     vi.stubGlobal("fetch", (url: string) => {
       requested.push(url);
       return Promise.resolve(
-        new Response(JSON.stringify({ books: [], next: null }), {
+        new Response(JSON.stringify({ editions: [], next: null }), {
           status: 200,
         }),
       );
@@ -53,7 +53,7 @@ describe("FetchCatalogueApi", () => {
     vi.stubGlobal("fetch", (url: string) => {
       requested.push(url);
       return Promise.resolve(
-        new Response(JSON.stringify({ books: [], next: null }), {
+        new Response(JSON.stringify({ editions: [], next: null }), {
           status: 200,
         }),
       );
@@ -100,9 +100,12 @@ describe("FetchCatalogueApi", () => {
     vi.stubGlobal("fetch", (url: string) => {
       requested.push(url);
       return Promise.resolve(
-        new Response(JSON.stringify({ books: [], next: null, near: false }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({ editions: [], next: null, near: false }),
+          {
+            status: 200,
+          },
+        ),
       );
     });
 
@@ -147,7 +150,7 @@ describe("FetchCatalogueApi", () => {
     const api = new FetchCatalogueApi("http://libris.invalid");
     vi.stubGlobal("fetch", () =>
       Promise.resolve(
-        new Response(JSON.stringify({ books: [], next: null, near: true }), {
+        new Response(JSON.stringify({ editions: [], next: null, near: true }), {
           status: 200,
         }),
       ),
@@ -167,9 +170,12 @@ describe("FetchCatalogueApi", () => {
     vi.stubGlobal("fetch", (url: string) => {
       requested.push(url);
       return Promise.resolve(
-        new Response(JSON.stringify({ books: [], next: null, near: false }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({ editions: [], next: null, near: false }),
+          {
+            status: 200,
+          },
+        ),
       );
     });
 

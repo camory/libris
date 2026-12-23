@@ -11,7 +11,7 @@ import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadingsResponse } from "./readingsOf";
 
 interface BookPageResponse {
-  books: BookResponse[];
+  editions: BookResponse[];
   next: string | null;
 }
 
@@ -80,5 +80,5 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
 }
 
 function pageOf(body: BookPageResponse): CataloguePage {
-  return { editions: body.books.map(editionOf), next: body.next };
+  return { editions: body.editions.map(editionOf), next: body.next };
 }
