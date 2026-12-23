@@ -19,7 +19,7 @@ export class FetchBookshelfApi implements BookshelfApi {
     coverSource?: string | null,
   ): Promise<AddAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/books`,
+      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/copies`,
       {
         method: "POST",
         headers: {
