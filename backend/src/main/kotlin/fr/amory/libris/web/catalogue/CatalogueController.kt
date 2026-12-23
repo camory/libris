@@ -80,7 +80,7 @@ class CatalogueController(
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
 
-  @GetMapping("/api/v1/me/latest-books")
+  @GetMapping("/api/v1/me/latest-editions")
   fun latest(@AuthenticationPrincipal reader: Reader): ResponseEntity<Any> =
     ResponseEntity.ok(listLatestEditions(reader.id).map { EditionResponse.from(it) })
 
