@@ -11,7 +11,7 @@ export class FetchEditionsApi implements EditionsApi {
 
   async save(id: string, edition: EditionDetails): Promise<SaveAnswer> {
     const response = await fetch(
-      `${this.baseUrl}/api/v1/books/${encodeURIComponent(id)}`,
+      `${this.baseUrl}/api/v1/editions/${encodeURIComponent(id)}`,
       {
         method: "PUT",
         headers: {
