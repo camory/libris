@@ -226,7 +226,7 @@ describe("Authors edit", () => {
     ]);
   });
 
-  it("S5 An author of the house is matched by name", async () => {
+  it("S5 An author Libris knows is matched by name", async () => {
     // Given
     const add = librisAdds(on(lea.defaultBookshelf));
     const screen = await formOf(onePiece1, {
@@ -248,7 +248,7 @@ describe("Authors edit", () => {
     ]);
   });
 
-  it("S6 The authors of the house are suggested, the suggestions", async () => {
+  it("S6 The authors Libris knows are suggested, the suggestions", async () => {
     // Given
     const screen = await formOf(onePiece1, {
       authors: librisKnowsTheAuthors(...knownAuthors),
@@ -270,7 +270,7 @@ describe("Authors edit", () => {
     expect(names(screen)[0].value).toBe(" RE ");
   });
 
-  it("S6 The authors of the house are suggested, a tap", async () => {
+  it("S6 The authors Libris knows are suggested, a tap", async () => {
     // Given
     const screen = await formOf(onePiece1, {
       authors: librisKnowsTheAuthors(...knownAuthors),
@@ -289,7 +289,7 @@ describe("Authors edit", () => {
     await screen.findByText("Existant");
   });
 
-  it("S6 The authors of the house are suggested, Existant", async () => {
+  it("S6 The authors Libris knows are suggested, Existant", async () => {
     // Given
     const screen = await formOf(onePiece1, {
       authors: librisKnowsTheAuthors(...knownAuthors),
@@ -304,7 +304,7 @@ describe("Authors edit", () => {
     expect(names(screen)[0].value).toBe(" rené GOSCINNY ");
   });
 
-  it("S6 The authors of the house are suggested, Nouveau", async () => {
+  it("S6 The authors Libris knows are suggested, Nouveau", async () => {
     // Given
     const screen = await formOf(onePiece1, {
       authors: librisKnowsTheAuthors(...knownAuthors),

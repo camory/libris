@@ -262,7 +262,7 @@ describe("Edition form", () => {
     ).toBeNull();
   });
 
-  it("S7 The series of the house are suggested, the suggestions", async () => {
+  it("S7 The series Libris knows are suggested, the suggestions", async () => {
     // Given
     const screen = await formOfOnePiece1({
       names: librisKnowsTheSeries(...knownSeries),
@@ -284,7 +284,7 @@ describe("Edition form", () => {
     expect(field(screen, "Série").value).toBe(" PIE ");
   });
 
-  it("S7 The series of the house are suggested, a tap", async () => {
+  it("S7 The series Libris knows are suggested, a tap", async () => {
     // Given
     const screen = await formOfOnePiece1({
       names: librisKnowsTheSeries(...knownSeries),
@@ -301,7 +301,7 @@ describe("Edition form", () => {
     await screen.findByText("Existante");
   });
 
-  it("S7 The series of the house are suggested, Existante", async () => {
+  it("S7 The series Libris knows are suggested, Existante", async () => {
     // Given
     const screen = await formOfOnePiece1({
       names: librisKnowsTheSeries(...knownSeries),
@@ -316,7 +316,7 @@ describe("Edition form", () => {
     expect(field(screen, "Série").value).toBe(" one PIÉCE ");
   });
 
-  it("S7 The series of the house are suggested, Nouvelle", async () => {
+  it("S7 The series Libris knows are suggested, Nouvelle", async () => {
     // Given
     const screen = await formOfOnePiece1({
       names: librisKnowsTheSeries(...knownSeries),

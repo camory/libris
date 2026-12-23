@@ -172,7 +172,7 @@ describe("Reading", () => {
     ]);
   });
 
-  it("S5 The household's readings", async () => {
+  it("S5 The other readers' readings", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois])
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
@@ -200,7 +200,7 @@ describe("Reading", () => {
     expect(shownRating(screen)).toEqual(["Note\u00a0: 5 étoiles"]);
   });
 
-  it("S5 The household's readings, with none", async () => {
+  it("S5 The other readers' readings, with none", async () => {
     // Given
     const readings = new FakeReadingsApi([asterixLeGaulois]).readerHasSet(
       { state: "FINISHED", rating: 5 },

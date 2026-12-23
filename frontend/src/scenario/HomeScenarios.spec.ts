@@ -86,7 +86,7 @@ describe("Home", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it("S1 The latest ouvrages of the house", async () => {
+  it("S1 The latest ouvrages of the catalogue", async () => {
     // Given
     const latest = [lePetitPrince, romanceDawn, asterixLeGaulois];
 
