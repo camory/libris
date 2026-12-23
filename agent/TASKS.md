@@ -207,6 +207,22 @@
   old one is an address Libris does not know; nothing else on screen
   changed; checked from the phone on staging, both sides deployed together.
 
+## Tidy — agent/PROPOSED.md
+
+The entry of *Promoted*, prefixed with the ID of the task that takes it;
+the run that ticks the task removes its entry. A refactor of the backend's
+tests, three titles. It touches no contract (D04), no production code and
+no scenario test, whose titles are the specs' words and Tophe's.
+
+- [ ] T268 Backend tests: the three titles of its entry say edition, never ouvrage.
+      Refactor, its entry T268: the two titles of the held edition's
+      tests and the one of the save's tests that say ouvrage say edition,
+      the glossary's word in code, an edition's page for the page (D10).
+      Behaviour stays as it is: each test asserts what it asserted, only
+      its title changes. Checked by a search: outside the scenario tests,
+      no test of the backend says ouvrage but in a French title it holds
+      as data; `cd backend && ./gradlew check` stays green.
+
 ## Questions for the human
 
 - **Photo scan, not planned**: `specs/photo-scan.md` is still `draft`;

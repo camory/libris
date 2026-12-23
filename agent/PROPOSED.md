@@ -22,7 +22,7 @@
 
 ## Promoted
 
-- Backend tests: three titles say ouvrage, a word the glossary keeps off the
+- T268 Backend tests: three titles say ouvrage, a word the glossary keeps off the
   code: `HoldEditionTest`'s two "the ouvrage without an ISBN …" and
   `SaveEditionTest`'s "… as on the ouvrage's page" (T262, 2026-12-23).
 
