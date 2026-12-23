@@ -78,7 +78,7 @@ export function isTitledAsItsSeries(
   edition: Edition,
   locale: string,
 ): boolean {
-  return false;
+  return edition.series?.name === edition.title;
 }
 
 function firstSpelling(
