@@ -214,7 +214,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("shows the edition's tags under the household's readings", async () => {
+  it("shows the edition's tags under the other readers' readings", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],
@@ -385,7 +385,7 @@ describe("EditionPageView", () => {
     );
   });
 
-  it("shows the stored cover as the house's, with no button", async () => {
+  it("shows the stored cover as Libris's, with no button", async () => {
     // Given
     const wrapper = mountEditionPageView(
       { outcome: "found", edition: romanceDawnOnlyViewed },
@@ -787,7 +787,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("says Existante in Série for a series of the house", async () => {
+  it("says Existante in Série for a series Libris knows", async () => {
     // Given
     const screen = await pageOf(asterixWithIsbn, {
       seriesApi: new FakeSeriesApi([], undefined, ["Astérix"]),
@@ -800,7 +800,7 @@ describe("EditionPageView", () => {
     expect(screen.getByText("Existante")).toBeDefined();
   });
 
-  it("says Existant for an author of the house", async () => {
+  it("says Existant for an author Libris knows", async () => {
     // Given
     const screen = await pageOf(asterixWithIsbn, {
       authorsApi: new FakeAuthorsApi(["René Goscinny"]),
@@ -1134,7 +1134,7 @@ describe("EditionPageView", () => {
     expect(pressedStars(screen)).toEqual(["Note\u00a0: 3 étoiles"]);
   });
 
-  it("shows the household's lines under the reader's stars", async () => {
+  it("shows the other readers' lines under the reader's stars", async () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
@@ -1157,7 +1157,7 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
-  it("says the reading was not saved under the stars, above the household's lines", async () => {
+  it("says the reading was not saved under the stars, above the other readers' lines", async () => {
     // Given
     const readingsApi = new FakeReadingsApi()
       .readerHasSet({ state: "FINISHED", rating: 5 }, asterixLeGaulois)
@@ -1186,7 +1186,7 @@ describe("EditionPageView", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the household's lines once the edition is saved", async () => {
+  it("keeps the other readers' lines once the edition is saved", async () => {
     // Given
     const readingsApi = new FakeReadingsApi().anotherReaderHasSet(
       [{ reader: tom, state: "READING", rating: 4 }],

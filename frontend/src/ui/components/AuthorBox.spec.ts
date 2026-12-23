@@ -309,7 +309,7 @@ describe("AuthorBox", () => {
     wrapper.unmount();
   });
 
-  it("suggests under its box the house's names that contain the name typed", async () => {
+  it("suggests under its box the names Libris knows that contain the name typed", async () => {
     // Given
     const view = screen("", [], "BOOK", [
       "René Goscinny",
@@ -440,7 +440,7 @@ describe("AuthorBox", () => {
     expect(scrolled.contains(rolesLine(view) ?? null)).toBe(true);
   });
 
-  it("says Existant after a check for a name of the house", () => {
+  it("says Existant after a check for a name Libris knows", () => {
     // When
     const wrapper = box("René Goscinny", ["WRITER"], "BD", undefined, [
       "René Goscinny",
@@ -454,7 +454,7 @@ describe("AuthorBox", () => {
     expect(view.queryByText("Nouveau")).toBeNull();
   });
 
-  it("says Nouveau for a name the house does not hold", () => {
+  it("says Nouveau for a name Libris does not know", () => {
     // When
     const wrapper = box("René Gosc", ["WRITER"], "BD", undefined, [
       "René Goscinny",
@@ -468,7 +468,7 @@ describe("AuthorBox", () => {
     expect(wrapper.findAllComponents(Check)).toHaveLength(0);
   });
 
-  it("says no word while the house's names are unknown", () => {
+  it("says no word until Libris answers its names", () => {
     // When
     const view = screen("René Goscinny", ["WRITER"], "BD", null);
 

@@ -6,7 +6,7 @@ describe("FetchAuthorsApi", () => {
     vi.unstubAllGlobals();
   });
 
-  it("answers the names of the house's authors", async () => {
+  it("answers the names of the authors Libris knows", async () => {
     // Given
     const api = new FetchAuthorsApi(inject("mockBaseUrl"));
 

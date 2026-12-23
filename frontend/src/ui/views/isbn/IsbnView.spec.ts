@@ -196,7 +196,7 @@ describe("IsbnView", () => {
     expect(api.asked).toEqual([]);
   });
 
-  it("shows the card of an ISBN the house lacks, with its pencil", async () => {
+  it("shows the card of an ISBN Libris lacks, with its pencil", async () => {
     // Given
     const api = new FakeIsbnApi(found);
     const screen = open(api);
@@ -368,7 +368,7 @@ describe("IsbnView", () => {
     ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
   });
 
-  it("opens the form of a held ISBN with the house's cover alone", async () => {
+  it("opens the form of a held ISBN with the stored cover alone", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi({
@@ -444,7 +444,7 @@ describe("IsbnView", () => {
     ).toBe("https://inventaire.io/img/1");
   });
 
-  it("shows the card of an ISBN the house holds", async () => {
+  it("shows the card of an ISBN Libris holds", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));
 
@@ -456,7 +456,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
   });
 
-  it("offers the pencil on the card of an ISBN the house holds with none of the reader's copies", async () => {
+  it("offers the pencil on the card of an ISBN Libris holds with none of the reader's copies", async () => {
     // Given
     const screen = open(new FakeIsbnApi(held));
 
@@ -1339,7 +1339,7 @@ describe("IsbnView", () => {
     ]);
   });
 
-  it("adds the edition of the card of an ISBN the house holds", async () => {
+  it("adds the edition of the card of an ISBN Libris holds", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
     const screen = open(new FakeIsbnApi(held), undefined, bookshelfApi);
@@ -1584,7 +1584,7 @@ describe("IsbnView", () => {
     ).toBe(false);
   });
 
-  it("removes a copy from the card of an ISBN the house holds", async () => {
+  it("removes a copy from the card of an ISBN Libris holds", async () => {
     // Given
     const isbnApi = new FakeIsbnApi(heldTwiceOnLeas);
     const copiesApi = new FakeCopiesApi({ outcome: "removed" });
@@ -1650,7 +1650,7 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
-  it("shows the card as the house holds it once the copy it added is removed", async () => {
+  it("shows the card as Libris holds it once the copy it added is removed", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi(covered),
@@ -1881,7 +1881,7 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
-  it("shows the reader's reading and the household's on the card of a copy of theirs", async () => {
+  it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
       new FakeIsbnApi({
@@ -2078,7 +2078,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("group", { name: "État de lecture" })).toBeNull();
   });
 
-  it("shows the reader's tags and the household's on the card of a copy of theirs", async () => {
+  it("shows the reader's tags and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
       new FakeIsbnApi({

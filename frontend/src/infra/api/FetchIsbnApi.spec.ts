@@ -57,7 +57,7 @@ describe("FetchIsbnApi", () => {
     expect(answer.copies).toEqual(copiesWithIdAndReaderBookshelf);
   });
 
-  it("answers the reader's reading, the household's and the tags beside the copies", async () => {
+  it("answers the reader's reading, the other readers' and the tags beside the copies", async () => {
     // Given
     const api = new FetchIsbnApi(inject("mockBaseUrl"), () => {});
 

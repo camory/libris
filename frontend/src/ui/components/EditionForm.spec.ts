@@ -497,7 +497,7 @@ describe("EditionForm", () => {
     expect(covers.getByText("inventaire.io")).toBeDefined();
   });
 
-  it("shows the house's cover with no dots when held", () => {
+  it("shows the stored cover with no dots when held", () => {
     // Given
     const cover = { source: "Libris", url: "/api/v1/books/8b3f/cover" };
 
@@ -1169,7 +1169,7 @@ describe("EditionForm", () => {
     expect(scrollIntoView.mock.contexts[0]).toBe(series);
   });
 
-  it("suggests under an author's box the house's names", async () => {
+  it("suggests under an author's box the names Libris knows", async () => {
     // Given
     const fields = screen(onePiece1, [], [], {
       authorNames: ["René Goscinny", "Albert Uderzo", "Hergé"],
@@ -1184,7 +1184,7 @@ describe("EditionForm", () => {
     expect(suggestions(fields)).toEqual(["Albert Uderzo", "Hergé"]);
   });
 
-  it("says Existante in Série for a series of the house", () => {
+  it("says Existante in Série for a series Libris knows", () => {
     // When
     const wrapper = form(onePiece1, [], [], { seriesNames: knownSeries });
 
@@ -1195,7 +1195,7 @@ describe("EditionForm", () => {
     expect(fields.queryByText("Nouvelle")).toBeNull();
   });
 
-  it("says Nouvelle for a name the house does not hold", async () => {
+  it("says Nouvelle for a name Libris does not know", async () => {
     // Given
     const wrapper = form(onePiece1, [], [], { seriesNames: knownSeries });
     const fields = within(wrapper.element as HTMLElement);

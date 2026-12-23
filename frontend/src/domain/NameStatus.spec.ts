@@ -4,11 +4,11 @@ import { nameStatus } from "./NameStatus";
 describe("nameStatus", () => {
   const names = ["One piece", "Astérix"];
 
-  it("says new for a name the house does not hold", () => {
+  it("says new for a name Libris does not know", () => {
     expect(nameStatus("One pie", names, "fr")).toBe("new");
   });
 
-  it("says existing for a name of the house, ignoring case", () => {
+  it("says existing for a name Libris knows, ignoring case", () => {
     expect(nameStatus("ONE PIECE", names, "fr")).toBe("existing");
   });
 

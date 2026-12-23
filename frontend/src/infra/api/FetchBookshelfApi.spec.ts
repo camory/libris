@@ -33,7 +33,7 @@ describe("FetchBookshelfApi", () => {
     });
   });
 
-  it("answers the edition's id, the reader's reading, the household's and the tags beside the copy", async () => {
+  it("answers the edition's id, the reader's reading, the other readers' and the tags beside the copy", async () => {
     // Given
     const api = new FetchBookshelfApi(inject("mockBaseUrl"));
 
