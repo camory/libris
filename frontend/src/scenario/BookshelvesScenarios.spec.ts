@@ -456,7 +456,7 @@ describe("Bookshelves", () => {
       edition,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -470,7 +470,7 @@ describe("Bookshelves", () => {
             outcome: "added",
             copy: copyOn(bookshelf),
             editionId: "0199c0de-2000-7000-8000-0000000000b1",
-            readings: { mine: null, household: [] },
+            readings: { mine: null, others: [] },
             tags: [],
           };
     });

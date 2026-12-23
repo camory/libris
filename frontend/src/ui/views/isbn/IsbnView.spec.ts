@@ -67,7 +67,7 @@ const found: IsbnAnswer = {
   edition: onePiece1,
   copies: [],
   covers: [],
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -106,7 +106,7 @@ const onLeasBookshelf: IsbnAnswer = {
     },
   ],
   covers: [],
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -127,7 +127,7 @@ const added: AddAnswer = {
     bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
   },
   editionId: held.id!,
-  readings: { mine: null, household: [] },
+  readings: { mine: null, others: [] },
   tags: [],
 };
 
@@ -496,7 +496,7 @@ describe("IsbnView", () => {
         },
       ],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     };
     const screen = open(new FakeIsbnApi(shelved));
@@ -1888,7 +1888,7 @@ describe("IsbnView", () => {
         ...heldOnChambre,
         readings: {
           mine: { state: "READING", rating: 4 },
-          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+          others: [{ reader: tom, state: "FINISHED", rating: 5 }],
         },
       }),
       { readings: new FakeReadingsApi() },
@@ -1912,7 +1912,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1937,7 +1937,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1962,7 +1962,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings },
     );
@@ -1986,7 +1986,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...held,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       { readings: new FakeReadingsApi() },
     );
@@ -2006,7 +2006,7 @@ describe("IsbnView", () => {
       readings: new FakeReadingsApi(),
       bookshelfApi: new FakeBookshelfApi({
         ...added,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
     });
     await ask(screen, "9782723488525");
@@ -2062,7 +2062,7 @@ describe("IsbnView", () => {
     const screen = openCard(
       new FakeIsbnApi({
         ...heldOnChambre,
-        readings: { mine: { state: "READING", rating: 4 }, household: [] },
+        readings: { mine: { state: "READING", rating: 4 }, others: [] },
       }),
       {
         readings: new FakeReadingsApi(),

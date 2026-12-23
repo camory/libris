@@ -302,7 +302,7 @@ describe("Remove a copy", () => {
         outcome: "added",
         copy: added,
         editionId: "0199c0de-2000-7000-8000-0000000000b1",
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
       copies: removal,
@@ -358,7 +358,7 @@ describe("Remove a copy", () => {
       edition,
       copies,
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -370,7 +370,7 @@ describe("Remove a copy", () => {
       edition,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

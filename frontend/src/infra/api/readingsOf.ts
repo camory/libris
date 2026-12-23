@@ -21,7 +21,7 @@ export interface ReadingsResponse {
 export function readingsOf(body: ReadingsResponse): EditionReadings {
   return {
     mine: body.myReading === null ? null : readingOf(body.myReading),
-    household: body.readings.map(readerReadingOf),
+    others: body.readings.map(readerReadingOf),
   };
 }
 

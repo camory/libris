@@ -68,7 +68,7 @@ describe("FetchIsbnApi", () => {
     assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
     expect(answer.readings).toEqual({
       mine: aReadingOrNull,
-      household: householdReadings,
+      others: householdReadings,
     });
     expect(answer.tags).toEqual(someTags);
   });

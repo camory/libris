@@ -318,7 +318,7 @@ describe("Tags", () => {
           { name: "manga", mine: true },
           { name: "pirates", mine: false },
         ],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
       },
     });
 
@@ -349,7 +349,7 @@ describe("Tags", () => {
           copies: [],
           covers: [],
           tags: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
         },
         {
           outcome: "found",
@@ -358,14 +358,14 @@ describe("Tags", () => {
           copies: [copy],
           covers: [],
           tags: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
         },
       ],
       add: new FakeBookshelfApi({
         outcome: "added",
         copy,
         editionId: romanceDawn.id,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
     });
@@ -409,7 +409,7 @@ describe("Tags", () => {
         copies: [],
         covers: [],
         tags: [],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
       },
     });
 

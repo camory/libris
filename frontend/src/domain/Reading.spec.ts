@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Reader } from "./Reader";
-import { householdInOrder, readingToggled } from "./Reading";
+import { othersInOrder, readingToggled } from "./Reading";
 import type { ReaderReading } from "./Reading";
 
 describe("readingToggled", () => {
@@ -49,10 +49,10 @@ describe("readingToggled", () => {
   });
 });
 
-describe("householdInOrder", () => {
+describe("othersInOrder", () => {
   it("answers the readings by their reader's display name", () => {
     // When
-    const readings = householdInOrder([readingOf(zoe), readingOf(tom)], "fr");
+    const readings = othersInOrder([readingOf(zoe), readingOf(tom)], "fr");
 
     // Then
     expect(readerNames(readings)).toEqual(["Tom", "Zoé"]);
@@ -60,7 +60,7 @@ describe("householdInOrder", () => {
 
   it("ignores case and accents in the names", () => {
     // When
-    const readings = householdInOrder(
+    const readings = othersInOrder(
       [
         readingOf({ ...zoe, displayName: "zoé" }),
         readingOf(emile),
@@ -78,7 +78,7 @@ describe("householdInOrder", () => {
     const given = [readingOf(zoe), readingOf(tom)];
 
     // When
-    householdInOrder(given, "fr");
+    othersInOrder(given, "fr");
 
     // Then
     expect(readerNames(given)).toEqual(["Zoé", "Tom"]);

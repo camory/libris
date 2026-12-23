@@ -248,7 +248,7 @@ function showOn(
   id: string,
   { readings, tags }: { readings: EditionReadings; tags: Tag[] },
 ) {
-  card.edition.value = { id, household: readings.household };
+  card.edition.value = { id, others: readings.others };
   card.setting.show(readings.mine);
   card.tagging.show(tags);
 }
@@ -297,7 +297,7 @@ async function send(edition: EditionPreview) {
 
 interface EditionOfCard {
   id: string;
-  household: ReaderReading[];
+  others: ReaderReading[];
 }
 </script>
 
@@ -451,7 +451,7 @@ interface EditionOfCard {
                 :choosing="reading.choosing"
                 :giving="reading.giving"
                 :failed="reading.failed"
-                :household="shownEdition.household"
+                :others="shownEdition.others"
                 @choose="chooseOnCard({ state: $event })"
                 @rate="chooseOnCard({ rating: $event })"
               />

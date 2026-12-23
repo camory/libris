@@ -276,7 +276,7 @@ describe("Reading", () => {
         covers: [],
         readings: {
           mine: { state: "TO_READ", rating: 3 },
-          household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+          others: [{ reader: tom, state: "FINISHED", rating: 5 }],
         },
         tags: [],
       },
@@ -309,7 +309,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [],
           covers: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
           tags: [],
         },
         {
@@ -318,7 +318,7 @@ describe("Reading", () => {
           edition: onePiece1,
           copies: [copy],
           covers: [],
-          readings: { mine: null, household: [] },
+          readings: { mine: null, others: [] },
           tags: [],
         },
       ],
@@ -326,7 +326,7 @@ describe("Reading", () => {
         outcome: "added",
         copy,
         editionId: romanceDawn.id,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
     });
@@ -371,7 +371,7 @@ describe("Reading", () => {
         edition: onePiece1,
         copies: [],
         covers: [],
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       },
     });

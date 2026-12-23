@@ -18,7 +18,7 @@ const added: AddAnswer = {
   outcome: "added",
   copy,
   editionId: "0199c0de-2000-7000-8000-0000000000b1",
-  readings: { mine: { state: "READING", rating: 4 }, household: [] },
+  readings: { mine: { state: "READING", rating: 4 }, others: [] },
   tags: [{ name: "manga", mine: true }],
 };
 
@@ -82,7 +82,7 @@ describe("useAddCopyToBookshelf", () => {
       status: "added",
       copy,
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
-      readings: { mine: { state: "READING", rating: 4 }, household: [] },
+      readings: { mine: { state: "READING", rating: 4 }, others: [] },
       tags: [{ name: "manga", mine: true }],
     });
   });

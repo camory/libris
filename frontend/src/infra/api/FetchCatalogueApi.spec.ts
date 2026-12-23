@@ -194,7 +194,7 @@ describe("FetchCatalogueApi", () => {
       outcome: "found",
       edition: anEdition,
       tags: someTags,
-      readings: { mine: aReadingOrNull, household: householdReadings },
+      readings: { mine: aReadingOrNull, others: householdReadings },
     });
   });
 

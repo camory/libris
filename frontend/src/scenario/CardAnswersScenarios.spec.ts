@@ -62,7 +62,7 @@ describe("Card answers", () => {
       covers: [],
       readings: {
         mine: { state: "TO_READ", rating: 3 },
-        household: [{ reader: tom, state: "FINISHED", rating: 5 }],
+        others: [{ reader: tom, state: "FINISHED", rating: 5 }],
       },
       tags: [
         { name: "manga", mine: true },
@@ -147,7 +147,7 @@ describe("Card answers", () => {
       edition: onePiece1,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
     const [copy] = romanceDawn.copies;
@@ -157,7 +157,7 @@ describe("Card answers", () => {
       editionId: romanceDawn.id,
       readings: {
         mine: { state: "FINISHED", rating: 4 },
-        household: [{ reader: tom, state: "TO_READ", rating: 2 }],
+        others: [{ reader: tom, state: "TO_READ", rating: 2 }],
       },
       tags: [{ name: "pirates", mine: false }],
     });
@@ -190,7 +190,7 @@ describe("Card answers", () => {
       edition: onePiece1,
       copies: [],
       covers: [],
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }
@@ -201,7 +201,7 @@ describe("Card answers", () => {
       outcome: "added",
       copy,
       editionId: romanceDawn.id,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   }

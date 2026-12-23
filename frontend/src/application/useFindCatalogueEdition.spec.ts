@@ -21,7 +21,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({
       status: "found",
       edition: asterixLeGaulois,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
   });
@@ -49,7 +49,7 @@ describe("useFindCatalogueEdition", () => {
 
     // Then
     expect(state.value).toMatchObject({
-      readings: { mine: reading, household: [chloes] },
+      readings: { mine: reading, others: [chloes] },
     });
   });
 
@@ -189,7 +189,7 @@ describe("useFindCatalogueEdition", () => {
     expect(state.value).toEqual({
       status: "found",
       edition: renamed,
-      readings: { mine: reading, household: [] },
+      readings: { mine: reading, others: [] },
       tags: [],
     });
   });

@@ -33,7 +33,7 @@ export class FakeReadingsApi implements ReadingsApi {
     const mine = this.mine.get(editionId);
     return {
       mine: mine === undefined ? null : { ...mine },
-      household: (this.household.get(editionId) ?? []).map((each) => ({
+      others: (this.household.get(editionId) ?? []).map((each) => ({
         ...each,
       })),
     };

@@ -542,7 +542,7 @@ describe("EditionPageView", () => {
       new LibrisAnsweringOnce({
         outcome: "found",
         edition: romanceDawnTwiceOnLea,
-        readings: { mine: null, household: [] },
+        readings: { mine: null, others: [] },
         tags: [],
       }),
       romanceDawn.id,
@@ -666,7 +666,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       edition: romanceDawnOnceOnLea,
-      readings: { mine: null, household: [] },
+      readings: { mine: null, others: [] },
       tags: [],
     });
     const router = await routerOn(romanceDawnPage);
@@ -1036,7 +1036,7 @@ describe("EditionPageView", () => {
     const libris = new LibrisRecordingAsks({
       outcome: "found",
       edition: asterixLeGaulois,
-      readings: { mine: { state: "FINISHED", rating: null }, household: [] },
+      readings: { mine: { state: "FINISHED", rating: null }, others: [] },
       tags: [],
     });
 

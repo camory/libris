@@ -15,7 +15,7 @@ defineProps<{
   choosing: ReadingState | null;
   giving: number | null;
   failed: boolean;
-  household: ReaderReading[];
+  others: ReaderReading[];
 }>();
 
 defineEmits<{
@@ -42,6 +42,6 @@ const { t } = useI18n();
       @rate="$emit('rate', $event)"
     />
     <FailureMessage v-if="failed" :sentence="t('reading.error')" />
-    <HouseholdReadings :readings="household" />
+    <HouseholdReadings :readings="others" />
   </div>
 </template>
