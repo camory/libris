@@ -134,7 +134,7 @@ screen and the database do not change.
       `./gradlew check` passes. Realises S3; un-skips nothing, the spec
       having no scenario test.
 
-- [ ] T264 Backend: Libris answers the contract `v1.0.0`.
+- [x] T264 Backend: Libris answers the contract `v1.0.0`.
       `ApiContractTest` pins `v1.0.0` (D04): its cases are the first red.
       The paths, the properties and the schemas the release renames are
       answered under their new names, a class that carries a schema

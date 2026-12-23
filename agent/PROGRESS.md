@@ -455,3 +455,25 @@ Format:
 - Left over: T264 takes the wire's names (`/api/v1/books…`, `bookId`) and
   the pin; the ouvrage titles stay in `agent/PROPOSED.md`, and so does the
   cycle between `library.application` and `catalogue`/`tag`.
+
+## 2026-12-23 — T264 Libris answers the contract v1.0.0 — done
+- Did: the backend pins `v1.0.0` and answers `/api/v1/editions…`,
+  `/api/v1/me/latest-editions`, `{editionId}` and `POST …/copies`, with
+  `editions`, `editionId`, `contributions` and `editionCount`; the five
+  classes carrying a schema bear its name (`IsbnLookupResponse`,
+  `ContributionResponse`, `SeriesEntryResponse`, `ContributionRequest`,
+  `SeriesEntryRequest`), and `CatalogueSeries.volumeCount` is `editionCount`.
+- Decided: nothing the brief left open. The eleven steps ran as planned,
+  one commit each, the pin alone and red first; every red count matched
+  the brief's (21, 15, 15, 12, 7, 4, 3, 2, 0). In `EditionDetailsRequest`
+  the local list of checked contributions is `checkedContributions`.
+- Deviations from the brief: none in the approach. The guard's mutation
+  renamed `ReadingController`'s `@PathVariable("editionId")` back to
+  `bookId`, the mapping kept: the pair is broken either way, and the six
+  `PUT /api/v1/me/readings/{editionId}` cases went red with 403. The
+  backend's diff is the prototype's: 37 files, 191 lines added, 191
+  removed; the scenario files' word diff counts 51, 47 and 2.
+- Left over: T265 moves the frontend to `v1.0.0`; the two deploy
+  together. The DSL's type `Author` keeps its name (a follow-up for
+  Tophe in the PR), and the PR proposes D02's `web.catalogue` example
+  as `/api/v1/editions`.

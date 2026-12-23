@@ -705,8 +705,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `Contributions` holds a `Set`: it is equal whatever the order it was
   given, and iterates in no promised order. A kotest collection matcher
   takes `contributions.toList()`, since `Contributions` is an `Iterable`,
-  not a `Collection`. The scenario DSL's `Card.authors` is a `List` in the
-  answer's order: a scenario with more than one author compares it with
+  not a `Collection`. The scenario DSL's `Card.contributions` is a `Set`,
+  equal whatever the answer's order: a scenario compares it with `setOf(…)`,
+  or maps it to a list first and compares with
   `shouldContainExactlyInAnyOrder`.
 - A row comparison `(a, b) > (c, d)` with a nullable member answers `NULL`
   when it meets one: the keyset of `JdbcCatalogueEditions` spells the

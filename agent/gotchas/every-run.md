@@ -128,7 +128,7 @@ true; the diary keeps the date it was found.
   A bound that must hold goes in the pattern, as `TagName` of `v0.21.0`,
   `^\S(.{0,28}\S)?$`, 1 to 30 characters.
 - The verifier's generated `2xx` case sends every optional query parameter
-  at once, `GET /api/v1/books?q=…&tag=…&after=…`, and expects the `2xx`:
+  at once, `GET /api/v1/editions?q=…&tag=…&after=…`, and expects the `2xx`:
   an operation answers its parameters together. The verifier adds a
   refusal of its own for a type mismatch only, never for a `pattern` or a
   length: such a `400` is verified once an example keys it, as
@@ -136,7 +136,7 @@ true; the diary keeps the date it was found.
 - A keyed scenario fixes the request elements that carry its key and
   nothing else, the rest is generated: `400_TAG_TOO_LONG`, keyed on `tag`
   alone, arrives with a generated `q` and `after`, and
-  `404_NOT_IN_MY_CATALOGUE` of `PUT /api/v1/me/tags/{bookId}`, keyed on
+  `404_NOT_IN_MY_CATALOGUE` of `PUT /api/v1/me/tags/{editionId}`, keyed on
   the path alone, with a generated body of valid names.
 - The backend's `ApiContractTest` is a web slice over `MockitoBean` use
   cases, so a stub answering `any()` serves the generated cases, where a
@@ -145,7 +145,7 @@ true; the diary keeps the date it was found.
   `backend/build/test-results/test/TEST-fr.amory.libris.ApiContractTest.xml`:
   read it there after the gate, never count by hand.
 - No schema of the contract says `additionalProperties: false` since
-  `v0.11.0`; the backend pins `v0.23.0` since T250, the frontend
+  `v0.11.0`; the backend pins `v1.0.0` since T264, the frontend
   `v0.23.0` since T253, so no verifier refuses an extra
   field in any answer. The keyword cannot sit on a branch of an `allOf` anyway: the standard applies
   each branch on its own, so the base refuses the fields the other branch
