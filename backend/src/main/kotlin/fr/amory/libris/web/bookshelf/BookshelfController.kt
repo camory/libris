@@ -1,10 +1,10 @@
 package fr.amory.libris.web.bookshelf
 
-import fr.amory.libris.library.application.AddBookResult
-import fr.amory.libris.library.application.AddBookResult.Added
-import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
-import fr.amory.libris.library.application.AddBookResult.NotAnOwner
-import fr.amory.libris.library.application.AddBookToBookshelf
+import fr.amory.libris.library.application.AddCopyResult
+import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
+import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberResult
 import fr.amory.libris.library.application.AddMemberResult.AlreadyAMember
 import fr.amory.libris.library.application.AddMemberResult.UnknownReader
@@ -52,7 +52,7 @@ class BookshelfController(
   private val listReaderBookshelves: ListReaderBookshelves,
   private val createBookshelf: CreateBookshelf,
   private val findBookshelf: FindBookshelf,
-  private val addBookToBookshelf: AddBookToBookshelf,
+  private val addCopyToBookshelf: AddCopyToBookshelf,
   private val addMemberToBookshelf: AddMemberToBookshelf) {
   @GetMapping("/api/v1/bookshelves")
   fun list(@AuthenticationPrincipal reader: Reader): List<ReaderBookshelfResponse> =
@@ -81,7 +81,7 @@ class BookshelfController(
     @RequestBody request: NewBookRequest): ResponseEntity<Any> =
     when (val validation = request.validate()) {
       is Refused  -> validationProblem(validation.errors).asResponse()
-      is Accepted -> responseOf(addBookToBookshelf(reader.id, BookshelfId(id), validation.newEdition))
+      is Accepted -> responseOf(addCopyToBookshelf(reader.id, BookshelfId(id), validation.newEdition))
     }
 
   @PostMapping("/api/v1/bookshelves/{id}/members")
@@ -102,7 +102,7 @@ class BookshelfController(
   private fun notFound(): ResponseEntity<Any> =
     problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
 
-  private fun responseOf(result: AddBookResult): ResponseEntity<Any> =
+  private fun responseOf(result: AddCopyResult): ResponseEntity<Any> =
     when (result) {
       is Added                    -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
       NoSuchBookshelf, NotAnOwner -> notFound()

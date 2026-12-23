@@ -34,9 +34,9 @@ import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.fixture.WebSliceTest
-import fr.amory.libris.library.application.AddBookResult.Added
-import fr.amory.libris.library.application.AddBookResult.NotAnOwner
-import fr.amory.libris.library.application.AddBookToBookshelf
+import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
+import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberResult
 import fr.amory.libris.library.application.AddMemberResult.AlreadyAMember
 import fr.amory.libris.library.application.AddMemberResult.UnknownReader
@@ -123,7 +123,7 @@ class ApiContractTest @Autowired constructor(
   private val welcomeReader: WelcomeReader,
   private val lookupIsbnForReader: LookupIsbnForReader,
   private val findDefaultBookshelf: FindDefaultBookshelf,
-  private val addBookToBookshelf: AddBookToBookshelf,
+  private val addCopyToBookshelf: AddCopyToBookshelf,
   private val browseCatalogue: BrowseCatalogue,
   private val findCover: FindCover,
   private val listReaderBookshelves: ListReaderBookshelves,
@@ -192,7 +192,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun addingABookAnswers() {
-    given(addBookToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
+    given(addCopyToBookshelf(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, NEW_ONE_PIECE_1))
       .willReturn(
         Added(
           CONTRACTEER_COPY,
@@ -200,7 +200,7 @@ class ApiContractTest @Autowired constructor(
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
-    given(addBookToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
+    given(addCopyToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
       .willReturn(NotAnOwner)
   }
 

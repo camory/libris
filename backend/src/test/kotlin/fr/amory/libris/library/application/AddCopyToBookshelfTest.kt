@@ -17,9 +17,9 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.fixture.Transaction
 import fr.amory.libris.fixture.TransactionsObserving
-import fr.amory.libris.library.application.AddBookResult.Added
-import fr.amory.libris.library.application.AddBookResult.NoSuchBookshelf
-import fr.amory.libris.library.application.AddBookResult.NotAnOwner
+import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -50,7 +50,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
 
-class AddBookToBookshelfTest {
+class AddCopyToBookshelfTest {
   private val editions = EditionsInMemory()
   private val seriesRepository = SeriesInMemory()
   private val awaitedCovers = AwaitedCoversInMemory()
@@ -63,8 +63,8 @@ class AddBookToBookshelfTest {
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
     HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
-  private val addBookToBookshelf =
-    AddBookToBookshelf(
+  private val addCopyToBookshelf =
+    AddCopyToBookshelf(
       holdEdition,
       copies,
       bookshelves,
@@ -81,7 +81,7 @@ class AddBookToBookshelfTest {
     bookshelves.insert(bookshelf)
 
     // When
-    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val result = addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
     val edition = editions.stored.single()
@@ -103,7 +103,7 @@ class AddBookToBookshelfTest {
     bookshelves.insert(bookshelf)
 
     // When
-    addBookToBookshelf(juliette.id, bookshelf.id, onePieceTomeOne())
+    addCopyToBookshelf(juliette.id, bookshelf.id, onePieceTomeOne())
 
     // Then
     copies.stored.single().addedBy shouldBe juliette.id
@@ -115,10 +115,10 @@ class AddBookToBookshelfTest {
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
     bookshelves.insert(bookshelf)
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // When
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
     val edition = editions.stored.single()
@@ -134,7 +134,7 @@ class AddBookToBookshelfTest {
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
     bookshelves.insert(bookshelf)
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
     val onePiece = editions.stored.single().id
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
     val now = clock.instant()
@@ -145,7 +145,7 @@ class AddBookToBookshelfTest {
     readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom.id, onePiece, names, now))
 
     // When
-    val result = addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    val result = addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
     result.shouldBeInstanceOf<Added>().readersView shouldBe ReadersView(
@@ -162,7 +162,7 @@ class AddBookToBookshelfTest {
     val unknown = bookshelfOwnedBy(lea)
 
     // When
-    val result = addBookToBookshelf(lea.id, unknown.id, onePieceTomeOne())
+    val result = addCopyToBookshelf(lea.id, unknown.id, onePieceTomeOne())
 
     // Then
     result shouldBe NoSuchBookshelf
@@ -179,7 +179,7 @@ class AddBookToBookshelfTest {
     val juliette = readerNamed("juliette", "Juliette")
 
     // When
-    val result = addBookToBookshelf(juliette.id, leasBookshelf.id, onePieceTomeOne())
+    val result = addCopyToBookshelf(juliette.id, leasBookshelf.id, onePieceTomeOne())
 
     // Then
     result shouldBe NoSuchBookshelf
@@ -198,7 +198,7 @@ class AddBookToBookshelfTest {
     bookshelves.insert(leasBookshelf)
 
     // When
-    val result = addBookToBookshelf(juliette.id, leasBookshelf.id, onePieceTomeOne())
+    val result = addCopyToBookshelf(juliette.id, leasBookshelf.id, onePieceTomeOne())
 
     // Then
     result shouldBe NotAnOwner
@@ -215,8 +215,8 @@ class AddBookToBookshelfTest {
     val transactions = TransactionsObserving {
       Triple(editions.stored.size, awaitedCovers.stored.size, copies.stored.size)
     }
-    val addBookToBookshelf =
-      AddBookToBookshelf(
+    val addCopyToBookshelf =
+      AddCopyToBookshelf(
         holdEdition,
         copies,
         bookshelves,
@@ -226,7 +226,7 @@ class AddBookToBookshelfTest {
       )
 
     // When
-    addBookToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+    addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
 
     // Then
     transactions.recorded shouldBe listOf(Transaction(before = Triple(0, 0, 0), after = Triple(1, 1, 1)))
