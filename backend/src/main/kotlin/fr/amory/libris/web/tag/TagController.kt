@@ -28,10 +28,10 @@ import java.util.UUID
 class TagController(
   private val setTags: SetTags,
   private val listTagNames: ListTagNames) {
-  @PutMapping("/api/v1/me/tags/{bookId}")
+  @PutMapping("/api/v1/me/tags/{editionId}")
   fun set(
     @AuthenticationPrincipal reader: Reader,
-    @PathVariable("bookId") editionId: UUID,
+    @PathVariable("editionId") editionId: UUID,
     @RequestBody texts: List<String>): ResponseEntity<Any> =
     when (val tagList = TagList.of(texts)) {
       is Refused -> validationProblem(listOf(tagList.error)).asResponse()

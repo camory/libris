@@ -34,10 +34,10 @@ import java.util.UUID
 class ReadingController(
   private val setReading: SetReading,
   private val listReadings: ListReadings) {
-  @PutMapping("/api/v1/me/readings/{bookId}")
+  @PutMapping("/api/v1/me/readings/{editionId}")
   fun set(
     @AuthenticationPrincipal reader: Reader,
-    @PathVariable("bookId") editionId: UUID,
+    @PathVariable("editionId") editionId: UUID,
     @RequestBody request: ReadingRequest): ResponseEntity<Any> =
     when (val validation = request.validate()) {
       is Refused  -> validationProblem(validation.errors).asResponse()
