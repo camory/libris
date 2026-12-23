@@ -3,6 +3,7 @@ import type {
   ReaderReading,
   Reading,
 } from "../../domain/Reading";
+import type { Tag } from "../../domain/Tag";
 
 export interface ReadingResponse {
   state: Reading["state"];
@@ -13,12 +14,13 @@ interface ReaderReadingResponse extends ReadingResponse {
   reader: { id: string; displayName: string };
 }
 
-export interface ReadingsResponse {
+export interface ReadersViewResponse {
   myReading: ReadingResponse | null;
   readings: ReaderReadingResponse[];
+  tags: Tag[];
 }
 
-export function readingsOf(body: ReadingsResponse): EditionReadings {
+export function readingsOf(body: ReadersViewResponse): EditionReadings {
   return {
     mine: body.myReading === null ? null : readingOf(body.myReading),
     others: body.readings.map(readerReadingOf),

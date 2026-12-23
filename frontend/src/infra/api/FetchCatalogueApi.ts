@@ -5,19 +5,18 @@ import type {
 } from "../../application/CatalogueApi";
 import type { SearchApi, SearchPage } from "../../application/SearchApi";
 import type { Edition } from "../../domain/Edition";
-import type { Tag } from "../../domain/Tag";
-import { editionOf, type BookResponse } from "./editionOf";
+import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-import { readingsOf, type ReadingsResponse } from "./readingsOf";
+import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
-interface BookPageResponse {
-  editions: BookResponse[];
+interface CataloguePageResponse {
+  editions: EditionResponse[];
   next: string | null;
-}
-
-interface SearchPageResponse extends BookPageResponse {
   near: boolean;
 }
+
+interface AnnotatedEditionResponse
+  extends EditionResponse, ReadersViewResponse {}
 
 export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   constructor(private readonly baseUrl: string) {}
@@ -27,7 +26,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     if (after !== null) parameters.set("after", after);
     if (tag !== undefined) parameters.set("tag", tag);
     const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
-    const body = await this.bodyAt<BookPageResponse>(
+    const body = await this.bodyAt<CataloguePageResponse>(
       `${this.baseUrl}/api/v1/editions${query}`,
     );
     return pageOf(body);
@@ -36,7 +35,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   async search(query: string, after: string | null): Promise<SearchPage> {
     const parameters = new URLSearchParams({ q: query });
     if (after !== null) parameters.set("after", after);
-    const body = await this.bodyAt<SearchPageResponse>(
+    const body = await this.bodyAt<CataloguePageResponse>(
       `${this.baseUrl}/api/v1/editions?${parameters.toString()}`,
     );
     return { ...pageOf(body), near: body.near };
@@ -51,8 +50,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     );
     if (response.status !== 200)
       return problemOf(response, validationOrNotFound);
-    const body = (await response.json()) as BookResponse &
-      ReadingsResponse & { tags: Tag[] };
+    const body = (await response.json()) as AnnotatedEditionResponse;
     return {
       outcome: "found",
       edition: editionOf(body),
@@ -62,7 +60,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   }
 
   async latest(): Promise<Edition[]> {
-    const body = await this.bodyAt<BookResponse[]>(
+    const body = await this.bodyAt<EditionResponse[]>(
       `${this.baseUrl}/api/v1/me/latest-editions`,
     );
     return body.map(editionOf);
@@ -79,6 +77,6 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   }
 }
 
-function pageOf(body: BookPageResponse): CataloguePage {
+function pageOf(body: CataloguePageResponse): CataloguePage {
   return { editions: body.editions.map(editionOf), next: body.next };
 }

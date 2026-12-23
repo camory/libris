@@ -4,7 +4,7 @@ import type {
 } from "../../application/ReadingsApi";
 import type { Edition } from "../../domain/Edition";
 import type { Reading } from "../../domain/Reading";
-import { editionOf, type BookResponse } from "./editionOf";
+import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingOf, type ReadingResponse } from "./readingsOf";
 
@@ -33,7 +33,7 @@ export class FetchReadingsApi implements ReadingsApi {
 
   async list(state: "READING" | "TO_READ"): Promise<Edition[]> {
     const query = new URLSearchParams({ state }).toString();
-    const body = await this.bodyAt<BookResponse[]>(
+    const body = await this.bodyAt<EditionResponse[]>(
       `${this.baseUrl}/api/v1/me/readings?${query}`,
     );
     return body.map(editionOf);

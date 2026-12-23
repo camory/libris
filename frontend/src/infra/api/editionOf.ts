@@ -2,7 +2,7 @@ import type { Edition } from "../../domain/Edition";
 import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 
-export interface BookResponse {
+export interface EditionResponse {
   id: string;
   isbn13: string | null;
   kind: Kind;
@@ -20,7 +20,7 @@ export interface BookResponse {
   copies: CopyResponse[];
 }
 
-export function editionOf(edition: BookResponse): Edition {
+export function editionOf(edition: EditionResponse): Edition {
   return {
     id: edition.id,
     isbn13: edition.isbn13,

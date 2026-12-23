@@ -1,13 +1,11 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
 import type { EditionPreview } from "../../domain/EditionPreview";
-import type { Tag } from "../../domain/Tag";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-import { readingsOf, type ReadingsResponse } from "./readingsOf";
+import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
-interface AddedCopyResponse extends CopyResponse, ReadingsResponse {
+interface AddedCopyResponse extends CopyResponse, ReadersViewResponse {
   editionId: string;
-  tags: Tag[];
 }
 
 export class FetchBookshelfApi implements BookshelfApi {
