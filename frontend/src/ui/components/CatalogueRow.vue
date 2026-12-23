@@ -29,6 +29,8 @@ const overline = computed(() => {
   });
 });
 
+const title = computed(() => props.edition.subtitle ?? props.edition.title);
+
 const authors = computed(() =>
   authorsInOrder(props.edition.contributions, locale.value)
     .map(({ name }) => name)
@@ -58,7 +60,7 @@ const bookshelves = computed(() =>
         {{ overline }}
       </p>
       {{ " " }}
-      <p class="text-row-title">{{ edition.title }}</p>
+      <p class="text-row-title">{{ title }}</p>
       {{ " " }}
       <p class="text-body">{{ authors }}</p>
       {{ " " }}

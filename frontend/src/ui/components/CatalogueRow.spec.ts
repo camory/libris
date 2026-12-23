@@ -229,6 +229,23 @@ describe("CatalogueRow", () => {
     );
   });
 
+  it("says the subtitle in the title's place when titled as its series", async () => {
+    // Given
+    const titledAsItsSeries: Edition = {
+      ...romanceDawn,
+      title: "One piece",
+      subtitle: "À l'aube d'une grande aventure",
+    };
+
+    // When
+    const { wrapper } = await show(titledAsItsSeries);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "One piece · tome 1 À l'aube d'une grande aventure Eiichirō Oda Bibliothèque de Léa · 2 exemplaires, Salon",
+    );
+  });
+
   async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
