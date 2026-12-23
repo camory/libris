@@ -10,7 +10,7 @@ fun Reader.removes(copy: Copy): Answer<Unit> =
   libris.delete(this, "/api/v1/copies/${copy.id}")
 
 fun Reader.rolesOn(edition: Edition): Map<Copy, Role> =
-  libris.get(this, "/api/v1/books/${edition.id}") { read<EditionCopies>(it) }.value.copies.associate {
+  libris.get(this, "/api/v1/editions/${edition.id}") { read<EditionCopies>(it) }.value.copies.associate {
     Copy(it.id, Bookshelf(it.bookshelf.id, it.bookshelf.name)) to it.bookshelf.role
   }
 

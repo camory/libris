@@ -74,7 +74,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     // Then
     val edition = lea.editionOf(ONE_PIECE_1.isbn13)
     added.bookshelf shouldBe lea.defaultBookshelf
-    added.bookId shouldBe edition.id
+    added.editionId shouldBe edition.id
     added.myReading.shouldBeNull()
     added.readings.shouldBeEmpty()
     added.tags.shouldBeEmpty()
@@ -97,7 +97,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
 
     // Then
     added.bookshelf shouldBe lea.defaultBookshelf
-    added.bookId shouldBe edition.id
+    added.editionId shouldBe edition.id
     added.myReading shouldBe Reading(state = "READING", rating = 4)
     added.readings shouldBe listOf(ReaderReading(KnownReader(tom.id, "Tom"), state = "FINISHED", rating = 5))
     added.tags shouldBe listOf(Tag("pirates", mine = false))
@@ -108,7 +108,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
-      authors = listOf(Author("Eiichirō Oda", "WRITER")),
+      contributions = listOf(Author("Eiichirō Oda", "WRITER")),
       series = SeriesEntry("One piece", 1),
       publisher = "Glénat",
     )

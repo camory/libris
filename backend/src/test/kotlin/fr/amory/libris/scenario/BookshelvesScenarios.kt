@@ -155,7 +155,7 @@ class BookshelvesScenarios @Autowired constructor(private val libris: Libris) {
     // Then
     answer.value shouldBe lea.member(role)
     lea.bookshelves() shouldContain familiale.withRole(role)
-    lea.catalogue().books.single { it.isbn13 == ONE_PIECE_1.isbn13 }.copies shouldBe listOf(copy)
+    lea.catalogue().editions.single { it.isbn13 == ONE_PIECE_1.isbn13 }.copies shouldBe listOf(copy)
     lea.asks(ONE_PIECE_1.isbn13).value.copies shouldBe listOf(copy)
   }
 
@@ -280,7 +280,7 @@ class BookshelvesScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
-      authors = listOf(Author("Eiichirō Oda", "WRITER")),
+      contributions = listOf(Author("Eiichirō Oda", "WRITER")),
       series = SeriesEntry("One piece", 1),
       publisher = "Glénat",
     )

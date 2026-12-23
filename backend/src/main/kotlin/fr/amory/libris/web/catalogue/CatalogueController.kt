@@ -23,8 +23,8 @@ import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
 import fr.amory.libris.web.cover.coverPathOf
-import fr.amory.libris.web.isbn.IsbnAuthorResponse
-import fr.amory.libris.web.isbn.IsbnSeriesResponse
+import fr.amory.libris.web.isbn.ContributionResponse
+import fr.amory.libris.web.isbn.SeriesEntryResponse
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
@@ -52,7 +52,7 @@ class CatalogueController(
   private val findCatalogueEdition: FindCatalogueEdition,
   private val saveEdition: SaveEdition,
   private val listLatestEditions: ListLatestEditions) {
-  @GetMapping("/api/v1/books")
+  @GetMapping("/api/v1/editions")
   fun editions(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
@@ -63,14 +63,14 @@ class CatalogueController(
     return ResponseEntity.ok(CataloguePageResponse.from(page))
   }
 
-  @GetMapping("/api/v1/books/{id}")
+  @GetMapping("/api/v1/editions/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
       is Found      -> foundResponseOf(result)
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
-  @PutMapping("/api/v1/books/{id}")
+  @PutMapping("/api/v1/editions/{id}")
   fun save(
     @AuthenticationPrincipal reader: Reader,
     @PathVariable("id") id: UUID,
@@ -80,7 +80,7 @@ class CatalogueController(
       is Accepted -> responseOf(saveEdition(reader.id, EditionId(id), validation.details))
     }
 
-  @GetMapping("/api/v1/me/latest-books")
+  @GetMapping("/api/v1/me/latest-editions")
   fun latest(@AuthenticationPrincipal reader: Reader): ResponseEntity<Any> =
     ResponseEntity.ok(listLatestEditions(reader.id).map { EditionResponse.from(it) })
 
@@ -102,13 +102,13 @@ class CatalogueController(
 }
 
 data class CataloguePageResponse(
-  val books: List<EditionResponse>,
+  val editions: List<EditionResponse>,
   val next: String?,
   val near: Boolean) {
   companion object {
     fun from(page: CataloguePage): CataloguePageResponse =
       CataloguePageResponse(
-        books = page.held.map { EditionResponse.from(it) },
+        editions = page.held.map { EditionResponse.from(it) },
         next = page.next?.value?.toString(),
         near = page.near,
       )
@@ -121,8 +121,8 @@ data class EditionResponse(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val authors: List<IsbnAuthorResponse>,
-  val series: IsbnSeriesResponse?,
+  val contributions: List<ContributionResponse>,
+  val series: SeriesEntryResponse?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -139,8 +139,8 @@ data class EditionResponse(
         kind = held.edition.kind,
         title = held.edition.title,
         subtitle = held.edition.subtitle,
-        authors = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
-        series = held.series?.let { IsbnSeriesResponse.from(it) },
+        contributions = held.edition.contributions.map { ContributionResponse.from(it) },
+        series = held.series?.let { SeriesEntryResponse.from(it) },
         collection = held.edition.collection,
         publisher = held.edition.publisher,
         publicationYear = held.edition.publicationYear,
@@ -159,8 +159,8 @@ data class AnnotatedEditionResponse(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val authors: List<IsbnAuthorResponse>,
-  val series: IsbnSeriesResponse?,
+  val contributions: List<ContributionResponse>,
+  val series: SeriesEntryResponse?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -184,8 +184,8 @@ data class AnnotatedEditionResponse(
         kind = held.edition.kind,
         title = held.edition.title,
         subtitle = held.edition.subtitle,
-        authors = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
-        series = held.series?.let { IsbnSeriesResponse.from(it) },
+        contributions = held.edition.contributions.map { ContributionResponse.from(it) },
+        series = held.series?.let { SeriesEntryResponse.from(it) },
         collection = held.edition.collection,
         publisher = held.edition.publisher,
         publicationYear = held.edition.publicationYear,

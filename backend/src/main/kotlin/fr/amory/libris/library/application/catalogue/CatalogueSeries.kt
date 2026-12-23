@@ -10,7 +10,7 @@ import fr.amory.libris.bibliography.domain.series.SeriesId
 data class CatalogueSeries(
   val id: SeriesId,
   val name: String,
-  val volumeCount: Int,
+  val editionCount: Int,
   val coverName: CoverName?,
   val kind: Kind?)
 

@@ -17,11 +17,11 @@ sealed interface NewEditionValidation {
   data class Refused(val errors: List<ValidationErrorResponse>) : NewEditionValidation
 }
 
-data class NewAuthorRequest(
+data class ContributionRequest(
   val name: String,
   val role: ContributionRole)
 
-data class NewSeriesRequest(
+data class SeriesEntryRequest(
   val name: String,
   val volumeNumber: Int?)
 
@@ -30,8 +30,8 @@ data class NewEditionRequest(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val authors: List<NewAuthorRequest>,
-  val series: NewSeriesRequest?,
+  val contributions: List<ContributionRequest>,
+  val series: SeriesEntryRequest?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -58,7 +58,7 @@ data class NewEditionRequest(
       kind = kind,
       title = title,
       subtitle = subtitle,
-      authors = authors,
+      contributions = contributions,
       series = series,
       collection = collection,
       publisher = publisher,

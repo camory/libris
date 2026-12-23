@@ -5,7 +5,7 @@ data class NewEdition(
   val kind: String,
   val title: String,
   val subtitle: String? = null,
-  val authors: List<Author> = emptyList(),
+  val contributions: List<Author> = emptyList(),
   val series: SeriesEntry? = null,
   val collection: String? = null,
   val publisher: String? = null,
@@ -20,13 +20,13 @@ data class Copy(val id: String, val bookshelf: Bookshelf)
 data class AddedCopy(
   val id: String,
   val bookshelf: Bookshelf,
-  val bookId: String,
+  val editionId: String,
   val myReading: Reading?,
   val readings: List<ReaderReading>,
   val tags: List<Tag>)
 
 fun Reader.adds(edition: NewEdition, to: Bookshelf): Answer<AddedCopy> =
-  libris.post(this, "/api/v1/bookshelves/${to.id}/books", edition) { read<AddedCopy>(it) }
+  libris.post(this, "/api/v1/bookshelves/${to.id}/copies", edition) { read<AddedCopy>(it) }
 
 fun Reader.hasAdded(edition: NewEdition, to: Bookshelf): Copy =
   adds(edition, to).value.let { Copy(it.id, it.bookshelf) }

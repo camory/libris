@@ -55,7 +55,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S4 The ouvrage is saved as edited`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = lea.defaultBookshelf)
-    val edition = lea.catalogue().books.single()
+    val edition = lea.catalogue().editions.single()
 
     // When
     val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
@@ -65,7 +65,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     page.title shouldBe "Astérix le Gaulois"
     page.subtitle shouldBe "Une aventure d'Astérix"
     page.series shouldBe SeriesEntry("Astérix", 1)
-    page.authors shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
+    page.contributions shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
     answer.value shouldBe page
   }
 
@@ -74,7 +74,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = sam.defaultBookshelf)
-    val edition = sam.catalogue().books.single()
+    val edition = sam.catalogue().editions.single()
 
     // When
     val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
@@ -86,7 +86,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     card.title shouldBe "Astérix le Gaulois"
     card.subtitle shouldBe "Une aventure d'Astérix"
     card.series shouldBe SeriesEntry("Astérix", 1)
-    card.authors shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
+    card.contributions shouldBe setOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST"))
   }
 
   @Test
@@ -126,11 +126,11 @@ class HeldEditionEditScenarios @Autowired constructor(
     // When
     lea.saves(
       edition,
-      LE_LOTUS_BLEU.details.copy(authors = listOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))),
+      LE_LOTUS_BLEU.details.copy(contributions = listOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))),
     )
 
     // Then
-    lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.authors shouldBe
+    lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.contributions shouldBe
       setOf(Author("herge", "WRITER"), Author("herge", "ARTIST"))
     lea.authorNames() shouldBe listOf("herge")
   }
@@ -138,14 +138,14 @@ class HeldEditionEditScenarios @Autowired constructor(
   @Test
   fun `S5 Its own name is respelled for every edition, another author Libris knows`() {
     // Given
-    lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR.copy(authors = emptyList()), to = lea.defaultBookshelf)
+    lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR.copy(contributions = emptyList()), to = lea.defaultBookshelf)
     val edition = lea.editionOf(LA_SERPE_D_OR.isbn13)
 
     // When
-    lea.saves(edition, LA_SERPE_D_OR.details.copy(authors = listOf(Author("rene goscinny", "WRITER"))))
+    lea.saves(edition, LA_SERPE_D_OR.details.copy(contributions = listOf(Author("rene goscinny", "WRITER"))))
 
     // Then
-    lea.asks(LA_SERPE_D_OR.isbn13).value.authors shouldBe setOf(Author("René Goscinny", "WRITER"))
+    lea.asks(LA_SERPE_D_OR.isbn13).value.contributions shouldBe setOf(Author("René Goscinny", "WRITER"))
   }
 
   @Test
@@ -165,14 +165,14 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S6 A name no edition carries is not suggested`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    val edition = lea.catalogue().books.single()
+    val edition = lea.catalogue().editions.single()
 
     // When
     lea.saves(
       edition,
       ASTERIX_LE_GAULOIS.details.copy(
         series = SeriesEntry("Tintin", 1),
-        authors = listOf(Author("Albert Uderzo", "ARTIST")),
+        contributions = listOf(Author("Albert Uderzo", "ARTIST")),
       ),
     )
 
@@ -200,7 +200,7 @@ class HeldEditionEditScenarios @Autowired constructor(
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
-      authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+      contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
       series = SeriesEntry("One piece", 1),
       publisher = "Glénat",
       language = "fr",
@@ -210,7 +210,7 @@ class HeldEditionEditScenarios @Autowired constructor(
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Asterix le gaulois",
-      authors = listOf(Author("René Goscinny", "WRITER")),
+      contributions = listOf(Author("René Goscinny", "WRITER")),
       publisher = "Hachette",
       language = "fr",
     )
@@ -218,7 +218,7 @@ class HeldEditionEditScenarios @Autowired constructor(
       title = "Astérix le Gaulois",
       subtitle = "Une aventure d'Astérix",
       series = SeriesEntry("Astérix", 1),
-      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
     )
     val ASTERIX_LE_GAULOIS = asterix("9782012101333", "Astérix le Gaulois", 1)
     val LA_SERPE_D_OR = asterix("9782012101340", "La serpe d'or", 2)
@@ -230,7 +230,7 @@ class HeldEditionEditScenarios @Autowired constructor(
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+        contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
         series = SeriesEntry("Astérix", volume),
         publisher = "Hachette",
         language = "fr",
@@ -241,7 +241,7 @@ class HeldEditionEditScenarios @Autowired constructor(
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
+        contributions = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
         series = SeriesEntry("Tintin", volume),
         publisher = "Casterman",
         language = "fr",

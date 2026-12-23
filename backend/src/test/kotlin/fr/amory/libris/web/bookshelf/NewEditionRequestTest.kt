@@ -34,7 +34,7 @@ class NewEditionRequestTest {
     val request = romanceDawn(author = " ")
 
     // When / Then
-    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("authors")
+    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("contributions")
   }
 
   @Test
@@ -84,8 +84,8 @@ class NewEditionRequestTest {
       kind = MANGA,
       title = title,
       subtitle = null,
-      authors = listOf(NewAuthorRequest(author, WRITER)),
-      series = NewSeriesRequest(series, 1),
+      contributions = listOf(ContributionRequest(author, WRITER)),
+      series = SeriesEntryRequest(series, 1),
       collection = null,
       publisher = "Glénat",
       publicationYear = 2013,

@@ -36,7 +36,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(words)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe false
   }
 
@@ -50,7 +50,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(isbn)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe false
   }
 
@@ -64,7 +64,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(words)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe near
   }
 
@@ -78,11 +78,11 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val firstPage = lea.searches("roman")
 
     // Then
-    firstPage.books.size shouldBe 50
-    firstPage.books.first().title shouldBe "Roman 01"
-    firstPage.books.last().title shouldBe "Roman 50"
+    firstPage.editions.size shouldBe 50
+    firstPage.editions.first().title shouldBe "Roman 01"
+    firstPage.editions.last().title shouldBe "Roman 50"
     val secondPage = lea.searches("roman", after = firstPage.next.shouldNotBeNull())
-    secondPage.books.map { it.title } shouldBe listOf("Roman 51")
+    secondPage.editions.map { it.title } shouldBe listOf("Roman 51")
     secondPage.next shouldBe null
   }
 
@@ -95,7 +95,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches("serpe")
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(listOf("La serpe d'or"))
+    answer.editions shouldBe lea.catalogueRowsOf(listOf("La serpe d'or"))
   }
 
   @Test
@@ -109,8 +109,8 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val byOldTitle = lea.searches("romance dawn")
 
     // Then
-    byNewTitle.books shouldBe lea.catalogueRowsOf(listOf("À l'aube d'une grande aventure"))
-    byOldTitle.books.shouldBeEmpty()
+    byNewTitle.editions shouldBe lea.catalogueRowsOf(listOf("À l'aube d'une grande aventure"))
+    byOldTitle.editions.shouldBeEmpty()
   }
 
   private companion object {
@@ -145,7 +145,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782203001046",
       kind = "BD",
       title = "Le Lotus bleu",
-      authors = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
+      contributions = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
       series = SeriesEntry("Tintin", 5),
       publisher = "Casterman",
       language = "fr",
@@ -154,7 +154,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
-      authors = listOf(Author("Erich Kästner", "WRITER")),
+      contributions = listOf(Author("Erich Kästner", "WRITER")),
       language = "fr",
     )
 
@@ -163,7 +163,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+        contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
         series = SeriesEntry("Astérix", volume),
         publisher = "Hachette",
         language = "fr",
@@ -174,7 +174,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
         series = SeriesEntry("One piece", volume),
         publisher = "Glénat",
         language = "fr",
@@ -185,7 +185,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),
-        authors = listOf(Author("Anonyme", "WRITER")),
+        contributions = listOf(Author("Anonyme", "WRITER")),
         language = "fr",
       )
 

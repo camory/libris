@@ -69,7 +69,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author(author, "WRITER")),
+        contributions = listOf(Author(author, "WRITER")),
         series = SeriesEntry(series, volume),
         language = "fr",
       )
@@ -79,7 +79,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author(author, "WRITER")),
+        contributions = listOf(Author(author, "WRITER")),
         series = SeriesEntry(series, 1),
         language = "fr",
       )
@@ -89,7 +89,7 @@ class SeriesListScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "BOOK",
         title = title,
-        authors = listOf(Author(author, "WRITER")),
+        contributions = listOf(Author(author, "WRITER")),
         language = "fr",
       )
   }

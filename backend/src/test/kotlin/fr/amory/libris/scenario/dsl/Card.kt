@@ -6,7 +6,7 @@ data class Card(
   val kind: String,
   val title: String,
   val subtitle: String?,
-  val authors: Set<Author>,
+  val contributions: Set<Author>,
   val series: SeriesEntry?,
   val collection: String?,
   val publisher: String?,

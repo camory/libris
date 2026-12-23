@@ -364,7 +364,7 @@ class CoversScenarios @Autowired constructor(
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
         series = SeriesEntry("One piece", volume),
         language = "fr",
         coverSource = coverSource,
@@ -375,7 +375,7 @@ class CoversScenarios @Autowired constructor(
         isbn13 = LES_NERONIA,
         kind = "BD",
         title = "Les Neronia",
-        authors = listOf(Author("Jean Dufaux", "WRITER"), Author("Jérémy", "ARTIST")),
+        contributions = listOf(Author("Jean Dufaux", "WRITER"), Author("Jérémy", "ARTIST")),
         language = "fr",
         coverSource = coverSource,
       )
