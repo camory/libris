@@ -13,7 +13,7 @@ interface SeriesResponse {
 }
 
 interface SeriesWithBooksResponse extends SeriesResponse {
-  books: BookResponse[];
+  editions: BookResponse[];
 }
 
 export class FetchSeriesApi implements SeriesApi {
@@ -42,7 +42,7 @@ export class FetchSeriesApi implements SeriesApi {
     const body = (await response.json()) as SeriesWithBooksResponse;
     return {
       outcome: "found",
-      series: { ...seriesOf(body), editions: body.books.map(editionOf) },
+      series: { ...seriesOf(body), editions: body.editions.map(editionOf) },
     };
   }
 
