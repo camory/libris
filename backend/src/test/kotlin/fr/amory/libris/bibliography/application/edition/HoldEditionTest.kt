@@ -226,7 +226,7 @@ class HoldEditionTest {
   }
 
   @Test
-  fun `the ouvrage without an ISBN wakes no worker`() {
+  fun `the edition without an ISBN wakes no worker`() {
     // When
     holdEdition(onePieceTomeOne().copy(isbn = null))
 
