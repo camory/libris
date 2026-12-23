@@ -104,7 +104,7 @@ screen and the database do not change.
       `npm test` passes. Realises S1; un-skips nothing, the spec having
       no scenario test.
 
-- [ ] T261 Frontend: the pages have English addresses.
+- [x] T261 Frontend: the pages have English addresses.
       A bookshelf opens at `/bookshelves/:id`, an ouvrage of the catalogue
       at `/catalogue/editions/:id`, every link and navigation leading
       there; `/bibliotheques/:id` and `/catalogue/ouvrages/:id` are known
