@@ -5,11 +5,11 @@ import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
 
-internal fun householdReadingsOf(
+internal fun readerReadingsOf(
   readings: ReadingRepository,
   readers: ReaderRepository,
   readerId: ReaderId,
-  editionId: EditionId): List<HouseholdReading> {
+  editionId: EditionId): List<ReaderReading> {
   val editionsReadings = readings
     .findByEditionId(editionId)
     .filter { it.readerId != readerId }
@@ -17,6 +17,6 @@ internal fun householdReadingsOf(
     .findByIds(editionsReadings.map { it.readerId })
     .associateBy { it.id }
   return editionsReadings.mapNotNull { reading ->
-    readersById[reading.readerId]?.let { HouseholdReading(it.id, it.displayName, reading.state, reading.rating) }
+    readersById[reading.readerId]?.let { ReaderReading(it.id, it.displayName, reading.state, reading.rating) }
   }
 }

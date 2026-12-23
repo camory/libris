@@ -169,7 +169,7 @@ data class AddedCopyResponse(
         bookshelf = ReaderBookshelfResponse.from(added.copy.bookshelf),
         bookId = added.editionId.value.toString(),
         myReading = added.readersView.reading?.let { ReadingResponse.from(it) },
-        readings = added.readersView.householdReadings.map { HouseholdReadingResponse.from(it) },
+        readings = added.readersView.readings.map { HouseholdReadingResponse.from(it) },
         tags = added.readersView.tags.map { TagResponse.from(it) },
       )
   }

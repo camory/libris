@@ -100,7 +100,7 @@ data class IsbnResponse(
         covers = covers,
         copies = lookup.copies.map { CopyResponse.from(it) },
         myReading = lookup.readersView.reading?.let { ReadingResponse.from(it) },
-        readings = lookup.readersView.householdReadings.map { HouseholdReadingResponse.from(it) },
+        readings = lookup.readersView.readings.map { HouseholdReadingResponse.from(it) },
         tags = lookup.readersView.tags.map { TagResponse.from(it) },
       )
   }

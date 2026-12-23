@@ -68,9 +68,9 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeries
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult
 import fr.amory.libris.library.application.catalogue.HeldEdition
-import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
 import fr.amory.libris.library.application.catalogue.ListLatestEditions
+import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.lookup.IsbnLookup
@@ -513,7 +513,7 @@ private val CONTRACTEERS_READING = Reading(
   Instant.parse("2026-11-29T09:30:00Z"),
 )
 
-private val EVES_READING = HouseholdReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)
+private val EVES_READING = ReaderReading(EVE_AS_VIEWER.readerId, "Eve", READING, FOUR_STARS)
 
 private val MANGA_TAG = TagName("manga")
 

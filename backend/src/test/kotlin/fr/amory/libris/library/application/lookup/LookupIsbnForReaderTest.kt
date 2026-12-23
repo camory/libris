@@ -25,7 +25,7 @@ import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
-import fr.amory.libris.library.application.catalogue.HouseholdReading
+import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
@@ -161,7 +161,7 @@ class LookupIsbnForReaderTest {
     // Then
     result.readersView shouldBe ReadersView(
       leasReading,
-      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
+      listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(HouseholdTag(PIRATES_TAG, mine = false)),
     )
   }

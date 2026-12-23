@@ -1,7 +1,7 @@
 package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.catalogue.HouseholdReading
+import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.tag.HouseholdTag
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
@@ -55,7 +55,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(null, listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)), emptyList())
+    view shouldBe ReadersView(null, listOf(ReaderReading(tom.id, "Tom", FINISHED, null)), emptyList())
   }
 
   @Test
@@ -72,7 +72,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea.id, onePiece)
 
     // Then
-    view shouldBe ReadersView(leasReading, listOf(HouseholdReading(tom.id, "Tom", READING, null)), emptyList())
+    view shouldBe ReadersView(leasReading, listOf(ReaderReading(tom.id, "Tom", READING, null)), emptyList())
   }
 
   @Test

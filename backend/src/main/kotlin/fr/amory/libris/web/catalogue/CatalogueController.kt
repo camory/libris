@@ -8,8 +8,8 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEdition
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.catalogue.HeldEdition
-import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.ListLatestEditions
+import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
@@ -91,7 +91,7 @@ class CatalogueController(
     val view = found.readersView
     return ResponseEntity
       .status(OK)
-      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.householdReadings, view.tags))
+      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.readings, view.tags))
   }
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
@@ -176,7 +176,7 @@ data class AnnotatedEditionResponse(
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<HouseholdReading>,
+      householdReadings: List<ReaderReading>,
       tags: List<HouseholdTag>): AnnotatedEditionResponse =
       AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
@@ -206,7 +206,7 @@ data class HouseholdReadingResponse(
   val state: ReadingState?,
   val rating: Int?) {
   companion object {
-    fun from(householdReading: HouseholdReading): HouseholdReadingResponse =
+    fun from(householdReading: ReaderReading): HouseholdReadingResponse =
       HouseholdReadingResponse(
         reader = ReaderResponse(householdReading.readerId.value.toString(), householdReading.displayName),
         state = householdReading.state,

@@ -113,7 +113,7 @@ class FindCatalogueEditionTest {
     // Then
     result.shouldBeInstanceOf<Found>().readersView shouldBe ReadersView(
       leasReading,
-      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
+      listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(HouseholdTag(PIRATES_TAG, mine = false)),
     )
   }
