@@ -7,8 +7,8 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.web.bookshelf.NewAuthorRequest
-import fr.amory.libris.web.bookshelf.NewSeriesRequest
+import fr.amory.libris.web.bookshelf.ContributionRequest
+import fr.amory.libris.web.bookshelf.SeriesEntryRequest
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
 import io.kotest.matchers.shouldBe
@@ -149,8 +149,8 @@ class EditionDetailsRequestTest {
       kind = MANGA,
       title = title,
       subtitle = "Le clown pirate",
-      contributions = listOf(NewAuthorRequest("Eiichirō Oda", WRITER), NewAuthorRequest(artist, ARTIST)),
-      series = NewSeriesRequest(series, volumeNumber),
+      contributions = listOf(ContributionRequest("Eiichirō Oda", WRITER), ContributionRequest(artist, ARTIST)),
+      series = SeriesEntryRequest(series, volumeNumber),
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,

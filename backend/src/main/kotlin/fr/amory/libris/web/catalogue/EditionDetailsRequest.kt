@@ -5,8 +5,8 @@ import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.web.bookshelf.NewAuthorRequest
-import fr.amory.libris.web.bookshelf.NewSeriesRequest
+import fr.amory.libris.web.bookshelf.ContributionRequest
+import fr.amory.libris.web.bookshelf.SeriesEntryRequest
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
 import fr.amory.libris.web.problem.ValidationErrorResponse
@@ -15,8 +15,8 @@ data class EditionDetailsRequest(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val contributions: List<NewAuthorRequest>,
-  val series: NewSeriesRequest?,
+  val contributions: List<ContributionRequest>,
+  val series: SeriesEntryRequest?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,

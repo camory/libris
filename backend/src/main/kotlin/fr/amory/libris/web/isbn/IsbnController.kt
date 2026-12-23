@@ -41,8 +41,8 @@ class IsbnController(private val lookupIsbnForReader: LookupIsbnForReader) {
     val isbn = isbn13Of(text) ?: return notAnIsbn().asResponse()
     val lookup = lookupIsbnForReader(reader.id, isbn)
     return when (val result = lookup.answer) {
-      is Held            -> ResponseEntity.ok(IsbnResponse.from(result, lookup))
-      is Found           -> ResponseEntity.ok(IsbnResponse.from(result, lookup))
+      is Held            -> ResponseEntity.ok(IsbnLookupResponse.from(result, lookup))
+      is Found           -> ResponseEntity.ok(IsbnLookupResponse.from(result, lookup))
       UnknownIsbn        -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
       SourcesUnavailable -> problem(SERVICE_UNAVAILABLE, SOURCES_UNAVAILABLE_PROBLEM).asResponse()
     }
@@ -52,14 +52,14 @@ class IsbnController(private val lookupIsbnForReader: LookupIsbnForReader) {
     validationProblem(listOf(ValidationErrorResponse(field = "isbn", code = "not-an-isbn")))
 }
 
-data class IsbnResponse(
+data class IsbnLookupResponse(
   val id: String?,
   val isbn13: String,
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val contributions: List<IsbnAuthorResponse>,
-  val series: IsbnSeriesResponse?,
+  val contributions: List<ContributionResponse>,
+  val series: SeriesEntryResponse?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -72,25 +72,25 @@ data class IsbnResponse(
   val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
-    fun from(held: Held, lookup: IsbnLookup): IsbnResponse =
+    fun from(held: Held, lookup: IsbnLookup): IsbnLookupResponse =
       from(held.id, held.preview, listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }), lookup)
 
-    fun from(found: Found, lookup: IsbnLookup): IsbnResponse =
+    fun from(found: Found, lookup: IsbnLookup): IsbnLookupResponse =
       from(null, found.preview, found.covers.map { CoverCandidateResponse.from(it) }, lookup)
 
     private fun from(
       id: EditionId?,
       preview: EditionPreview,
       covers: List<CoverCandidateResponse>,
-      lookup: IsbnLookup): IsbnResponse =
-      IsbnResponse(
+      lookup: IsbnLookup): IsbnLookupResponse =
+      IsbnLookupResponse(
         id = id?.value?.toString(),
         isbn13 = preview.isbn.digits,
         kind = preview.kind,
         title = preview.title,
         subtitle = preview.subtitle,
-        contributions = preview.contributions.map { IsbnAuthorResponse.from(it) },
-        series = preview.series?.let { IsbnSeriesResponse.from(it) },
+        contributions = preview.contributions.map { ContributionResponse.from(it) },
+        series = preview.series?.let { SeriesEntryResponse.from(it) },
         collection = preview.collection,
         publisher = preview.publisher,
         publicationYear = preview.publicationYear,
@@ -106,21 +106,21 @@ data class IsbnResponse(
   }
 }
 
-data class IsbnAuthorResponse(
+data class ContributionResponse(
   val name: String,
   val role: ContributionRole) {
   companion object {
-    fun from(contribution: Contribution): IsbnAuthorResponse =
-      IsbnAuthorResponse(contribution.name, contribution.role)
+    fun from(contribution: Contribution): ContributionResponse =
+      ContributionResponse(contribution.name, contribution.role)
   }
 }
 
-data class IsbnSeriesResponse(
+data class SeriesEntryResponse(
   val name: String,
   val volumeNumber: Int?) {
   companion object {
-    fun from(series: SeriesEntry): IsbnSeriesResponse =
-      IsbnSeriesResponse(series.name, series.volumeNumber)
+    fun from(series: SeriesEntry): SeriesEntryResponse =
+      SeriesEntryResponse(series.name, series.volumeNumber)
   }
 }
 

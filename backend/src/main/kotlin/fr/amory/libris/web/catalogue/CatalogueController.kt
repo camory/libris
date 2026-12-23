@@ -23,8 +23,8 @@ import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Accepted
 import fr.amory.libris.web.catalogue.EditionDetailsValidation.Refused
 import fr.amory.libris.web.cover.coverPathOf
-import fr.amory.libris.web.isbn.IsbnAuthorResponse
-import fr.amory.libris.web.isbn.IsbnSeriesResponse
+import fr.amory.libris.web.isbn.ContributionResponse
+import fr.amory.libris.web.isbn.SeriesEntryResponse
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
@@ -121,8 +121,8 @@ data class EditionResponse(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val contributions: List<IsbnAuthorResponse>,
-  val series: IsbnSeriesResponse?,
+  val contributions: List<ContributionResponse>,
+  val series: SeriesEntryResponse?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -139,8 +139,8 @@ data class EditionResponse(
         kind = held.edition.kind,
         title = held.edition.title,
         subtitle = held.edition.subtitle,
-        contributions = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
-        series = held.series?.let { IsbnSeriesResponse.from(it) },
+        contributions = held.edition.contributions.map { ContributionResponse.from(it) },
+        series = held.series?.let { SeriesEntryResponse.from(it) },
         collection = held.edition.collection,
         publisher = held.edition.publisher,
         publicationYear = held.edition.publicationYear,
@@ -159,8 +159,8 @@ data class AnnotatedEditionResponse(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val contributions: List<IsbnAuthorResponse>,
-  val series: IsbnSeriesResponse?,
+  val contributions: List<ContributionResponse>,
+  val series: SeriesEntryResponse?,
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
@@ -184,8 +184,8 @@ data class AnnotatedEditionResponse(
         kind = held.edition.kind,
         title = held.edition.title,
         subtitle = held.edition.subtitle,
-        contributions = held.edition.contributions.map { IsbnAuthorResponse.from(it) },
-        series = held.series?.let { IsbnSeriesResponse.from(it) },
+        contributions = held.edition.contributions.map { ContributionResponse.from(it) },
+        series = held.series?.let { SeriesEntryResponse.from(it) },
         collection = held.edition.collection,
         publisher = held.edition.publisher,
         publicationYear = held.edition.publicationYear,
