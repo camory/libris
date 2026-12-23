@@ -6,7 +6,7 @@ import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadingsResponse } from "./readingsOf";
 
 interface AddedCopyResponse extends CopyResponse, ReadingsResponse {
-  bookId: string;
+  editionId: string;
   tags: Tag[];
 }
 
@@ -49,7 +49,7 @@ export class FetchBookshelfApi implements BookshelfApi {
       return {
         outcome: "added",
         copy: copyOf(body),
-        editionId: body.bookId,
+        editionId: body.editionId,
         readings: readingsOf(body),
         tags: body.tags,
       };

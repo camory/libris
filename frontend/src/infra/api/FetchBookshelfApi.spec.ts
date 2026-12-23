@@ -117,7 +117,7 @@ describe("FetchBookshelfApi", () => {
           JSON.stringify({
             id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
             bookshelf: lea.defaultBookshelf,
-            bookId: "0199c0de-2000-7000-8000-000000000001",
+            editionId: "0199c0de-2000-7000-8000-000000000001",
             myReading: null,
             readings: [],
             tags: [],
@@ -147,7 +147,7 @@ describe("FetchBookshelfApi", () => {
           JSON.stringify({
             id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
             bookshelf: lea.defaultBookshelf,
-            bookId: "0199c0de-2000-7000-8000-000000000001",
+            editionId: "0199c0de-2000-7000-8000-000000000001",
             myReading: null,
             readings: [],
             tags: [],
