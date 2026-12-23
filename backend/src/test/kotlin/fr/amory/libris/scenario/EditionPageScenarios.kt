@@ -35,19 +35,19 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.opens(lea.catalogue().books.single())
 
     // Then
-    val book = answer.value
-    book.title shouldBe "Astérix le Gaulois"
-    book.copies shouldContainExactlyInAnyOrder listOf(leasCopy, salonsCopy)
+    val edition = answer.value
+    edition.title shouldBe "Astérix le Gaulois"
+    edition.copies shouldContainExactlyInAnyOrder listOf(leasCopy, salonsCopy)
   }
 
   @Test
   fun `S2 No such ouvrage, an edition Libris does not know`() {
     // Given
     val lea = libris.reader("lea", "Léa")
-    val book = libris.unknownEdition()
+    val edition = libris.unknownEdition()
 
     // When
-    val answer = lea.opens(book)
+    val answer = lea.opens(edition)
 
     // Then
     answer.refusal shouldBe NOT_FOUND
@@ -59,10 +59,10 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
     val lea = libris.reader("lea", "Léa")
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS, to = sam.defaultBookshelf)
-    val book = sam.catalogue().books.single()
+    val edition = sam.catalogue().books.single()
 
     // When
-    val answer = lea.opens(book)
+    val answer = lea.opens(edition)
 
     // Then
     answer.refusal shouldBe NOT_FOUND

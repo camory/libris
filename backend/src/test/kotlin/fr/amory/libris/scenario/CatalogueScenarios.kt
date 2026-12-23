@@ -83,7 +83,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
     val ASTERIX_LE_GAULOIS = bd("9782012101333", "Astérix le Gaulois", "Astérix", 1)
     val LA_SERPE_D_OR = bd("9782012101340", "La serpe d'or", "Astérix", 2)
     val ASTERIX_ET_SES_AMIS = bd("9782226174208", "Astérix et ses amis", "Astérix", null)
-    val EMILE = book("9782013224895", "Émile et les détectives")
+    val EMILE = edition("9782013224895", "Émile et les détectives")
 
     fun manga(isbn: String, title: String, series: String, volume: Int) =
       NewEdition(
@@ -105,7 +105,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
         language = "fr",
       )
 
-    fun book(isbn: String, title: String) =
+    fun edition(isbn: String, title: String) =
       NewEdition(
         isbn13 = isbn,
         kind = "BOOK",

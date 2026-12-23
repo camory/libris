@@ -131,10 +131,10 @@ class BookshelfScenarios @Autowired constructor(
     sources.wereNotAsked()
   }
 
-  private fun addedWithItsCover(reader: Reader, book: NewEdition): Copy {
-    openLibrary.hasCover(book.isbn13, TALL_JPEG)
-    val copy = reader.hasAdded(book, to = reader.defaultBookshelf)
-    reader.awaitsCoverOf(book.isbn13)
+  private fun addedWithItsCover(reader: Reader, edition: NewEdition): Copy {
+    openLibrary.hasCover(edition.isbn13, TALL_JPEG)
+    val copy = reader.hasAdded(edition, to = reader.defaultBookshelf)
+    reader.awaitsCoverOf(edition.isbn13)
     sources.forgetRequests()
     return copy
   }

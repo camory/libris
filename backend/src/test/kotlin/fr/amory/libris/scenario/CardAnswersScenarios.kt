@@ -34,10 +34,10 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    val book = lea.editionOf(ONE_PIECE_1.isbn13)
-    lea.hasSet(Reading(state = "READING", rating = 4), of = book)
-    tom.hasSet(Reading(state = "FINISHED"), of = book)
-    tom.hasSetTags("pirates", on = book)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
+    lea.hasSet(Reading(state = "READING", rating = 4), of = edition)
+    tom.hasSet(Reading(state = "FINISHED"), of = edition)
+    tom.hasSetTags("pirates", on = edition)
 
     // When
     val card = lea.asks(ONE_PIECE_1.isbn13).value
@@ -52,9 +52,9 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
   fun `S2 The lookup of an edition held elsewhere answers no reading and no tag`() {
     // Given
     tom.hasAdded(ONE_PIECE_1, to = tom.defaultBookshelf)
-    val book = tom.editionOf(ONE_PIECE_1.isbn13)
-    tom.hasSet(Reading(state = "FINISHED", rating = 5), of = book)
-    tom.hasSetTags("pirates", on = book)
+    val edition = tom.editionOf(ONE_PIECE_1.isbn13)
+    tom.hasSet(Reading(state = "FINISHED", rating = 5), of = edition)
+    tom.hasSetTags("pirates", on = edition)
 
     // When
     val card = lea.asks(ONE_PIECE_1.isbn13).value
@@ -72,24 +72,24 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     val added = lea.adds(ONE_PIECE_1, to = lea.defaultBookshelf).value
 
     // Then
-    val book = lea.editionOf(ONE_PIECE_1.isbn13)
+    val edition = lea.editionOf(ONE_PIECE_1.isbn13)
     added.bookshelf shouldBe lea.defaultBookshelf
-    added.bookId shouldBe book.id
+    added.bookId shouldBe edition.id
     added.myReading.shouldBeNull()
     added.readings.shouldBeEmpty()
     added.tags.shouldBeEmpty()
-    lea.opens(book).value.copies shouldBe listOf(Copy(added.id, added.bookshelf))
+    lea.opens(edition).value.copies shouldBe listOf(Copy(added.id, added.bookshelf))
   }
 
   @Test
   fun `S4 The add of a held edition answers its readings and its tags`() {
     // Given
     tom.hasAdded(ONE_PIECE_1, to = tom.defaultBookshelf)
-    val book = tom.editionOf(ONE_PIECE_1.isbn13)
-    tom.hasSet(Reading(state = "FINISHED", rating = 5), of = book)
-    tom.hasSetTags("pirates", on = book)
+    val edition = tom.editionOf(ONE_PIECE_1.isbn13)
+    tom.hasSet(Reading(state = "FINISHED", rating = 5), of = edition)
+    tom.hasSetTags("pirates", on = edition)
     val removed = lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
-    lea.hasSet(Reading(state = "READING", rating = 4), of = book)
+    lea.hasSet(Reading(state = "READING", rating = 4), of = edition)
     lea.removes(removed)
 
     // When
@@ -97,7 +97,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
 
     // Then
     added.bookshelf shouldBe lea.defaultBookshelf
-    added.bookId shouldBe book.id
+    added.bookId shouldBe edition.id
     added.myReading shouldBe Reading(state = "READING", rating = 4)
     added.readings shouldBe listOf(HouseholdReading(KnownReader(tom.id, "Tom"), state = "FINISHED", rating = 5))
     added.tags shouldBe listOf(Tag("pirates", mine = false))
