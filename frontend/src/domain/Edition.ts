@@ -74,11 +74,9 @@ export function authorsOf(editions: Edition[], locale: string): string[] {
     .map(({ name }) => name);
 }
 
-export function isTitledAsItsSeries(
-  edition: Edition,
-  locale: string,
-): boolean {
-  return edition.series?.name === edition.title;
+export function isTitledAsItsSeries(edition: Edition, locale: string): boolean {
+  const series = edition.series;
+  return series !== null && nameOrder(locale)(series.name, edition.title) === 0;
 }
 
 function firstSpelling(

@@ -250,6 +250,17 @@ describe("isTitledAsItsSeries", () => {
     // Then
     expect(titled).toBe(true);
   });
+
+  it("is titled as its series ignoring case and accents", () => {
+    // Given
+    const edition = tome(1, "asterix");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(true);
+  });
 });
 
 const goscinny: Contribution = { name: "René Goscinny", role: "WRITER" };
