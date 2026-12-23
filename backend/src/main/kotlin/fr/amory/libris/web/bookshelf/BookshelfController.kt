@@ -23,8 +23,8 @@ import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.MembershipRole
 import fr.amory.libris.library.domain.reader.Reader
-import fr.amory.libris.web.bookshelf.NewBookValidation.Accepted
-import fr.amory.libris.web.bookshelf.NewBookValidation.Refused
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Accepted
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Refused
 import fr.amory.libris.web.catalogue.HouseholdReadingResponse
 import fr.amory.libris.web.problem.CONFLICT_PROBLEM
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
@@ -78,7 +78,7 @@ class BookshelfController(
   fun add(
     @AuthenticationPrincipal reader: Reader,
     @PathVariable("id") id: UUID,
-    @RequestBody request: NewBookRequest): ResponseEntity<Any> =
+    @RequestBody request: NewEditionRequest): ResponseEntity<Any> =
     when (val validation = request.validate()) {
       is Refused  -> validationProblem(validation.errors).asResponse()
       is Accepted -> responseOf(addCopyToBookshelf(reader.id, BookshelfId(id), validation.newEdition))

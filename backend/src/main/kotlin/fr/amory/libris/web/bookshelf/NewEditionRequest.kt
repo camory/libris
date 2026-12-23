@@ -4,17 +4,17 @@ import fr.amory.libris.bibliography.application.edition.NewEdition
 import fr.amory.libris.bibliography.domain.ContributionRole
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.cover.CoverSource
-import fr.amory.libris.web.bookshelf.NewBookValidation.Accepted
-import fr.amory.libris.web.bookshelf.NewBookValidation.Refused
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Accepted
+import fr.amory.libris.web.bookshelf.NewEditionValidation.Refused
 import fr.amory.libris.web.catalogue.EditionDetailsRequest
 import fr.amory.libris.web.catalogue.EditionDetailsValidation
 import fr.amory.libris.web.isbn.isbn13Of
 import fr.amory.libris.web.problem.ValidationErrorResponse
 
-sealed interface NewBookValidation {
-  data class Accepted(val newEdition: NewEdition) : NewBookValidation
+sealed interface NewEditionValidation {
+  data class Accepted(val newEdition: NewEdition) : NewEditionValidation
 
-  data class Refused(val errors: List<ValidationErrorResponse>) : NewBookValidation
+  data class Refused(val errors: List<ValidationErrorResponse>) : NewEditionValidation
 }
 
 data class NewAuthorRequest(
@@ -25,7 +25,7 @@ data class NewSeriesRequest(
   val name: String,
   val volumeNumber: Int?)
 
-data class NewBookRequest(
+data class NewEditionRequest(
   val isbn13: String?,
   val kind: Kind,
   val title: String,
@@ -39,7 +39,7 @@ data class NewBookRequest(
   val pageCount: Int?,
   val summary: String?,
   val coverSource: String?) {
-  fun validate(): NewBookValidation {
+  fun validate(): NewEditionValidation {
     val isbn = isbn13?.let { isbn13Of(it) }
     val validation = editionDetails().validate()
     val errors = buildList {
