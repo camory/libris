@@ -261,6 +261,17 @@ describe("isTitledAsItsSeries", () => {
     // Then
     expect(titled).toBe(true);
   });
+
+  it("is not titled as its series under a title holding the series' name and more", () => {
+    // Given
+    const edition = tome(1, "Astérix, tome 1");
+
+    // When
+    const titled = isTitledAsItsSeries(edition, "fr");
+
+    // Then
+    expect(titled).toBe(false);
+  });
 });
 
 const goscinny: Contribution = { name: "René Goscinny", role: "WRITER" };
