@@ -275,6 +275,22 @@ describe("CatalogueRow", () => {
     );
   });
 
+  it("keeps its title with no series beside a subtitle", async () => {
+    // Given
+    const subtitled: Edition = {
+      ...lePetitPrince,
+      subtitle: "Avec les aquarelles de l'auteur",
+    };
+
+    // When
+    const { wrapper } = await show(subtitled);
+
+    // Then
+    expect(normalised(wrapper.element)).toBe(
+      "Le Petit Prince Antoine de Saint-Exupéry Bibliothèque de Léa",
+    );
+  });
+
   async function show(edition: Edition, { withoutSeriesName = false } = {}) {
     const router = createLibrisRouter();
     await router.push("/catalogue");
