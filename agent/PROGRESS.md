@@ -431,3 +431,27 @@ Format:
 - Left over: T263 takes household and house, T264 the wire's names and
   the pin; the ouvrage titles of `HoldEditionTest` and `SaveEditionTest`
   went to `agent/PROPOSED.md`; the PR proposes D10's new examples.
+
+## 2026-12-23 — T263 No name says household or house — done
+- Did: no identifier and no test title of the backend says household or
+  house: `ReaderReading` read by `readerReadingsOf`, `ReaderReadingResponse`,
+  `Tag` read by `readersTagsOf`, the web's `ReaderRole`, the DSL's
+  `ReaderReading`, and the 16 scenario titles of `specs/rename.md`.
+- Decided: nothing the brief left open. The eight moves ran as planned,
+  one commit each, with word-bounded `sed`, the four files moved with
+  `git mv`, and two small Python scripts acting on `fun \`` lines only (an
+  exact old→new table for the scenario titles, the brief's phrases for the
+  others); the renamed imports were put back in order by a sort of the
+  import block. Both measured guards went red as the brief said: a renamed
+  `readings` turns `GET /api/v1/books/{id} -> 200 (generated)` red
+  (`'readings': is required`), a renamed `READER` turns `GET /api/v1/me ->
+  200 (generated)` red (`Invalid value 'MEMBER'`); a scenario title left
+  behind brings the title count from 32 to 30.
+- Deviations from the brief: none in the approach. The brief's title table
+  files `S5 The ouvrage is added as edited, a series Libris knows` under
+  `Catalogue`; that test lives in `EditionFormScenarios.kt` and was renamed
+  there. The backend's diff is the prototype's: 46 files, 154 lines added,
+  154 removed.
+- Left over: T264 takes the wire's names (`/api/v1/books…`, `bookId`) and
+  the pin; the ouvrage titles stay in `agent/PROPOSED.md`, and so does the
+  cycle between `library.application` and `catalogue`/`tag`.

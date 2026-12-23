@@ -148,7 +148,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - A step or a helper added to an existing class goes where the stepdown
   order puts it, below the declarations reached before it, never on top of
   its siblings: T213's `readersTagsOf`, reached last by `invoke`, was sent
-  back for sitting above `householdReadingsOf`, and a slice test's helper
+  back for sitting above `readerReadingsOf`, and a slice test's helper
   for sitting below one only its last case reaches. A helper reached only
   by a late case goes after every helper reached before it, never beside a
   helper of its kind: T219's `tagTextOf`, a `jdbcClient` query like
@@ -563,28 +563,28 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `ReaderRepository` has a second test double besides `ReadersInMemory`:
   `ReadersLosingTheRace`, private to `WelcomeReaderTest`. A method the port
   gains fails `compileTestKotlin` there until that double implements it.
-- `householdReadingsOf`, in `library.application.catalogue.HouseholdReadingReads.kt`,
+- `readerReadingsOf`, in `library.application.catalogue.ReaderReadingReads.kt`,
   shared by `FindCatalogueEdition`, `LookupIsbnForReader` (T251) and
   `AddCopyToBookshelf` (T252),
-  answers a household reading only for a reader
+  answers a reader reading only for a reader
   `ReaderRepository.findByIds` answers, so their tests store each reader of a
   reading in `ReadersInMemory`, the viewer too when a case is about their
   own reading: a viewer left out of the store is dropped from the
-  household's by that join alone, and a case about leaving them out passes
+  other readers' by that join alone, and a case about leaving them out passes
   without the rule (T195).
 - `heldEditionsOf`, in `HeldEditionReads.kt`, answers only the editions
   with at least one copy on a bookshelf the reader belongs to, each with
   those copies alone: `BrowseCatalogue` and `ListReadings` rely on it to
   keep the reader's catalogue, so a caller that must answer an edition the
   reader holds no copy of does not build on it (T197).
-- `householdTagsOf`, in `library.application.tag.HouseholdTagReads.kt`,
+- `readersTagsOf`, in `library.application.tag.TagReads.kt`,
   answers every reader's tags on an edition, each name once, `mine` when
   one of the reader's, whatever copies the other readers hold:
   `FindCatalogueEdition`, `LookupIsbnForReader`, `AddCopyToBookshelf` and
   both branches of `SetTags` answer it, the set reading it back after its write (T214).
 - `JdbcReaderTagsRepository`'s `insert` opens with `LOCK TABLE tag_name IN
   SHARE ROW EXCLUSIVE MODE` (`LOCK_TAG_NAMES`), and so does `removingTags`,
-  so the house's tag writes go one at a time while reads never wait; the
+  so the readers' tag writes go one at a time while reads never wait; the
   statement is refused outside a transaction block (`LOCK TABLE can only be
   used in transaction blocks`), so every call of those writes, a test's
   given too, runs inside one (T229).

@@ -19,7 +19,7 @@
 ## Tidy
 
 - Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
-  import `catalogue` (`HouseholdReading`, `householdReadingsOf`) and `tag`,
+  import `catalogue` (`ReaderReading`, `readerReadingsOf`) and `tag`,
   which import the root back: a cycle in one layer (T256, 2026-12-21).
 - Backend tests: three titles say ouvrage, a word the glossary keeps off the
   code: `HoldEditionTest`'s two "the ouvrage without an ISBN …" and
