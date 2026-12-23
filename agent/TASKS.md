@@ -17,149 +17,6 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
-## Rename — specs/rename.md
-
-Contract: release `v1.0.0` of `camory/libris-api`, after `v0.23.0`: names
-only, every path, property and schema the spec lists renamed and no old
-name kept, so no order of the sides keeps the pair compatible and the
-release says both move together (D04). The spec orders its slices: the
-frontend's names (T257 to T259, T266, T267, T260) and its addresses
-(T261), then the backend's names (T262, T263), all on `v0.23.0`,
-changing no byte on the wire, each deployable alone; then the pins, the
-backend's in T264, the frontend's in T265, with no deploy between them:
-staging takes T264 and T265 together. No other task touches the
-contract (D04).
-
-The spec has slices and no scenario, so no task un-skips a scenario test:
-each is a foundation, every scenario test running today stays green and
-guards it, and only the names, titles and addresses the spec renames
-change in them (D07). A slice is realised when its side's gate passes and
-none of the names it lists is left in that side's sources; the words on
-screen and the database do not change.
-
-- [x] T257 Frontend: the readers and their bookshelves say the glossary's words.
-      The reader making the request is a `CurrentReader` with a
-      `ReaderRole`, a reader as the others see them a `Reader`, and a
-      bookshelf with the reader's role on it a `ReaderBookshelf`, one type
-      with the reader's bookshelf a copy already carries, the contract's
-      (question below); test names follow (D10). None of the old names of
-      those rows of *Names, frontend* is left in the frontend's sources,
-      and `npm test` passes. Realises S1 in part; un-skips nothing, the
-      spec having no scenario test.
-
-- [x] T258 Frontend: the edition preview says the glossary's words.
-      What an edition says of itself is an `EditionPreview`, shown by an
-      `EditionPreviewCard`; its place in a series is a `SeriesEntry`, an
-      author's part a `Contribution` with a `ContributionRole`, an author
-      as shown with their roles an `EditionAuthor`; the draft's volume,
-      year and pages say `volumeNumber`, `publicationYear`, `pageCount`
-      (D10). None of the old names of those rows of *Names, frontend* is
-      left in the frontend's sources, and `npm test` passes. Realises S1
-      in part; un-skips nothing, the spec having no scenario test.
-
-- [x] T259 Frontend: a held edition's types say Edition, never Book.
-      A held edition is an `Edition`, a page of the catalogue a
-      `CataloguePage`, a series with its editions `SeriesWithEditions`,
-      an edition's readings `EditionReadings`, the add
-      `useAddCopyToBookshelf`, held in a variable of that name; a file
-      named after one of those types takes its new name, the fixture of
-      the held editions too (D10). None of those five rows of *Names,
-      frontend* is left in the frontend's sources, and `npm test` passes.
-      Realises S1 in part; un-skips nothing, the spec having no scenario
-      test.
-
-- [x] T266 Frontend: the code's other names say edition, never book.
-      Every name the frontend's code declares that says book or ouvrage,
-      outside the specs, the fixtures and the scenario files, says
-      edition: a field, a parameter, a variable, a function, a type, a
-      component, a composable and a key of the messages, the field of a
-      domain type taking the name the contract `v1.0.0` gives it
-      (`editions`, `editionId`); a test follows where it must to compile
-      or to name what it tests. `Bookshelf`, the kind `BOOK` and the icon
-      `BookOpen` kept, and so are the hand-written types of the wire and
-      the properties they read, as `v0.23.0` names them, which are T265's
-      (D04, D10). The words on screen do not change, and `npm test`
-      passes. Realises S1 in part; un-skips nothing, the spec having no
-      scenario test.
-
-- [x] T267 Frontend: the tests' names say edition, never book.
-      The names the specs, the fixtures and the scenario files alone
-      declare say edition where they say book or ouvrage: `theOuvrageOpen`,
-      `shownOuvrages` and `noSuchOuvrage` the same with `Edition`, every
-      helper, variable and fixture besides; every test name that says book
-      or ouvrage says edition, a scenario test's title excepted, which
-      bears its scenario's (D07, D10). Apart from the hand-written types
-      of the wire, the properties they read and the words on screen, no
-      identifier and no test name of the frontend says book or ouvrage,
-      and `npm test` passes. Realises S1 in part; un-skips nothing, the
-      spec having no scenario test.
-
-- [x] T260 Frontend: no name says household or house.
-      Another reader's reading is a `ReaderReading`, an edition's readings
-      hold the reader's own and the `others`, and the fakes say
-      `anotherReaderHasSet` and `anotherReaderHasPut`; no identifier and
-      no test name says household or house, and the frontend's scenario
-      tests of *Scenario titles* bear their new titles (D07, D10). No old
-      name of *Names, frontend* is left in the frontend's sources, and
-      `npm test` passes. Realises S1; un-skips nothing, the spec having
-      no scenario test.
-
-- [x] T261 Frontend: the pages have English addresses.
-      A bookshelf opens at `/bookshelves/:id`, an ouvrage of the catalogue
-      at `/catalogue/editions/:id`, every link and navigation leading
-      there; `/bibliotheques/:id` and `/catalogue/ouvrages/:id` are known
-      no more, nothing redirects from them, and they show what any
-      address Libris does not know shows today (D05). The scenario tests
-      that open or read an address take the new one, their only change,
-      and `npm test` passes. Realises S2; un-skips nothing, the spec
-      having no scenario test.
-
-- [x] T262 Backend: a held edition says Edition, never Book.
-      The add is `AddCopyToBookshelf` answering an `AddCopyResult` and sent
-      a `NewEdition`, a held edition an `EditionResponse`, with the
-      reader's view an `AnnotatedEditionResponse`, a page of the catalogue
-      a `CataloguePage`, a series with its editions `SeriesWithEditions`;
-      every other identifier and test name that says book says edition,
-      `Bookshelf` and the kind `BOOK` kept (D02, D10). None of those rows
-      of *Names, backend* is left, and `./gradlew check` passes. Realises
-      S3 in part; un-skips nothing, the spec having no scenario test.
-
-- [x] T263 Backend: no name says household or house.
-      Another reader's reading is a `ReaderReading`, read by
-      `readerReadingsOf`, a tag the reader sees a `Tag`, read by
-      `readersTagsOf`, and the reader role of the web a `ReaderRole`; no
-      identifier and no test name says household or house, and the
-      backend's scenario tests of *Scenario titles* bear their new titles
-      (D07, D10). No old name of *Names, backend* is left, and
-      `./gradlew check` passes. Realises S3; un-skips nothing, the spec
-      having no scenario test.
-
-- [x] T264 Backend: Libris answers the contract `v1.0.0`.
-      `ApiContractTest` pins `v1.0.0` (D04): its cases are the first red.
-      The paths, the properties and the schemas the release renames are
-      answered under their new names, a class that carries a schema
-      bearing its name followed by `Response` or `Request`; no byte of an
-      answer changes but the names, and every case is verified by
-      Contracteer (D07). The scenario tests ask the new paths and read the
-      new properties, their only change. Realises S4; un-skips nothing,
-      the spec having no scenario test. Not deployed before T265.
-
-- [x] T265 Frontend: the frontend asks the contract `v1.0.0`.
-      `vitest.global-setup.ts` pins `v1.0.0` (D04): the clients' tests
-      against the mock are the first red. Each client asks the new paths
-      and reads the new properties, its hand-written types bearing the
-      schemas' new names, every mock response (D05, D07); a domain field
-      the contract now names takes its name. Nothing on screen changes,
-      and `npm test` passes. Realises S5; un-skips nothing, the spec
-      having no scenario test. Deployed with T264.
-
-*Done (Tophe, on staging, once T264 and T265 are deployed together, from
-the phone): the home page, the catalogue and a search in it, the page of
-an ouvrage at its new address, a bookshelf at its new address, a series;
-an ISBN looked up and its copy added, a reading and a tag set on it, its
-form saved. Each answers as before. An old address shows the page of an
-address Libris does not know.*
-
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -343,21 +200,15 @@ address Libris does not know.*
   by the lookup, the add, the ouvrage's page, a reading and the tags, so
   the lookup and the catalogue no longer import each other; the refactor
   left behaviour as it was.
+- Rename, T257 to T267, done 2026-12-23, `specs/rename.md`: the contract
+  `v1.0.0`, the backend and the frontend say the glossary's words, an
+  edition, a copy, a reader, never book or household in a name; a
+  bookshelf's page and an edition's page have English addresses, and an
+  old one is an address Libris does not know; nothing else on screen
+  changed; checked from the phone on staging, both sides deployed together.
 
 ## Questions for the human
 
-- **Rename, `Membership` and `ReaderBookshelf`**: *Names, frontend* turns
-  the frontend's `Membership`, a bookshelf nested with the reader's role
-  on it, into `ReaderBookshelf`, a name the frontend already gives the
-  contract's flat `ReaderBookshelf` a copy carries. T257 reads it as one
-  type, the contract's flat one, the bookshelves' list taking that shape;
-  if two types were meant, say which keeps the name before T257 runs.
-- **Rename, the architecture's examples**: D02 names `web.catalogue` for
-  `/api/v1/books`, and D10 `AddBookToBookshelf`, `BookResponse.from`,
-  `NewBookRequest.validate` and `useAddBookToBookshelf`; after T259,
-  T262 and T264 they name code that no longer exists. Each of those
-  tasks proposes the new wording in its pull request; the document is
-  yours to change.
 - **Photo scan, not planned**: `specs/photo-scan.md` is still `draft`;
   its *Open* still waits on the card answers, done since 2026-12-21; its
   *Contract* names no release of `camory/libris-api`, which by the

@@ -90,7 +90,7 @@ ISBN's answer is the bibliography's edition and the library's copies). It
 has one sub-package per resource of the contract, named after the product
 word for it (`web.isbn` for `/api/v1/isbn/{isbn}`, `web.bookshelf` for
 `/api/v1/bookshelves` and the paths below it, `web.catalogue` for
-`/api/v1/books`), holding the one controller that serves it with its
+`/api/v1/editions`), holding the one controller that serves it with its
 requests and responses. A response another sub-package answers too is
 imported from the sub-package that declares it. Two sub-packages hold what every operation uses: `web.problem`,
 the problem details of the API and the advice that answers them, and
@@ -534,13 +534,13 @@ lacks), no other service. A test that needs more blocks the task.
   not `shelf`), and an identifier is the aggregate's name with `Id`
   (`readerId`, `bookshelfId`), never the bare name (`reader` is a `Reader`).
 - A use case is named by the sentence of what it does, an imperative verb
-  first (`LookupEditionByIsbn`, `AddBookToBookshelf`, `WelcomeReader`), and
+  first (`LookupEditionByIsbn`, `AddCopyToBookshelf`, `WelcomeReader`), and
   is called by its name: it exposes `operator fun invoke` and nothing else
   public, and the variable holding it is the class name in lower camel case,
   so a call reads as the sentence, `lookupEditionByIsbn(isbn)`,
-  `addBookToBookshelf(readerId, bookshelfId, book)`. On the frontend the use
-  case is a composable of `application/`, `use` and the same sentence
-  (`useAddBookToBookshelf`), that takes its ports as arguments and exposes
+  `addCopyToBookshelf(readerId, bookshelfId, newEdition)`. On the frontend the
+  use case is a composable of `application/`, `use` and the same sentence
+  (`useAddCopyToBookshelf`), that takes its ports as arguments and exposes
   the state the view renders and one function, the verb of the sentence
   (`add(edition)`); the view injects the ports, calls the composable and
   renders. A port is named by what it is, not what it does, and its method
@@ -554,8 +554,8 @@ lacks), no other service. A test that needs more blocks the task.
   from a read's.
 - A DTO of `web` maps itself, and the controller maps
   nothing. A response is built from the application's type by `from` on its
-  companion (`BookResponse.from(held)`); a request turns itself into the
-  application's type (`NewBookRequest.validate`). A mapping grown big or
+  companion (`EditionResponse.from(held)`); a request turns itself into the
+  application's type (`NewEditionRequest.validate`). A mapping grown big or
   complicated moves to a mapper of its own in its operation's sub-package.
 - A member's visibility is what the type exposes: a private member is not
   made public for a new caller. A caller that needs what the private member

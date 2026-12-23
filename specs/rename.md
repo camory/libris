@@ -5,7 +5,7 @@ named the same things their own way; once this exists the three say the
 glossary's words, and a reader sees nothing of it but the addresses of two
 pages. Now, because a rename breaks the wire, and the photo scan would
 otherwise release its contract on the old names.
-**Status:** planned
+**Status:** done 2026-12-23
 
 ## What does not change
 
@@ -148,6 +148,7 @@ page, the catalogue and a search in it, the page of an ouvrage at its new
 address, a bookshelf at its new address, a series; an ISBN looked up and its
 copy added, a reading and a tag set on it, its form saved. Each answers as
 before. An old address shows the page of an address Libris does not know.
+Checked by Tophe on staging, recorded on 2026-12-23.
 
 ## Tasks
 
