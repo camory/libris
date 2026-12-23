@@ -124,7 +124,7 @@ screen and the database do not change.
       of *Names, backend* is left, and `./gradlew check` passes. Realises
       S3 in part; un-skips nothing, the spec having no scenario test.
 
-- [ ] T263 Backend: no name says household or house.
+- [x] T263 Backend: no name says household or house.
       Another reader's reading is a `ReaderReading`, read by
       `readerReadingsOf`, a tag the reader sees a `Tag`, read by
       `readersTagsOf`, and the reader role of the web a `ReaderRole`; no

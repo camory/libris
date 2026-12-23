@@ -8,8 +8,8 @@ import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.BookshelfResponse
-import fr.amory.libris.web.me.Role.ADMIN
-import fr.amory.libris.web.me.Role.READER
+import fr.amory.libris.web.me.ReaderRole.ADMIN
+import fr.amory.libris.web.me.ReaderRole.READER
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
@@ -48,7 +48,7 @@ data class CurrentReaderResponse(
   val username: String,
   val displayName: String,
   val email: String,
-  val role: Role,
+  val role: ReaderRole,
   val defaultBookshelf: BookshelfResponse) {
   companion object {
     fun from(
@@ -66,7 +66,7 @@ data class CurrentReaderResponse(
   }
 }
 
-enum class Role {
+enum class ReaderRole {
   READER,
   ADMIN
 }

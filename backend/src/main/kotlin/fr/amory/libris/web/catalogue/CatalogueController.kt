@@ -8,12 +8,12 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueEdition
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.catalogue.HeldEdition
-import fr.amory.libris.library.application.catalogue.HouseholdReading
 import fr.amory.libris.library.application.catalogue.ListLatestEditions
+import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.Reading
@@ -91,7 +91,7 @@ class CatalogueController(
     val view = found.readersView
     return ResponseEntity
       .status(OK)
-      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.householdReadings, view.tags))
+      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.readings, view.tags))
   }
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
@@ -170,14 +170,14 @@ data class AnnotatedEditionResponse(
   val coverUrl: String?,
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>,
+  val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
     fun from(
       held: HeldEdition,
       readersReading: Reading?,
-      householdReadings: List<HouseholdReading>,
-      tags: List<HouseholdTag>): AnnotatedEditionResponse =
+      readings: List<ReaderReading>,
+      tags: List<Tag>): AnnotatedEditionResponse =
       AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
@@ -195,22 +195,22 @@ data class AnnotatedEditionResponse(
         coverUrl = held.edition.coverName?.let { coverPathOf(it) },
         copies = held.copies.map { CopyResponse.from(it) },
         myReading = readersReading?.let { ReadingResponse.from(it) },
-        readings = householdReadings.map { HouseholdReadingResponse.from(it) },
+        readings = readings.map { ReaderReadingResponse.from(it) },
         tags = tags.map { TagResponse.from(it) },
       )
   }
 }
 
-data class HouseholdReadingResponse(
+data class ReaderReadingResponse(
   val reader: ReaderResponse,
   val state: ReadingState?,
   val rating: Int?) {
   companion object {
-    fun from(householdReading: HouseholdReading): HouseholdReadingResponse =
-      HouseholdReadingResponse(
-        reader = ReaderResponse(householdReading.readerId.value.toString(), householdReading.displayName),
-        state = householdReading.state,
-        rating = householdReading.rating?.value,
+    fun from(readerReading: ReaderReading): ReaderReadingResponse =
+      ReaderReadingResponse(
+        reader = ReaderResponse(readerReading.readerId.value.toString(), readerReading.displayName),
+        state = readerReading.state,
+        rating = readerReading.rating?.value,
       )
   }
 }

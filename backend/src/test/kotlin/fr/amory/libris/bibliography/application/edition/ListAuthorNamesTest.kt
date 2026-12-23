@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 class ListAuthorNamesTest {
   @Test
-  fun `the name of every author of the house is answered`() {
+  fun `the name of every author Libris knows is answered`() {
     // Given
     val listAuthorNames = ListAuthorNames(AuthorNamesAnswering(listOf("Hergé", "René Goscinny")))
 

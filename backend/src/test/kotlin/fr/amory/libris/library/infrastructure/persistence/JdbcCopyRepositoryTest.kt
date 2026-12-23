@@ -97,7 +97,7 @@ class JdbcCopyRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `a copy of an edition the house does not hold is refused`() {
+  fun `a copy of an edition Libris does not hold is refused`() {
     // Given
     val bookshelf = bookshelfOf("lea", "Léa")
 

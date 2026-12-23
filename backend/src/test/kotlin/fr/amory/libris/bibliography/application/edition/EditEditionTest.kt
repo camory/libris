@@ -32,7 +32,7 @@ class EditEditionTest {
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
 
   @Test
-  fun `an edition the house lacks is no such edition`() {
+  fun `an edition Libris lacks is no such edition`() {
     // Given
     editions.insert(asterixLeGaulois())
 
@@ -76,7 +76,7 @@ class EditEditionTest {
   }
 
   @Test
-  fun `a series name the house holds, in another capitalisation, reaches the stored series`() {
+  fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
     editions.insert(asterixLeGaulois())
     val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
@@ -125,7 +125,7 @@ class EditEditionTest {
   }
 
   @Test
-  fun `the edition answered is the one the house holds after the write`() {
+  fun `the edition answered is the one Libris holds after the write`() {
     // Given
     val editions = EditionsRespellingAuthors(mapOf("rene goscinny" to "René Goscinny"))
     editions.insert(asterixLeGaulois())
@@ -179,13 +179,13 @@ class EditEditionTest {
 }
 
 private class EditionsRespellingAuthors(
-  private val houseSpellings: Map<String, String>,
+  private val storedSpellings: Map<String, String>,
   private val editions: EditionsInMemory = EditionsInMemory()) : EditionRepository by editions {
   override fun update(edition: Edition) =
     editions.update(edition.copy(contributions = Contributions.of(edition.contributions.map { respelled(it) })))
 
   private fun respelled(contribution: Contribution): Contribution =
-    contribution.copy(name = houseSpellings[contribution.name] ?: contribution.name)
+    contribution.copy(name = storedSpellings[contribution.name] ?: contribution.name)
 }
 
 private val ASTERIX_LE_GAULOIS = EditionId.new()

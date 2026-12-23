@@ -2,10 +2,10 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.scenario.dsl.Author
 import fr.amory.libris.scenario.dsl.Copy
-import fr.amory.libris.scenario.dsl.HouseholdReading
 import fr.amory.libris.scenario.dsl.KnownReader
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NewEdition
+import fr.amory.libris.scenario.dsl.ReaderReading
 import fr.amory.libris.scenario.dsl.Reading
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
@@ -44,7 +44,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
 
     // Then
     card.myReading shouldBe Reading(state = "READING", rating = 4)
-    card.readings shouldBe listOf(HouseholdReading(KnownReader(tom.id, "Tom"), state = "FINISHED"))
+    card.readings shouldBe listOf(ReaderReading(KnownReader(tom.id, "Tom"), state = "FINISHED"))
     card.tags shouldBe listOf(Tag("pirates", mine = false))
   }
 
@@ -99,7 +99,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
     added.bookshelf shouldBe lea.defaultBookshelf
     added.bookId shouldBe edition.id
     added.myReading shouldBe Reading(state = "READING", rating = 4)
-    added.readings shouldBe listOf(HouseholdReading(KnownReader(tom.id, "Tom"), state = "FINISHED", rating = 5))
+    added.readings shouldBe listOf(ReaderReading(KnownReader(tom.id, "Tom"), state = "FINISHED", rating = 5))
     added.tags shouldBe listOf(Tag("pirates", mine = false))
   }
 

@@ -1,8 +1,8 @@
 package fr.amory.libris.library.application
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.application.catalogue.HouseholdReading
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.catalogue.ReaderReading
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reading.Rating
 import fr.amory.libris.library.domain.reading.Reading
@@ -44,7 +44,7 @@ class ReadersViewOfTest {
   }
 
   @Test
-  fun `another reader's reading of the edition is the household's in the view`() {
+  fun `another reader's reading of the edition is among the other readers' readings in the view`() {
     // Given
     val lea = ReaderId.new()
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
@@ -55,11 +55,11 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(null, listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)), emptyList())
+    view shouldBe ReadersView(null, listOf(ReaderReading(tom.id, "Tom", FINISHED, null)), emptyList())
   }
 
   @Test
-  fun `the reader's own reading is not among the household's`() {
+  fun `the reader's own reading is not among the other readers'`() {
     // Given
     val lea = readerNamed("lea", "Léa").also { readers.insert(it) }
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
@@ -72,7 +72,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea.id, onePiece)
 
     // Then
-    view shouldBe ReadersView(leasReading, listOf(HouseholdReading(tom.id, "Tom", READING, null)), emptyList())
+    view shouldBe ReadersView(leasReading, listOf(ReaderReading(tom.id, "Tom", READING, null)), emptyList())
   }
 
   @Test
@@ -91,7 +91,7 @@ class ReadersViewOfTest {
     view shouldBe ReadersView(
       null,
       emptyList(),
-      listOf(HouseholdTag(TagName("pirates"), mine = true), HouseholdTag(TagName("aventure"), mine = false)),
+      listOf(Tag(TagName("pirates"), mine = true), Tag(TagName("aventure"), mine = false)),
     )
   }
 
@@ -108,7 +108,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(null, emptyList(), listOf(HouseholdTag(TagName("manga"), mine = true)))
+    view shouldBe ReadersView(null, emptyList(), listOf(Tag(TagName("manga"), mine = true)))
   }
 
   private fun namesOf(name: String): TagNames =

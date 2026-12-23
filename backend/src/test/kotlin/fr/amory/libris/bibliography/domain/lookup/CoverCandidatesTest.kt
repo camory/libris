@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 class CoverCandidatesTest {
   @Test
-  fun `the candidates are in the house's order, inventaire io, Open Library, then the BnF`() {
+  fun `the candidates are in Libris's order, inventaire io, Open Library, then the BnF`() {
     // Given
     val given = listOf(
       CoverCandidate(BNF, "https://catalogue.bnf.fr/couverture"),

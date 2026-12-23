@@ -90,7 +90,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S5 Its own name is respelled for the house, its series`() {
+  fun `S5 Its own name is respelled for every edition, its series`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR, to = lea.defaultBookshelf)
     val edition = lea.editionOf(ASTERIX_LE_GAULOIS.isbn13)
@@ -104,7 +104,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S5 Its own name is respelled for the house, another series of the house`() {
+  fun `S5 Its own name is respelled for every edition, another series Libris knows`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR, LE_LOTUS_BLEU, to = lea.defaultBookshelf)
     val edition = lea.editionOf(LA_SERPE_D_OR.isbn13)
@@ -118,7 +118,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S5 Its own name is respelled for the house, its author`() {
+  fun `S5 Its own name is respelled for every edition, its author`() {
     // Given
     lea.hasAdded(LE_LOTUS_BLEU, LE_SCEPTRE_D_OTTOKAR, to = lea.defaultBookshelf)
     val edition = lea.editionOf(LE_LOTUS_BLEU.isbn13)
@@ -136,7 +136,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S5 Its own name is respelled for the house, another author of the house`() {
+  fun `S5 Its own name is respelled for every edition, another author Libris knows`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, LA_SERPE_D_OR.copy(authors = emptyList()), to = lea.defaultBookshelf)
     val edition = lea.editionOf(LA_SERPE_D_OR.isbn13)
@@ -149,7 +149,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   }
 
   @Test
-  fun `S5 Its own name is respelled for the house, the add of a held ISBN`() {
+  fun `S5 Its own name is respelled for every edition, the add of a held ISBN`() {
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS, to = sam.defaultBookshelf)

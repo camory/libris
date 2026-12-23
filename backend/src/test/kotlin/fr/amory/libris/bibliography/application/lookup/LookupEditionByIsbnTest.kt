@@ -37,7 +37,7 @@ import java.util.concurrent.CyclicBarrier
 
 class LookupEditionByIsbnTest {
   @Test
-  fun `an ISBN the house holds is answered as the house holds it, without asking the sources`() {
+  fun `an ISBN Libris holds is answered as Libris holds it, without asking the sources`() {
     // Given
     val source = LookupAnswering(Known(A_PREVIEW.copy(title = "Un titre venu d'une source"), null))
     val coverLookup = CoverLookupAnswering(CoverCandidate(INVENTAIRE, "https://inventaire/c"))
@@ -58,7 +58,7 @@ class LookupEditionByIsbnTest {
   }
 
   @Test
-  fun `an ISBN the house holds is answered with the name of its stored cover`() {
+  fun `an ISBN Libris holds is answered with the name of its stored cover`() {
     // Given
     val source = LookupAnswering(Known(A_PREVIEW, null))
     val coverLookup = CoverLookupAnswering(CoverCandidate(INVENTAIRE, "https://inventaire/c"))
@@ -80,7 +80,7 @@ class LookupEditionByIsbnTest {
   }
 
   @Test
-  fun `an ISBN the house holds is answered with the name of its series`() {
+  fun `an ISBN Libris holds is answered with the name of its series`() {
     // Given
     val seriesRepository = SeriesInMemory()
     val onePiece = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
@@ -217,7 +217,7 @@ class LookupEditionByIsbnTest {
   }
 
   @Test
-  fun `the edition sources offer their covers in the house's order, whatever the order they were given`() {
+  fun `the edition sources offer their covers in Libris's order, whatever the order they were given`() {
     // Given
     val lookupEditionByIsbn = LookupEditionByIsbn(
       EditionsInMemory(),

@@ -126,7 +126,7 @@ class EditionPreviewTest {
   }
 
   @Test
-  fun `an edition the house holds previews as itself`() {
+  fun `an edition Libris holds previews as itself`() {
     // Given
     val edition = Edition(
       id = EditionId.new(),

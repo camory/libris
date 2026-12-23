@@ -17,7 +17,7 @@ data class Card(
   val covers: List<Cover>,
   val copies: List<Copy>,
   val myReading: Reading?,
-  val readings: List<HouseholdReading>,
+  val readings: List<ReaderReading>,
   val tags: List<Tag>)
 
 data class Cover(val source: String, val url: String)

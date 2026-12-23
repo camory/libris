@@ -2,11 +2,11 @@ package fr.amory.libris.scenario
 
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.scenario.dsl.Author
-import fr.amory.libris.scenario.dsl.HouseholdReading
 import fr.amory.libris.scenario.dsl.KnownReader
 import fr.amory.libris.scenario.dsl.Libris
 import fr.amory.libris.scenario.dsl.NOT_FOUND
 import fr.amory.libris.scenario.dsl.NewEdition
+import fr.amory.libris.scenario.dsl.ReaderReading
 import fr.amory.libris.scenario.dsl.Reading
 import fr.amory.libris.scenario.dsl.Role.VIEWER
 import fr.amory.libris.scenario.dsl.SeriesEntry
@@ -14,8 +14,8 @@ import fr.amory.libris.scenario.dsl.catalogue
 import fr.amory.libris.scenario.dsl.editionOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.hasSet
-import fr.amory.libris.scenario.dsl.householdReadingsOf
 import fr.amory.libris.scenario.dsl.invalid
+import fr.amory.libris.scenario.dsl.readerReadingsOf
 import fr.amory.libris.scenario.dsl.readingOf
 import fr.amory.libris.scenario.dsl.readings
 import fr.amory.libris.scenario.dsl.removes
@@ -115,7 +115,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
   }
 
   @Test
-  fun `S5 The household's readings`() {
+  fun `S5 The other readers' readings`() {
     // Given
     val tom = libris.reader("tom", "Tom")
     val zoe = libris.reader("zoe", "Zoé")
@@ -129,13 +129,13 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
 
     // When
     val mine = lea.readingOf(edition)
-    val households = lea.householdReadingsOf(edition)
+    val others = lea.readerReadingsOf(edition)
 
     // Then
     mine shouldBe Reading(state = "FINISHED", rating = 5)
-    households shouldContainExactlyInAnyOrder listOf(
-      HouseholdReading(KnownReader(tom.id, "Tom"), state = "READING"),
-      HouseholdReading(KnownReader(zoe.id, "Zoé"), rating = 2),
+    others shouldContainExactlyInAnyOrder listOf(
+      ReaderReading(KnownReader(tom.id, "Tom"), state = "READING"),
+      ReaderReading(KnownReader(zoe.id, "Zoé"), rating = 2),
     )
   }
 

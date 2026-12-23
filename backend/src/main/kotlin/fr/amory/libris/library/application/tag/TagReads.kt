@@ -4,10 +4,10 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.tag.ReaderTagsRepository
 
-internal fun householdTagsOf(
+internal fun readersTagsOf(
   readerTagsRepository: ReaderTagsRepository,
   readerId: ReaderId,
-  editionId: EditionId): List<HouseholdTag> {
+  editionId: EditionId): List<Tag> {
   val editionsTags = readerTagsRepository.findByEditionId(editionId)
   val readersNames = editionsTags
     .filter { it.readerId == readerId }
@@ -16,5 +16,5 @@ internal fun householdTagsOf(
   return editionsTags
     .flatMap { it.names }
     .distinct()
-    .map { HouseholdTag(it, mine = it in readersNames) }
+    .map { Tag(it, mine = it in readersNames) }
 }

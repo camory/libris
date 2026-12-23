@@ -25,8 +25,8 @@ import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
-import fr.amory.libris.library.application.catalogue.HouseholdReading
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.catalogue.ReaderReading
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -68,7 +68,7 @@ class LookupIsbnForReaderTest {
   private val now = MutableClock().instant()
 
   @Test
-  fun `an ISBN the house lacks is answered by the sources, with no copy`() {
+  fun `an ISBN Libris lacks is answered by the sources, with no copy`() {
     // Given
     val lookupIsbnForReader = lookupAsking(LookupAnswering(Known(A_PREVIEW.copy(title = "Romance dawn"), null)))
 
@@ -114,7 +114,7 @@ class LookupIsbnForReaderTest {
     val salon = bookshelfOf("Salon", Membership(ReaderId.new(), OWNER), Membership(lea, VIEWER))
     val inTheSalon = copyOf(ROMANCE_DAWN, salon)
     val onLeasBookshelf = copyOf(ROMANCE_DAWN, leasBookshelf)
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
 
     // When
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
@@ -132,7 +132,7 @@ class LookupIsbnForReaderTest {
     val juliette = ReaderId.new()
     val juliettesBookshelf = bookshelfOf("Bibliothèque de Juliette", Membership(juliette, OWNER))
     copyOf(ROMANCE_DAWN, juliettesBookshelf)
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
 
     // When
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
@@ -153,7 +153,7 @@ class LookupIsbnForReaderTest {
     readings.insert(Reading(ReadingId.new(), tom.id, ROMANCE_DAWN.id, FINISHED, null, now, now))
     val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
     readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), tom.id, ROMANCE_DAWN.id, names, now))
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
 
     // When
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
@@ -161,8 +161,8 @@ class LookupIsbnForReaderTest {
     // Then
     result.readersView shouldBe ReadersView(
       leasReading,
-      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
-      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+      listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
+      listOf(Tag(PIRATES_TAG, mine = false)),
     )
   }
 
@@ -176,7 +176,7 @@ class LookupIsbnForReaderTest {
     readings.insert(Reading(ReadingId.new(), juliette.id, ROMANCE_DAWN.id, READING, null, now, now))
     val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
     readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), juliette.id, ROMANCE_DAWN.id, names, now))
-    val lookupIsbnForReader = lookupAsking(house = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
 
     // When
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
@@ -193,9 +193,9 @@ class LookupIsbnForReaderTest {
 
   private fun lookupAsking(
     vararg sources: EditionLookup,
-    house: EditionsInMemory = EditionsInMemory()): LookupIsbnForReader =
+    editions: EditionsInMemory = EditionsInMemory()): LookupIsbnForReader =
     LookupIsbnForReader(
-      LookupEditionByIsbn(house, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
+      LookupEditionByIsbn(editions, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
       ReadersViewOf(readings, readers, readerTagsRepository),

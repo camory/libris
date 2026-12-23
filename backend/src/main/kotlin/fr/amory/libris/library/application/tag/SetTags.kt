@@ -33,7 +33,7 @@ class SetTags(
     transactions.executeWithoutResult {
       readerTagsRepository.findByReaderAndEdition(readerId, editionId)?.let { readerTagsRepository.delete(it.id) }
     }
-    return Kept(householdTagsOf(readerTagsRepository, readerId, editionId))
+    return Kept(readersTagsOf(readerTagsRepository, readerId, editionId))
   }
 
   private fun keep(readerId: ReaderId, editionId: EditionId, names: TagNames): Kept {
@@ -43,6 +43,6 @@ class SetTags(
         ?.let { readerTagsRepository.update(it.copy(names = names)) }
         ?: readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), readerId, editionId, names, clock.instant()))
     }
-    return Kept(householdTagsOf(readerTagsRepository, readerId, editionId))
+    return Kept(readersTagsOf(readerTagsRepository, readerId, editionId))
   }
 }

@@ -137,7 +137,7 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `a name put under another spelling than the house's is found under the house's`() {
+  fun `a name put under another spelling than the stored one is found under the stored one`() {
     // Given
     val lea = readerOf("lea", "Léa")
     val sam = readerOf("sam", "Sam")
@@ -153,7 +153,7 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `tags inserted under another spelling than the house's are answered under the house's`() {
+  fun `tags inserted under another spelling than the stored one are answered under the stored one`() {
     // Given
     val lea = readerOf("lea", "Léa")
     val sam = readerOf("sam", "Sam")
@@ -168,7 +168,7 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `tags updated under another spelling than the house's are answered under the house's`() {
+  fun `tags updated under another spelling than the stored one are answered under the stored one`() {
     // Given
     val lea = readerOf("lea", "Léa")
     val sam = readerOf("sam", "Sam")
@@ -185,7 +185,7 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `two names of one list the house matches but the list does not are one tag`() {
+  fun `two names of one list Libris matches but the list does not are one tag`() {
     // Given
     val lea = readerOf("lea", "Léa")
     val leasTags = readerTagsOf(lea, romanceDawn(), listOf(TagName("Øre"), TagName("Ore")))
@@ -245,7 +245,7 @@ class JdbcReaderTagsRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `a name kept under another spelling keeps the house's`() {
+  fun `a name kept under another spelling keeps the stored one`() {
     // Given
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()

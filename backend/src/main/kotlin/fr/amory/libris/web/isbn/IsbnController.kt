@@ -16,7 +16,7 @@ import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.CopyResponse
-import fr.amory.libris.web.catalogue.HouseholdReadingResponse
+import fr.amory.libris.web.catalogue.ReaderReadingResponse
 import fr.amory.libris.web.cover.coverPathOf
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
@@ -69,7 +69,7 @@ data class IsbnResponse(
   val covers: List<CoverCandidateResponse>,
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
-  val readings: List<HouseholdReadingResponse>,
+  val readings: List<ReaderReadingResponse>,
   val tags: List<TagResponse>) {
   companion object {
     fun from(held: Held, lookup: IsbnLookup): IsbnResponse =
@@ -100,7 +100,7 @@ data class IsbnResponse(
         covers = covers,
         copies = lookup.copies.map { CopyResponse.from(it) },
         myReading = lookup.readersView.reading?.let { ReadingResponse.from(it) },
-        readings = lookup.readersView.householdReadings.map { HouseholdReadingResponse.from(it) },
+        readings = lookup.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = lookup.readersView.tags.map { TagResponse.from(it) },
       )
   }

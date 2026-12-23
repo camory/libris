@@ -23,7 +23,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  fun `S1 The latest ouvrages of the house`() {
+  fun `S1 The latest ouvrages of the catalogue`() {
     // Given
     val tom = libris.reader("tom", "Tom")
     val salon = lea.hasCreated("Salon")

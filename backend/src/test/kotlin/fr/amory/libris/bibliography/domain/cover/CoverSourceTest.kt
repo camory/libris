@@ -16,7 +16,7 @@ class CoverSourceTest {
   }
 
   @Test
-  fun `the house's own name is no source`() {
+  fun `Libris's own name is no source`() {
     CoverSource.of("Libris") shouldBe null
   }
 }

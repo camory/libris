@@ -20,8 +20,8 @@ import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
-import fr.amory.libris.library.application.catalogue.HouseholdReading
-import fr.amory.libris.library.application.tag.HouseholdTag
+import fr.amory.libris.library.application.catalogue.ReaderReading
+import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
@@ -74,7 +74,7 @@ class AddCopyToBookshelfTest {
     )
 
   @Test
-  fun `the house lacking the ISBN gains the edition and the copy, added by the reader, now`() {
+  fun `Libris lacking the ISBN gains the edition and the copy, added by the reader, now`() {
     // Given
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
@@ -129,7 +129,7 @@ class AddCopyToBookshelfTest {
   }
 
   @Test
-  fun `the reader's view of an edition the house holds comes with the add`() {
+  fun `the reader's view of an edition Libris holds comes with the add`() {
     // Given
     val lea = readerNamed("lea", "Léa")
     val bookshelf = bookshelfOwnedBy(lea)
@@ -150,8 +150,8 @@ class AddCopyToBookshelfTest {
     // Then
     result.shouldBeInstanceOf<Added>().readersView shouldBe ReadersView(
       leasReading,
-      listOf(HouseholdReading(tom.id, "Tom", FINISHED, null)),
-      listOf(HouseholdTag(PIRATES_TAG, mine = false)),
+      listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
+      listOf(Tag(PIRATES_TAG, mine = false)),
     )
   }
 

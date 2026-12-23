@@ -194,7 +194,7 @@ class BnfSourceTest {
   }
 
   @Test
-  fun `a person listed under two codes the house reads as one role is one contribution`() {
+  fun `a person listed under two codes Libris reads as one role is one contribution`() {
     // Given
     bnf.answers(BLANK_NAMES, ONE_PERSON_TWICE)
 

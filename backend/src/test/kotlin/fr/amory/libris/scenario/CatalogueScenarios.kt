@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired
 class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
 
   @Test
-  fun `S1 The catalogue lists the house's editions`() {
+  fun `S1 The catalogue lists the reader's editions`() {
     // Given
     val lea = libris.reader("lea", "Léa")
     val sam = libris.reader("sam", "Sam")

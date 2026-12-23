@@ -160,7 +160,7 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `a second edition on an ISBN-13 the house holds is refused`() {
+  fun `a second edition on an ISBN-13 Libris holds is refused`() {
     // Given
     val edition = onePieceTomeOne()
     editions.insert(edition)
@@ -173,7 +173,7 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `an ISBN-13 the house does not hold finds no edition`() {
+  fun `an ISBN-13 Libris does not hold finds no edition`() {
     editions.findByIsbn(isbnOf(ONE_PIECE_TOME_TWO)) shouldBe null
   }
 
@@ -272,7 +272,7 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
-  fun `an update naming another author of the house leaves that author as stored`() {
+  fun `an update naming another author Libris knows leaves that author as stored`() {
     // Given
     val tomeOne = onePieceTomeOne().copy(
       contributions = Contributions.of(listOf(Contribution("Eiichiro Oda", WRITER))),
