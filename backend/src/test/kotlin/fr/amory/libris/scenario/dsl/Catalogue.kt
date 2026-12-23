@@ -12,9 +12,9 @@ data class Edition(
   val copies: List<Copy>,
   val coverUrl: String?)
 
-data class CataloguePage(val books: List<Edition>, val next: String?)
+data class CataloguePage(val editions: List<Edition>, val next: String?)
 
-data class SearchPage(val books: List<Edition>, val next: String?, val near: Boolean)
+data class SearchPage(val editions: List<Edition>, val next: String?, val near: Boolean)
 
 fun Reader.catalogue(after: String? = null): CataloguePage =
   libris.get(this, "/api/v1/editions" + after?.let { "?after=$it" }.orEmpty()) { read<CataloguePage>(it) }.value
@@ -25,10 +25,10 @@ fun Reader.searches(words: String, after: String? = null): SearchPage =
   }.value
 
 fun Reader.editionOf(isbn: String): Edition =
-  catalogue().books.single { it.isbn13 == isbn }
+  catalogue().editions.single { it.isbn13 == isbn }
 
 fun Reader.catalogueRowsOf(titles: List<String>): List<Edition> =
-  catalogue().books.let { rows -> titles.map { title -> rows.single { it.title == title } } }
+  catalogue().editions.let { rows -> titles.map { title -> rows.single { it.title == title } } }
 
 fun Reader.opens(edition: Edition): Answer<Edition> =
   libris.get(this, "/api/v1/editions/${edition.id}") { read<Edition>(it) }

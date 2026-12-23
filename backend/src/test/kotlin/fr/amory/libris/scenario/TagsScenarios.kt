@@ -227,7 +227,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     lea.removes(copy)
 
     // Then
-    lea.catalogueOf(tag = "manga").books.shouldBeEmpty()
+    lea.catalogueOf(tag = "manga").editions.shouldBeEmpty()
 
     // When
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)
@@ -252,7 +252,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val page = lea.catalogueOf(tag = "manga")
 
     // Then
-    page.books shouldBe lea.catalogueRowsOf(listOf("Romance dawn", "Aux prises avec Baggy et ses hommes"))
+    page.editions shouldBe lea.catalogueRowsOf(listOf("Romance dawn", "Aux prises avec Baggy et ses hommes"))
     page.next shouldBe null
   }
 
@@ -262,17 +262,17 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     (1..51).forEach { lea.hasAdded(roman(it), to = lea.defaultBookshelf) }
     val fifty = lea.catalogue()
     val last = lea.catalogue(after = fifty.next)
-    (fifty.books + last.books).forEach { lea.hasSetTags("roman", on = it) }
+    (fifty.editions + last.editions).forEach { lea.hasSetTags("roman", on = it) }
 
     // When
     val firstPage = lea.catalogueOf(tag = "roman")
 
     // Then
-    firstPage.books.size shouldBe 50
-    firstPage.books.first().title shouldBe "Roman 01"
-    firstPage.books.last().title shouldBe "Roman 50"
+    firstPage.editions.size shouldBe 50
+    firstPage.editions.first().title shouldBe "Roman 01"
+    firstPage.editions.last().title shouldBe "Roman 50"
     val secondPage = lea.catalogueOf(tag = "roman", after = firstPage.next.shouldNotBeNull())
-    secondPage.books.map { it.title } shouldBe listOf("Roman 51")
+    secondPage.editions.map { it.title } shouldBe listOf("Roman 51")
     secondPage.next shouldBe null
   }
 
@@ -286,7 +286,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val page = lea.catalogueOf(tag = "pirates")
 
     // Then
-    page.books.shouldBeEmpty()
+    page.editions.shouldBeEmpty()
     page.next shouldBe null
   }
 
@@ -301,7 +301,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches("one piece", among = "à prêter")
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(listOf("Aux prises avec Baggy et ses hommes"))
+    answer.editions shouldBe lea.catalogueRowsOf(listOf("Aux prises avec Baggy et ses hommes"))
     answer.near shouldBe false
   }
 
@@ -318,7 +318,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(words)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(listOf("Émile et les détectives"))
+    answer.editions shouldBe lea.catalogueRowsOf(listOf("Émile et les détectives"))
     answer.near shouldBe near
   }
 
@@ -333,7 +333,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
     lea.setsTags(on = emile)
 
     // Then
-    lea.searches("poli").books.shouldBeEmpty()
+    lea.searches("poli").editions.shouldBeEmpty()
   }
 
   private companion object {

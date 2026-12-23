@@ -32,7 +32,7 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
     sam.hasAdded(ASTERIX_LE_GAULOIS, to = sam.defaultBookshelf)
 
     // When
-    val answer = lea.opens(lea.catalogue().books.single())
+    val answer = lea.opens(lea.catalogue().editions.single())
 
     // Then
     val edition = answer.value
@@ -59,7 +59,7 @@ class EditionPageScenarios @Autowired constructor(private val libris: Libris) {
     val lea = libris.reader("lea", "Léa")
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS, to = sam.defaultBookshelf)
-    val edition = sam.catalogue().books.single()
+    val edition = sam.catalogue().editions.single()
 
     // When
     val answer = lea.opens(edition)

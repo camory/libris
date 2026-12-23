@@ -161,7 +161,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
 
     // Then
     latest.titles() shouldBe listOf(ASTERIX_LE_GAULOIS.title, EMILE.title, ROMANCE_DAWN.title)
-    latest shouldBe lea.catalogue().books
+    latest shouldBe lea.catalogue().editions
   }
 
   private fun List<Edition>.titles() =

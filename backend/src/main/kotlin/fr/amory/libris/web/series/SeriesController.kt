@@ -68,7 +68,7 @@ data class SeriesWithEditionsResponse(
   val volumeCount: Int,
   val coverUrl: String?,
   val kind: Kind?,
-  val books: List<EditionResponse>) {
+  val editions: List<EditionResponse>) {
   companion object {
     fun from(found: Found): SeriesWithEditionsResponse =
       SeriesWithEditionsResponse(
@@ -77,7 +77,7 @@ data class SeriesWithEditionsResponse(
         volumeCount = found.series.volumeCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
-        books = found.editions.map { EditionResponse.from(it) },
+        editions = found.editions.map { EditionResponse.from(it) },
       )
   }
 }

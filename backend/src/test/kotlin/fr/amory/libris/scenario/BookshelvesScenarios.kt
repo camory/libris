@@ -155,7 +155,7 @@ class BookshelvesScenarios @Autowired constructor(private val libris: Libris) {
     // Then
     answer.value shouldBe lea.member(role)
     lea.bookshelves() shouldContain familiale.withRole(role)
-    lea.catalogue().books.single { it.isbn13 == ONE_PIECE_1.isbn13 }.copies shouldBe listOf(copy)
+    lea.catalogue().editions.single { it.isbn13 == ONE_PIECE_1.isbn13 }.copies shouldBe listOf(copy)
     lea.asks(ONE_PIECE_1.isbn13).value.copies shouldBe listOf(copy)
   }
 

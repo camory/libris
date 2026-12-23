@@ -4,7 +4,7 @@ import java.util.UUID
 
 data class Series(val id: String?, val name: String)
 
-data class SeriesWithEditions(val name: String, val books: List<Edition>)
+data class SeriesWithEditions(val name: String, val editions: List<Edition>)
 
 fun Reader.series(): List<Series> =
   libris.get(this, "/api/v1/series") { read<List<Series>>(it) }.value

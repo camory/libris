@@ -151,7 +151,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
 
     // Then
     lea.readings("READING").shouldBeEmpty()
-    lea.catalogue().books.shouldBeEmpty()
+    lea.catalogue().editions.shouldBeEmpty()
 
     // When
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)

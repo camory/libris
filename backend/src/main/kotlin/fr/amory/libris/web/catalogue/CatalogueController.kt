@@ -102,13 +102,13 @@ class CatalogueController(
 }
 
 data class CataloguePageResponse(
-  val books: List<EditionResponse>,
+  val editions: List<EditionResponse>,
   val next: String?,
   val near: Boolean) {
   companion object {
     fun from(page: CataloguePage): CataloguePageResponse =
       CataloguePageResponse(
-        books = page.held.map { EditionResponse.from(it) },
+        editions = page.held.map { EditionResponse.from(it) },
         next = page.next?.value?.toString(),
         near = page.near,
       )

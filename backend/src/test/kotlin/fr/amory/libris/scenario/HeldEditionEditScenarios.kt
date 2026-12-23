@@ -55,7 +55,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S4 The ouvrage is saved as edited`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = lea.defaultBookshelf)
-    val edition = lea.catalogue().books.single()
+    val edition = lea.catalogue().editions.single()
 
     // When
     val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
@@ -74,7 +74,7 @@ class HeldEditionEditScenarios @Autowired constructor(
     // Given
     val sam = libris.reader("sam", "Sam")
     sam.hasAdded(ASTERIX_LE_GAULOIS_AS_STORED, to = sam.defaultBookshelf)
-    val edition = sam.catalogue().books.single()
+    val edition = sam.catalogue().editions.single()
 
     // When
     val answer = lea.saves(edition, ASTERIX_LE_GAULOIS_AS_EDITED)
@@ -165,7 +165,7 @@ class HeldEditionEditScenarios @Autowired constructor(
   fun `S6 A name no edition carries is not suggested`() {
     // Given
     lea.hasAdded(ASTERIX_LE_GAULOIS, to = lea.defaultBookshelf)
-    val edition = lea.catalogue().books.single()
+    val edition = lea.catalogue().editions.single()
 
     // When
     lea.saves(

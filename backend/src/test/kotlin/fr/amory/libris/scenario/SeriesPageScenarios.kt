@@ -37,7 +37,7 @@ class SeriesPageScenarios @Autowired constructor(private val libris: Libris) {
     // Then
     val series = answer.value
     series.name shouldBe "One piece"
-    series.books.map { it.title } shouldContainExactlyInAnyOrder listOf(
+    series.editions.map { it.title } shouldContainExactlyInAnyOrder listOf(
       "Romance dawn",
       "Aux prises avec Baggy et ses hommes",
       "Piège",

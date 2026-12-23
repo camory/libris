@@ -28,7 +28,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
     val page = lea.catalogue()
 
     // Then
-    page.books.map { it.title } shouldBe listOf(
+    page.editions.map { it.title } shouldBe listOf(
       "Astérix le Gaulois",
       "La serpe d'or",
       "Astérix et ses amis",
@@ -36,11 +36,11 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
       "Romance dawn",
       "Aux prises avec Baggy et ses hommes",
     )
-    page.books[0].series shouldBe SeriesEntry("Astérix", 1)
-    page.books[2].series shouldBe SeriesEntry("Astérix", null)
-    page.books[3].series shouldBe null
-    page.books[4].copies.map { it.bookshelf.name } shouldBe listOf("Bibliothèque de Léa", "Bibliothèque de Léa")
-    page.books.flatMap { it.copies }.map { it.bookshelf.id } shouldBe List(7) { leasBookshelf.id }
+    page.editions[0].series shouldBe SeriesEntry("Astérix", 1)
+    page.editions[2].series shouldBe SeriesEntry("Astérix", null)
+    page.editions[3].series shouldBe null
+    page.editions[4].copies.map { it.bookshelf.name } shouldBe listOf("Bibliothèque de Léa", "Bibliothèque de Léa")
+    page.editions.flatMap { it.copies }.map { it.bookshelf.id } shouldBe List(7) { leasBookshelf.id }
     page.next shouldBe null
   }
 
@@ -55,11 +55,11 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
     val firstPage = marc.catalogue()
 
     // Then
-    firstPage.books.size shouldBe 50
-    firstPage.books.first().title shouldBe "Roman 01"
-    firstPage.books.last().title shouldBe "Roman 50"
+    firstPage.editions.size shouldBe 50
+    firstPage.editions.first().title shouldBe "Roman 01"
+    firstPage.editions.last().title shouldBe "Roman 50"
     val secondPage = marc.catalogue(after = firstPage.next.shouldNotBeNull())
-    secondPage.books.map { it.title } shouldBe listOf("Roman 51")
+    secondPage.editions.map { it.title } shouldBe listOf("Roman 51")
     secondPage.next shouldBe null
   }
 
@@ -72,7 +72,7 @@ class CatalogueScenarios @Autowired constructor(private val libris: Libris) {
     val page = nina.catalogue()
 
     // Then
-    page.books shouldBe emptyList()
+    page.editions shouldBe emptyList()
     page.next shouldBe null
   }
 

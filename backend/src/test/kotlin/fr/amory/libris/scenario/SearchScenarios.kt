@@ -36,7 +36,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(words)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe false
   }
 
@@ -50,7 +50,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(isbn)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe false
   }
 
@@ -64,7 +64,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches(words)
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(titles)
+    answer.editions shouldBe lea.catalogueRowsOf(titles)
     answer.near shouldBe near
   }
 
@@ -78,11 +78,11 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val firstPage = lea.searches("roman")
 
     // Then
-    firstPage.books.size shouldBe 50
-    firstPage.books.first().title shouldBe "Roman 01"
-    firstPage.books.last().title shouldBe "Roman 50"
+    firstPage.editions.size shouldBe 50
+    firstPage.editions.first().title shouldBe "Roman 01"
+    firstPage.editions.last().title shouldBe "Roman 50"
     val secondPage = lea.searches("roman", after = firstPage.next.shouldNotBeNull())
-    secondPage.books.map { it.title } shouldBe listOf("Roman 51")
+    secondPage.editions.map { it.title } shouldBe listOf("Roman 51")
     secondPage.next shouldBe null
   }
 
@@ -95,7 +95,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val answer = lea.searches("serpe")
 
     // Then
-    answer.books shouldBe lea.catalogueRowsOf(listOf("La serpe d'or"))
+    answer.editions shouldBe lea.catalogueRowsOf(listOf("La serpe d'or"))
   }
 
   @Test
@@ -109,8 +109,8 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
     val byOldTitle = lea.searches("romance dawn")
 
     // Then
-    byNewTitle.books shouldBe lea.catalogueRowsOf(listOf("À l'aube d'une grande aventure"))
-    byOldTitle.books.shouldBeEmpty()
+    byNewTitle.editions shouldBe lea.catalogueRowsOf(listOf("À l'aube d'une grande aventure"))
+    byOldTitle.editions.shouldBeEmpty()
   }
 
   private companion object {
