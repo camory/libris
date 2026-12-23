@@ -145,7 +145,7 @@ class RemoveCopyScenarios @Autowired constructor(
         isbn13 = "9782012101333",
         kind = "BD",
         title = "Astérix le Gaulois",
-        authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+        contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
         series = SeriesEntry("Astérix", 1),
         language = "fr",
         coverSource = "Open Library",

@@ -108,7 +108,7 @@ class CardAnswersScenarios @Autowired constructor(libris: Libris) {
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
-      authors = listOf(Author("Eiichirō Oda", "WRITER")),
+      contributions = listOf(Author("Eiichirō Oda", "WRITER")),
       series = SeriesEntry("One piece", 1),
       publisher = "Glénat",
     )

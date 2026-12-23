@@ -56,7 +56,7 @@ class EditionDetailsRequestTest {
     val request = baggyAndHisMen(artist = " ")
 
     // When / Then
-    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("authors")
+    request.validate().shouldBeInstanceOf<Refused>().errors.map { it.field } shouldBe listOf("contributions")
   }
 
   @Test
@@ -149,7 +149,7 @@ class EditionDetailsRequestTest {
       kind = MANGA,
       title = title,
       subtitle = "Le clown pirate",
-      authors = listOf(NewAuthorRequest("Eiichirō Oda", WRITER), NewAuthorRequest(artist, ARTIST)),
+      contributions = listOf(NewAuthorRequest("Eiichirō Oda", WRITER), NewAuthorRequest(artist, ARTIST)),
       series = NewSeriesRequest(series, volumeNumber),
       collection = "Shonen manga",
       publisher = "Glénat",

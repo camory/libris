@@ -145,7 +145,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782203001046",
       kind = "BD",
       title = "Le Lotus bleu",
-      authors = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
+      contributions = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
       series = SeriesEntry("Tintin", 5),
       publisher = "Casterman",
       language = "fr",
@@ -154,7 +154,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
-      authors = listOf(Author("Erich Kästner", "WRITER")),
+      contributions = listOf(Author("Erich Kästner", "WRITER")),
       language = "fr",
     )
 
@@ -163,7 +163,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+        contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
         series = SeriesEntry("Astérix", volume),
         publisher = "Hachette",
         language = "fr",
@@ -174,7 +174,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
         series = SeriesEntry("One piece", volume),
         publisher = "Glénat",
         language = "fr",
@@ -185,7 +185,7 @@ class SearchScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),
-        authors = listOf(Author("Anonyme", "WRITER")),
+        contributions = listOf(Author("Anonyme", "WRITER")),
         language = "fr",
       )
 

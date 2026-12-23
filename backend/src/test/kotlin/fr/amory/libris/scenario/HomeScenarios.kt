@@ -172,7 +172,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
       isbn13 = "9782723488525",
       kind = "MANGA",
       title = "Romance dawn",
-      authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+      contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
       series = SeriesEntry("One Piece", 1),
       publisher = "Glénat",
     )
@@ -180,7 +180,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
-      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
       series = SeriesEntry("Astérix", 1),
       publisher = "Hachette",
     )
@@ -188,7 +188,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
-      authors = listOf(Author("Erich Kästner", "WRITER")),
+      contributions = listOf(Author("Erich Kästner", "WRITER")),
     )
 
     fun roman(number: Int) =
@@ -196,7 +196,7 @@ class HomeScenarios @Autowired constructor(private val libris: Libris, private v
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),
-        authors = listOf(Author("Anonyme", "WRITER")),
+        contributions = listOf(Author("Anonyme", "WRITER")),
       )
 
     fun isbn(number: Int): String {

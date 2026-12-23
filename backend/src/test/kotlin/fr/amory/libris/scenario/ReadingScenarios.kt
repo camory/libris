@@ -206,7 +206,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
-      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
       series = SeriesEntry("Astérix", 1),
       publisher = "Hachette",
     )
@@ -216,7 +216,7 @@ class ReadingScenarios @Autowired constructor(private val libris: Libris, privat
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER")),
         series = SeriesEntry("One piece", volume),
         publisher = "Glénat",
       )

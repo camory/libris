@@ -15,7 +15,7 @@ data class EditionDetailsRequest(
   val kind: Kind,
   val title: String,
   val subtitle: String?,
-  val authors: List<NewAuthorRequest>,
+  val contributions: List<NewAuthorRequest>,
   val series: NewSeriesRequest?,
   val collection: String?,
   val publisher: String?,
@@ -24,13 +24,13 @@ data class EditionDetailsRequest(
   val pageCount: Int?,
   val summary: String?) {
   fun validate(): EditionDetailsValidation {
-    val contributions = authors.map { Contribution.of(it.name, it.role) }
+    val checkedContributions = contributions.map { Contribution.of(it.name, it.role) }
     val seriesEntry = series?.let { SeriesEntry.of(it.name, it.volumeNumber) }
     val details = EditionDetails.of(
       kind = kind,
       title = title,
       subtitle = subtitle,
-      contributions = Contributions.of(contributions.filterNotNull()),
+      contributions = Contributions.of(checkedContributions.filterNotNull()),
       series = seriesEntry,
       collection = collection,
       publisher = publisher,
@@ -41,7 +41,7 @@ data class EditionDetailsRequest(
     )
     val errors = buildList {
       if (details == null) add(ValidationErrorResponse("title", "blank"))
-      if (null in contributions) add(ValidationErrorResponse("authors", "blank"))
+      if (null in checkedContributions) add(ValidationErrorResponse("contributions", "blank"))
       if (series != null && seriesEntry == null) add(ValidationErrorResponse("series", "blank"))
       addAll(outOfBounds())
     }

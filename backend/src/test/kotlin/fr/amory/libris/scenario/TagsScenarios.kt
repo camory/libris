@@ -358,7 +358,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782012101340",
       kind = "BD",
       title = "La serpe d'or",
-      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
       series = SeriesEntry("Astérix", 2),
       publisher = "Hachette",
     )
@@ -366,7 +366,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782013224895",
       kind = "BOOK",
       title = "Émile et les détectives",
-      authors = listOf(Author("Erich Kästner", "WRITER")),
+      contributions = listOf(Author("Erich Kästner", "WRITER")),
     )
 
     fun onePiece(isbn: String, title: String, volume: Int) =
@@ -374,7 +374,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER")),
         series = SeriesEntry("One piece", volume),
         publisher = "Glénat",
       )
@@ -384,7 +384,7 @@ class TagsScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn(number),
         kind = "BOOK",
         title = "Roman " + number.toString().padStart(2, '0'),
-        authors = listOf(Author("Anonyme", "WRITER")),
+        contributions = listOf(Author("Anonyme", "WRITER")),
       )
 
     fun isbn(number: Int): String {

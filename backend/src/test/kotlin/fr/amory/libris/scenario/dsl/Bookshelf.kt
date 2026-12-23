@@ -5,7 +5,7 @@ data class NewEdition(
   val kind: String,
   val title: String,
   val subtitle: String? = null,
-  val authors: List<Author> = emptyList(),
+  val contributions: List<Author> = emptyList(),
   val series: SeriesEntry? = null,
   val collection: String? = null,
   val publisher: String? = null,

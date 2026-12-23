@@ -8,7 +8,7 @@ data class EditionDetails(
   val kind: String,
   val title: String,
   val subtitle: String?,
-  val authors: List<Author>,
+  val contributions: List<Author>,
   val series: SeriesEntry?,
   val collection: String?,
   val publisher: String?,
@@ -19,5 +19,5 @@ data class EditionDetails(
 
 val NewEdition.details: EditionDetails
   get() = EditionDetails(
-    kind, title, subtitle, authors, series, collection, publisher, publicationYear, language, pageCount, summary,
+    kind, title, subtitle, contributions, series, collection, publisher, publicationYear, language, pageCount, summary,
   )

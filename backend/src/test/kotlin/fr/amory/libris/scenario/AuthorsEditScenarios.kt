@@ -22,7 +22,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
     lea.hasAdded(LE_LOTUS_BLEU, to = lea.defaultBookshelf)
 
     // When
-    lea.adds(LE_SCEPTRE_D_OTTOKAR.copy(authors = listOf(Author("herge ", "WRITER"))), to = lea.defaultBookshelf)
+    lea.adds(LE_SCEPTRE_D_OTTOKAR.copy(contributions = listOf(Author("herge ", "WRITER"))), to = lea.defaultBookshelf)
 
     // Then
     lea.asks(LE_SCEPTRE_D_OTTOKAR.isbn13).value.contributions shouldBe setOf(Author("Hergé", "WRITER"))
@@ -52,7 +52,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
       isbn13 = "9782012101333",
       kind = "BD",
       title = "Astérix le Gaulois",
-      authors = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
+      contributions = listOf(Author("René Goscinny", "WRITER"), Author("Albert Uderzo", "ARTIST")),
       publisher = "Hachette",
       language = "fr",
     )
@@ -62,7 +62,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "BD",
         title = title,
-        authors = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
+        contributions = listOf(Author("Hergé", "WRITER"), Author("Hergé", "ARTIST")),
         publisher = "Casterman",
         language = "fr",
       )
@@ -72,7 +72,7 @@ class AuthorsEditScenarios @Autowired constructor(private val libris: Libris) {
         isbn13 = isbn,
         kind = "MANGA",
         title = title,
-        authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
         publisher = "Glénat",
         language = "fr",
       )

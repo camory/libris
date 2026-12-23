@@ -168,7 +168,7 @@ class BookshelfScenarios @Autowired constructor(
         kind = "MANGA",
         title = title,
         subtitle = subtitle,
-        authors = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
+        contributions = listOf(Author("Eiichirō Oda", "WRITER"), Author("Eiichirō Oda", "ARTIST")),
         series = SeriesEntry("One piece", volume),
         collection = "Shonen manga",
         publisher = "Glénat",
