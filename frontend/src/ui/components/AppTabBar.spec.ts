@@ -49,6 +49,14 @@ describe("AppTabBar", () => {
     );
   });
 
+  it("marks no tab on a bookshelf's former address", async () => {
+    // When
+    const { screen } = await open(`/bibliotheques/${salon.id}`);
+
+    // Then
+    expect(screen.queryByRole("link", { current: "page" })).toBeNull();
+  });
+
   it("marks Ajouter as the screen shown on the lookup screen", async () => {
     // When
     const { screen } = await open("/isbn");
