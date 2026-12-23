@@ -22,7 +22,7 @@ data class AddedCopy(
   val bookshelf: Bookshelf,
   val bookId: String,
   val myReading: Reading?,
-  val readings: List<HouseholdReading>,
+  val readings: List<ReaderReading>,
   val tags: List<Tag>)
 
 fun Reader.adds(edition: NewEdition, to: Bookshelf): Answer<AddedCopy> =
