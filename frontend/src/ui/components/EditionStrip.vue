@@ -18,7 +18,7 @@ const failed = reactive(new Set<string>());
     >
       <li v-for="edition in editions" :key="edition.id" class="w-24 shrink-0">
         <RouterLink
-          :to="`/catalogue/ouvrages/${edition.id}`"
+          :to="`/catalogue/editions/${edition.id}`"
           class="flex flex-col gap-1.5"
         >
           <div

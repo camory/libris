@@ -525,7 +525,7 @@ describe("Reading", () => {
         (item) =>
           editions.find(
             ({ id }) =>
-              item.getAttribute("href") === `/catalogue/ouvrages/${id}`,
+              item.getAttribute("href") === `/catalogue/editions/${id}`,
           )?.title,
       );
   }
