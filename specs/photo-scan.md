@@ -75,8 +75,9 @@ block closed, by its square, the scan square, a search or a barcode read,
 then opened again with its photos; an add, the block then opened empty.
 The photos are kept until a photo scan succeeds (S8), an add or the reader
 leaving the screen. Each
-photo is shrunk on the phone to 2000 px on its longest side before it
-leaves, which also drops what the camera wrote in the file. Proof:
+photo is shrunk on the phone to 2000 px on its longest side and written
+again as a JPEG before it leaves, whatever the camera took, which also
+drops what the camera wrote in the file. Proof:
 frontend scenario test over the fakes, one per case, the phone's camera
 and the shrink behind a port; that the *+* tile opens the phone's camera,
 checked by hand on the Pixel.
@@ -290,7 +291,7 @@ Then Libris answers a problem that says which
 ```
 
 Six cases: more than four photos; no photo; a photo over 3 MB; a file
-that is no picture, each the validation problem; the photo scan service
+that is no JPEG, each the validation problem; the photo scan service
 failing or not answering within 15 s, the photo scan unavailable; a Libris
 with no key, the not-found problem whatever the photos, as of an
 operation Libris does not have. Proof:
@@ -401,7 +402,7 @@ carries the card.
 - `GET /api/v1/me`: `CurrentReader` gains a required boolean,
   `photoScan`, true when this Libris can read photos.
 - `POST /api/v1/photo-scans`: request `multipart/form-data`, one to
-  four parts `photos`, each a picture of 3 MB at most; response `200` a
+  four parts `photos`, each an `image/jpeg` of 3 MB at most; response `200` a
   `PhotoScan`, a schema of its own with the members of `IsbnLookup`: the
   fields of `EditionDetails` under their names, every one nullable but
   `contributions`, an array that may be empty, `series` a `SeriesEntry`
