@@ -5,6 +5,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import fr.amory.libris.bibliography.fixture.BnfStubs
 import fr.amory.libris.bibliography.fixture.InventaireStubs
 import fr.amory.libris.bibliography.fixture.OpenLibraryStubs
+import fr.amory.libris.bibliography.fixture.PhotoScanStubs
 import fr.amory.libris.fixture.CleanSchema
 import fr.amory.libris.fixture.FreshSchema
 import fr.amory.libris.fixture.MutableClock
@@ -59,6 +60,10 @@ class StubbedSources {
   fun inventaire(): WireMockServer =
     WireMockServer(options().dynamicPort())
 
+  @Bean(initMethod = "start", destroyMethod = "stop")
+  fun photoScanService(): WireMockServer =
+    WireMockServer(options().dynamicPort())
+
   @Bean
   fun bnfStubs(bnf: WireMockServer): BnfStubs =
     BnfStubs(bnf)
@@ -72,8 +77,12 @@ class StubbedSources {
     InventaireStubs(inventaire)
 
   @Bean
+  fun photoScanStubs(photoScanService: WireMockServer): PhotoScanStubs =
+    PhotoScanStubs(photoScanService)
+
+  @Bean
   fun sources(bnf: WireMockServer, openLibrary: WireMockServer, inventaire: WireMockServer): Sources =
-    Sources(listOf(bnf, openLibrary, inventaire))
+    Sources(listOf(bnf, openLibrary, inventaire), recordServers = listOf(bnf, openLibrary))
 
   @Bean
   fun coversDir(): Path =
@@ -85,13 +94,19 @@ class StubbedSources {
     MutableClock()
 
   @Bean
-  fun sourceVariables(bnf: WireMockServer, openLibrary: WireMockServer, inventaire: WireMockServer, coversDir: Path) =
+  fun sourceVariables(
+    bnf: WireMockServer,
+    openLibrary: WireMockServer,
+    inventaire: WireMockServer,
+    photoScanService: WireMockServer,
+    coversDir: Path) =
     DynamicPropertyRegistrar { registry ->
       registry.add("LIBRIS_BNF_URL") { bnf.baseUrl() + "/api/SRU" }
       registry.add("LIBRIS_BNF_COVERS_URL") { bnf.baseUrl() + "/couverture" }
       registry.add("LIBRIS_OPEN_LIBRARY_URL") { openLibrary.baseUrl() }
       registry.add("LIBRIS_OPEN_LIBRARY_COVERS_URL") { openLibrary.baseUrl() + "/b/isbn" }
       registry.add("LIBRIS_INVENTAIRE_URL") { inventaire.baseUrl() }
+      registry.add("LIBRIS_PHOTO_SCAN_URL") { photoScanService.baseUrl() }
       registry.add("LIBRIS_COVERS_DIR") { coversDir.toString() }
       registry.add("LIBRIS_SOURCE_TIMEOUT") { "1s" }
     }
