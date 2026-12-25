@@ -1,29 +1,26 @@
 # Photo scan
 
-**Why:** PRD §4.7. A reader holding a book the sources do not know, or an
-old book with no ISBN, photographs it and gets its form filled, then adds
-it as any other ouvrage. Now, because the lookup page has the place for a
-third way in, and the photo scan was measured on six real books.
+**Why:** PRD §4.7. A reader holding a book the sources do not know or
+describe poorly, or an old book with no ISBN, photographs it and gets its
+form filled, then adds it as any other edition. Now, because the lookup
+page has the place for a third way in, and the photo scan was measured on
+six real books.
 **Status:** draft
-
-## Open
-
-Named here, not guessed; each is Tophe's before planning.
-
-- **The add answering the id of the edition it stored**, which S13
-  stands on: `specs/card-answers.md`, to ship before this one is planned.
 
 ## Scenarios
 
 The lookup, its card, its form and the add are those of
 `specs/fast-entry.md`, `specs/edition-form.md` and `specs/lookup-page.md`.
 This spec adds a third way in beside the field, the photo square, and the
-ouvrage without ISBN that it makes possible.
+edition without ISBN that it makes possible.
 
 A photo scan always starts again: what it gives replaces whatever was under
-the field, a card, a form the reader had edited, or nothing. The photo scan
-asks no source: it answers what the photos say, and the screen then looks
-a read ISBN up as it does a typed one. The photos are read and dropped;
+the field, a card, a form the reader had edited, or nothing. The photos
+are a source of their own, what is printed on the book: no source is
+asked what it knows of the edition, a read ISBN is not looked up, and
+nothing is merged. Libris alone comes before them: an ISBN it holds is
+answered by the held edition. The reader who wants the sources' record
+searches the ISBN the field then holds. The photos are read and dropped;
 Libris stores none, and none becomes a cover.
 
 **S1 The photo square shows when Libris can read photos** · frontend, backend
@@ -78,8 +75,9 @@ block closed, by its square, the scan square, a search or a barcode read,
 then opened again with its photos; an add, the block then opened empty.
 The photos are kept until a photo scan succeeds (S8), an add or the reader
 leaving the screen. Each
-photo is shrunk on the phone to 2000 px on its longest side before it
-leaves, which also drops what the camera wrote in the file. Proof:
+photo is shrunk on the phone to 2000 px on its longest side and written
+again as a JPEG before it leaves, whatever the camera took, which also
+drops what the camera wrote in the file. Proof:
 frontend scenario test over the fakes, one per case, the phone's camera
 and the shrink behind a port; that the *+* tile opens the phone's camera,
 checked by hand on the Pixel.
@@ -102,38 +100,48 @@ during a lookup; the photo square during an add. This extends lookup-page
 S4 to the third way in. Proof: frontend scenario test over the fakes, one
 per case, the photo scan, the lookup or the add left pending.
 
-**S5 Photos of an ISBN a source knows give the card** · frontend
+**S5 Photos of an ISBN Libris holds give its card** · frontend
 
 ```gherkin
-Given photos that carry an ISBN a source knows
+Given photos that carry the ISBN of an edition Libris holds
 
 When the reader has them read
 
 Then the field holds the ISBN read
-	And the card of the lookup shows
-	And nothing of the photo scan is kept
+	And the card of the held edition shows
+	And the sentence *Cet ouvrage existe déjà dans Libris.* stands above it
+	And nothing of what the photos say is kept
 ```
 
-The source's record wins over the photos; the same holds for an ISBN
-Libris holds, whose card shows with its copies. Proof: frontend scenario
-test over the fakes, the photo scan answering an ISBN and the lookup a book.
+Two cases: an edition with a copy on the reader's bookshelves, the card
+with its copies, its readings and its tags; an edition held with no copy
+there, the card with none. The card is that of the lookup of a held
+edition, its pencil included: a held edition is corrected from its page,
+never by photos. The sentence goes with the card, when what is under the
+field changes.
+Proof: frontend scenario test over the fakes, one per case, the photo scan
+answering a held edition, no lookup asked.
 
-**S6 Photos of an ISBN no source knows give the form filled** · frontend
+**S6 Photos of an ISBN Libris does not hold give the form filled** · frontend
 
 ```gherkin
-Given photos that carry an ISBN no source knows
+Given photos that carry an ISBN Libris does not hold
 
 When the reader has them read
 
-Then the form shows with that ISBN
+Then the field holds the ISBN read
+	And the form shows with that ISBN
 	And its fields hold what the photos say
 	And the fields the photos say nothing of are empty
+	And no lookup starts
 ```
 
-The form is that of edition-form S2, filled: the kind read, else Livre;
-the stand-in cover; no cross. Proof: frontend scenario test over the
-fakes, the photo scan answering an ISBN and fields, the lookup the not-found
-problem.
+Two cases: a cover on offer with the answer (S12), the form showing it and
+the add sending its source, as from a card; none, the stand-in. The form
+is that of edition-form S2, filled: the kind read, else Livre; no cross.
+Whether a source knows the ISBN changes nothing. Proof: frontend scenario
+test over the fakes, one per case, the photo scan answering an ISBN and
+fields.
 
 **S7 Photos with no ISBN give the form filled** · frontend
 
@@ -179,16 +187,14 @@ Then a sentence under the button says why
 	And what was under the field is unchanged, shown again when the block closes
 ```
 
-Four cases, four sentences: Libris or the photo scan service late or
+Three cases, three sentences: Libris or the photo scan service late or
 failing, *Erreur lors de la lecture, veuillez réessayer plus tard.*; the
 photos refused, *Photos refusées. Reprenez-les et réessayez.*; a photo scan
-that answers no field and no ISBN, *Rien n'a pu être lu sur ces photos.*;
-a photo scan that answers an ISBN whose lookup then fails, Libris not
-answering or every source down, the lookup's *Erreur lors de la
-recherche, veuillez réessayer plus tard.*, the field not taking the ISBN
-read. The screen gives up on a photo scan after 15 s. Proof: frontend
-scenario test over the
-fakes, one per case.
+that answers no field and no ISBN, *Rien n'a pu être lu sur ces photos.*
+The screen gives up on a photo scan after 25 s, above the 15 s Libris
+gives the photo scan service and the time it gives inventaire.io after
+it (S12), the photos' way up included. Proof: frontend scenario
+test over the fakes, one per case.
 
 **S10 Libris reads the photos** · frontend, backend
 
@@ -203,12 +209,51 @@ Then Libris answers what they say of the edition, each field when it was read
 ```
 
 The fields are those of the form but the page count: kind, title,
-subtitle, authors with their roles, series and volume number, collection,
-publisher, publication year, language, summary. Proof: the photo scan
-verified by Contracteer on both sides; backend scenario test over the
-stubbed photo scan service, one recorded answer of *Murena* 14.
+subtitle, contributions, series and volume number, collection,
+publisher, publication year, language, summary. No source is asked what
+it knows of the edition. Proof: the photo scan verified by Contracteer on
+both sides; backend scenario test over the stubbed photo scan service, one
+recorded answer of *Murena* 14, the sources stubbed and none asked for a
+record.
 
-**S11 What was read is put right by rule** · backend
+**S11 A read ISBN Libris holds is answered by the held edition** · backend
+
+```gherkin
+Given a held edition
+	And photos that carry its ISBN
+
+When the reader asks Libris to read them
+
+Then Libris answers the held edition, as the lookup of its ISBN does
+	And nothing of what the photos say
+```
+
+Two cases, those of card-answers S1 and S2: a copy on a bookshelf the
+reader belongs to, the answer with its copies, its readings and its tags;
+none there, the answer with no copy, no reading and no tag. An ISBN read
+as ten digits is held by its ISBN-13 (S13). Proof: backend scenario test
+over HTTP and the stubbed photo scan service, one per case.
+
+**S12 A read ISBN Libris does not hold comes with the cover on offer** · backend
+
+```gherkin
+Given photos that carry an ISBN Libris does not hold
+	And a picture of that ISBN at inventaire.io
+
+When the reader asks Libris to read them
+
+Then Libris answers what the photos say
+	And the cover inventaire.io offers, as the lookup hands it out
+```
+
+Three cases: inventaire.io has a picture; it has none, no cover on offer;
+it fails or is late, no cover on offer and the photo scan answered all
+the same. No other source is asked: an edition added with no cover gets
+the cascade of covers S7 from the worker, Open Library and the BnF
+included. Photos with no ISBN ask nothing. Proof: backend scenario test
+over HTTP, the photo scan service and inventaire.io stubbed, one per case.
+
+**S13 What was read is put right by rule** · backend
 
 ```gherkin
 Given what the photo scan service read on the photos
@@ -227,14 +272,14 @@ Six rules, one case each or more:
   typed one (fast-entry S3), its check digit *X* included.
 - **An ISBN whose check digit is wrong**, of ten digits or thirteen, is
   not read.
-- **A value of the wrong shape** (a year that is no year, a kind or a role
-  that is none of Libris's, a language Libris does not know) is left
+- **A value of the wrong shape** (a year that is no year, a kind or a
+  contribution role that is none of Libris's, a language Libris does not know) is left
   out, the rest answered.
 - **A name is answered as read**: a surname alone stays a surname alone.
 
 Proof: unit test of each rule, on recorded answers of the photo scan service.
 
-**S12 The photo scan is refused or unavailable** · backend
+**S14 The photo scan is refused or unavailable** · backend
 
 ```gherkin
 Given photos Libris cannot have read
@@ -246,7 +291,7 @@ Then Libris answers a problem that says which
 ```
 
 Six cases: more than four photos; no photo; a photo over 3 MB; a file
-that is no picture, each the validation problem; the photo scan service
+that is no JPEG, each the validation problem; the photo scan service
 failing or not answering within 15 s, the photo scan unavailable; a Libris
 with no key, the not-found problem whatever the photos, as of an
 operation Libris does not have. Proof:
@@ -256,34 +301,35 @@ case, the stub failing, then late. A photo shrunk to 2000 px weighs under
 1 MB in the measurements. A request weighs at most 13 MB, which whatever
 stands in front of Libris lets through.
 
-**S13 An ouvrage without ISBN is added** · frontend, backend
+**S15 An edition without ISBN is added** · frontend, backend
 
 ```gherkin
 Given a form with no ISBN, its title filled
 
-When the reader adds the ouvrage
+When the reader adds the edition
 
-Then the ouvrage is in the reader's default bookshelf, with one copy
+Then the edition has one copy, on the reader's default bookshelf
 	And its page shows what the form held, and no ISBN line
 	And its cover is the stand-in
 	And the screen shows its card, with that copy, its reading and its tags
 ```
 
 The add is that of edition-form S5, its ISBN absent; the contract already
-carries an edition with none. The card is that of an add with an ISBN,
-the field empty, its reading and its tags asked by the id the add
-answers. Proof: frontend scenario test over the fakes, the add asked with
-no ISBN, the card then asking the reading of the id answered; backend
-scenario test over HTTP, the ouvrage then read from its page and found in the catalogue.
+carries an edition with none. The card is that of an add with an ISBN
+(card-answers S3), the field empty: its copy, its readings and its tags
+are those the add answers, and nothing is asked after it. Proof: frontend
+scenario test over the fakes, the add asked with no ISBN, the card showing
+what the add answered and no lookup asked; backend scenario test over
+HTTP, the edition then read from its page and found in the catalogue.
 
-**S14 Two books without ISBN are two ouvrages** · backend
+**S16 Two books without ISBN are two editions** · backend
 
 ```gherkin
-Given a held ouvrage without ISBN
+Given a held edition without ISBN
 
 When a reader adds a book without ISBN that says the same of itself
 
-Then Libris holds two ouvrages
+Then Libris holds two editions
 	And each is corrected from its page as any other
 ```
 
@@ -330,11 +376,16 @@ States:
 - **Photos taken** (S3): one to four tiles, the button ready.
 - **Scanning** (S4): the button reads *Lecture en cours…* and accepts
   nothing, nor do the tiles, the squares and the magnifier.
-- **Photo scan failed** (S9): one of the four sentences under the button,
+- **Photo scan failed** (S9): one of the three sentences under the button,
   the photos still there.
-- **Form without ISBN** (S7, S13): the field empty, the form with no ISBN
+- **Card of a held edition** (S5): the field with the ISBN read, the
+  card of the lookup and, between the field's line and the card, *Cet
+  ouvrage existe déjà dans Libris.* in the tone of a hint. Not drawn.
+- **Form with the ISBN read** (S6): the field with the ISBN read, the form
+  filled, the cover inventaire.io offers or the stand-in.
+- **Form without ISBN** (S7, S15): the field empty, the form with no ISBN
   line, the stand-in cover, *Ajouter à ma bibliothèque*.
-- **Card without ISBN** (S13): the field empty, the card of the ouvrage
+- **Card without ISBN** (S15): the field empty, the card of the edition
   added, with its copy, its reading and its tags.
 - **No photo scan** (S1): no photo square; the screen of the lookup page.
 
@@ -343,17 +394,25 @@ lookup page.
 
 ## Contract
 
-Two additions to `camory/libris-api`, to write and release with Tophe,
-under the names below. The add is unchanged: `NewBook.isbn13` is already
-nullable.
+Two additions to `camory/libris-api`, to write and release with Tophe as
+`v1.1.0`, under the names below. The add is unchanged: the `isbn13` of a
+`NewEdition` is already nullable, and its answer, an `AddedCopy`, already
+carries the card.
 
 - `GET /api/v1/me`: `CurrentReader` gains a required boolean,
-  `photoScan`, true when this Libris can read photos.
+  `photoScanEnabled`, true when this Libris can read photos.
 - `POST /api/v1/photo-scans`: request `multipart/form-data`, one to
-  four parts `photos`, each a picture of 3 MB at most; response `200` a
-  `PhotoScan`,
-  the fields of S10 and `isbn13`, every one nullable, the authors an array
-  that may be empty; `400` the validation problem; `404` the not-found problem,
+  four parts `photos`, each an `image/jpeg` of 3 MB at most; response `200` a
+  `PhotoScan`, a schema of its own with the members of `IsbnLookup`: the
+  fields of `EditionDetails` under their names, every one nullable but
+  `contributions`, an array that may be empty, `series` a `SeriesEntry`
+  or null; `isbn13`, nullable; `id`, the held edition's id, null when the
+  answer is what the photos say; `copies`, `myReading`, `readings` and
+  `tags`, as the lookup answers them, empty or null with a null `id`;
+  `covers`, an array of `CoverCandidate` that may be empty. With an `id`
+  the answer is the held edition's, its `title`, its `kind` and its
+  `isbn13` never null (S11); with none, what the photos say (S10, S12),
+  `pageCount` null. `400` the validation problem; `404` the not-found problem,
   on a Libris with no key; `503` the photo scan unavailable,
   `/problems/photo-scan-unavailable`.
 
@@ -364,11 +423,14 @@ three squares on the field's line. Tap the photo square: the camera
 closes, the block shows with its advice. Take *Murena* 14, which no source
 knows: photograph its cover, its title page, its legal page and its back,
 tap *Lire les photos*; within a few seconds the form shows with its ISBN,
-title, authors, series and album number, publisher and year; correct what
+title, authors, series and volume number, publisher and year; correct what
 is wrong and add it. Take *Le Cadeau de César* of 1974, which has no ISBN:
 the same, the form carrying no ISBN; add it and find it in the catalogue,
 its page with no ISBN line; correct its title from its page. Photograph a
-book the BnF knows: its ordinary card shows. Cut the phone's network and
+book the BnF knows and Libris does not hold: the form shows filled from
+the photos, with its cover when inventaire.io has one; add it. Photograph
+it again: its card shows under *Cet ouvrage existe déjà dans Libris.*
+Cut the phone's network and
 read: *Erreur lors de la lecture, veuillez réessayer plus tard.*, the
 photos still there. On a Libris with no key: no photo square.
 
@@ -379,8 +441,9 @@ prompt, the model or the size of the photos. The prompt is the one
 measured, kept in the code as it was run.
 
 Out of this spec: a cover from a photo; a photo scan merged with a source's
-record; recognising a book without ISBN Libris already holds; an ISBN
-given later to an ouvrage that has none; a form without ISBN opened by
+record; a cover on offer from Open Library or the BnF with the photo
+scan's answer; recognising a book without ISBN Libris already holds; an ISBN
+given later to an edition that has none; a form without ISBN opened by
 hand, with no photo scan; completing an author's name; the page count; the
 nine-digit SBN of the books before 1970, which is not read; a
 ceiling on what the photo scans cost; a search on a bookshop's site; the
