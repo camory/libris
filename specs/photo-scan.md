@@ -400,7 +400,7 @@ Two additions to `camory/libris-api`, to write and release with Tophe as
 carries the card.
 
 - `GET /api/v1/me`: `CurrentReader` gains a required boolean,
-  `photoScan`, true when this Libris can read photos.
+  `photoScanEnabled`, true when this Libris can read photos.
 - `POST /api/v1/photo-scans`: request `multipart/form-data`, one to
   four parts `photos`, each an `image/jpeg` of 3 MB at most; response `200` a
   `PhotoScan`, a schema of its own with the members of `IsbnLookup`: the
