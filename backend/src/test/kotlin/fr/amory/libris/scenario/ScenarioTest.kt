@@ -107,6 +107,7 @@ class StubbedSources {
       registry.add("LIBRIS_OPEN_LIBRARY_COVERS_URL") { openLibrary.baseUrl() + "/b/isbn" }
       registry.add("LIBRIS_INVENTAIRE_URL") { inventaire.baseUrl() }
       registry.add("LIBRIS_PHOTO_SCAN_URL") { photoScanService.baseUrl() }
+      registry.add("LIBRIS_PHOTO_SCAN_TIMEOUT") { "1s" }
       registry.add("LIBRIS_COVERS_DIR") { coversDir.toString() }
       registry.add("LIBRIS_SOURCE_TIMEOUT") { "1s" }
     }
