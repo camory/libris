@@ -263,7 +263,7 @@ When Libris answers the photo scan
 Then the answer follows the rules of Libris
 ```
 
-Six rules, one case each or more:
+Seven rules, one case each or more:
 - **The title of a volume, by kind.** A BD or a livre whose title read is
   its series' name, with a subtitle: the subtitle becomes the title. A
   manga keeps its series' name as title and its volume's title as subtitle.
@@ -275,6 +275,8 @@ Six rules, one case each or more:
 - **A value of the wrong shape** (a year that is no year, a kind or a
   contribution role that is none of Libris's, a language Libris does not know) is left
   out, the rest answered.
+- **An empty text or a number that is zero** is not read: the field is
+  answered as one the photos say nothing of.
 - **A name is answered as read**: a surname alone stays a surname alone.
 
 Proof: unit test of each rule, on recorded answers of the photo scan service.
