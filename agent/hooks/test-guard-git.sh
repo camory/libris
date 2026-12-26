@@ -33,6 +33,12 @@ git -C "$repo" remote add origin "$origin" && git -C "$repo" push -q -u origin m
 git -C "$repo" switch -q -c task/T000-test
 
 expect deny  "push to main by name"            "git push origin main"                     "$repo"
+expect deny  "push to a feature branch by name" "git push origin feature/photo-scan"      "$repo"
+expect deny  "push to a feature branch by refspec" "git push origin HEAD:feature/photo-scan" "$repo"
+expect deny  "push to a feature branch by ref" "git push origin HEAD:refs/heads/feature/photo-scan" "$repo"
+git -C "$repo" switch -q -c feature/photo-scan
+expect deny  "bare push on a feature branch"   "git push"                                 "$repo"
+git -C "$repo" switch -q task/T000-test
 expect deny  "force push"                      "git push --force origin task/T000-test"   "$repo"
 expect deny  "merge is the human's job"        "gh pr merge 1"                            "$repo"
 expect allow "clean commit"                    "git commit -m 'docs: note'"               "$repo"

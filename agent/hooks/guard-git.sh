@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse hook: last line of defence inside the sandbox.
-# Denies Bash commands that would push main, rewrite history, wipe the tree,
+# Denies Bash commands that would push main or a feature branch, rewrite history, wipe the tree,
 # commit / push a credential (gitleaks, pinned in the sandbox image), or push /
 # open a PR without a recorded green gate run on the current tree (see
 # record-check.sh and proof-lib.sh).
@@ -30,10 +30,14 @@ deny() {
 if grep -Eq 'git[[:space:]]+push[^|;&]*[[:space:]:/](main|master)([[:space:]]|$)' <<<"$cmd"; then
   deny "Pushing to main is forbidden. Push a task/T### branch and open a PR."
 fi
-# A bare `git push` while standing on main would push main too.
+# git push to a feature branch, in the same three forms.
+if grep -Eq 'git[[:space:]]+push[^|;&]*[[:space:]:/]feature/[^[:space:]]' <<<"$cmd"; then
+  deny "Pushing to a feature branch is forbidden. Push a task/T### branch and open a PR against it."
+fi
+# A bare `git push` while standing on main or a feature branch would push it too.
 if grep -Eq '(^|[[:space:];&|])git[[:space:]]+push([[:space:]]|$)' <<<"$cmd"; then
   current=$(git -C "${CLAUDE_PROJECT_DIR:-.}" symbolic-ref --short HEAD 2>/dev/null || echo "")
-  if [[ "$current" == "main" || "$current" == "master" ]] && ! grep -Eq 'git[[:space:]]+push[^|;&]*[[:space:]][^-[:space:]][^[:space:]]*[[:space:]]+[^-[:space:]]' <<<"$cmd"; then
+  if [[ "$current" == "main" || "$current" == "master" || "$current" == feature/* ]] && ! grep -Eq 'git[[:space:]]+push[^|;&]*[[:space:]][^-[:space:]][^[:space:]]*[[:space:]]+[^-[:space:]]' <<<"$cmd"; then
     deny "You are on $current. Create a task/T### branch before pushing."
   fi
 fi
