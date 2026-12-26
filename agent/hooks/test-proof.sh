@@ -88,4 +88,19 @@ record PostToolUse "cd backend && ./gradlew check | tail -3"
 if [[ -e "$repo/agent/.proof" ]]; then echo "FAIL a non-gate or piped command wrote a proof"; fail=1
 else echo "ok   non-gate and piped commands leave no proof"; fi
 
+# A task of a feature: a side is compared to the feature branch, not to main.
+git -C "$repo" switch -q -c feature/x main
+echo "export const x = 1" > "$repo/frontend/main.ts"; commit_all "feature frontend"
+git -C "$repo" push -q -u origin feature/x
+git -C "$repo" switch -q -c task/T001-proof
+push="git push -u origin task/T001-proof"
+expect_reason frontend "compared to main, the feature's frontend needs a proof"   "$push"
+export LIBRIS_BASE_BRANCH=feature/x
+expect allow        "compared to its feature branch, nothing changed"           "$push"
+echo "fun main() { println(2) }" > "$repo/backend/App.kt"
+expect_reason backend "backend changed on the task: push denied"                "$push"
+record PostToolUse "$BACK"
+expect allow        "green backend gate: push allowed, no frontend proof asked" "$push"
+unset LIBRIS_BASE_BRANCH
+
 exit "$fail"

@@ -41,7 +41,7 @@ is blocking. The *Rework* section of the PR body says how the run met them.
    met, and is it proven by a test? For every architecture decision touched:
    respected? For every test: does it prove what its name claims, with no
    tautological assertion, nothing skipped or weakened? For every cited
-   scenario test: un-skipped, and otherwise byte-identical to `origin/main`?
+   scenario test: un-skipped, and otherwise byte-identical to `origin/{{BASE_BRANCH}}`?
    Any risk of data loss, injection, or a secret in the code?
    A criterion stated as a property — never, always, none, every — is not
    the list of cases its tests happen to cover: read the code for a
@@ -75,7 +75,7 @@ is blocking. The *Rework* section of the PR body says how the run met them.
    and a branch whose body would span several lines calls a method. A green
    `detekt` says nothing about them. A line the diff does not touch is not
    a finding.
-   Then `git log --stat origin/main..HEAD`: does each commit add one test with the
+   Then `git log --stat origin/{{BASE_BRANCH}}..HEAD`: does each commit add one test with the
    code that passes it, refactors in their own commits (`tdd` skill, "One
    cycle, one commit")? A commit adding several tests is a finding. The
    first commit un-skips the cited scenario tests alone and is red, its red

@@ -7,7 +7,6 @@ export interface CurrentReader {
   email: string;
   role: ReaderRole;
   defaultBookshelf: Bookshelf;
-  photoScanEnabled?: boolean;
 }
 
 export type ReaderRole = "READER" | "ADMIN";

@@ -3,12 +3,12 @@ sandbox with a fresh context. Your assignment: complete task **{{TASK_ID}}** as
 specified by its brief, and open a pull request. Nothing else.
 
 ## Where you start
-The planner created the branch `{{BRANCH}}` from `main` and committed
+The planner created the branch `{{BRANCH}}` from `{{BASE_BRANCH}}` and committed
 `agent/briefs/{{TASK_ID}}.md` on it. Check that branch out; the working tree
 must be clean. If the branch or the brief is missing, report `blocked`.
 
 The branch may already carry the commits of an implementer that handed off:
-`git log main..HEAD` shows more than the brief. You then continue its work.
+`git log {{BASE_BRANCH}}..HEAD` shows more than the brief. You then continue its work.
 Read the handoff entry of `agent/PROGRESS.md`, set the log against the
 brief's test plan, and start at the step the entry names. A committed step
 is not redone and history is not rewritten: a flaw you find in one is a new
@@ -100,7 +100,7 @@ follows. Without that signal a run never hands off. With it:
    not tick the task, open no pull request.
 
 ## Before the pull request: self-review
-Once tests pass, read the whole diff once (`git diff main...HEAD`) against the
+Once tests pass, read the whole diff once (`git diff {{BASE_BRANCH}}...HEAD`) against the
 brief's acceptance criteria and `CLAUDE.md`. Then, for each declaration the
 diff adds to a file, a test's helper or fixture above all, open the file and
 check that it sits below its first user, in the order the file reaches it,
@@ -119,9 +119,9 @@ body what the self-review changed, or "nothing".
    run a future run must know, one item each in the file and section it
    belongs to, and rewrite or remove an item the run proved false.
 2. Commit, push the branch, open the pull request:
-   `gh pr create --base main --title "<type>(<scope>): {{TASK_ID}} <task title>"`,
+   `gh pr create --base {{BASE_BRANCH}} --title "<type>(<scope>): {{TASK_ID}} <task title>"`,
    a Conventional Commit subject with a D10 scope, since it becomes the
-   squash commit on `main`.
+   squash commit on `{{BASE_BRANCH}}`.
    Body sections, in this order: **What**, **Acceptance criteria** (each
    criterion from the brief and how it was verified), **How verified** (the
    real test summary lines, pasted), **Deviations from the brief**,

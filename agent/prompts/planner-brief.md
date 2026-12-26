@@ -23,16 +23,16 @@ Weigh the number of files, new dependencies, migrations, unknowns, and how
 much of the code base the implementer must understand first.
 
 **If it does not fit — split it.**
-- Create the branch `plan/<today>-{{TASK_ID}}` from `main` (`date +%F`).
+- Create the branch `plan/<today>-{{TASK_ID}}` from `{{BASE_BRANCH}}` (`date +%F`).
 - In `agent/TASKS.md`, replace the {{TASK_ID}} line with two or more smaller
   tasks in dependency order. {{TASK_ID}} keeps the first part; the others take
   the next free numbers in the phase. Never touch ticked tasks.
-- Commit `chore(plan): split {{TASK_ID}}`, push, open a pull request titled
-  `plan: split {{TASK_ID}}` explaining why. Write no brief.
+- Commit `chore(plan): split {{TASK_ID}}`, push, open a pull request
+  against `{{BASE_BRANCH}}` titled `plan: split {{TASK_ID}}` explaining why. Write no brief.
 - Report `status: split`.
 
 **If it fits — write the brief.**
-- Create the branch `task/{{TASK_ID}}-<short-slug>` from `main`.
+- Create the branch `task/{{TASK_ID}}-<short-slug>` from `{{BASE_BRANCH}}`.
 - Write `agent/briefs/{{TASK_ID}}.md` following `agent/briefs/TEMPLATE.md`.
   Acceptance criteria restate the cited scenarios for this task, name their
   scenario tests as the proof, and must be checkable by a test or a command.
@@ -73,7 +73,7 @@ much of the code base the implementer must understand first.
   test is never a guard at the plan's end. Before the plan is written, read
   each of those scenario tests to its last line and check that every
   matcher in it can match what the task will put on the screen or in the
-  answer: run it un-skipped on `main` and read where it goes red. A
+  answer: run it un-skipped on `{{BASE_BRANCH}}` and read where it goes red. A
   matcher that cannot match whatever the implementation, a text the
   query's normaliser rewrites, a name no element can bear, is Tophe's to
   correct: report `status: blocked` naming the file and the line. A task of the phase *Tidy*

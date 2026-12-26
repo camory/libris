@@ -73,13 +73,18 @@ question; do not guess.
 - [ ] The task line in `agent/TASKS.md` is ticked `- [x]`
 - [ ] An entry is appended to `agent/PROGRESS.md`
 - [ ] Commits follow Conventional Commits; branch `task/T###-slug`; the PR
-      title too, since it becomes the squash commit on `main`
-- [ ] A pull request is open against `main` with: what, why, how verified,
-      follow-ups, and any decision you had to make
+      title too, since it becomes the squash commit on its base
+- [ ] A pull request is open against the task's base branch with: what, why,
+      how verified, follow-ups, and any decision you had to make
 
 ## Git rules
-- Never commit to or push `main`. Never force-push. Never rewrite history.
-- One branch per task, created from an up-to-date `main`.
+- Never commit to or push `main` or a feature branch (`feature/*`). Never
+  force-push. Never rewrite history.
+- A task has one base branch, named by its prompt: the feature branch of its
+  phase, `main` for a task of the phase *Tidy*.
+- One branch per task, created from its up-to-date base.
+- A skipped test exists only on a feature branch, and only a scenario test
+  a later task un-skips.
 - Commit early and in logical steps; the PR may contain several commits.
 - Commit trailer: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 

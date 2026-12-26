@@ -21,6 +21,12 @@ to approve.
    is not
 8. The repository tree and the modules that exist, so the plan matches reality
 
+## Which backlog
+You plan on the branch `{{BASE_BRANCH}}`. On a feature branch
+`feature/<name>` the backlog is the phase of `specs/<name>.md` and nothing
+else: no other spec, no *Tidy*. On `main` it is the phase *Tidy*: a spec's
+phase is planned on its feature branch, never on `main`.
+
 ## What a good backlog looks like
 - One phase = one spec, headed `## <Feature> — specs/<feature>.md`, in the
   order the specs depend on each other. It ends with the spec's *Done*.
@@ -39,6 +45,10 @@ to approve.
   side is the walking skeleton: the pin bump and the thinnest answer that
   keeps the contract verifier green, un-skipping the thinnest scenario;
   the tasks after it each add one scenario to that answer.
+- On a feature branch the two sides do not wait for each other: a task
+  relies only on tasks of its own side above it, and no line carries a
+  deployment as its precondition. Each side's tasks are in order, the
+  backend's first.
 - Each task is one bullet: `- [ ] T### Title.` followed by 3 to 8 indented
   lines in the words of `docs/GLOSSARY.md`: what the reader gets and which bounded
   context answers it; the fields of what it holds, when the spec or the PRD
@@ -81,13 +91,13 @@ to approve.
 
 ## Steps
 1. Read everything above.
-2. Check `git status` is clean on `main`. Create the branch `plan/<today>`
+2. Check `git status` is clean on `{{BASE_BRANCH}}`. Create the branch `plan/<today>`
    using `date +%F`; if it exists, append `-2`, `-3`, …
 3. Rewrite `agent/TASKS.md`, fill the *Tasks* section of each spec you
    planned with its task IDs, and prefix each entry of *Promoted* you
    planned with its task ID. Change nothing else in the repository.
 4. Commit with the message `chore(plan): refresh backlog <today>` and push the
-   branch. Open a pull request against `main` titled `plan: backlog <today>`.
+   branch. Open a pull request against `{{BASE_BRANCH}}` titled `plan: backlog <today>`.
    Body: a short list of what changed and why (added, removed, split, merged,
    reordered, each with its reason) and the open questions, if any.
 5. Reply with the JSON report only, following `agent/schemas/planner-backlog.json`.
