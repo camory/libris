@@ -122,6 +122,11 @@ class ScannedPreviewTest {
     preview.title shouldBe "Les Carnets de l'apothicaire"
   }
 
+  @Test
+  fun `a title with neither series nor volume number reads no series`() {
+    scanned(seriesName = null, volumeNumber = null).series shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
