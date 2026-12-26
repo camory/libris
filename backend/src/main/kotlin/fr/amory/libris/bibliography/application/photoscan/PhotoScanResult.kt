@@ -10,4 +10,6 @@ sealed class PhotoScanResult {
   data object NoPhotoScan : PhotoScanResult()
 
   data object TooManyPhotos : PhotoScanResult()
+
+  data object NoPhoto : PhotoScanResult()
 }

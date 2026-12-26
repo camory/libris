@@ -1,5 +1,6 @@
 package fr.amory.libris.bibliography.application.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
@@ -77,6 +78,20 @@ class ScanPhotosTest {
 
     // When / Then
     scanPhotos(List(5) { A_PHOTO }) shouldBe NoPhotoScan
+  }
+
+  @Test
+  fun `no photo is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(emptyList())
+
+    // Then
+    result shouldBe NoPhoto
+    photoScanService.asked shouldBe emptyList()
   }
 }
 

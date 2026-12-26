@@ -1,5 +1,6 @@
 package fr.amory.libris.web.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
@@ -35,11 +36,12 @@ class PhotoScanController(private val scanPhotos: ScanPhotos) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
-      TooManyPhotos        -> tooManyPhotos().asResponse()
+      TooManyPhotos        -> photosRefused("too-many-photos").asResponse()
+      NoPhoto              -> photosRefused("no-photo").asResponse()
     }
 
-  private fun tooManyPhotos(): ProblemDetail =
-    validationProblem(listOf(ValidationErrorResponse(field = "photos", code = "too-many-photos")))
+  private fun photosRefused(code: String): ProblemDetail =
+    validationProblem(listOf(ValidationErrorResponse(field = "photos", code = code)))
 }
 
 data class PhotoScanResponse(
