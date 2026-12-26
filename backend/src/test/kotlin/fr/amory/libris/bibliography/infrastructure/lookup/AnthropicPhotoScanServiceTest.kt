@@ -1,6 +1,9 @@
 package fr.amory.libris.bibliography.infrastructure.lookup
 
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.client.WireMock.okJson
+import com.github.tomakehurst.wiremock.client.WireMock.post
+import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.http.RequestMethod.POST
 import fr.amory.libris.bibliography.domain.Contribution
@@ -118,6 +121,21 @@ class AnthropicPhotoScanServiceTest {
   fun `a photo scan service that answers past the timeout reads nothing`() {
     // Given
     photoScanService.readsTooLate(MURENA_14)
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldBeNull()
+  }
+
+  @Test
+  fun `an answer with no report reads nothing`() {
+    // Given
+    server.stubFor(
+      post(urlPathEqualTo("/v1/messages"))
+        .willReturn(okJson("""{"content":[{"type":"text","text":"I cannot read these photos."}]}""")),
+    )
 
     // When
     val preview = service.previewIn(PHOTOS)
