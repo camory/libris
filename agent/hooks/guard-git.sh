@@ -98,8 +98,8 @@ fi
 
 # Proof of test (D07). A gate must be run plainly, one per command, so that the
 # recorder sees its real exit status. A push or a PR needs, for every side whose
-# content (its directory) differs from origin/main, a recorded green
-# gate run on exactly the current content.
+# content (its directory) differs from the task's base on origin (LIBRIS_BASE_BRANCH,
+# main without one), a recorded green gate run on exactly the current content.
 # shellcheck source=proof-lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/proof-lib.sh"
 sides=$(gate_sides "$cmd")
@@ -113,14 +113,15 @@ if [[ -n "$sides" ]]; then
 fi
 if [[ "$is_push" == 1 ]] || grep -Eq 'gh[[:space:]]+pr[[:space:]]+create' <<<"$cmd"; then
   tree=$(work_tree "$repo")
-  has_main=0; git -C "$repo" rev-parse -q --verify origin/main >/dev/null 2>&1 && has_main=1
+  base="origin/${LIBRIS_BASE_BRANCH:-main}"
+  has_base=0; git -C "$repo" rev-parse -q --verify "$base" >/dev/null 2>&1 && has_base=1
   for side in backend frontend; do
     side_exists "$repo" "$tree" "$side" || continue
     now=$(side_hash "$repo" "$tree" "$side")
-    if [[ "$has_main" == 1 && "$now" == "$(side_hash "$repo" origin/main "$side")" ]]; then continue; fi
+    if [[ "$has_base" == 1 && "$now" == "$(side_hash "$repo" "$base" "$side")" ]]; then continue; fi
     f="$(proof_dir)/$side"
     if [[ ! -f "$f" ]]; then
-      deny "No gate run recorded for $side, whose content differs from origin/main. Run \`$(gate_command "$side")\` plainly until green, then retry."
+      deny "No gate run recorded for $side, whose content differs from $base. Run \`$(gate_command "$side")\` plainly until green, then retry."
     fi
     read -r h st when _ < "$f"
     if [[ "$h" != "$now" ]]; then
