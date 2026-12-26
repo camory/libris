@@ -36,8 +36,9 @@ data class ScannedPreview private constructor(
       summary: String?): ScannedPreview {
       val readTitle = title.unlessBlank()
       val readSubtitle = subtitle.unlessBlank()
-      val series = SeriesEntry.of(seriesName, volumeNumber.positive())
-        ?: volumeNumber?.let { SeriesEntry.of(readTitle, it) }
+      val readVolumeNumber = volumeNumber.positive()
+      val series = SeriesEntry.of(seriesName, readVolumeNumber)
+        ?: readVolumeNumber?.let { SeriesEntry.of(readTitle, it) }
       val titledAsItsSeries =
         kind == BD && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
       return ScannedPreview(

@@ -127,6 +127,11 @@ class ScannedPreviewTest {
     scanned(seriesName = null, volumeNumber = null).series shouldBe null
   }
 
+  @Test
+  fun `a title with no series and the volume number zero reads no series`() {
+    scanned(seriesName = null, volumeNumber = 0).series shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
