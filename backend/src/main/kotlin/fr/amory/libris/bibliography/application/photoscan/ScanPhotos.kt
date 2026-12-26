@@ -11,6 +11,7 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooMan
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
+import fr.amory.libris.bibliography.domain.lookup.CoverLookup
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.photoscan.PhotoScanService
 import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
@@ -21,7 +22,8 @@ import org.springframework.stereotype.Service
 class ScanPhotos(
   private val photoScanService: PhotoScanService?,
   private val editions: EditionRepository,
-  private val seriesRepository: SeriesRepository) {
+  private val seriesRepository: SeriesRepository,
+  private val coverLookup: CoverLookup) {
   operator fun invoke(photos: List<ByteArray>): PhotoScanResult =
     when {
       photoScanService == null  -> NoPhotoScan
@@ -33,10 +35,13 @@ class ScanPhotos(
     }
 
   private fun answerOf(preview: ScannedPreview): PhotoScanResult =
-    preview.isbn?.let(editions::findByIsbn)?.let(::held) ?: Scanned(preview)
+    preview.isbn?.let(editions::findByIsbn)?.let(::held) ?: scanned(preview)
 
   private fun held(edition: Edition): Held? =
     EditionPreview.of(edition, seriesEntryOf(edition))?.let { Held(edition.id, it, edition.coverName) }
+
+  private fun scanned(preview: ScannedPreview): Scanned =
+    Scanned(preview, preview.isbn?.let(coverLookup::candidateFor))
 
   private fun seriesEntryOf(edition: Edition): SeriesEntry? =
     edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }
