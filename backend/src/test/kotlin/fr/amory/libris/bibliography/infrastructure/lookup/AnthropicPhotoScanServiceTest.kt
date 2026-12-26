@@ -233,6 +233,26 @@ class AnthropicPhotoScanServiceTest {
     preview.title shouldBe "Les Carnets de l'apothicaire"
   }
 
+  @Test
+  fun `a surname read alone is answered alone`() {
+    // Given
+    photoScanService.answers(
+      recordedWith(LES_CARNETS_DE_L_APOTHICAIRE_1, "\"Ombeline Marchon\"", "\"Chaplain\""),
+    )
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.contributions.toList() shouldContainExactlyInAnyOrder listOf(
+      Contribution("Hyuganatsu", WRITER),
+      Contribution("Touko Shino", ARTIST),
+      Contribution("Laureline Chaplain", TRANSLATOR),
+      Contribution("Chaplain", TRANSLATOR),
+    )
+  }
+
   private fun recordedWith(isbn: String, value: String, replacement: String) =
     recorded("photo-scan/$isbn.json")
       .also { check(value in it) { "no $value in the recording of $isbn" } }
