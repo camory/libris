@@ -1009,7 +1009,9 @@ describe("IsbnView", () => {
     await press(screen, "Fermer les photos");
 
     // Then
-    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
     expect(
       screen.getByRole("button", { name: "Photographier l'ouvrage" }),
     ).toBeDefined();
@@ -1045,7 +1047,9 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole("button", { name: "Fermer la caméra" }),
     ).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
     expect(
       screen.getByRole("button", { name: "Photographier l'ouvrage" }),
     ).toBeDefined();
@@ -1061,7 +1065,9 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
   });
 
   it("readies the beep when the camera opens", async () => {
