@@ -70,7 +70,7 @@ scenario test.
       `"null"` for a number (#597); an empty text or a zero not read.
       Realises S13 the rules of the ISBN, the shape and the empty value.
 
-- [ ] T274 Backend: the titles, series and names read are put right by rule.
+- [x] T274 Backend: the titles, series and names read are put right by rule.
       By the domain's rules, unit-tested on recorded answers (D07, D13):
       a livre titled as its series, with a subtitle, takes the subtitle
       as title, as a BD does since T272; a manga keeps its series' name

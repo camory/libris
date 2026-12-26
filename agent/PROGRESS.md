@@ -404,3 +404,19 @@ Format:
 - Left over: two commit subjects run past 72 characters, not rewritten;
   the PR title is the squash subject. T274 the livre, the manga and the
   volume with no series.
+
+## 2026-12-26 — T274 The titles, series and names read are put right by rule — done
+- Did: `ScannedPreview.of` takes the series' name and the volume number as
+  read and decides the series, then the title: a volume number with no
+  series names the series after the title; a livre takes the rule a BD has.
+- Decided: the series is `SeriesEntry.of(seriesName, volume)` or, failing
+  it, `SeriesEntry.of(title, volume)` when a volume number of one or more
+  was read, so a blank series falls to the title as the brief says; the
+  kind's test stays two comparisons inside `of` (`BD || BOOK`), detekt's
+  complexity of `of` passing without a private function. A name needed no
+  code. Steps 1, 3 and 4 were red; 2, 5, 6, 7, 8 and 9 guards, their
+  mutations in the PR.
+- Deviations from the brief: none. Step 7 is the guard the brief foresaw,
+  since the series is decided before the title from step 1.
+- Left over: two commit subjects run past 72 characters (77 and 73), not
+  rewritten; the PR title is the squash subject. T275 a held edition.

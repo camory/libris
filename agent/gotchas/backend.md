@@ -676,7 +676,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   for a missing cover instead of a blank picture.
 - The photo scan: the port `PhotoScanService` (`previewIn`, null when the
   scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`,
-  built through `ScannedPreview.of`, which decides the title and leaves
+  built through `ScannedPreview.of`, which takes the series' name and the
+  volume number as read, decides the series, then the title, and leaves
   out what is not read; its adapter
   `AnthropicPhotoScanService(url, key, model, timeout)`, mapping the kind
   and the roles through `Kind.of` and `ContributionRole.of`, settings
