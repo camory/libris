@@ -1,7 +1,10 @@
 package fr.amory.libris.bibliography.application.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NotAJpeg
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
@@ -78,8 +81,81 @@ class ScanPhotosTest {
     // When / Then
     scanPhotos(List(5) { A_PHOTO }) shouldBe NoPhotoScan
   }
+
+  @Test
+  fun `no photo is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(emptyList())
+
+    // Then
+    result shouldBe NoPhoto
+    photoScanService.asked shouldBe emptyList()
+  }
+
+  @Test
+  fun `a photo over 3,000,000 bytes is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO, photoOf(3_000_001)))
+
+    // Then
+    result shouldBe PhotoTooLarge
+    photoScanService.asked shouldBe emptyList()
+  }
+
+  @Test
+  fun `a photo of 3,000,000 bytes is asked of the photo scan service`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(photoOf(3_000_000)))
+
+    // Then
+    result shouldBe Scanned(MURENA_14_SCANNED)
+    photoScanService.asked shouldBe listOf(listOf(photoOf(3_000_000)))
+  }
+
+  @Test
+  fun `a photo that is no JPEG is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO, NOT_A_JPEG))
+
+    // Then
+    result shouldBe NotAJpeg
+    photoScanService.asked shouldBe emptyList()
+  }
+
+  @Test
+  fun `a Libris with no photo scan service has no photo scan given no photo`() {
+    // Given
+    val scanPhotos = ScanPhotos(null)
+
+    // When / Then
+    scanPhotos(emptyList()) shouldBe NoPhotoScan
+  }
 }
 
-private val A_PHOTO = "a photo".toByteArray()
+private fun photoOf(size: Int): ByteArray =
+  A_PHOTO + ByteArray(size - A_PHOTO.size)
 
-private val ANOTHER_PHOTO = "another photo".toByteArray()
+private val A_PHOTO = jpegOf("a photo")
+
+private val ANOTHER_PHOTO = jpegOf("another photo")
+
+private val NOT_A_JPEG = "RIFF a picture".toByteArray()
+
+private fun jpegOf(text: String): ByteArray =
+  "FFD8FF".hexToByteArray() + text.toByteArray()

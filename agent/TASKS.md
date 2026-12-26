@@ -42,7 +42,7 @@ scenario test.
       Walking skeleton; realises S1, S14 more than four photos and a
       Libris with no key; un-skips those four backend tests.
 
-- [ ] T271 Backend: photos Libris cannot read are refused.
+- [x] T271 Backend: photos Libris cannot read are refused.
       No photo, a photo over 3 MB and a file that is no JPEG each answer
       the validation problem on `photos`, the photo scan service not
       asked; four photos up to 13 MB reach Libris, the size refused as a

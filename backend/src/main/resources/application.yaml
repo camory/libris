@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 13MB
+      max-request-size: 13MB
   datasource:
     url: ${LIBRIS_DB_URL}
     username: ${LIBRIS_DB_USER}

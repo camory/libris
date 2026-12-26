@@ -1,7 +1,10 @@
 package fr.amory.libris.web.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NotAJpeg
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
@@ -30,16 +33,19 @@ import org.springframework.web.multipart.MultipartFile
 @RestController
 class PhotoScanController(private val scanPhotos: ScanPhotos) {
   @PostMapping("/api/v1/photo-scans")
-  fun photoScan(@RequestParam("photos") parts: List<MultipartFile>): ResponseEntity<Any> =
-    when (val result = scanPhotos(parts.map { it.bytes })) {
+  fun photoScan(@RequestParam("photos", required = false) parts: List<MultipartFile>?): ResponseEntity<Any> =
+    when (val result = scanPhotos(parts.orEmpty().map { it.bytes })) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
-      TooManyPhotos        -> tooManyPhotos().asResponse()
+      TooManyPhotos        -> photosRefused("too-many-photos").asResponse()
+      NoPhoto              -> photosRefused("no-photo").asResponse()
+      PhotoTooLarge        -> photosRefused("photo-too-large").asResponse()
+      NotAJpeg             -> photosRefused("not-a-jpeg").asResponse()
     }
 
-  private fun tooManyPhotos(): ProblemDetail =
-    validationProblem(listOf(ValidationErrorResponse(field = "photos", code = "too-many-photos")))
+  private fun photosRefused(code: String): ProblemDetail =
+    validationProblem(listOf(ValidationErrorResponse(field = "photos", code = code)))
 }
 
 data class PhotoScanResponse(

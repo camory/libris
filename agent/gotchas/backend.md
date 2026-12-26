@@ -200,7 +200,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `LIBRIS_COVERS_DIR` (`libris.covers.directory: ${LIBRIS_COVERS_DIR:}`);
   its media type is the text of the file `<name>.type` beside it, and a
   picture without one, or with one that is not `image/…`, is no cover.
-  Nothing reads a format from the bytes. The name is `Cover.name`, the
+  No cover's format is read from its bytes. The name is `Cover.name`, the
   SHA-256 of the bytes in 64 lower-case digits (`"test"` names
   `9f86d0…0a08`, the contract's example); `FileCoverStore.write` writes the
   picture before its `.type`, and leaves a cover already stored as it is.
@@ -681,10 +681,24 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   without a key and Spring injects that null; the fake
   `PhotoScanServiceAnswering`, in `bibliography.fixture`, records the photo
   lists `asked`, and `MURENA_14_SCANNED` beside it serves the use-case tests
-  and `ApiContractTest`. A refusal of the photos (`TooManyPhotos`) is a
-  result of `ScanPhotos`, checked after `NoPhotoScan`: a Libris with no key
-  answers the not-found problem whatever the photos (spec S14), which a
-  refusal checked at the edge breaks (T270's review).
+  and `ApiContractTest`. A refusal of the photos (`NoPhoto`,
+  `TooManyPhotos`, `PhotoTooLarge` past 3,000,000 bytes, `NotAJpeg` for
+  bytes not opening with `FF D8 FF`) is a result of `ScanPhotos`, checked
+  after `NoPhotoScan`: a Libris with no key answers the not-found problem
+  whatever the photos (spec S14), which a refusal checked at the edge
+  breaks (T270's review), and the contract's example photos (`held`,
+  `scanned`) are texts no JPEG check at the edge would let through.
+- `@RequestParam("photos")` without `required = false` makes Spring answer a
+  request with no part `photos` itself, Boot's plain `400` with no problem
+  body (`MissingServletRequestPartException`): `PhotoScanController` takes a
+  nullable list read as empty, so no photo reaches `ScanPhotos` (T271).
+- Spring's multipart defaults, 1 MB a part and 10 MB a request, refuse a
+  photo of the contract and a request of four before any controller, and
+  `ProblemAdvice` answers that `MultipartException` as the validation
+  problem with no `errors`. `application.yaml` sets
+  `spring.servlet.multipart.max-file-size` and `max-request-size` to `13MB`
+  (13 × 1024 × 1024 bytes), so four parts of 3,000,000 bytes reach
+  `ScanPhotos` (measured with a learning web-slice test, T271, 2026-12-26).
 - The scenario DSL's `MultipartBodyBuilder` (`Libris.postPhotos`) needs
   Reactive Streams on the class path, which the servlet stack does not
   bring: `testRuntimeOnly("org.reactivestreams:reactive-streams")` in
@@ -692,7 +706,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `NoClassDefFoundError: org/reactivestreams/Publisher`. A `ByteArray` has
   no content equality, so `ApiContractTest` stubs `scanPhotos` with
   `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text,
-  `photosReading("one", "two", …)` (T270, 2026-12-26).
+  `photosReading("one", "two", …)` (T270, 2026-12-26). `postPhotos` sends
+  every part as `image/jpeg` named `photo.jpg`, a WebP included, so no
+  part's `Content-Type` tells a JPEG.
 - `LookupAnswering`, in `bibliography.fixture`, records the ISBNs it was asked
   and answers them as `asked`, so a case proves a source was never called with
   `source.asked shouldBe emptyList()`.
