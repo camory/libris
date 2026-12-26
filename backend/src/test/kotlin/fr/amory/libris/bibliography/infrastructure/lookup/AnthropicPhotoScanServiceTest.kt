@@ -11,6 +11,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.TRANSLATOR
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanStubs
 import fr.amory.libris.bibliography.fixture.isbnOf
@@ -216,6 +217,40 @@ class AnthropicPhotoScanServiceTest {
     preview.isbn.shouldBeNull()
     preview.title shouldBe "À l'ombre de Mithra"
     preview.publisher shouldBe "Dargaud"
+  }
+
+  @Test
+  fun `a volume number read with no series reads the title as series`() {
+    // Given
+    photoScanService.reads(LES_CARNETS_DE_L_APOTHICAIRE_1)
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.series shouldBe SeriesEntry("Les Carnets de l'apothicaire", 1)
+    preview.title shouldBe "Les Carnets de l'apothicaire"
+  }
+
+  @Test
+  fun `a surname read alone is answered alone`() {
+    // Given
+    photoScanService.answers(
+      recordedWith(LES_CARNETS_DE_L_APOTHICAIRE_1, "\"Ombeline Marchon\"", "\"Chaplain\""),
+    )
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.contributions.toList() shouldContainExactlyInAnyOrder listOf(
+      Contribution("Hyuganatsu", WRITER),
+      Contribution("Touko Shino", ARTIST),
+      Contribution("Laureline Chaplain", TRANSLATOR),
+      Contribution("Chaplain", TRANSLATOR),
+    )
   }
 
   private fun recordedWith(isbn: String, value: String, replacement: String) =
