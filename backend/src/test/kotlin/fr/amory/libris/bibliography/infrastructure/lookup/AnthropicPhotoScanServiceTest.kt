@@ -114,6 +114,18 @@ class AnthropicPhotoScanServiceTest {
     preview.shouldBeNull()
   }
 
+  @Test
+  fun `a photo scan service that answers past the timeout reads nothing`() {
+    // Given
+    photoScanService.readsTooLate(MURENA_14)
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldBeNull()
+  }
+
   private companion object {
     const val MURENA_14 = "9782505145516"
     const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
