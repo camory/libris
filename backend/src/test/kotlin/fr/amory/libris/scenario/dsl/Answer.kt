@@ -25,6 +25,8 @@ val CONFLICT = Refusal(409, "/problems/conflict")
 
 val SOURCES_UNAVAILABLE = Refusal(503, "/problems/sources-unavailable")
 
+val PHOTO_SCAN_UNAVAILABLE = Refusal(503, "/problems/photo-scan-unavailable")
+
 fun invalid(vararg fields: String) =
   Refusal(400, "/problems/validation", fields.toList())
 
