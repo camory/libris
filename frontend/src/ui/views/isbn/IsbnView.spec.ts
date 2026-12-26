@@ -980,16 +980,7 @@ describe("IsbnView", () => {
 
   it("keeps the camera on the photo square while the block is open", async () => {
     // Given
-    const view = mountView(
-      new FakeIsbnApi(unknownIsbn),
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      { reader: { ...lea, photoScanEnabled: true } },
-    );
+    const view = mountReadingPhotos(new FakeIsbnApi(unknownIsbn));
 
     // When
     await tapPhotoSquare(within(view.element as HTMLElement));
@@ -2543,17 +2534,19 @@ describe("IsbnView", () => {
   }
 
   function openReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
-    return within(
-      mountView(
-        api,
-        scanner,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        { reader: { ...lea, photoScanEnabled: true } },
-      ).element as HTMLElement,
+    return within(mountReadingPhotos(api, scanner).element as HTMLElement);
+  }
+
+  function mountReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
+    return mountView(
+      api,
+      scanner,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { reader: { ...lea, photoScanEnabled: true } },
     );
   }
 
