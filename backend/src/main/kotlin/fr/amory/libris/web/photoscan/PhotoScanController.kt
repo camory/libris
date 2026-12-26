@@ -1,5 +1,6 @@
 package fr.amory.libris.web.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Held
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NotAJpeg
@@ -36,6 +37,7 @@ class PhotoScanController(private val scanPhotos: ScanPhotos) {
   fun photoScan(@RequestParam("photos", required = false) parts: List<MultipartFile>?): ResponseEntity<Any> =
     when (val result = scanPhotos(parts.orEmpty().map { it.bytes })) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
+      is Held              -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
       TooManyPhotos        -> photosRefused("too-many-photos").asResponse()
@@ -84,6 +86,28 @@ data class PhotoScanResponse(
         pageCount = null,
         summary = scanned.preview.summary,
         covers = emptyList(),
+        copies = emptyList(),
+        myReading = null,
+        readings = emptyList(),
+        tags = emptyList(),
+      )
+
+    fun from(held: Held): PhotoScanResponse =
+      PhotoScanResponse(
+        id = held.id.value.toString(),
+        isbn13 = held.preview.isbn.digits,
+        kind = held.preview.kind,
+        title = held.preview.title,
+        subtitle = held.preview.subtitle,
+        contributions = held.preview.contributions.map { ContributionResponse.from(it) },
+        series = held.preview.series?.let { SeriesEntryResponse.from(it) },
+        collection = held.preview.collection,
+        publisher = held.preview.publisher,
+        publicationYear = held.preview.publicationYear,
+        language = held.preview.language,
+        pageCount = held.preview.pageCount,
+        summary = held.preview.summary,
+        covers = listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }),
         copies = emptyList(),
         myReading = null,
         readings = emptyList(),
