@@ -31,7 +31,13 @@ ENV_FILE="agent/.env"
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
 
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
-die() { log "$*"; exit "${2:-1}"; }
+notify() {  # one Telegram message to the human, when a bot and a chat are set; a message that cannot be sent is logged, never fatal
+  [[ -n "${TELEGRAM_BOT_TOKEN:-}" && -n "${TELEGRAM_CHAT_ID:-}" ]] || return 0
+  local where="${BASE#feature/}"; [[ "$where" != main ]] || where=libris
+  curl -s -o /dev/null --max-time 10 --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=[$where] $*" \
+    "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" || log "  notification not sent"
+}
+die() { log "$1"; notify "stopped: $1"; exit "${2:-1}"; }
 
 usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
@@ -150,6 +156,12 @@ pr_state() { gh pr view "$1" --json state --jq .state 2>/dev/null || echo UNKNOW
 pr_base()  { gh pr view "$1" --json baseRefName --jq .baseRefName 2>/dev/null || true; }
 pr_head()  { gh pr view "$1" --json headRefOid --jq .headRefOid 2>/dev/null || true; }
 pr_url()   { gh pr view "$1" --json url   --jq .url   2>/dev/null || echo "#$1"; }
+
+awaits() {  # awaits <task> <pr> — the PR is the human's: said on the console and notified with the reviewer's verdict
+  local url label; url=$(pr_url "$2"); label=$(pr_review_label "$2")
+  log "$1 awaits your review: $url"
+  notify "$1 awaits you (${label:-no verdict}): $url"
+}
 
 wait_for_pr() {  # blocks until PR $1 is MERGED (returns 0) or CLOSED (returns 1)
   while :; do
@@ -309,7 +321,7 @@ do_task() {
   done
 
   # Phase 4 — the human
-  log "$task awaits your review: $(pr_url "$pr")"
+  awaits "$task" "$pr"
   if (( wait )); then
     wait_for_pr "$pr" || die "PR #$pr closed without merge; fix or split $task, delete $branch, and rerun" 2
   fi
@@ -325,7 +337,7 @@ cmd_plan() {
   sandbox_up; trap sandbox_down EXIT
   run_role planner-backlog plan
   case "$STATUS" in
-    pr_opened) log "plan PR: $(field pr_url) — review, edit, merge" ;;
+    pr_opened) log "plan PR: $(field pr_url) — review, edit, merge"; notify "the plan awaits you: $(field pr_url)" ;;
     no_change) log "backlog unchanged" ;;
     blocked)   die "planner blocked: $(field blocker)" 4 ;;
     *)         die "planner produced no valid report — inspect $LAST_LOG" 6 ;;
@@ -388,7 +400,7 @@ cmd_rework() {
   rework_wanted "$pr" || die "PR #$pr carries neither the rework label nor review:changes — write your review on the PR, set the label, then rerun" 2
   sync_base; sandbox_up; trap sandbox_down EXIT
   rework_round "$task" "$pr" "$head"
-  log "$task awaits your review: $(pr_url "$pr")"
+  awaits "$task" "$pr"
 }
 
 cmd_status() {

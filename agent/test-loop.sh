@@ -191,4 +191,43 @@ check "implement: a pull request on the first run launches one implementer" "1 0
 check "implement: a handoff launches a fresh implementer" "2 0" "$(implemented handoff pr_opened)"
 check "implement: handoffs up to the bound stop the loop as blocked" "4 4" "$(implemented handoff handoff handoff handoff pr_opened)"
 
+# notify: one Telegram message through a fake curl that records its arguments, one per line
+cat >"$tmp/bin/curl" <<'FAKE'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >>"$CURL_CALLS"
+exit "${CURL_EXIT:-0}"
+FAKE
+chmod +x "$tmp/bin/curl"
+export CURL_CALLS="$tmp/curl-calls"
+notified() {  # notified <text> → what curl was handed, on one line, or nothing when it was not called
+  : >"$CURL_CALLS"
+  ( BASE=feature/photo-scan; notify "$1" ) >/dev/null 2>&1
+  tr '\n' ' ' <"$CURL_CALLS"
+}
+unset TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
+check "notify: without a bot and a chat nothing is sent" "" "$(notified "T271 awaits you")"
+export TELEGRAM_BOT_TOKEN=123:abc TELEGRAM_CHAT_ID=42
+sent=$(notified "T271 awaits you")
+check "notify: the message goes to the bot's sendMessage" "yes" "$([[ "$sent" == *"https://api.telegram.org/bot123:abc/sendMessage"* ]] && echo yes || echo no)"
+check "notify: the message goes to the chat" "yes" "$([[ "$sent" == *"chat_id=42"* ]] && echo yes || echo no)"
+check "notify: the message names the feature" "yes" "$([[ "$sent" == *"text=[photo-scan] T271 awaits you"* ]] && echo yes || echo no)"
+check "notify: on main the message names the loop" "yes" "$(: >"$CURL_CALLS"; ( BASE=main; notify "T268 awaits you" ) >/dev/null 2>&1; grep -qx 'text=\[libris\] T268 awaits you' "$CURL_CALLS" && echo yes || echo no)"
+check "notify: a message that cannot be sent does not stop the loop" "0" "$( ( export CURL_EXIT=7; notify "T271 awaits you" ) >/dev/null 2>&1; echo $?)"
+died() {  # died <message> <code> → "<exit code> <the text curl was handed>"
+  : >"$CURL_CALLS"
+  local rc=0
+  ( BASE=feature/photo-scan; die "$1" "$2" ) >/dev/null 2>&1 || rc=$?
+  echo "$rc $(grep '^text=' "$CURL_CALLS" || true)"
+}
+check "die: a stop is notified, with its message" "4 text=[photo-scan] stopped: planner blocked: no spec" "$(died "planner blocked: no spec" 4)"
+export GH_PRS='[{"number":12,"url":"https://x/pull/12","labels":[{"name":"review:question"}]}]'
+check "awaits: a PR waiting for the human is notified, with the reviewer's verdict" \
+  "text=[photo-scan] T271 awaits you (review:question): https://x/pull/12" \
+  "$(: >"$CURL_CALLS"; ( BASE=feature/photo-scan; awaits T271 12 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
+export GH_PRS='[{"number":12,"url":"https://x/pull/12","labels":[]}]'
+check "awaits: a PR the reviewer did not label says so" \
+  "text=[photo-scan] T271 awaits you (no verdict): https://x/pull/12" \
+  "$(: >"$CURL_CALLS"; ( BASE=feature/photo-scan; awaits T271 12 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
+unset TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
+
 exit "$fail"
