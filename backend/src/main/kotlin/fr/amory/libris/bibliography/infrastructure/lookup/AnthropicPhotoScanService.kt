@@ -76,8 +76,13 @@ class AnthropicPhotoScanService(
       report
         .path("contributors")
         .values()
-        .mapNotNull { Contribution.of(textOf(it, "name"), ContributionRole.valueOf(textOf(it, "role").orEmpty())) },
+        .mapNotNull { contributionOf(it) },
     )
+
+  private fun contributionOf(contributor: JsonNode): Contribution? =
+    textOf(contributor, "role")
+      ?.let { ContributionRole.of(it) }
+      ?.let { Contribution.of(textOf(contributor, "name"), it) }
 }
 
 private const val MAX_TOKENS = 4096

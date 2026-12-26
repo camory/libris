@@ -159,6 +159,23 @@ class AnthropicPhotoScanServiceTest {
     preview.publisher shouldBe "Dargaud"
   }
 
+  @Test
+  fun `a contributor whose role is none of Libris's is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"role\":\"ARTIST\"", "\"role\":\"INKER\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.contributions.toList() shouldBe listOf(Contribution("Jean Dufaux", WRITER))
+    preview.isbn shouldBe isbnOf(MURENA_14)
+  }
+
+  private fun recordedWith(isbn: String, value: String, replacement: String) =
+    recorded("photo-scan/$isbn.json").replace(value, replacement)
+
   private companion object {
     const val KEY = "a-key"
     const val MODEL = "claude-haiku-5-5"
