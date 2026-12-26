@@ -78,7 +78,8 @@ const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
 const phoneCamera = inject(phoneCameraKey)!;
-const { photos, take, remove } = useTakePhotos(phoneCamera);
+const takePhotos = shallowRef(useTakePhotos(phoneCamera));
+const photos = computed(() => takePhotos.value.photos.value);
 
 const typed = ref("");
 const message = ref<string>();
@@ -319,7 +320,10 @@ async function send(edition: EditionPreview) {
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
-  if (answer.status === "added") showOn(card, answer.editionId, answer);
+  if (answer.status === "added") {
+    showOn(card, answer.editionId, answer);
+    takePhotos.value = useTakePhotos(phoneCamera);
+  }
 }
 
 interface EditionOfCard {
@@ -435,8 +439,8 @@ interface EditionOfCard {
       v-if="photosOpen"
       class="mt-5"
       :photos="photos"
-      @add="take"
-      @remove="remove"
+      @add="takePhotos.take"
+      @remove="takePhotos.remove"
     />
 
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />

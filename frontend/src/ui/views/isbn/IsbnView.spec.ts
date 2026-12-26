@@ -1125,6 +1125,59 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("empties the photo block on an add", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    await tapPhotoSquare(screen);
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
+  it("keeps the photos through an add that fails", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(new Error("Libris does not answer")),
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    await tapPhotoSquare(screen);
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(2);
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -2551,6 +2604,35 @@ describe("IsbnView", () => {
     expect(scanner.stops).toBe(1);
   });
 
+  it("holds no photo when the screen is opened again", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const view = mountReadingPhotos(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      phoneCamera,
+    );
+    const screen = within(view.element as HTMLElement);
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    view.unmount();
+
+    // When
+    const again = within(
+      mountReadingPhotos(new FakeIsbnApi(unknownIsbn), undefined, phoneCamera)
+        .element as HTMLElement,
+    );
+    await tapPhotoSquare(again);
+
+    // Then
+    expect(
+      again.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+    expect(
+      again.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
   function open(
     api: IsbnApi,
     scanner?: FakeBarcodeScanner,
@@ -2580,11 +2662,12 @@ describe("IsbnView", () => {
     api: IsbnApi,
     scanner?: FakeBarcodeScanner,
     phoneCamera?: PhoneCamera,
+    bookshelfApi?: FakeBookshelfApi,
   ) {
     return mountView(
       api,
       scanner,
-      undefined,
+      bookshelfApi,
       undefined,
       undefined,
       undefined,

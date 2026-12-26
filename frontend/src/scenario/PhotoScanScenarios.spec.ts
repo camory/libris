@@ -274,7 +274,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(1);
   });
 
-  it.skip("S3 One to four photos, the block closed by its square then opened again", async () => {
+  it("S3 One to four photos, the block closed by its square then opened again", async () => {
     // Given
     const screen = await theBlockOpen({ me: canReadPhotos });
     await addPhotos(screen, 2);
@@ -290,7 +290,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(2);
   });
 
-  it.skip("S3 One to four photos, the block closed by the scan square then opened again", async () => {
+  it("S3 One to four photos, the block closed by the scan square then opened again", async () => {
     // Given
     const screen = await theBlockOpen({
       me: canReadPhotos,
@@ -310,7 +310,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(2);
   });
 
-  it.skip("S3 One to four photos, the block closed by a search then opened again", async () => {
+  it("S3 One to four photos, the block closed by a search then opened again", async () => {
     // Given
     const screen = await theBlockOpen({
       me: canReadPhotos,
@@ -328,7 +328,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(2);
   });
 
-  it.skip("S3 One to four photos, the block closed by a barcode read then opened again", async () => {
+  it("S3 One to four photos, the block closed by a barcode read then opened again", async () => {
     // Given
     const read = later<string | null>();
     const screen = await theBlockOpen({
@@ -351,7 +351,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(2);
   });
 
-  it.skip("S3 One to four photos, an add", async () => {
+  it("S3 One to four photos, an add", async () => {
     // Given
     const [copy] = romanceDawn.copies;
     const screen = await theBlockOpen({
