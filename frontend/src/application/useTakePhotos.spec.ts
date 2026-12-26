@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Photo } from "../domain/Photo";
 import { FakePhoneCamera } from "../fixture/FakePhoneCamera";
 import { useTakePhotos } from "./useTakePhotos";
 
@@ -32,4 +33,22 @@ describe("useTakePhotos", () => {
       "blob:photo-2",
     ]);
   });
+
+  it("holds nothing when no photo is taken", async () => {
+    // Given
+    const { photos, take } = useTakePhotos(new CameraTakingNothing());
+
+    // When
+    await take();
+
+    // Then
+    expect(photos.value).toEqual([]);
+  });
 });
+
+class CameraTakingNothing extends FakePhoneCamera {
+  override takePhoto(): Promise<Photo | null> {
+    this.taken += 1;
+    return Promise.resolve(null);
+  }
+}
