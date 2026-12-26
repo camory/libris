@@ -10,5 +10,9 @@ import org.springframework.context.annotation.Configuration
 class PhotoScanConfig {
   @Bean
   fun anthropicPhotoScanService(photoScan: PhotoScanProperties): PhotoScanService? =
-    if (photoScan.key.isEmpty()) null else AnthropicPhotoScanService()
+    if (photoScan.key.isEmpty()) {
+      null
+    } else {
+      AnthropicPhotoScanService(photoScan.url, photoScan.key, photoScan.model, photoScan.timeout)
+    }
 }
