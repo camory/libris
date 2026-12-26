@@ -65,7 +65,7 @@ Nothing important lives outside these files. Decided 2026-09-06 (step 2).
 | `specs/<feature>.md` | one feature's scenarios, contract and done check | derives a phase from it, fills its *Tasks* | reads the cited scenarios | judges against | writes, with Claude, in a session |
 | `docs/ARCHITECTURE.md` | binding technical decisions | reads whole | reads the overview and the decisions its brief names | judges against, whole | writes |
 | `docs/DESIGN.md` | binding screen rules | reads whole | reads the rules its brief names | judges against, whole | writes, with Claude, in a session |
-| `agent/TASKS.md` | ordered backlog with checkboxes | proposes via a `plan/<date>` PR | ticks one line | reads | approves by merging |
+| `agent/TASKS.md` | ordered backlog with checkboxes | proposes via a `plan/<date>` PR, against the feature branch for a feature's phase | ticks one line | reads | approves by merging |
 | `agent/briefs/T###.md` | concrete plan for one task | writes, on the task branch | reads, follows | judges against, amended by the human's reviews | reads in the PR, amends by a review |
 | `agent/PROGRESS.md` | append-only diary | reads the tail | appends one entry per task and per rework | reads the entry | reads |
 | `agent/gotchas/` | what a run must know before it starts, kept true: `every-run.md`, `backend.md`, `frontend.md` | reads every-run and its sides, whole | reads every-run and its sides, whole; adds and corrects | reads every-run and the diff's sides, whole; checks the diff | reads, edits |
@@ -103,8 +103,35 @@ sequential, boring, safe. A brief marked *first of its kind* is where the
 human spends that review: the task introduces something the code base had
 none of, so it sets conventions no document states yet, and the review
 writes them into `docs/ARCHITECTURE.md` before the next task copies the
-pattern. Every other task gets the headless review alone. Parallel tasks and auto-merge on green CI are
-later upgrades, not defaults.
+pattern. Every other task gets the headless review alone.
+
+### Why a feature branch
+A feature is built on its own branch, `feature/<spec name>`, cut from `main`
+when its spec is `planned`. Three things follow.
+
+`main` never holds half a feature. It stays green and deployable while the
+feature is built, so a frontend task no longer waits for the backend to be
+deployed: once the contract is released, each side is proven against it
+alone, the backend by the verifier and the frontend against the mock, and
+the two meet on the branch.
+
+The scenario tests are the feature's finish line. The human writes them on
+the feature branch, skipped, before the first task; each task un-skips its
+own. A skipped test is allowed on a feature branch and nowhere else: CI
+fails a pull request to `main` in which any test was skipped, counted from
+the test run, not searched in the code. The feature is done when its branch
+is green with nothing skipped.
+
+The human's read moves to where it matters. The phase of the feature lives
+on its branch: the plan PR, the task branches and the task PRs all target
+the feature branch, and a task PR is squashed into it, one commit per task.
+`main` is merged into the feature branch, never the reverse, until the
+feature PR: one pull request from the feature branch to `main`, read and
+merged by the human, squashed like any other. The deploy and the Done walk
+follow that merge.
+
+A phase with no spec (*Tidy*) has no feature branch: its tasks start from
+`main` and target `main`, as before.
 
 ### Why a PR is sent back, not closed
 A headless approval is not a merge. When the human reads the PR and wants a
@@ -164,8 +191,13 @@ human-readable versions.
 
 ## Upgrade path (later, one at a time)
 
-1. Auto-merge when CI is green for tasks labelled `low-risk`.
-2. Independent tasks in parallel via git worktrees.
+1. On a feature branch, a task PR merges by itself once the reviewer
+   approves and CI is green, and the loop goes on to the next task. It stops
+   on a `blocked` report, a block the rework did not clear, a task with a
+   *Precondition (human)* or its budget.
+2. One lane per side on a feature branch, backend and frontend at once: a
+   worktree and a database per run, the diary and the backlog split so two
+   lanes never edit the same lines.
 3. A scheduled trigger (systemd timer) so runs happen overnight.
 
 ## Decision log
@@ -208,3 +240,4 @@ Decisions taken while designing the loop, newest last.
 - 2026-12-11 · implementer reading · The implementer reads, of `docs/ARCHITECTURE.md`, the overview and the decisions its brief's *Rules in play* names, and of `docs/DESIGN.md` the rules it names; the rework run adds those its reviews name. The planner and the reviewer still read both whole, so a decision the brief missed is caught at review, at the price of a rework round. Measured on T220, the first frontend task of Tags: the required reading stood at about 100k tokens of the 120k handoff threshold, and the run stopped at the cap of four runs with 13 of its brief's 30 steps done. Per run: 21k before any reading, 43k for the gotchas, 20k for `ARCHITECTURE.md` whole, 19k for `DESIGN.md` and the spec, 6.5k for the brief. Two changes followed. The gotchas hold traps only, one item each, and `frontend.md` went from 89.7 to 46.9 KB (PR #496). The brief already named the decisions and rules of its task, five of twelve and three of nine for T220, about half of each document by lines; it becomes the reading list.
 - 2026-12-12 · stepdown at self-review · The implementer's self-review, and the rework's, open each file the diff adds a declaration to and check that it sits below its first user, in the order the file reaches it, among the declarations already there. Three pull requests were sent back for that order alone (#486, #494, #501), each time a helper or a fixture added beside older ones in a test file, each time with D10 listed in the brief's *Rules in play* and read; on #501 the round cost about $2.10, a rework and a second review, to move a few lines. The self-review read the diff against the acceptance criteria and `CLAUDE.md`, and a diff does not show the older declarations around a new one. The rule and the reviewer's blocking are unchanged. A gotchas item the rework of #501 wrote for it was removed: it restated the rule. To watch over T224 to T228; a deterministic check in the gate is the next step if the order still slips.
 - 2026-12-12 · scenario matchers at the brief · The planner in brief mode reads each scenario test its task un-skips to the last line, runs it un-skipped on `main` and checks that every matcher can match what the task will show; one that cannot is Tophe's, and the planner reports `blocked` with the file and the line. On T227 four matchers of S10 wrote a non-breaking space under Testing Library's default normaliser, which turns it into a space: the brief was written, and the implementer stopped `blocked` after sixteen steps. On T228 the planner ran the case first and stopped before any branch.
+- 2026-12-26 · feature branch · A feature is built on `feature/<spec name>`, cut from `main` when its spec is `planned`: the human's skipped scenario tests go on it, not on `main`; its plan PR, task branches and task PRs target it; `main` is merged into it, and one feature PR, read by the human, brings it to `main`. CI fails a pull request to `main` with a skipped test. A frontend task no longer waits for a deployed backend. *Tidy* stays on `main`. Decided next, in this order and each proven on the photo scan, the first feature built this way: task PRs merging by themselves on approve and green CI, then one lane per side in parallel.
