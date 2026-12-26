@@ -948,6 +948,19 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("opens the photo block on a tap of the photo square", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -2316,6 +2329,21 @@ describe("IsbnView", () => {
     );
   }
 
+  function openReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
+    return within(
+      mountView(
+        api,
+        scanner,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { reader: { ...lea, photoScanEnabled: true } },
+      ).element as HTMLElement,
+    );
+  }
+
   function openCard(
     isbnApi: IsbnApi,
     {
@@ -2417,6 +2445,13 @@ describe("IsbnView", () => {
 
   async function press(screen: Screen, name: string) {
     await fireEvent.click(screen.getByRole("button", { name }));
+    await flushPromises();
+  }
+
+  async function tapPhotoSquare(screen: Screen) {
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Photographier l'ouvrage" }),
+    );
     await flushPromises();
   }
 

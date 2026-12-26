@@ -48,6 +48,7 @@ import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
+import PhotoBlock from "../../components/PhotoBlock.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -119,6 +120,7 @@ const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
 const cameraRefused = ref(false);
+const photosOpen = ref(false);
 const answerShown = computed(() => {
   if (scanning.value) {
     return null;
@@ -363,6 +365,7 @@ interface EditionOfCard {
           type="button"
           :aria-label="t('isbn.photograph')"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+          @click="photosOpen = true"
         >
           <Camera :size="22" class="shrink-0" />
         </button>
@@ -401,6 +404,8 @@ interface EditionOfCard {
         <span class="absolute top-1/2 right-0 left-0 h-0.5 bg-accent"></span>
       </div>
     </div>
+
+    <PhotoBlock v-if="photosOpen" class="mt-5" />
 
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
