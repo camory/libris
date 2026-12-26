@@ -132,7 +132,8 @@ Still to spec:
 ### 4.5 Series tracking (P2)
 What the family has of a series, and what is missing.
 
-Specs: `specs/series-list.md`, `specs/series-page.md`.
+Specs: `specs/series-list.md`, `specs/series-page.md`,
+`specs/series-search.md`.
 
 Still to spec:
 - Show the number of volumes published, the ones missing after the highest
