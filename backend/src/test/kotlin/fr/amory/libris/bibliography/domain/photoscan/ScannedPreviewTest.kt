@@ -73,6 +73,16 @@ class ScannedPreviewTest {
     preview.series shouldBe SeriesEntry("Murena", null)
   }
 
+  @Test
+  fun `a number below zero is not read`() {
+    // When
+    val preview = scanned(series = SeriesEntry("Murena", -14), publicationYear = -2026)
+
+    // Then
+    preview.publicationYear shouldBe null
+    preview.series shouldBe SeriesEntry("Murena", null)
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,

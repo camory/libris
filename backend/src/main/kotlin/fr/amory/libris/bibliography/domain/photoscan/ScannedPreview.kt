@@ -43,10 +43,10 @@ data class ScannedPreview private constructor(
         title = if (titledAsItsSeries) readSubtitle else readTitle,
         subtitle = if (titledAsItsSeries) null else readSubtitle,
         contributions = contributions,
-        series = series?.let { it.copy(volumeNumber = it.volumeNumber.unlessZero()) },
+        series = series?.let { it.copy(volumeNumber = it.volumeNumber.positive()) },
         collection = collection.unlessBlank(),
         publisher = publisher.unlessBlank(),
-        publicationYear = publicationYear.unlessZero(),
+        publicationYear = publicationYear.positive(),
         language = language.unlessBlank(),
         summary = summary.unlessBlank(),
       )
@@ -57,5 +57,5 @@ data class ScannedPreview private constructor(
 private fun String?.unlessBlank(): String? =
   this?.takeUnless { it.isBlank() }
 
-private fun Int?.unlessZero(): Int? =
-  this?.takeUnless { it == 0 }
+private fun Int?.positive(): Int? =
+  this?.takeIf { it >= 1 }
