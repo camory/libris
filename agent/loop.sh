@@ -18,6 +18,7 @@
 #
 # With a feature (photo-scan) the base is its branch (feature/photo-scan): the backlog is read there,
 # task branches start from it and pull requests target it. Without one the base is main.
+# Before a plan and before each new task, main is merged into the feature branch and pushed.
 #
 # Read docs/LOOP.md for the why, agent/README.md for setup and exit codes.
 set -euo pipefail
@@ -30,7 +31,7 @@ COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { log "$*"; exit "${2:-1}"; }
 
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # ---------------------------------------------------------------- environment
 load_env() {
@@ -58,6 +59,18 @@ sync_base() {
   git checkout -q "$BASE"
   have_remote && git pull -q --ff-only origin "$BASE"
   [[ -z "$(git status --porcelain)" ]] || die "working tree not clean on $BASE; inspect 'git status' and clean up before rerunning" 1
+}
+
+merge_main() {  # brings main into the feature branch the loop stands on, and pushes it; a conflict stops the loop
+  [[ "$BASE" != main ]] && have_remote || return 0
+  git fetch -q origin main
+  if git merge-base --is-ancestor origin/main HEAD; then return 0; fi
+  log "main moved: merging it into $BASE"
+  if ! git merge -q --no-edit -m "chore: merge main into $BASE" origin/main >/dev/null 2>&1; then
+    git merge --abort
+    die "main does not merge into $BASE without a conflict — merge origin/main into $BASE by hand, push it, then rerun" 2
+  fi
+  git push -q origin "$BASE"
 }
 
 next_task() {  # T### of the first unchecked task of the backlog ($1, the working tree's by default), or nothing
@@ -201,7 +214,9 @@ do_task() {
     fi
   fi
 
-  task=$(next_task); [[ -n "$task" ]] || return 10
+  task=$(next_task)
+  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then merge_main; task=$(next_task); fi
+  [[ -n "$task" ]] || return 10
   log "task $task"
 
   # Phase 1 — brief (planner)
@@ -273,6 +288,7 @@ cmd_plan() {
   load_env; sync_base
   local existing; existing=$(open_plan_pr)
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
+  merge_main
   sandbox_up; trap sandbox_down EXIT
   run_role planner-backlog plan
   case "$STATUS" in
