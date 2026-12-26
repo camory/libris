@@ -9,4 +9,9 @@ class KindTest {
   fun `a kind is read by its name`() {
     Kind.of("MANGA") shouldBe MANGA
   }
+
+  @Test
+  fun `a text that names no kind is none`() {
+    Kind.of("COMIC") shouldBe null
+  }
 }

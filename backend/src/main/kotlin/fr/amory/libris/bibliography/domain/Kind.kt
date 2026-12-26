@@ -7,6 +7,6 @@ enum class Kind {
 
   companion object {
     fun of(text: String): Kind? =
-      valueOf(text)
+      entries.firstOrNull { it.name == text }
   }
 }
