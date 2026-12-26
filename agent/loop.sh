@@ -164,10 +164,12 @@ pr_base()  { gh pr view "$1" --json baseRefName --jq .baseRefName 2>/dev/null ||
 pr_head()  { gh pr view "$1" --json headRefOid --jq .headRefOid 2>/dev/null || true; }
 pr_url()   { gh pr view "$1" --json url   --jq .url   2>/dev/null || echo "#$1"; }
 
-started() {  # started <task> — the human is told a task begins, with its title
+taken_up() {  # taken_up <task> <started|resumed> — the human is told a task is taken up, with its title
   local title; title=$(task_title "$1")
-  notify "$1 started${title:+: $title}"
+  notify "$1 $2${title:+: $title}"
 }
+started() { taken_up "$1" started; }  # the task begins: nothing of it exists yet
+resumed() { taken_up "$1" resumed; }  # the task goes on from its branch
 
 awaits() {  # awaits <task> <pr> <what holds it> — the PR is the human's: said on the console and notified
   local url title; url=$(pr_url "$2"); title=$(task_title "$1")
@@ -309,10 +311,11 @@ do_task() {
     fi
   fi
 
+  local taken=resumed
   task=$(next_task)
-  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); fi
+  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); taken=started; fi
   [[ -n "$task" ]] || return 10
-  log "task $task"; started "$task"
+  log "task $task"; "$taken" "$task"
 
   # Phase 1 — brief (planner)
   branch=$(task_branch "$task")

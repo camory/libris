@@ -255,6 +255,8 @@ check "held_for: approved and green: nothing holds the PR" "" "$(held feature/x 
 check "task_title: the words after the number, of a task done or not" "this one|next|" "$(cd "$repo" && echo "$(task_title T002)|$(task_title T003)|$(task_title T009)")"
 check "started: the start of a task is notified with its title" "text=[x] T003 started: next" \
   "$(: >"$CURL_CALLS"; ( cd "$repo" && BASE=feature/x && started T003 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
+check "resumed: a task taken up again is notified as resumed, with its title" "text=[x] T003 resumed: next" \
+  "$(: >"$CURL_CALLS"; ( cd "$repo" && BASE=feature/x && resumed T003 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
 settled() {  # settled <task> → "<exit code> <merges asked> <the text curl was handed>", the backlog read by loop.sh's own next_task
   : >"$CURL_CALLS"; : >"$tmp/merges"
   local rc=0
