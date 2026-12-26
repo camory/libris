@@ -177,9 +177,7 @@ describe("IsbnView", () => {
     const screen = open(new FakeIsbnApi(unknownIsbn));
 
     expect(screen.getByText("Ajouter un ouvrage")).toBeDefined();
-    expect(
-      screen.getByText("Scannez le code-barres ou saisissez l'ISBN."),
-    ).toBeDefined();
+    expect(screen.getByText("Saisissez l'ISBN de l'ouvrage.")).toBeDefined();
   });
 
   it("refuses a text the rule refuses and asks nothing", async () => {
