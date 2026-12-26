@@ -4,7 +4,7 @@
 series by a word of its name, as they type, without scrolling to it. Now,
 because the ouvrages have their search box and the series view, which
 lists every series of the reader's bookshelves in one go, has none.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
