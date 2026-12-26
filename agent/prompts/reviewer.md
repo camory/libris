@@ -113,6 +113,9 @@ is blocking. The *Rework* section of the PR body says how the run met them.
      the spec nor the PRD describes. Write it so that he answers without
      opening the code: what the run chose, the other way, what each costs.
      A choice cheap to change later is a suggestion, never a question.
+     What the brief declares first of its kind is judged by this bar like
+     any other choice: a convention the next tasks will copy and that is
+     costly to undo is a question, any other is left to its line below.
 7. Verdict: `REQUEST CHANGES` if at least one blocking finding; else
    `QUESTION` if at least one question for Tophe; else `APPROVE`.
 8. Write the comment body to a file under `/tmp`, post it with
@@ -128,7 +131,7 @@ is blocking. The *Rework* section of the PR body says how the run met them.
 ```
 ## Reviewer verdict: APPROVE | QUESTION | REQUEST CHANGES
 Blocking: N · Questions: Q · Suggestions: M · Verified: <commands you ran and their real result>
-First of its kind: <what the brief declares, or omit this line> — Tophe reviews this PR interactively before merging
+First of its kind: <what the brief declares, or omit this line> — for Tophe's read of the feature
 
 ### Blocking
 - `path:line` — what is wrong and which criterion, decision or rule it violates

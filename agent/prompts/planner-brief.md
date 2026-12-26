@@ -88,8 +88,9 @@ much of the code base the implementer must understand first.
   a layer, the first shared fixture, the first migration of a shape, the
   first frontend view of a family — or says `none`. Such a task sets
   conventions no document states yet: the reviewer repeats the line in its
-  verdict and Tophe reviews the pull request interactively before merging,
-  amending `docs/ARCHITECTURE.md` with what the review settles.
+  verdict, and Tophe reads it with the feature, amending
+  `docs/ARCHITECTURE.md` with what the read settles. The line holds no
+  pull request.
 - Commit `docs(brief): {{TASK_ID}} <title>`. **Do not push**: the implementer
   continues on this branch and pushes everything.
 - Report `status: brief_written` with the branch name.

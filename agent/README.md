@@ -88,6 +88,7 @@
 
 ```
 agent/loop.sh status        # where the loop is, derived from git and GitHub; runs nothing
+agent/loop.sh read photo-scan  # what the merged task PRs of the feature leave for your read: firsts of their kind, the reviewer's suggestions, follow-ups; printed, and written on the feature's PR to main
 agent/loop.sh plan          # planner in backlog mode → a plan PR you review and merge
 agent/loop.sh next          # one task: brief → implement → review, then exits for your review
 agent/loop.sh run 3         # up to three tasks, waiting for each PR to be merged in between
@@ -124,9 +125,9 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 
 On `main` the reviewer never stops the loop: its verdict is advisory, and the
 merge is yours. On a feature branch a task's pull request merges by itself
-when the reviewer approves, its brief says `First of its kind: none` and CI
-is green on its head; with a question, a block the rework did not clear, a
-first of its kind or a red CI it awaits you, and the loop says why.
+when the reviewer approves and CI is green on its head; with a question, a
+block the rework did not clear or a red CI it awaits you, and the loop says
+why.
 
 ## Tuning
 

@@ -16,13 +16,14 @@
 #   agent/loop.sh review <pr>        re-run the reviewer on an existing pull request
 #   agent/loop.sh rework <pr>        implement what was written on a pull request labelled rework or review:changes, then review it again
 #   agent/loop.sh status [feature]   show the derived state, run nothing
+#   agent/loop.sh read <feature>     print what the merged task PRs of the feature leave for your read, and write it on the feature's PR
 #
 # With a feature (photo-scan) the base is its branch (feature/photo-scan): the backlog is read there,
 # task branches start from it and pull requests target it. Without one the base is main.
 # Before a plan and before each new task, main is merged into the feature branch and pushed,
 # and the loop goes on only once CI is green on the branch's head.
-# On a feature a task's pull request merges by itself once the reviewer approves, its brief declares
-# nothing first of its kind and CI is green on its head; any other pull request awaits the human.
+# On a feature a task's pull request merges by itself once the reviewer approves and CI is green
+# on its head; any other pull request awaits the human.
 #
 # Read docs/LOOP.md for the why, agent/README.md for setup and exit codes.
 set -euo pipefail
@@ -41,7 +42,7 @@ notify() {  # one Telegram message to the human, when a bot and a chat are set; 
 }
 die() { log "$1"; notify "stopped: $1"; exit "${2:-1}"; }
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # ---------------------------------------------------------------- environment
 load_env() {
@@ -163,10 +164,12 @@ pr_base()  { gh pr view "$1" --json baseRefName --jq .baseRefName 2>/dev/null ||
 pr_head()  { gh pr view "$1" --json headRefOid --jq .headRefOid 2>/dev/null || true; }
 pr_url()   { gh pr view "$1" --json url   --jq .url   2>/dev/null || echo "#$1"; }
 
-started() {  # started <task> — the human is told a task begins, with its title
+taken_up() {  # taken_up <task> <started|resumed> — the human is told a task is taken up, with its title
   local title; title=$(task_title "$1")
-  notify "$1 started${title:+: $title}"
+  notify "$1 $2${title:+: $title}"
 }
+started() { taken_up "$1" started; }  # the task begins: nothing of it exists yet
+resumed() { taken_up "$1" resumed; }  # the task goes on from its branch
 
 awaits() {  # awaits <task> <pr> <what holds it> — the PR is the human's: said on the console and notified
   local url title; url=$(pr_url "$2"); title=$(task_title "$1")
@@ -187,21 +190,20 @@ pr_ci() {  # CI on the head of PR $1 once its run has ended: green or red, or no
   done
 }
 
-# held_for <task> <pr> <branch> — what keeps the PR for the human, or nothing when it merges by itself:
-# on a feature branch, approved by the reviewer, its brief declaring nothing first of its kind, CI green on its head.
+# held_for <pr> — what keeps the PR for the human, or nothing when it merges by itself:
+# on a feature branch, approved by the reviewer, CI green on its head.
 held_for() {
-  local label ci; label=$(pr_review_label "$2")
+  local label ci; label=$(pr_review_label "$1")
   [[ "$label" == review:approve ]] || { echo "${label:-no verdict}"; return 0; }
   [[ "$BASE" != main ]] || { echo "$label"; return 0; }
-  git show "$3:agent/briefs/$1.md" 2>/dev/null | grep -qi '^\*\*First of its kind:\*\* *none' || { echo "$label, first of its kind"; return 0; }
-  ci=$(pr_ci "$2")
+  ci=$(pr_ci "$1")
   [[ "$ci" == green ]] || echo "$label, CI $ci"
 }
 
 merge_pr() { gh pr merge "$1" --squash --delete-branch >/dev/null; }
 
-settle() {  # settle <task> <pr> <branch> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
-  local why; why=$(held_for "$1" "$2" "$3")
+settle() {  # settle <task> <pr> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
+  local why; why=$(held_for "$2")
   if [[ -n "$why" ]]; then awaits "$1" "$2" "$why"; return 1; fi
   merge_pr "$2" || die "PR #$2 did not merge into $BASE — merge it by hand, then rerun" 2
   sync_base
@@ -210,6 +212,7 @@ settle() {  # settle <task> <pr> <branch> — merges the PR nothing holds and sa
   [[ -n "$next" ]] && next="next $next${title:+ $title}" || next="the feature awaits your read"
   log "$1 merged: $(( all - left )) of $all done, $next"
   notify "$1 merged: $(( all - left )) of $all done, $next"
+  publish_read >/dev/null 2>&1 || log "  the read of the feature was not written on its PR"
 }
 
 wait_for_pr() {  # blocks until PR $1 is MERGED (returns 0) or CLOSED (returns 1)
@@ -308,10 +311,11 @@ do_task() {
     fi
   fi
 
+  local taken=resumed
   task=$(next_task)
-  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); fi
+  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); taken=started; fi
   [[ -n "$task" ]] || return 10
-  log "task $task"; started "$task"
+  log "task $task"; "$taken" "$task"
 
   # Phase 1 — brief (planner)
   branch=$(task_branch "$task")
@@ -370,7 +374,7 @@ do_task() {
   done
 
   # Phase 4 — the merge, by itself or the human's
-  if settle "$task" "$pr" "$branch"; then return 0; fi
+  if settle "$task" "$pr"; then return 0; fi
   if (( wait )); then
     wait_for_pr "$pr" || die "PR #$pr closed without merge; fix or split $task, delete $branch, and rerun" 2
   fi
@@ -449,7 +453,78 @@ cmd_rework() {
   rework_wanted "$pr" || die "PR #$pr carries neither the rework label nor review:changes — write your review on the PR, set the label, then rerun" 2
   sync_base; sandbox_up; trap sandbox_down EXIT
   rework_round "$task" "$pr" "$head"
-  settle "$task" "$pr" "$head" || true
+  settle "$task" "$pr" || true
+}
+
+section() {  # section <heading> — the lines of stdin under that heading, up to the next heading of its level or above; nothing when they say none
+  awk -v h="$1" '
+    BEGIN { level = index(h, " ") - 1 }
+    $0 == h { on = 1; next }
+    on && match($0, /^#+ /) && RLENGTH - 1 <= level { on = 0 }
+    on && !/^🤖/' | sed '/^[[:space:]]*$/d' | grep -vixE 'none\.?' || true
+}
+
+first_of_its_kind() {  # what the brief on stdin declares, on one line, or nothing when it says none
+  awk '
+    /^\*\*First of its kind:\*\*/ { on = 1 }
+    on && /^[[:space:]]*$/ { exit }
+    on { printf "%s%s", sep, $0; sep = " " }
+    END { if (on) print "" }' | sed -E 's/^\*\*First of its kind:\*\* *//' | grep -viE '^none\b' || true
+}
+
+# feature_read — what the merged task PRs of the feature leave for the human's read, in the order they merged:
+# the brief's first of its kind, the suggestions of the reviewer's last verdict, the follow-ups of the PR.
+feature_read() {
+  local pr branch task title first suggestions followups gap=""
+  while read -r pr branch <&3; do
+    task=$(grep -oE 'T[0-9]{3}' <<<"$branch" | head -n1)
+    title=$(git show "origin/$BASE:agent/TASKS.md" 2>/dev/null | task_title "$task" /dev/stdin)
+    first=$(git show "origin/$BASE:agent/briefs/$task.md" 2>/dev/null | first_of_its_kind)
+    suggestions=$(gh pr view "$pr" --json comments --jq '[.comments[].body | select(startswith("## Reviewer verdict"))] | last // ""' | section '### Suggestions')
+    followups=$(gh pr view "$pr" --json body --jq .body | section '## Follow-ups')
+    [[ -n "$first$suggestions$followups" ]] || continue
+    printf '%s### %s%s — #%s\n' "$gap" "$task" "${title:+ $title}" "$pr"; gap=$'\n'
+    [[ -z "$first" ]]       || printf '\n**First of its kind:** %s\n' "$first"
+    [[ -z "$suggestions" ]] || printf '\n**Suggestions**\n%s\n' "$suggestions"
+    [[ -z "$followups" ]]   || printf '\n**Follow-ups**\n%s\n' "$followups"
+  done 3< <(gh pr list --base "$BASE" --state merged --limit 200 --json number,headRefName,mergedAt \
+              --jq 'sort_by(.mergedAt) | .[] | select(.headRefName | startswith("task/")) | "\(.number) \(.headRefName)"')
+}
+
+with_read() {  # with_read <read> — the PR body on stdin with the read between its two marks: replaced when there, put at its end otherwise
+  READ="$1" awk '
+    function read_block() { print "<!-- read:start -->"; print "## Left by the tasks"; print ""; print ENVIRON["READ"]; print "<!-- read:end -->" }
+    $0 == "<!-- read:start -->" { while (blank > 0) { print ""; blank-- }; read_block(); inside = 1; written = 1; next }
+    $0 == "<!-- read:end -->" { inside = 0; next }
+    inside { next }
+    /^[[:space:]]*$/ { blank++; next }
+    { while (blank > 0) { print ""; blank-- }; print }
+    END { if (!written) { if (NR) print ""; read_block() } }'
+}
+
+feature_pr() { gh pr list --head "$BASE" --base main --state open --json number --jq '.[0].number // empty' 2>/dev/null || true; }  # the open PR of the feature to main, or nothing
+
+publish_read() {  # writes the read of the feature in the body of its PR to main, opened as a draft when there is none; prints the PR's number
+  local read pr file; read=$(feature_read); [[ -n "$read" ]] || return 0
+  pr=$(feature_pr); file=$(mktemp)
+  if [[ -n "$pr" ]]; then
+    gh pr view "$pr" --json body --jq .body | with_read "$read" >"$file"
+    gh api -X PATCH "repos/{owner}/{repo}/pulls/$pr" -F "body=@$file" >/dev/null
+  else
+    with_read "$read" </dev/null >"$file"
+    gh pr create --draft --base main --head "$BASE" --title "feat: ${BASE#feature/}" --body-file "$file" >/dev/null
+    pr=$(feature_pr)
+  fi
+  rm -f "$file"; echo "$pr"
+}
+
+cmd_read() {
+  [[ "$BASE" != main ]] || { echo "read takes a feature: agent/loop.sh read <feature>"; exit 1; }
+  [[ -f "$ENV_FILE" ]] && { set -a; source "$ENV_FILE"; set +a; }
+  git fetch -q origin "$BASE" 2>/dev/null || { echo "no branch $BASE on origin"; exit 1; }
+  feature_read
+  local pr; pr=$(publish_read) || { echo; echo "not written on the feature's PR"; exit 1; }
+  if [[ -n "$pr" ]]; then echo; echo "written on PR #$pr: $(pr_url "$pr")"; fi
 }
 
 cmd_status() {
@@ -480,6 +555,7 @@ case "${1:-}" in
   review)  cmd_review "${2:-}" ;;
   rework)  cmd_rework "${2:-}" ;;
   status)  use_base "${2:-}"; cmd_status ;;
+  read)    use_base "${2:-}"; cmd_read ;;
   -h|--help|help|"") usage 0 ;;
   *) echo "unknown command: $1"; usage 1 ;;
 esac
