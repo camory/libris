@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.SeriesEntry
 
 @ConsistentCopyVisibility
@@ -40,7 +41,7 @@ data class ScannedPreview private constructor(
       val series = SeriesEntry.of(seriesName, readVolumeNumber)
         ?: readVolumeNumber?.let { SeriesEntry.of(readTitle, it) }
       val titledAsItsSeries =
-        kind == BD && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
+        (kind == BD || kind == BOOK) && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
       return ScannedPreview(
         isbn = isbn,
         kind = kind,

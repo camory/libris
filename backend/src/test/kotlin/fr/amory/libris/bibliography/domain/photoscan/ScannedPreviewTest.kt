@@ -132,6 +132,22 @@ class ScannedPreviewTest {
     scanned(seriesName = null, volumeNumber = 0).series shouldBe null
   }
 
+  @Test
+  fun `a livre titled as its series takes its subtitle as title`() {
+    // When
+    val preview = scanned(
+      BOOK,
+      title = "Le Trône de fer",
+      subtitle = "Le Donjon rouge",
+      seriesName = "Le Trône de fer",
+      volumeNumber = 2,
+    )
+
+    // Then
+    preview.title shouldBe "Le Donjon rouge"
+    preview.subtitle shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
