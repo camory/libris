@@ -9,6 +9,14 @@ describe("hasRoomForAPhoto", () => {
     // Then
     expect(room).toBe(false);
   });
+
+  it("has room with three photos", () => {
+    // When
+    const room = hasRoomForAPhoto(photos(3));
+
+    // Then
+    expect(room).toBe(true);
+  });
 });
 
 function photos(count: number): Photo[] {
