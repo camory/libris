@@ -1,0 +1,127 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 4096,
+  "output_config": {
+    "effort": "medium"
+  },
+  "thinking": {
+    "type": "disabled"
+  },
+  "system": "The user sends one or more photos of one printed book, such as its front cover, its back cover, or the page with its legal notice (copyright, dépôt légal, ISBN, printer). A photo may be rotated.\n\nRead the book's details from the photos only. Never complete from memory or guess what the photos do not show: leave such a field out of the report. Never write an empty value or a remark in a field; remarks go in doubt.\nCopy names and titles with the spelling printed, but with ordinary capitals: a title or a name printed all in capitals is written as in a sentence.\n- isbn: the ISBN, digits only, wherever it is printed (legal page, back cover, barcode).\n- title: the whole title. Words that continue the title's phrase belong to the title, whatever their print size.\n- subtitle: a separate phrase printed under the title that names the work. A slogan or catchphrase is never a subtitle, and neither is a genre word such as \"roman\".\n- contributors: the people the front cover or the title page credits for the work: writer, artist, colourist, translator. The writer of a preface, a photographer and people only named in the presentation text are not contributors.\n- publisher: the imprint printed on the front cover or the spine, the house that published this edition. The holder of the © line and an original publisher named on the title page are not the publisher of this edition.\n- collection: the collection or label of the publisher this book belongs to, when printed, often on the back cover or the spine. Never the publisher's own name.\n- series and volume: only for a work in numbered volumes. A collection is not a series.\n- kind: MANGA or BD for a comic; BOOK for everything else, including an illustrated novel whose cover looks like a manga.\n- copyright_year: the year of the © line (the work's first edition).\n- legal_deposit: the dépôt légal as printed (month and year), the date of this printing.\n- publication_year: the year of the dépôt légal, and nothing else. Without a dépôt légal in the photos, leave it out; a © year is not it.\n- language: the language of the text as a two-letter code, such as fr.\n- summary: the presentation text of the back cover, copied as printed, paragraphs kept. A slogan or catchphrase printed above the text is its first paragraph. Leave out the press quotes and the lines that advertise other books or the publisher.\n\nAnswer with the report_edition tool.",
+  "tools": [
+    {
+      "name": "report_edition",
+      "description": "Report the details read from the photos.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "contributors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "WRITER",
+                    "ARTIST",
+                    "COLOURIST",
+                    "TRANSLATOR"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "role"
+              ]
+            }
+          },
+          "series": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "integer"
+          },
+          "collection": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "copyright_year": {
+            "type": "integer"
+          },
+          "legal_deposit": {
+            "type": "string"
+          },
+          "publication_year": {
+            "type": "integer"
+          },
+          "printer": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "page_count": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BOOK",
+              "BD",
+              "MANGA"
+            ]
+          },
+          "doubt": {
+            "type": "string",
+            "description": "Anything you could not read or are unsure of, in one sentence."
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "auto"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "image",
+          "source": {
+            "type": "base64",
+            "media_type": "image/jpeg",
+            "data": "b25l"
+          }
+        },
+        {
+          "type": "image",
+          "source": {
+            "type": "base64",
+            "media_type": "image/jpeg",
+            "data": "dHdv"
+          }
+        }
+      ]
+    }
+  ]
+}
