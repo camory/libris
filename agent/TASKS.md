@@ -32,7 +32,7 @@ without ISBN, so no backend task realises them; S13's proof is unit
 tests on recorded answers, as the spec says, so its tasks un-skip no
 scenario test.
 
-- [ ] T270 Backend: the photo scan on `v1.1.0`, the thinnest answer.
+- [x] T270 Backend: the photo scan on `v1.1.0`, the thinnest answer.
       `ApiContractTest` pins `v1.1.0` (D04). `photoScanEnabled` is true
       when Libris is given the photo scan's key, which the production
       compose hands it, false without one (D09, D13). Every case of the

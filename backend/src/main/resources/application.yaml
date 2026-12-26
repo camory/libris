@@ -6,6 +6,8 @@ spring:
 libris:
   covers:
     directory: ${LIBRIS_COVERS_DIR:}
+  photo-scan:
+    key: ${LIBRIS_PHOTO_SCAN_KEY:}
   sources:
     bnf-url: ${LIBRIS_BNF_URL:https://catalogue.bnf.fr/api/SRU}
     bnf-covers-url: ${LIBRIS_BNF_COVERS_URL:https://catalogue.bnf.fr/couverture}

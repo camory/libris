@@ -1,0 +1,13 @@
+package fr.amory.libris.bibliography.application.photoscan
+
+import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
+
+sealed class PhotoScanResult {
+  data class Scanned(val preview: ScannedPreview) : PhotoScanResult()
+
+  data object PhotoScanUnavailable : PhotoScanResult()
+
+  data object NoPhotoScan : PhotoScanResult()
+
+  data object TooManyPhotos : PhotoScanResult()
+}

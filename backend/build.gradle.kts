@@ -55,6 +55,7 @@ dependencies {
   testImplementation(libs.wiremock.standalone)
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
   testRuntimeOnly("org.testcontainers:testcontainers-postgresql")
+  testRuntimeOnly("org.reactivestreams:reactive-streams")
 }
 
 detekt {

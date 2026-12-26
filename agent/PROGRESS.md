@@ -300,3 +300,41 @@ Format:
   with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
   l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
 - Left over: nothing.
+
+## 2026-12-26 — T270 The photo scan on v1.1.0, the thinnest answer — done
+- Did: the backend pins `v1.1.0`; `/me` says `photoScanEnabled`, and
+  `POST /api/v1/photo-scans` answers through `PhotoList`, `ScanPhotos` and
+  the port `PhotoScanService`, whose bean exists only with a key.
+- Decided: `ScannedPreview` mirrors `EditionPreview` without `pageCount`,
+  every field nullable but `contributions`. `ScanPhotos` reads the nullable
+  port with an early return, then maps the service's null to
+  `PhotoScanUnavailable`. `AnthropicPhotoScanService` takes no argument
+  until T272 needs the key. The contract fixture `MURENA_14_SCANNED`
+  serves `HELD` and `SCANNED` alike, as the brief says, until T275.
+- Deviations from the brief: none.
+- Left over: on a Libris with no key, five photos answer the validation
+  problem, not the not-found one S14 says "whatever the photos": a question
+  for Tophe in the PR body. The glossary has no photo scan entry: proposed
+  in the PR body. T271 the other refusals, T272 the call to Anthropic.
+
+## 2026-12-26 — T270 The photo scan on v1.1.0, the thinnest answer — reworked
+- Did: `ScanPhotos` counts the photos: `NoPhotoScan` first, whatever the
+  photos, then `TooManyPhotos` past four, then the service. `PhotoList`
+  and its test are gone, and the controller hands the use case every
+  part's bytes. `MURENA_14_SCANNED` is one fixture in `bibliography.fixture`.
+- Decided: the reviewer's verdict of 2026-12-26 sends the order back to
+  spec S14 and the contract's `photoScanEnabled` ("whatever the photos"),
+  over the brief's count at the edge. The count went to the use case, the
+  reviewer's own example, since only a plain use-case test can prove the
+  order there: a check of `CheckPhotoScanEnabled` in the controller is
+  proven by no test. Where the count lives is left to Tophe in the PR
+  body. No test asserts `too-many-photos`, which `v1.1.0` enumerates for
+  no operation (D11). `photosReading` takes the parts' texts as a vararg
+  for the five photos of `400_FIVE_PHOTOS`.
+- Deviations from the brief: the count of photos is a rule of `ScanPhotos`,
+  where the brief put it at the edge and rejected the use case; amended by
+  the review.
+- Left over: T271's refusals (no photo, over 3 MB, no JPEG) go to
+  `ScanPhotos` after `NoPhotoScan` too, which the backend gotchas say;
+  the framework's upload limits answer before any use case, a question
+  for T271's planning.
