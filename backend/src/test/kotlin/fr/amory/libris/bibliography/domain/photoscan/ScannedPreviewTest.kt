@@ -63,6 +63,16 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe null
   }
 
+  @Test
+  fun `a zero is not read`() {
+    // When
+    val preview = scanned(series = SeriesEntry("Murena", 0), publicationYear = 0)
+
+    // Then
+    preview.publicationYear shouldBe null
+    preview.series shouldBe SeriesEntry("Murena", null)
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
@@ -71,6 +81,7 @@ class ScannedPreviewTest {
     series: SeriesEntry = SeriesEntry("Murena", 14),
     collection: String? = null,
     publisher: String? = "Dargaud",
+    publicationYear: Int? = 2026,
     language: String? = "fr",
     summary: String? = null) =
     ScannedPreview.of(
@@ -82,7 +93,7 @@ class ScannedPreviewTest {
       series = series,
       collection = collection,
       publisher = publisher,
-      publicationYear = null,
+      publicationYear = publicationYear,
       language = language,
       summary = summary,
     )
