@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Plus, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
-import type { Photo } from "../../domain/Photo";
+import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
 import IconButton from "./IconButton.vue";
 
 defineProps<{ photos: Photo[] }>();
@@ -35,6 +35,7 @@ const { t } = useI18n();
         </IconButton>
       </div>
       <button
+        v-if="hasRoomForAPhoto(photos)"
         type="button"
         :aria-label="t('isbn.photos.add')"
         class="flex aspect-square items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"

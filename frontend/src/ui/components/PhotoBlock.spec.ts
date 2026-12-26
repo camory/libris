@@ -29,6 +29,16 @@ describe("PhotoBlock", () => {
     expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
   });
 
+  it("offers no tile that adds a photo at four photos", () => {
+    // When
+    const { screen } = show(photos(4));
+
+    // Then
+    expect(
+      screen.queryByRole("button", { name: "Ajouter une photo" }),
+    ).toBeNull();
+  });
+
   it("shows each photo in a tile with its cross", () => {
     // When
     const { wrapper, screen } = show(photos(2));
