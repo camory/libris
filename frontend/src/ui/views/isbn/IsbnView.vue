@@ -29,8 +29,8 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
-import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
