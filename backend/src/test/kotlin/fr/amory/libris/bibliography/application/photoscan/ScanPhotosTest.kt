@@ -64,6 +64,20 @@ class ScanPhotosTest {
   }
 
   @Test
+  fun `four photos are asked of the photo scan service`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(List(4) { A_PHOTO })
+
+    // Then
+    result shouldBe Scanned(MURENA_14)
+    photoScanService.asked shouldBe listOf(List(4) { A_PHOTO })
+  }
+
+  @Test
   fun `a Libris with no photo scan service has no photo scan whatever the photos`() {
     // Given
     val scanPhotos = ScanPhotos(null)
