@@ -1,9 +1,5 @@
 import type { InjectionKey } from "vue";
-
-export interface Photo {
-  jpeg: Blob;
-  preview: string;
-}
+import type { Photo } from "../domain/Photo";
 
 export interface PhoneCamera {
   takePhoto(): Promise<Photo | null>;

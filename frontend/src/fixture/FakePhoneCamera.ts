@@ -1,4 +1,5 @@
-import type { PhoneCamera, Photo } from "../application/PhoneCamera";
+import type { PhoneCamera } from "../application/PhoneCamera";
+import type { Photo } from "../domain/Photo";
 
 export class FakePhoneCamera implements PhoneCamera {
   taken = 0;
