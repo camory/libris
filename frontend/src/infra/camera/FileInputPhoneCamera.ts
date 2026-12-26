@@ -1,39 +1,6 @@
 import type { PhoneCamera } from "../../application/PhoneCamera";
 import type { Photo } from "../../domain/Photo";
 
-type FileInput = {
-  type: string;
-  accept: string;
-  capture: string;
-  readonly files: ArrayLike<Blob> | null;
-  addEventListener(type: "change" | "cancel", listener: () => void): void;
-  click(): void;
-};
-
-type Picture = { readonly width: number; readonly height: number };
-
-type Canvas = {
-  width: number;
-  height: number;
-  getContext(type: "2d"): {
-    drawImage(
-      picture: Picture,
-      x: number,
-      y: number,
-      width: number,
-      height: number,
-    ): void;
-  } | null;
-  toBlob(written: (blob: Blob | null) => void, type: string): void;
-};
-
-const longest = 2000;
-
-type Page = {
-  createElement(tag: "input"): FileInput;
-  createElement(tag: "canvas"): Canvas;
-};
-
 export class FileInputPhoneCamera implements PhoneCamera {
   constructor(
     private readonly page: () => Page,
@@ -74,3 +41,36 @@ export class FileInputPhoneCamera implements PhoneCamera {
     return jpeg === null ? null : { jpeg, preview: this.objectUrl(jpeg) };
   }
 }
+
+type Page = {
+  createElement(tag: "input"): FileInput;
+  createElement(tag: "canvas"): Canvas;
+};
+
+type FileInput = {
+  type: string;
+  accept: string;
+  capture: string;
+  readonly files: ArrayLike<Blob> | null;
+  addEventListener(type: "change" | "cancel", listener: () => void): void;
+  click(): void;
+};
+
+type Canvas = {
+  width: number;
+  height: number;
+  getContext(type: "2d"): {
+    drawImage(
+      picture: Picture,
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ): void;
+  } | null;
+  toBlob(written: (blob: Blob | null) => void, type: string): void;
+};
+
+type Picture = { readonly width: number; readonly height: number };
+
+const longest = 2000;
