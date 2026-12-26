@@ -370,7 +370,7 @@ describe("Photo scan", () => {
     await fireEvent.click(
       await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
     );
-    await screen.findByText(copy.bookshelf.name);
+    await screen.findByText("Dans Bibliothèque de Léa");
 
     // When
     await fireEvent.click(await photoSquare(screen));
