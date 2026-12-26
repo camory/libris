@@ -243,6 +243,21 @@ class ScanPhotosTest {
     result shouldBe Scanned(NO_ISBN_SCANNED, null)
     coverLookup.asked shouldBe emptyList()
   }
+
+  @Test
+  fun `a held edition is answered with no cover on offer, none asked`() {
+    // Given
+    editions.insert(MURENA_14)
+    val coverLookup = CoverLookupAnswering(MURENA_14_COVER_ON_OFFER)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, seriesRepository, coverLookup)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO))
+
+    // Then
+    result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null)
+    coverLookup.asked shouldBe emptyList()
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
