@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service
 class ScanPhotos(private val photoScanService: PhotoScanService?) {
   operator fun invoke(photos: List<ByteArray>): PhotoScanResult =
     when {
-      photos.size > MOST_PHOTOS -> TooManyPhotos
       photoScanService == null  -> NoPhotoScan
+      photos.size > MOST_PHOTOS -> TooManyPhotos
       else                      -> photoScanService.previewIn(photos)?.let(::Scanned) ?: PhotoScanUnavailable
     }
 }

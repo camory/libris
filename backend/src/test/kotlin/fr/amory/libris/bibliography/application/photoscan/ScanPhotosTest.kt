@@ -62,6 +62,15 @@ class ScanPhotosTest {
     result shouldBe TooManyPhotos
     photoScanService.asked shouldBe emptyList()
   }
+
+  @Test
+  fun `a Libris with no photo scan service has no photo scan whatever the photos`() {
+    // Given
+    val scanPhotos = ScanPhotos(null)
+
+    // When / Then
+    scanPhotos(List(5) { A_PHOTO }) shouldBe NoPhotoScan
+  }
 }
 
 private val A_PHOTO = "a photo".toByteArray()
