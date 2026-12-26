@@ -3,6 +3,7 @@ package fr.amory.libris.web.photoscan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
@@ -38,6 +39,7 @@ class PhotoScanController(private val scanPhotos: ScanPhotos) {
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
       TooManyPhotos        -> photosRefused("too-many-photos").asResponse()
       NoPhoto              -> photosRefused("no-photo").asResponse()
+      PhotoTooLarge        -> photosRefused("photo-too-large").asResponse()
     }
 
   private fun photosRefused(code: String): ProblemDetail =

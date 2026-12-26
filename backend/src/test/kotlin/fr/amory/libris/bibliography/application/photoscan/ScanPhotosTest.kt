@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.application.photoscan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
@@ -93,7 +94,24 @@ class ScanPhotosTest {
     result shouldBe NoPhoto
     photoScanService.asked shouldBe emptyList()
   }
+
+  @Test
+  fun `a photo over 3,000,000 bytes is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO, photoOf(3_000_001)))
+
+    // Then
+    result shouldBe PhotoTooLarge
+    photoScanService.asked shouldBe emptyList()
+  }
 }
+
+private fun photoOf(size: Int): ByteArray =
+  A_PHOTO + ByteArray(size - A_PHOTO.size)
 
 private val A_PHOTO = "a photo".toByteArray()
 
