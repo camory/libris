@@ -118,6 +118,10 @@ next_task() {  # T### of the first unchecked task of the backlog ($1, the workin
   grep -m1 -oE '^- \[ \] T[0-9]{3}' "${1:-agent/TASKS.md}" | grep -oE 'T[0-9]{3}' || true
 }
 
+task_title() {  # the words after T### on its backlog line, done or not, or nothing
+  sed -nE "s/^- \\[[ x]\\] $1 //p" "${2:-agent/TASKS.md}" 2>/dev/null | head -n1
+}
+
 task_branch() {  # local branch task/T###-*, or nothing
   git branch --list "task/$1-*" --format='%(refname:short)' | head -n1
 }
@@ -159,10 +163,15 @@ pr_base()  { gh pr view "$1" --json baseRefName --jq .baseRefName 2>/dev/null ||
 pr_head()  { gh pr view "$1" --json headRefOid --jq .headRefOid 2>/dev/null || true; }
 pr_url()   { gh pr view "$1" --json url   --jq .url   2>/dev/null || echo "#$1"; }
 
+started() {  # started <task> — the human is told a task begins, with its title
+  local title; title=$(task_title "$1")
+  notify "$1 started${title:+: $title}"
+}
+
 awaits() {  # awaits <task> <pr> <what holds it> — the PR is the human's: said on the console and notified
-  local url; url=$(pr_url "$2")
+  local url title; url=$(pr_url "$2"); title=$(task_title "$1")
   log "$1 awaits your review ($3): $url"
-  notify "$1 awaits you ($3): $url"
+  notify "$1${title:+ $title —} awaits you ($3): $url"
 }
 
 pr_ci() {  # CI on the head of PR $1 once its run has ended: green or red, or none when no run appeared
@@ -197,7 +206,8 @@ settle() {  # settle <task> <pr> <branch> — merges the PR nothing holds and sa
   merge_pr "$2" || die "PR #$2 did not merge into $BASE — merge it by hand, then rerun" 2
   sync_base
   local all left next; all=$(grep -cE '^- \[[ x]\] T[0-9]{3}' agent/TASKS.md || true); left=$(grep -cE '^- \[ \] T[0-9]{3}' agent/TASKS.md || true); next=$(next_task)
-  [[ -n "$next" ]] && next="next $next" || next="the feature awaits your read"
+  local title; title=$(task_title "$next")
+  [[ -n "$next" ]] && next="next $next${title:+ $title}" || next="the feature awaits your read"
   log "$1 merged: $(( all - left )) of $all done, $next"
   notify "$1 merged: $(( all - left )) of $all done, $next"
 }
@@ -301,7 +311,7 @@ do_task() {
   task=$(next_task)
   if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); fi
   [[ -n "$task" ]] || return 10
-  log "task $task"; notify "$task started"
+  log "task $task"; started "$task"
 
   # Phase 1 — brief (planner)
   branch=$(task_branch "$task")
