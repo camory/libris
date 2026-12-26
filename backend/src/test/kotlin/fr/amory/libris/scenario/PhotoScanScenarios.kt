@@ -266,7 +266,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S15 An edition without ISBN is added`() {
     // When
     val added = lea.adds(LE_CADEAU_DE_CESAR, to = lea.defaultBookshelf).value
@@ -285,7 +284,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S16 Two books without ISBN are two editions`() {
     // Given
     val held = lea.adds(LE_CADEAU_DE_CESAR, to = lea.defaultBookshelf).value
