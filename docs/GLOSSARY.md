@@ -165,7 +165,24 @@ holds one under the ISBN, else what the sources say.
 *In the API*: an `IsbnLookup` is the answer: the edition preview, the
 edition's id when held, the reader's copies of it, the cover candidates and
 the reader's view.
-_Avoid_: search (the catalogue's), scan (a way to give the ISBN).
+_Avoid_: search (the catalogue's), scan (a way to give the ISBN; a photo
+scan is another thing).
+
+**Photo scan**:
+Reading an edition from photos of the book itself: the reader photographs
+it and gets the edition's form filled from what is printed on it. The
+photos are a source of their own: no source is asked, and Libris stores
+none of them. An ISBN read that Libris holds is answered by the held
+edition.
+*On screen*: the button *Lire les photos*.
+*In the API*: a `PhotoScan` is the answer, the held edition or what the
+photos say.
+_Avoid_: reading (a reader's state on an edition), OCR, photo lookup.
+
+**Photo scan service**:
+The outside service that reads the photos for Libris. A Libris given no
+key has none, and offers no photo scan.
+_Avoid_: AI, model; the service's maker by name, outside its adapter.
 
 **Source**:
 A public catalogue Libris asks: the BnF and Open Library about an edition,
