@@ -4,7 +4,7 @@ import {
   within,
   type BoundFunctions,
 } from "@testing-library/dom";
-import { ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, ScanBarcode, Search, X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -907,6 +907,29 @@ describe("IsbnView", () => {
     await within(view.element as HTMLElement).findByRole("button", {
       name: "Photographier l'ouvrage",
     });
+  });
+
+  it("draws the camera on the photo square", async () => {
+    // Given
+    const view = mountView(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { reader: { ...lea, photoScanEnabled: true } },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    const button = within(view.element as HTMLElement).getByRole("button", {
+      name: "Photographier l'ouvrage",
+    });
+    expect(button.contains(view.findComponent(Camera).element)).toBe(true);
   });
 
   it("readies the beep when the camera opens", async () => {

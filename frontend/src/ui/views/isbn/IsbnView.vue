@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, Pencil, ScanBarcode, Search, X } from "@lucide/vue";
 import {
   computed,
   inject,
@@ -363,7 +363,9 @@ interface EditionOfCard {
           type="button"
           :aria-label="t('isbn.photograph')"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
-        ></button>
+        >
+          <Camera :size="22" class="shrink-0" />
+        </button>
       </form>
     </div>
 
