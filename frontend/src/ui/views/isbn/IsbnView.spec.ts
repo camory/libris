@@ -1122,6 +1122,24 @@ describe("IsbnView", () => {
     expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
   });
 
+  it("gives the photo block the place of the card", async () => {
+    // Given
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(found),
+      openReadingPhotos,
+    );
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(screen.queryByRole("heading", { name: "Romance dawn" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeNull();
+  });
+
   it("replaces the form by the answer of the code the camera reads", async () => {
     // Given
     const screen = open(
@@ -2444,8 +2462,8 @@ describe("IsbnView", () => {
     );
   }
 
-  async function answeredUnderClosedCamera(api: IsbnApi) {
-    const screen = open(api, new FakeBarcodeScanner(true, neverRead));
+  async function answeredUnderClosedCamera(api: IsbnApi, opened = open) {
+    const screen = opened(api, new FakeBarcodeScanner(true, neverRead));
     await flushPromises();
     await press(screen, "Fermer la caméra");
     await ask(screen, "9782723488525");

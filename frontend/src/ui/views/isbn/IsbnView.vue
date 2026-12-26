@@ -121,8 +121,9 @@ const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
 const cameraRefused = ref(false);
 const photosOpen = ref(false);
+const answerAway = computed(() => scanning.value || photosOpen.value);
 const answerShown = computed(() => {
-  if (scanning.value) {
+  if (answerAway.value) {
     return null;
   }
   if (addState.value.status === "added" && sent.value) {
@@ -426,7 +427,7 @@ interface EditionOfCard {
     <div
       v-else-if="shownIsbn13"
       class="flex flex-col"
-      :class="{ 'mt-5': !scanning }"
+      :class="{ 'mt-5': !answerAway }"
     >
       <KeepAlive :max="1">
         <EditionForm
