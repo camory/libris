@@ -338,3 +338,22 @@ Format:
   `ScanPhotos` after `NoPhotoScan` too, which the backend gotchas say;
   the framework's upload limits answer before any use case, a question
   for T271's planning.
+
+## 2026-12-26 — T271 Photos Libris cannot read are refused — done
+- Did: `ScanPhotos` answers `NoPhoto`, `PhotoTooLarge` (past 3,000,000
+  bytes) and `NotAJpeg` (no `FF D8 FF` start) after `NoPhotoScan`; the
+  controller takes the part as optional; both multipart limits are 13 MB.
+- Decided: `TooManyPhotos`' problem became `photosRefused(code)` in the
+  controller, shared by the four refusals. The size is checked before the
+  start marker, so a large WebP answers `PhotoTooLarge`; no spec rule tells
+  the two apart. The marker is `"FFD8FF".hexToByteArray()`, since detekt's
+  `MagicNumber` refuses the bytes written as numbers in a plain `val`.
+  The learning test of the request limit was a `@WebSliceTest` in
+  `web.photoscan`, its two answers in the PR body, deleted before the PR.
+- Deviations from the brief: each result's controller branch landed in the
+  cycle that adds the result (steps 2, 3, 5), not at step 7, since the
+  controller's `when` is exhaustive and the use-case test would not compile
+  without it; step 7 kept the optional part alone.
+- Left over: whether a setting of `application.yaml` a spec rule depends on
+  keeps a test, and where, asked of Tophe in the PR body. T272 the call to
+  Anthropic.
