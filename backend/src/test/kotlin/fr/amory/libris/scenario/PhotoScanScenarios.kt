@@ -205,7 +205,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, no photo`() {
     // When
     val refusal = lea.scans(emptyList()).refusal
@@ -216,7 +215,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, a photo over 3 MB`() {
     // When
     val refusal = lea.scans(listOf(A_PHOTO, A_PHOTO + ByteArray(3_000_000))).refusal
@@ -227,7 +225,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, a file that is no JPEG`() {
     // When
     val refusal = lea.scans(listOf(A_PHOTO, A_PICTURE)).refusal
