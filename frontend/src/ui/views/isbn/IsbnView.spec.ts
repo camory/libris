@@ -1125,6 +1125,34 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("empties the photo block on an add", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    await tapPhotoSquare(screen);
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -2580,11 +2608,12 @@ describe("IsbnView", () => {
     api: IsbnApi,
     scanner?: FakeBarcodeScanner,
     phoneCamera?: PhoneCamera,
+    bookshelfApi?: FakeBookshelfApi,
   ) {
     return mountView(
       api,
       scanner,
-      undefined,
+      bookshelfApi,
       undefined,
       undefined,
       undefined,
