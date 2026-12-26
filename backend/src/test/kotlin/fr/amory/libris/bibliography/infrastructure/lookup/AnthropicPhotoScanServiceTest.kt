@@ -203,6 +203,21 @@ class AnthropicPhotoScanServiceTest {
     preview.isbn shouldBe isbnOf("9782371023376")
   }
 
+  @Test
+  fun `an ISBN of thirteen digits with a wrong check digit is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"isbn\":\"9782505145516\"", "\"isbn\":\"9782505145517\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.isbn.shouldBeNull()
+    preview.title shouldBe "À l'ombre de Mithra"
+    preview.publisher shouldBe "Dargaud"
+  }
+
   private fun recordedWith(isbn: String, value: String, replacement: String) =
     recorded("photo-scan/$isbn.json")
       .also { check(value in it) { "no $value in the recording of $isbn" } }
