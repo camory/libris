@@ -51,7 +51,9 @@ export class FileInputPhoneCamera implements PhoneCamera {
       input.addEventListener("cancel", () => resolve(null));
     });
     input.click();
-    return chosen.then((file) => (file === null ? null : this.rewrite(file)));
+    return chosen
+      .then((file) => (file === null ? null : this.rewrite(file)))
+      .catch(() => null);
   }
 
   private async rewrite(file: Blob): Promise<Photo | null> {

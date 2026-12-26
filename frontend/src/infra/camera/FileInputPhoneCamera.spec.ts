@@ -81,6 +81,18 @@ describe("FileInputPhoneCamera", () => {
     // Then
     expect(await taking).toBeNull();
   });
+
+  it("answers no photo for a file it cannot read", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.unreadableFile());
+
+    // Then
+    await expect(taking).resolves.toBeNull();
+  });
 });
 
 function browserPhotos() {
@@ -98,11 +110,18 @@ function browserPhotos() {
       sizes.set(file, size);
       return file;
     },
+    unreadableFile() {
+      return new Blob(["not an image"], { type: "text/plain" });
+    },
     phoneCamera() {
       return new FileInputPhoneCamera(
         () => page,
         (file) => {
-          const picture = { ...sizes.get(file)! };
+          const size = sizes.get(file);
+          if (size === undefined) {
+            return Promise.reject(new DOMException("unreadable"));
+          }
+          const picture = { ...size };
           pictures.push(picture);
           return Promise.resolve(picture);
         },
