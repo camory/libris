@@ -198,10 +198,8 @@ human-readable versions.
 
 ## Upgrade path (later, one at a time)
 
-1. On a feature branch, a task PR merges by itself once the reviewer
-   approves and CI is green, and the loop goes on to the next task. It stops
-   on a `blocked` report, a block the rework did not clear, a task with a
-   *Precondition (human)* or its budget.
+1. The suggestions of the merged task PRs of a feature, gathered for the
+   human's one read of the feature PR.
 2. One lane per side on a feature branch, backend and frontend at once: a
    worktree and a database per run, the diary and the backlog split so two
    lanes never edit the same lines.
@@ -251,3 +249,4 @@ Decisions taken while designing the loop, newest last.
 - 2026-12-26 · feature branch, level with main · Two features built at once: the first to merge moves `main` under the second. `loop.sh` merges `main` into the feature branch before a plan and before each new task, pushed as a real merge, and waits for CI on the branch's head, CI running on pushes to `feature/**` too; a conflict or a red run stops the loop. `main`'s protection asks a pull request to be level with it (strict status checks).
 - 2026-12-26 · question for the human · A reviewer that only blocks or approves leaves a choice no document rules on to merge unseen, or to the reviewer's taste. A third verdict, `QUESTION` (label `review:question`), carries it to the human, and only when it is important: costly to undo once later tasks build on it (what is stored, the shape of a port or of a type several tasks use, the way the contract is used), or product behaviour no document describes. Anything cheaper is a suggestion. Measured on T270, the first task of the photo scan: the block was a fault of the brief and the rework cleared it alone, and the two choices the reviewer did not raise were both cheap to change. Written before task PRs merge by themselves, which is only safe once a run can stop for the human.
 - 2026-12-26 · told on Telegram · A loop that merges and chains by itself runs while the human is elsewhere, so a stop nobody hears about is a loop standing still. `loop.sh`, on the host, sends one Telegram message when a pull request or a plan awaits the human, with the reviewer's verdict, and whenever it stops, with the reason; silent without a bot and a chat in `agent/.env`, and a message that cannot be sent never stops it. One way: the human answers on GitHub.
+- 2026-12-26 · a task PR merges by itself · On a feature branch the human reads once, on the feature PR, so a task PR no longer waits for him: `loop.sh` merges it when the reviewer approves, the brief declares nothing first of its kind and CI is green on its head, then says on Telegram where the backlog stands. Everything else is held for him, the reason said: a question, a block the rework did not clear, a first of its kind (it sets a convention the next tasks copy), a red CI, a brief that does not say. With `run N` the loop goes on to the next task after its own merge, and waits on a held one. `main` keeps the human's merge.
