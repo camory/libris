@@ -224,7 +224,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S3 One to four photos", async () => {
+  it("S3 One to four photos", async () => {
     // Given
     const screen = await theBlockOpen({ me: canReadPhotos });
 
@@ -236,7 +236,7 @@ describe("Photo scan", () => {
     expect(readButton(screen).disabled).toBe(false);
   });
 
-  it.skip("S3 One to four photos, no photo", async () => {
+  it("S3 One to four photos, no photo", async () => {
     // When
     const screen = await theBlockOpen({ me: canReadPhotos });
 
@@ -245,7 +245,7 @@ describe("Photo scan", () => {
     expect(readButton(screen).disabled).toBe(true);
   });
 
-  it.skip("S3 One to four photos, a fourth photo", async () => {
+  it("S3 One to four photos, a fourth photo", async () => {
     // Given
     const screen = await theBlockOpen({ me: canReadPhotos });
     await addPhotos(screen, 3);
@@ -260,7 +260,7 @@ describe("Photo scan", () => {
     ).toBeNull();
   });
 
-  it.skip("S3 One to four photos, a photo removed by its cross", async () => {
+  it("S3 One to four photos, a photo removed by its cross", async () => {
     // Given
     const screen = await theBlockOpen({ me: canReadPhotos });
     await addPhotos(screen, 2);

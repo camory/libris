@@ -1,7 +1,8 @@
-import { within } from "@testing-library/dom";
-import { Plus } from "@lucide/vue";
+import { fireEvent, within } from "@testing-library/dom";
+import { Plus, X } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { Photo } from "../../domain/Photo";
 import { createLibrisI18n } from "../i18n";
 import PhotoBlock from "./PhotoBlock.vue";
 
@@ -28,6 +29,62 @@ describe("PhotoBlock", () => {
     expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
   });
 
+  it("hands up a tap on the tile that adds a photo", async () => {
+    // Given
+    const { wrapper, screen } = show();
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter une photo" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("add")).toEqual([[]]);
+  });
+
+  it("offers no tile that adds a photo at four photos", () => {
+    // When
+    const { screen } = show(photos(4));
+
+    // Then
+    expect(
+      screen.queryByRole("button", { name: "Ajouter une photo" }),
+    ).toBeNull();
+  });
+
+  it("shows each photo in a tile with its cross", () => {
+    // When
+    const { wrapper, screen } = show(photos(2));
+
+    // Then
+    const crosses = screen.getAllByRole("button", { name: "Retirer la photo" });
+    const icons = wrapper.findAllComponents(X);
+    expect(crosses).toHaveLength(2);
+    expect(icons).toHaveLength(2);
+    crosses.forEach((cross, index) =>
+      expect(cross.contains(icons[index].element)).toBe(true),
+    );
+    expect(
+      screen
+        .getAllByRole("presentation")
+        .map((image) => image.getAttribute("src")),
+    ).toEqual(["blob:photo-1", "blob:photo-2"]);
+  });
+
+  it("hands up the photo whose cross is tapped", async () => {
+    // Given
+    const taken = photos(2);
+    const { wrapper, screen } = show(taken);
+
+    // When
+    await fireEvent.click(
+      screen.getAllByRole("button", { name: "Retirer la photo" })[1],
+    );
+
+    // Then
+    expect(wrapper.emitted("remove")).toEqual([[taken[1]]]);
+  });
+
   it("accepts no read while it holds no photo", () => {
     // When
     const { screen } = show();
@@ -37,6 +94,17 @@ describe("PhotoBlock", () => {
       screen.getByRole<HTMLButtonElement>("button", { name: "Lire les photos" })
         .disabled,
     ).toBe(true);
+  });
+
+  it("accepts a read from one photo", () => {
+    // When
+    const { screen } = show(photos(1));
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Lire les photos" })
+        .disabled,
+    ).toBe(false);
   });
 
   it("says the photos go to an external service", () => {
@@ -52,9 +120,17 @@ describe("PhotoBlock", () => {
   });
 });
 
-function show() {
+function show(photos: Photo[] = []) {
   const wrapper = mount(PhotoBlock, {
+    props: { photos },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };
+}
+
+function photos(count: number): Photo[] {
+  return Array.from({ length: count }, (_, index) => ({
+    jpeg: new Blob([`photo ${index + 1}`], { type: "image/jpeg" }),
+    preview: `blob:photo-${index + 1}`,
+  }));
 }

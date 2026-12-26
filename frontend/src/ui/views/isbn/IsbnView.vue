@@ -22,6 +22,7 @@ import { bookshelfApiKey } from "../../../application/BookshelfApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
+import { phoneCameraKey } from "../../../application/PhoneCamera";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
@@ -31,6 +32,7 @@ import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakePhotos } from "../../../application/useTakePhotos";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { CurrentReader } from "../../../domain/CurrentReader";
@@ -75,6 +77,8 @@ const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
+const phoneCamera = inject(phoneCameraKey)!;
+const { photos, take, remove } = useTakePhotos(phoneCamera);
 
 const typed = ref("");
 const message = ref<string>();
@@ -427,7 +431,13 @@ interface EditionOfCard {
       </div>
     </div>
 
-    <PhotoBlock v-if="photosOpen" class="mt-5" />
+    <PhotoBlock
+      v-if="photosOpen"
+      class="mt-5"
+      :photos="photos"
+      @add="take"
+      @remove="remove"
+    />
 
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 

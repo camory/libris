@@ -115,7 +115,7 @@ scenario test.
       close it, the last two looking up. Realises S2; un-skips its five
       frontend tests.
 
-- [ ] T279 Frontend: one to four photos in tiles.
+- [x] T279 Frontend: one to four photos in tiles.
       The *+* tile takes a photo through the phone's camera into a tile
       with its cross *Retirer la photo*; no *+* at four; *Lire les
       photos* ready from one. The phone's camera is a port whose real
