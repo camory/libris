@@ -137,6 +137,15 @@ class ScanPhotosTest {
     result shouldBe NotAJpeg
     photoScanService.asked shouldBe emptyList()
   }
+
+  @Test
+  fun `a Libris with no photo scan service has no photo scan given no photo`() {
+    // Given
+    val scanPhotos = ScanPhotos(null)
+
+    // When / Then
+    scanPhotos(emptyList()) shouldBe NoPhotoScan
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
