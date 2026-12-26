@@ -16,13 +16,15 @@ export default async function setup(project: TestProject) {
   );
 
   await new Promise<void>((resolve, reject) => {
+    let output = "";
     mock.stdout.on("data", (chunk: Buffer) => {
-      if (chunk.toString().includes(`started on port ${port}`)) {
+      output += chunk.toString();
+      if (output.includes(`started on port ${port}`)) {
         resolve();
       }
     });
     mock.on("exit", (code) => {
-      reject(new Error(`contracteer mock exited with ${code}`));
+      reject(new Error(`contracteer mock exited with ${code}\n${output}`));
     });
   });
 
