@@ -10,6 +10,7 @@ export const lea: CurrentReader = {
     id: "0b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
     name: "Bibliothèque de Léa",
   },
+  photoScanEnabled: false,
 };
 
 export const chloe: CurrentReader = {
@@ -22,4 +23,5 @@ export const chloe: CurrentReader = {
     id: "0b1e2d3c-4f5a-4b6c-8d7e-9f0a1b2c3d4f",
     name: "Bibliothèque de Chloé",
   },
+  photoScanEnabled: false,
 };
