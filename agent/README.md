@@ -122,7 +122,11 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 | 4 | the planner or implementer reported `blocked`, or the implementer handed off `IMPLEMENTER_SEGMENTS` times without finishing | answer the blocker in docs, tasks or env; after handoffs, split the task or rerun to continue from its branch |
 | 6 | no valid report (crash, budget or turn cap hit) | inspect the log and its `.stderr` |
 
-The reviewer never stops the loop: its verdict is advisory.
+On `main` the reviewer never stops the loop: its verdict is advisory, and the
+merge is yours. On a feature branch a task's pull request merges by itself
+when the reviewer approves, its brief says `First of its kind: none` and CI
+is green on its head; with a question, a block the rework did not clear, a
+first of its kind or a red CI it awaits you, and the loop says why.
 
 ## Tuning
 
