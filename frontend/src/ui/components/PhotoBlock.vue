@@ -17,5 +17,12 @@ const { t } = useI18n();
         <Plus :size="22" class="shrink-0" />
       </button>
     </div>
+    <button
+      type="button"
+      disabled
+      class="flex h-[50px] w-full items-center justify-center rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
+    >
+      {{ t("isbn.photos.read") }}
+    </button>
   </div>
 </template>

@@ -74,6 +74,7 @@ const fr = {
       advice:
         "Jusqu'à quatre photos. Les plus utiles\u00A0: la couverture, la page de titre, la page des mentions légales et le dos.",
       add: "Ajouter une photo",
+      read: "Lire les photos",
     },
     cameraRefused:
       "Caméra refusée. Autorisez-la dans les réglages du navigateur.",

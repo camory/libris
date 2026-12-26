@@ -27,6 +27,17 @@ describe("PhotoBlock", () => {
     const tile = screen.getByRole("button", { name: "Ajouter une photo" });
     expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
   });
+
+  it("accepts no read while it holds no photo", () => {
+    // When
+    const { screen } = show();
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Lire les photos" })
+        .disabled,
+    ).toBe(true);
+  });
 });
 
 function show() {
