@@ -1000,6 +1000,21 @@ describe("IsbnView", () => {
     expect(button.contains(view.findComponent(Camera).element)).toBe(true);
   });
 
+  it("closes the photo block on a second tap of the photo square", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
