@@ -99,7 +99,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S11 A read ISBN Libris holds is answered by the held edition, a copy on a bookshelf the reader belongs to`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -123,7 +122,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S11 A read ISBN Libris holds is answered by the held edition, no copy on the reader's bookshelves`() {
     // Given
     tom.hasAdded(MURENA_14_HELD, to = tom.defaultBookshelf)
