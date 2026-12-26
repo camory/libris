@@ -522,3 +522,25 @@ Format:
 - Left over: three commit subjects of the first run over 72 characters,
   not rewritten; the squash title fits. The tiles' layout to Tophe on the
   Pixel. T279 one to four photos in tiles.
+
+## 2026-12-26 — T279 One to four photos in tiles — done
+- Did: `PhotoBlock` draws one to four photos in tiles with their cross
+  *Retirer la photo*, the *+* tile gone at four, *Lire les photos* ready
+  from one; `IsbnView` takes them through `useTakePhotos` over the port
+  `PhoneCamera`, whose `FileInputPhoneCamera` shrinks each to 2000 px and
+  writes it again as a JPEG; `bootstrap` builds it.
+- Decided: `createLibrisApp` provides `phoneCameraKey` only when the port
+  is given, since `provide` refuses `undefined` under strict types; the
+  view injects it with `!`, reached only through the photo square. The
+  cross is the 44 icon button drawn as a disc of 24, `-top-1.5 -right-1.5`
+  on the tile; the toBlob's `null` answers no photo. The adapter's types
+  sit below its class, in the order reached. Steps 3 and 18 were guards,
+  and the "no photo" scenario the guard of step 8, their mutations in the
+  PR; every other step was red first.
+- Deviations from the brief: steps 11, 12 and 13 each ran as two cases
+  and two cycles (the add then the cross; the take then the removal; the
+  file input then the wide photo), one test at a time.
+- Left over: the *+* opening the Pixel's camera, the tiles' layout and a
+  photo's weight under 1 MB are left to Tophe on the Pixel; revoking the
+  previews' object URLs goes with the task that drops the photos (T280).
+  T280 the photos stay until an add.

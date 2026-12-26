@@ -101,6 +101,17 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `setTimeout` and `clearTimeout` for its taps only.
 - `ScanBeepScenarios` runs over the real `WebStorageBeepSetting` on
   `localStorage`, which it clears after each test.
+- The photo scan's photos: port `PhoneCamera` (`phoneCameraKey`,
+  `FileInputPhoneCamera` in `infra/camera`, `FakePhoneCamera`), domain
+  `domain/Photo.ts` (`Photo`, `hasRoomForAPhoto`), use case
+  `useTakePhotos` (`take`, `remove`), held by `IsbnView`; drawn by
+  `PhotoBlock`. `phoneCamera` is optional in `LibrisPorts`, provided only
+  when given.
+- jsdom has no `createImageBitmap` and no canvas context:
+  `FileInputPhoneCamera` is handed the document, the decoding and
+  `URL.createObjectURL` behind functions, and its spec runs over stand-ins
+  of the input, the canvas and the page; `createImageBitmap` handed itself
+  in `bootstrap` reds the smoke case on `ReferenceError` (T279).
 - The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case
   `useRemoveCopy(copiesApi, afterRemoval)`, fake `FakeCopiesApi`; every
   client maps a copy with `copyOf` (`infra/api/copyOf.ts`), checked with
