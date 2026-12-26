@@ -54,6 +54,20 @@ class AnthropicPhotoScanServiceTest {
     JSON.readTree(request.bodyAsString) shouldBe JSON.readTree(recorded("photo-scan/request.json"))
   }
 
+  @Test
+  fun `the photos are sent to the model given`() {
+    // Given
+    photoScanService.reads(MURENA_14)
+    val anotherModel = AnthropicPhotoScanService(server.baseUrl(), KEY, "another-model", TIMEOUT)
+
+    // When
+    anotherModel.previewIn(PHOTOS)
+
+    // Then
+    val request = server.allServeEvents.map { it.request }.single()
+    JSON.readTree(request.bodyAsString).path("model").asString() shouldBe "another-model"
+  }
+
   private companion object {
     const val MURENA_14 = "9782505145516"
     const val KEY = "a-key"
