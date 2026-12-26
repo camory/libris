@@ -18,7 +18,8 @@
 #
 # With a feature (photo-scan) the base is its branch (feature/photo-scan): the backlog is read there,
 # task branches start from it and pull requests target it. Without one the base is main.
-# Before a plan and before each new task, main is merged into the feature branch and pushed.
+# Before a plan and before each new task, main is merged into the feature branch and pushed,
+# and the loop goes on only once CI is green on the branch's head.
 #
 # Read docs/LOOP.md for the why, agent/README.md for setup and exit codes.
 set -euo pipefail
@@ -31,14 +32,14 @@ COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { log "$*"; exit "${2:-1}"; }
 
-usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # ---------------------------------------------------------------- environment
 load_env() {
   [[ -f "$ENV_FILE" ]] || die "missing $ENV_FILE (copy agent/.env.example and fill it in)" 1
   set -a; # shellcheck disable=SC1090
   source "$ENV_FILE"; set +a
-  : "${MODEL:=fable}" "${EFFORT:=high}" "${MAX_TURNS:=120}" "${MAX_BUDGET_USD:=15}" "${AUTOCOMPACT:=190000}" "${PR_POLL_SECONDS:=300}" "${REWORK_ROUNDS:=1}" "${IMPLEMENTER_SEGMENTS:=4}"
+  : "${MODEL:=fable}" "${EFFORT:=high}" "${MAX_TURNS:=120}" "${MAX_BUDGET_USD:=15}" "${AUTOCOMPACT:=190000}" "${PR_POLL_SECONDS:=300}" "${CI_POLL_SECONDS:=30}" "${CI_APPEAR_POLLS:=10}" "${REWORK_ROUNDS:=1}" "${IMPLEMENTER_SEGMENTS:=4}"
   [[ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]] || die "no Claude credential in $ENV_FILE" 1
   [[ -n "${GH_TOKEN:-}" ]] || die "no GH_TOKEN in $ENV_FILE" 1
   mkdir -p agent/logs
@@ -61,7 +62,8 @@ sync_base() {
   [[ -z "$(git status --porcelain)" ]] || die "working tree not clean on $BASE; inspect 'git status' and clean up before rerunning" 1
 }
 
-merge_main() {  # brings main into the feature branch the loop stands on, and pushes it; a conflict stops the loop
+merge_main() {  # brings main into the feature branch the loop stands on, and pushes it; a conflict stops the loop. Sets MAIN_MERGED
+  MAIN_MERGED=0
   [[ "$BASE" != main ]] && have_remote || return 0
   git fetch -q origin main
   if git merge-base --is-ancestor origin/main HEAD; then return 0; fi
@@ -71,6 +73,36 @@ merge_main() {  # brings main into the feature branch the loop stands on, and pu
     die "main does not merge into $BASE without a conflict — merge origin/main into $BASE by hand, push it, then rerun" 2
   fi
   git push -q origin "$BASE"
+  MAIN_MERGED=1
+}
+
+ci_state() {  # CI on commit $1: green, red, running, or none when no run exists
+  local run; run=$(gh run list --commit "$1" --workflow ci --limit 1 --json status,conclusion \
+    --jq '.[0] // empty | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+  case "$run" in
+    "") echo none ;;
+    "completed success") echo green ;;
+    completed*) echo red ;;
+    *) echo running ;;
+  esac
+}
+
+# base_ready — before a plan or a new task on a feature: main is merged in, and CI is not red on the branch's head.
+# A head CI never ran on passes, unless the loop has just pushed it: its run is then awaited, CI_APPEAR_POLLS polls at most.
+base_ready() {
+  [[ "$BASE" != main ]] && have_remote || return 0
+  merge_main
+  local sha polls=0; sha=$(git rev-parse HEAD)
+  while :; do
+    case "$(ci_state "$sha")" in
+      green) return 0 ;;
+      red) die "CI is red on $BASE (${sha:0:8}) — fix the branch, then rerun" 2 ;;
+      none) (( MAIN_MERGED )) || return 0
+            (( polls < CI_APPEAR_POLLS )) || die "no CI run appeared for the merge of main into $BASE (${sha:0:8})" 2
+            polls=$(( polls + 1 )) ;;
+    esac
+    log "waiting on CI for $BASE (${sha:0:8}); next check in ${CI_POLL_SECONDS}s"; sleep "$CI_POLL_SECONDS"
+  done
 }
 
 next_task() {  # T### of the first unchecked task of the backlog ($1, the working tree's by default), or nothing
@@ -215,7 +247,7 @@ do_task() {
   fi
 
   task=$(next_task)
-  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then merge_main; task=$(next_task); fi
+  if [[ -n "$task" && -z "$(task_branch "$task")" ]]; then base_ready; task=$(next_task); fi
   [[ -n "$task" ]] || return 10
   log "task $task"
 
@@ -288,7 +320,7 @@ cmd_plan() {
   load_env; sync_base
   local existing; existing=$(open_plan_pr)
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
-  merge_main
+  base_ready
   sandbox_up; trap sandbox_down EXIT
   run_role planner-backlog plan
   case "$STATUS" in

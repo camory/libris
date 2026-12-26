@@ -126,8 +126,15 @@ The human's read moves to where it matters. The phase of the feature lives
 on its branch: the plan PR, the task branches and the task PRs all target
 the feature branch, and a task PR is squashed into it, one commit per task.
 `main` is merged into the feature branch, never the reverse, until the
-feature PR: one pull request from the feature branch to `main`, read and
-merged by the human, squashed like any other. The deploy and the Done walk
+feature PR. The loop does it, not a run: before a plan and before each new
+task, `loop.sh` merges `main` into the feature branch and pushes it, a real
+merge since a squash would forget what was merged, and goes on only once CI,
+which also runs on a push to a feature branch, is green on the branch's
+head. A conflict or a red run stops the loop for the human. `main` asks a
+pull request to be level with it before it merges, so the feature PR has
+always been checked on what `main` holds. The feature PR is one pull
+request from the feature branch to `main`, read and merged by the human,
+squashed like any other. The deploy and the Done walk
 follow that merge.
 
 A phase with no spec (*Tidy*) has no feature branch: its tasks start from
@@ -241,3 +248,4 @@ Decisions taken while designing the loop, newest last.
 - 2026-12-12 · stepdown at self-review · The implementer's self-review, and the rework's, open each file the diff adds a declaration to and check that it sits below its first user, in the order the file reaches it, among the declarations already there. Three pull requests were sent back for that order alone (#486, #494, #501), each time a helper or a fixture added beside older ones in a test file, each time with D10 listed in the brief's *Rules in play* and read; on #501 the round cost about $2.10, a rework and a second review, to move a few lines. The self-review read the diff against the acceptance criteria and `CLAUDE.md`, and a diff does not show the older declarations around a new one. The rule and the reviewer's blocking are unchanged. A gotchas item the rework of #501 wrote for it was removed: it restated the rule. To watch over T224 to T228; a deterministic check in the gate is the next step if the order still slips.
 - 2026-12-12 · scenario matchers at the brief · The planner in brief mode reads each scenario test its task un-skips to the last line, runs it un-skipped on `main` and checks that every matcher can match what the task will show; one that cannot is Tophe's, and the planner reports `blocked` with the file and the line. On T227 four matchers of S10 wrote a non-breaking space under Testing Library's default normaliser, which turns it into a space: the brief was written, and the implementer stopped `blocked` after sixteen steps. On T228 the planner ran the case first and stopped before any branch.
 - 2026-12-26 · feature branch · A feature is built on `feature/<spec name>`, cut from `main` when its spec is `planned`: the human's skipped scenario tests go on it, not on `main`; its plan PR, task branches and task PRs target it; `main` is merged into it, and one feature PR, read by the human, brings it to `main`. CI fails a pull request to `main` with a skipped test. A frontend task no longer waits for a deployed backend. *Tidy* stays on `main`. Decided next, in this order and each proven on the photo scan, the first feature built this way: task PRs merging by themselves on approve and green CI, then one lane per side in parallel.
+- 2026-12-26 · feature branch, level with main · Two features built at once: the first to merge moves `main` under the second. `loop.sh` merges `main` into the feature branch before a plan and before each new task, pushed as a real merge, and waits for CI on the branch's head, CI running on pushes to `feature/**` too; a conflict or a red run stops the loop. `main`'s protection asks a pull request to be level with it (strict status checks).

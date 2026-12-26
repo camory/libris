@@ -94,6 +94,13 @@ merged() {  # merged <base> → the exit code of merge_main standing on the base
   ( cd "$repo" && git switch -q "$1" && BASE="$1" && merge_main ) >/dev/null 2>&1 || rc=$?
   echo "$rc"
 }
+readied() {  # readied <base> → the exit code of base_ready standing on the base
+  local rc=0
+  ( cd "$repo" && git switch -q "$1" && BASE="$1" && base_ready ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+CI_POLL_SECONDS=0 CI_APPEAR_POLLS=2
+GREEN='[{"status":"completed","conclusion":"success"}]' RED='[{"status":"completed","conclusion":"failure"}]'
 holds_main() { git -C "$repo" merge-base --is-ancestor origin/main "$1" && echo yes || echo no; }
 head_of() { git -C "$repo" rev-parse "$1"; }
 
@@ -106,6 +113,23 @@ put main a "main's line"; put feature/x a "the feature's line"
 before=$(head_of origin/feature/x)
 check "merge_main: a conflict stops the loop" "2" "$(merged feature/x)"
 check "merge_main: a conflict leaves the tree clean and pushes nothing" "clean same" "$([[ -z "$(git -C "$repo" status --porcelain)" ]] && echo clean || echo dirty) $([[ "$(head_of origin/feature/x)" == "$before" ]] && echo same || echo moved)"
+# base_ready: main merged in, then the CI of the feature branch's head, answered by the fake gh
+git -C "$repo" switch -q feature/x
+git -C "$repo" merge -q -X ours -m "the conflict resolved by hand" origin/main; git -C "$repo" push -q origin feature/x
+export GH_PRS="$GREEN"
+check "base_ready: a green head lets the loop go on" "0" "$(readied feature/x)"
+export GH_PRS="$RED"
+check "base_ready: a red head stops the loop" "2" "$(readied feature/x)"
+export GH_PRS='[]'
+check "base_ready: a head CI never ran on lets the loop go on" "0" "$(readied feature/x)"
+put main d "from main again"
+check "base_ready: after its own merge, no CI run stops the loop" "2" "$(readied feature/x)"
+put main e "and again"
+export GH_PRS="$GREEN"
+check "base_ready: after its own merge, a green run lets the loop go on" "0 yes" "$(readied feature/x) $(git -C "$repo" fetch -q origin; holds_main origin/feature/x)"
+export GH_PRS='[]'
+check "base_ready: main is not concerned" "0" "$(readied main)"
+
 before=$(head_of main)
 check "merge_main: main itself is left alone" "0 same" "$(merged main) $([[ "$(head_of main)" == "$before" ]] && echo same || echo moved)"
 
