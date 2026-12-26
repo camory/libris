@@ -1051,6 +1051,19 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("closes the photo block on a search and shows its answer", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(found));
+    await tapPhotoSquare(screen);
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();

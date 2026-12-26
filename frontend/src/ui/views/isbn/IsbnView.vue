@@ -205,6 +205,7 @@ async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
   }
+  photosOpen.value = false;
   edition.value = undefined;
   unknownIsbn13.value = undefined;
   copies.value = [];
