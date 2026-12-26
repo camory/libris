@@ -555,4 +555,5 @@ Format:
   `mountReadingPhotos` takes the add fourth.
 - Deviations from the brief: none.
 - Left over: revoking the previews' object URLs, named in the PR's
-  follow-ups as T279's did. T281 the photos sent.
+  follow-ups as T279's did. T281 photos of an ISBN Libris does not
+  hold give the form filled.
