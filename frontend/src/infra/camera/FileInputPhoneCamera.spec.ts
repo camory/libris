@@ -35,6 +35,22 @@ describe("FileInputPhoneCamera", () => {
     expect(photo?.jpeg).toBe(browser.canvas.jpeg);
     expect(photo?.preview).toBe("blob:libris/jpeg");
   });
+
+  it("shrinks a tall photo to 2000 on its height", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.fileOf({ width: 3000, height: 4000 }));
+    await taking;
+
+    // Then
+    expect(browser.canvas.drawn).toEqual([
+      { picture: browser.pictures[0], x: 0, y: 0, width: 1500, height: 2000 },
+    ]);
+    expect([browser.canvas.width, browser.canvas.height]).toEqual([1500, 2000]);
+  });
 });
 
 function browserPhotos() {

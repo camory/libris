@@ -55,7 +55,7 @@ export class FileInputPhoneCamera implements PhoneCamera {
 
   private async rewrite(file: Blob): Promise<Photo | null> {
     const picture = await this.decode(file);
-    const scale = longest / picture.width;
+    const scale = longest / Math.max(picture.width, picture.height);
     const canvas = this.page().createElement("canvas");
     canvas.width = Math.round(picture.width * scale);
     canvas.height = Math.round(picture.height * scale);
