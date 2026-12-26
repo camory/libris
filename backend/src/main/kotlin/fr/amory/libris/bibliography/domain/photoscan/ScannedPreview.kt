@@ -27,7 +27,8 @@ data class ScannedPreview private constructor(
       title: String?,
       subtitle: String?,
       contributions: Contributions,
-      series: SeriesEntry?,
+      seriesName: String?,
+      volumeNumber: Int?,
       collection: String?,
       publisher: String?,
       publicationYear: Int?,
@@ -35,6 +36,8 @@ data class ScannedPreview private constructor(
       summary: String?): ScannedPreview {
       val readTitle = title.unlessBlank()
       val readSubtitle = subtitle.unlessBlank()
+      val series = SeriesEntry.of(seriesName, volumeNumber.positive())
+        ?: volumeNumber?.let { SeriesEntry.of(readTitle, it) }
       val titledAsItsSeries =
         kind == BD && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
       return ScannedPreview(
@@ -43,7 +46,7 @@ data class ScannedPreview private constructor(
         title = if (titledAsItsSeries) readSubtitle else readTitle,
         subtitle = if (titledAsItsSeries) null else readSubtitle,
         contributions = contributions,
-        series = series?.let { it.copy(volumeNumber = it.volumeNumber.positive()) },
+        series = series,
         collection = collection.unlessBlank(),
         publisher = publisher.unlessBlank(),
         publicationYear = publicationYear.positive(),
