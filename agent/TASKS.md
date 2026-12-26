@@ -88,7 +88,7 @@ scenario test.
       (card-answers S1, S2, PRD §3). Realises S11; un-skips its two
       backend tests.
 
-- [ ] T276 Backend: a read ISBN Libris does not hold comes with the cover on offer.
+- [x] T276 Backend: a read ISBN Libris does not hold comes with the cover on offer.
       With a read ISBN Libris does not hold, the answer carries the cover
       inventaire.io offers for it, as the lookup hands it out; none when
       it has no picture, fails or is late, the photo scan answered all
