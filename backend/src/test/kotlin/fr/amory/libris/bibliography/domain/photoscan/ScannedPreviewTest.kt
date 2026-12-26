@@ -164,6 +164,11 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe "Le Donjon rouge"
   }
 
+  @Test
+  fun `a series read keeps its own name`() {
+    scanned(title = "À l'ombre de Mithra", subtitle = null).series shouldBe SeriesEntry("Murena", 14)
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind? = BD,
