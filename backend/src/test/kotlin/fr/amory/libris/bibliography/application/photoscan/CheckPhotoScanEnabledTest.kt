@@ -13,4 +13,13 @@ class CheckPhotoScanEnabledTest {
     // When / Then
     checkPhotoScanEnabled() shouldBe true
   }
+
+  @Test
+  fun `a Libris given no photo scan service cannot read photos`() {
+    // Given
+    val checkPhotoScanEnabled = CheckPhotoScanEnabled(null)
+
+    // When / Then
+    checkPhotoScanEnabled() shouldBe false
+  }
 }

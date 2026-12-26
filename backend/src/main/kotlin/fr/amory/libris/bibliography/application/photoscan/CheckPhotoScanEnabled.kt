@@ -6,5 +6,5 @@ import org.springframework.stereotype.Service
 @Service
 class CheckPhotoScanEnabled(private val photoScanService: PhotoScanService?) {
   operator fun invoke(): Boolean =
-    true
+    photoScanService != null
 }
