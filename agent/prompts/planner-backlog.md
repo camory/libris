@@ -45,6 +45,10 @@ phase is planned on its feature branch, never on `main`.
   side is the walking skeleton: the pin bump and the thinnest answer that
   keeps the contract verifier green, un-skipping the thinnest scenario;
   the tasks after it each add one scenario to that answer.
+- On a feature branch the two sides do not wait for each other: a task
+  relies only on tasks of its own side above it, and no line carries a
+  deployment as its precondition. Each side's tasks are in order, the
+  backend's first.
 - Each task is one bullet: `- [ ] T### Title.` followed by 3 to 8 indented
   lines in the words of `docs/GLOSSARY.md`: what the reader gets and which bounded
   context answers it; the fields of what it holds, when the spec or the PRD
