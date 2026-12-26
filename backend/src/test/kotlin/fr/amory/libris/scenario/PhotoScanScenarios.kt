@@ -62,7 +62,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S10 Libris reads the photos`() {
     // Given
     photoScanService.reads(MURENA_14)
@@ -235,7 +234,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, the photo scan service failing`() {
     // Given
     photoScanService.fails()
@@ -248,7 +246,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, the photo scan service late`() {
     // Given
     photoScanService.readsTooLate(MURENA_14)

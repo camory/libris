@@ -675,7 +675,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `?default=false` makes Open Library answer `404`
   for a missing cover instead of a blank picture.
 - The photo scan: the port `PhotoScanService` (`previewIn`, null when the
-  scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`; the
+  scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`,
+  built through `ScannedPreview.of`, which decides the title; its adapter
+  `AnthropicPhotoScanService(url, key, model, timeout)`, settings
+  `libris.photo-scan.key`, `model`, `url`, `timeout`, its test comparing the
+  whole request with `scenarios/photo-scan/request.json`; the
   use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
   constructor parameter, since `PhotoScanConfig`'s bean answers null
   without a key and Spring injects that null; the fake
@@ -688,6 +692,19 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   whatever the photos (spec S14), which a refusal checked at the edge
   breaks (T270's review), and the contract's example photos (`held`,
   `scanned`) are texts no JPEG check at the edge would let through.
+- A data class with a private constructor fails `compileKotlin` under
+  warnings as errors (*Non-public primary constructor is exposed via the
+  generated 'copy()'*) unless it carries `@ConsistentCopyVisibility`, which
+  makes `copy` private too (Kotlin 2.3.21, `ScannedPreview`, T272).
+- The JDK `HttpClient` asks a plain `http://` server for an HTTP/2 upgrade;
+  WireMock 3.13 answers a POST with a body sent so with `RST_STREAM: Stream
+  cancelled`, while a GET goes through. `AnthropicPhotoScanService` builds
+  its client with `sourceRestClient(url, timeout, HTTP_1_1)`; a new POST to
+  a stubbed server does the same (T272, 2026-12-26).
+- `deploy/compose.yaml` repeats the defaults of `application.yaml` for
+  `LIBRIS_PHOTO_SCAN_MODEL` and `LIBRIS_PHOTO_SCAN_TIMEOUT`: Spring takes a
+  placeholder's default only when the variable is absent, so an empty
+  compose default (`:-`) would bind an empty model. The two change together.
 - `@RequestParam("photos")` without `required = false` makes Spring answer a
   request with no part `photos` itself, Boot's plain `400` with no problem
   body (`MissingServletRequestPartException`): `PhotoScanController` takes a
