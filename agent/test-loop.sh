@@ -10,11 +10,14 @@ cat >"$tmp/bin/gh" <<'FAKE'
 # Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array),
 # `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>, and
 # `gh run list ... --jq <expr>` from $GH_RUNS, most recent first, kept to --event when given.
+# `gh pr merge` exits with $GH_MERGE_RC, 0 by default.
 if [[ "$1" == api || "$1 $2" == "pr create" ]]; then
   for arg in "$@"; do
     file="${arg#body=@}"
     if [[ -f "$file" ]]; then cat "$file"; else echo "$arg"; fi
   done >>"$GH_CALLS"
+elif [[ "$1 $2" == "pr merge" ]]; then
+  exit "${GH_MERGE_RC:-0}"
 elif [[ "$1 $2" == "run list" ]]; then
   event=; for ((i = 1; i <= $#; i++)); do [[ "${!i}" == --event ]] && { i=$((i + 1)); event="${!i}"; }; done
   printf '%s' "${GH_RUNS:-[]}" | jq -r --arg event "$event" '[.[] | select($event == "" or .event == $event)]' | jq -r "${@: -1}"
@@ -57,6 +60,13 @@ check "open_plan_pr: a feature's plan PR is not main's" "" "$(open_plan_pr)"
 check "open_plan_pr: a feature's plan PR yields its number" "8" "$(use_base photo-scan; open_plan_pr)"
 export GH_PRS='[{"number":12,"baseRefName":"feature/photo-scan"}]'
 check "pr_base: the branch a PR targets" "feature/photo-scan" "$(pr_base 12)"
+
+check "merge_pr: a merge the command reports is done" "0" \
+  "$(GH_PRS='[{"number":12,"state":"MERGED"}]' merge_pr 12 2>/dev/null; echo $?)"
+check "merge_pr: a PR merged though the command failed is done" "0" \
+  "$(GH_MERGE_RC=1 GH_PRS='[{"number":12,"state":"MERGED"}]' merge_pr 12 2>/dev/null; echo $?)"
+check "merge_pr: a PR still open after the command failed is not" "1" \
+  "$(GH_MERGE_RC=1 GH_PRS='[{"number":12,"state":"OPEN"}]' merge_pr 12 2>/dev/null; echo $?)"
 
 BOTH='[{"event":"pull_request","status":"completed","conclusion":"failure"},{"event":"push","status":"completed","conclusion":"success"}]'
 check "ci_state: no run is none" "none" "$(GH_RUNS='[]' ci_state abc push)"
@@ -351,5 +361,18 @@ export GH_PRS="${tasks_prs%]},
 : >"$GH_CALLS"
 ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
 check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
+
+held() {  # held → the exit code of hold_checkout
+  local rc=0
+  ( hold_checkout ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+LOCK="$tmp/loop.lock"
+check "hold_checkout: a checkout no loop holds is taken" "0" "$(held)"
+exec 8>"$LOCK"; flock -n 8
+check "hold_checkout: a checkout another loop holds stops the loop" "1" "$(held)"
+check "hold_checkout: the loop that is refused says why" "another loop holds this checkout" "$( ( hold_checkout ) 2>&1 | cut -d' ' -f2- )"
+exec 8>&-
+check "hold_checkout: a checkout the other loop left is taken" "0" "$(held)"
 
 exit "$fail"
