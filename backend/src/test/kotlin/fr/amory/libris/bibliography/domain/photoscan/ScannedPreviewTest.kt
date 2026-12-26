@@ -29,6 +29,16 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe "Romance Dawn"
   }
 
+  @Test
+  fun `a BD titled as its series with no subtitle keeps its title`() {
+    // When
+    val preview = scanned(BD, title = "Murena", subtitle = null, SeriesEntry("Murena", 14))
+
+    // Then
+    preview.title shouldBe "Murena"
+    preview.subtitle shouldBe null
+  }
+
   private fun scanned(kind: Kind, title: String?, subtitle: String?, series: SeriesEntry?) =
     ScannedPreview.of(
       isbn = null,
