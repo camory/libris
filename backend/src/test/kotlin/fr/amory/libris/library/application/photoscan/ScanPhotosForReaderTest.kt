@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.bibliography.fixture.CoverLookupAnswering
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanServiceAnswering
@@ -60,7 +61,7 @@ class ScanPhotosForReaderTest {
   private val readerTagsRepository = ReaderTagsInMemory()
   private val now = MutableClock().instant()
   private val scanPhotosForReader = ScanPhotosForReader(
-    ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, SeriesInMemory()),
+    ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, SeriesInMemory(), CoverLookupAnswering(null)),
     copies,
     bookshelves,
     ReadersViewOf(readings, readers, readerTagsRepository),
@@ -133,7 +134,11 @@ class ScanPhotosForReaderTest {
     val result = scanPhotosForReader(lea, listOf(A_PHOTO))
 
     // Then
-    result shouldBe PhotoScan(Scanned(MURENA_14_SCANNED), emptyList(), ReadersView(null, emptyList(), emptyList()))
+    result shouldBe PhotoScan(
+      Scanned(MURENA_14_SCANNED, null),
+      emptyList(),
+      ReadersView(null, emptyList(), emptyList()),
+    )
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =

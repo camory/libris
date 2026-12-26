@@ -445,3 +445,24 @@ Format:
 - Left over: four commit subjects run past 72 characters (73 to 78), not
   rewritten; the PR title is the squash subject. T276 the cover on offer
   with a scan Libris does not hold (S12).
+
+## 2026-12-26 — T276 A read ISBN Libris does not hold comes with the cover on offer — done
+- Did: `ScanPhotos` takes `CoverLookup` and, for an ISBN read that Libris
+  does not hold, answers `Scanned` with the candidate it offers;
+  `PhotoScanResponse.from` turns it into `covers`, empty when none.
+- Decided: the candidate is asked in a private `scanned(preview)`, reached
+  by `answerOf` only once the held read answered nothing, so a held edition
+  and a preview with no ISBN ask nothing. `ScanPhotosTest` and
+  `ApiContractTest` each declare `MURENA_14_COVER_ON_OFFER`, the
+  inventaire.io address of `CoverCandidatesTest`; the no-ISBN preview is
+  `NO_ISBN_SCANNED`, Murena 14's values written out with `isbn = null`.
+  Step 1's red was at line 155, not 156: the removed import moves it up
+  one. Steps 3 and 4 were guards, their mutations in the PR.
+- Deviations from the brief: lines of `ScanPhotosTest` and
+  `ScanPhotosForReaderTest` that the fourth argument took past 120
+  characters were wrapped, as detekt's `MaximumLineLength` requires; the
+  brief said the existing cases change in nothing else. The gotchas'
+  photo scan bullet went in with the refactor commit.
+- Left over: the step 2 commit subject runs to 82 characters, not
+  rewritten; the PR title is the squash subject. T281 shows the cover on
+  offer on the form and sends its source on the add (S6).

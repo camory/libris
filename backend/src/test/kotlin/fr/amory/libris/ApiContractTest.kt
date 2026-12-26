@@ -352,7 +352,8 @@ class ApiContractTest @Autowired constructor(
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
       )
-    given(scanPhotosForReader(contracteerId(), photosReading("scanned"))).willReturn(noCopy(Scanned(MURENA_14_SCANNED)))
+    given(scanPhotosForReader(contracteerId(), photosReading("scanned")))
+      .willReturn(noCopy(Scanned(MURENA_14_SCANNED, MURENA_14_COVER_ON_OFFER)))
     given(scanPhotosForReader(contracteerId(), photosReading("no photo scan"))).willReturn(noCopy(NoPhotoScan))
     given(scanPhotosForReader(contracteerId(), photosReading("late"))).willReturn(noCopy(PhotoScanUnavailable))
     given(scanPhotosForReader(contracteerId(), photosReading("one", "two", "three", "four", "five")))
@@ -556,6 +557,9 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
+
+private val MURENA_14_COVER_ON_OFFER =
+  CoverCandidate(INVENTAIRE, "https://inventaire.io/img/entities/100x600/34d6e7d9")
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))

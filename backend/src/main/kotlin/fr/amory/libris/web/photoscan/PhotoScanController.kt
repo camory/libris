@@ -92,7 +92,7 @@ data class PhotoScanResponse(
         language = scanned.preview.language,
         pageCount = null,
         summary = scanned.preview.summary,
-        covers = emptyList(),
+        covers = listOfNotNull(scanned.coverCandidate?.let { CoverCandidateResponse.from(it) }),
         copies = emptyList(),
         myReading = null,
         readings = emptyList(),
