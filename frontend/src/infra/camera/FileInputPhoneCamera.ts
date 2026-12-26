@@ -48,6 +48,7 @@ export class FileInputPhoneCamera implements PhoneCamera {
     input.capture = "environment";
     const chosen = new Promise<Blob | null>((resolve) => {
       input.addEventListener("change", () => resolve(input.files?.[0] ?? null));
+      input.addEventListener("cancel", () => resolve(null));
     });
     input.click();
     return chosen.then((file) => (file === null ? null : this.rewrite(file)));

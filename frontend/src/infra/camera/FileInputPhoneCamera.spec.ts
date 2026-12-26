@@ -69,6 +69,18 @@ describe("FileInputPhoneCamera", () => {
     expect(browser.canvas.askedType).toBe("image/jpeg");
     expect(photo?.jpeg).toBe(browser.canvas.jpeg);
   });
+
+  it("answers no photo when the reader cancels", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.dispatchEvent(new Event("cancel"));
+
+    // Then
+    expect(await taking).toBeNull();
+  });
 });
 
 function browserPhotos() {
