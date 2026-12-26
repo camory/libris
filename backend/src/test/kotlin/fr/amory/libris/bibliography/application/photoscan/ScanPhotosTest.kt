@@ -2,6 +2,7 @@ package fr.amory.libris.bibliography.application.photoscan
 
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NotAJpeg
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
@@ -122,11 +123,30 @@ class ScanPhotosTest {
     result shouldBe Scanned(MURENA_14_SCANNED)
     photoScanService.asked shouldBe listOf(listOf(photoOf(3_000_000)))
   }
+
+  @Test
+  fun `a photo that is no JPEG is refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO, NOT_A_JPEG))
+
+    // Then
+    result shouldBe NotAJpeg
+    photoScanService.asked shouldBe emptyList()
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
   A_PHOTO + ByteArray(size - A_PHOTO.size)
 
-private val A_PHOTO = "a photo".toByteArray()
+private val A_PHOTO = jpegOf("a photo")
 
-private val ANOTHER_PHOTO = "another photo".toByteArray()
+private val ANOTHER_PHOTO = jpegOf("another photo")
+
+private val NOT_A_JPEG = "RIFF a picture".toByteArray()
+
+private fun jpegOf(text: String): ByteArray =
+  "FFD8FF".hexToByteArray() + text.toByteArray()
