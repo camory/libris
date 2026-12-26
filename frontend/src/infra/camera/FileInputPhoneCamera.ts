@@ -27,6 +27,8 @@ type Canvas = {
   toBlob(written: (blob: Blob | null) => void, type: string): void;
 };
 
+const longest = 2000;
+
 type Page = {
   createElement(tag: "input"): FileInput;
   createElement(tag: "canvas"): Canvas;
@@ -44,7 +46,25 @@ export class FileInputPhoneCamera implements PhoneCamera {
     input.type = "file";
     input.accept = "image/*";
     input.capture = "environment";
+    const chosen = new Promise<Blob | null>((resolve) => {
+      input.addEventListener("change", () => resolve(input.files?.[0] ?? null));
+    });
     input.click();
-    return Promise.resolve(null);
+    return chosen.then((file) => (file === null ? null : this.rewrite(file)));
+  }
+
+  private async rewrite(file: Blob): Promise<Photo | null> {
+    const picture = await this.decode(file);
+    const scale = longest / picture.width;
+    const canvas = this.page().createElement("canvas");
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    canvas
+      .getContext("2d")
+      ?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const jpeg = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg"),
+    );
+    return jpeg === null ? null : { jpeg, preview: this.objectUrl(jpeg) };
   }
 }

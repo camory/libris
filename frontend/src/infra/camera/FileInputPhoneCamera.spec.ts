@@ -16,6 +16,25 @@ describe("FileInputPhoneCamera", () => {
     expect(browser.input.accept).toBe("image/*");
     expect(browser.input.capture).toBe("environment");
   });
+
+  it("shrinks a wide photo to 2000 on its width and writes it as a JPEG", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.fileOf({ width: 4000, height: 3000 }));
+    const photo = await taking;
+
+    // Then
+    expect(browser.canvas.drawn).toEqual([
+      { picture: browser.pictures[0], x: 0, y: 0, width: 2000, height: 1500 },
+    ]);
+    expect([browser.canvas.width, browser.canvas.height]).toEqual([2000, 1500]);
+    expect(browser.canvas.askedType).toBe("image/jpeg");
+    expect(photo?.jpeg).toBe(browser.canvas.jpeg);
+    expect(photo?.preview).toBe("blob:libris/jpeg");
+  });
 });
 
 function browserPhotos() {
