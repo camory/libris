@@ -1,6 +1,7 @@
 package fr.amory.libris.library.application.photoscan
 
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Held
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
@@ -124,6 +125,15 @@ class ScanPhotosForReaderTest {
     result.answer.shouldBeInstanceOf<Held>().id shouldBe MURENA_14.id
     result.copies shouldBe emptyList()
     result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
+  }
+
+  @Test
+  fun `photos of an ISBN Libris does not hold are answered as scanned, with no copy`() {
+    // When
+    val result = scanPhotosForReader(lea, listOf(A_PHOTO))
+
+    // Then
+    result shouldBe PhotoScan(Scanned(MURENA_14_SCANNED), emptyList(), ReadersView(null, emptyList(), emptyList()))
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
