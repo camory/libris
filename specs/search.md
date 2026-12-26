@@ -13,8 +13,8 @@ The search narrows the catalogue, never widens it: the editions with a
 copy on a bookshelf the reader belongs to (catalogue S1), with their
 copies on those bookshelves, in the catalogue's rows and in its order. An
 edition the house holds on no bookshelf of the reader's is never found.
-The box sits on the ouvrages of the catalogue alone; the series view is
-unchanged.
+The box sits on the ouvrages of the catalogue alone; the series view has
+a box of its own, `specs/series-search.md`.
 
 A query is made of words, every one required, in any field and in any
 order. A word is found in an edition when it begins a word of its title,
