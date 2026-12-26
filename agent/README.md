@@ -53,6 +53,7 @@
    ```
    gh label create review:approve --color 0E8A16 --description "Reviewer run found no blocking issue"
    gh label create review:changes --color D93F0B --description "Reviewer run found blocking issues"
+   gh label create review:question --color FBCA04 --description "Reviewer run has a question for the human"
    ```
 4. **Claude credential**: on the host run `claude setup-token` (subscription)
    and paste the result as `CLAUDE_CODE_OAUTH_TOKEN`, or use an

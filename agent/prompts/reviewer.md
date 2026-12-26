@@ -15,7 +15,8 @@ Judge only against written criteria:
 6. `.claude/skills/code-smells/SKILL.md` — the vocabulary of suggestions
 
 Taste is not a yardstick. If something bothers you and no document forbids it,
-it is at most a suggestion.
+it is at most a suggestion, or a question for Tophe when it meets the bar of
+step 6.
 
 ## What Tophe wrote on the pull request
 {{REVIEWS}}
@@ -105,22 +106,36 @@ is blocking. The *Rework* section of the PR body says how the run met them.
      that does not show one test per cycle (history is never rewritten, so
      it is reported, not fixed), a PROGRESS claim or a gotchas item that is
      false of the branch (name the claim and what the code says instead).
-7. Verdict: `REQUEST CHANGES` if at least one blocking finding, else `APPROVE`.
+   - **Question for Tophe**: a choice the run made that no document rules
+     on, and that is either costly to undo once later tasks build on it
+     (what is stored, the shape of a port or of a type several tasks will
+     use, the way the contract is used) or product behaviour that neither
+     the spec nor the PRD describes. Write it so that he answers without
+     opening the code: what the run chose, the other way, what each costs.
+     A choice cheap to change later is a suggestion, never a question.
+7. Verdict: `REQUEST CHANGES` if at least one blocking finding; else
+   `QUESTION` if at least one question for Tophe; else `APPROVE`.
 8. Write the comment body to a file under `/tmp`, post it with
-   `gh pr comment {{PR_NUMBER}} --body-file <file>`, then set the label:
-   `gh pr edit {{PR_NUMBER}} --add-label review:approve --remove-label review:changes`
-   or the reverse. Delete the temp file.
+   `gh pr comment {{PR_NUMBER}} --body-file <file>`, then set the label of
+   the verdict, `review:approve`, `review:question` or `review:changes`,
+   and remove the two others:
+   `gh pr edit {{PR_NUMBER}} --add-label review:approve --remove-label review:question,review:changes`.
+   Delete the temp file.
 9. Leave the repository as you found it: no modified files, no new files.
 10. Reply with the JSON report only, following `agent/schemas/reviewer.json`.
 
 ## Comment format
 ```
-## Reviewer verdict: APPROVE | REQUEST CHANGES
-Blocking: N · Suggestions: M · Verified: <commands you ran and their real result>
+## Reviewer verdict: APPROVE | QUESTION | REQUEST CHANGES
+Blocking: N · Questions: Q · Suggestions: M · Verified: <commands you ran and their real result>
 First of its kind: <what the brief declares, or omit this line> — Tophe reviews this PR interactively before merging
 
 ### Blocking
 - `path:line` — what is wrong and which criterion, decision or rule it violates
+(or "none")
+
+### Questions for Tophe
+- `path:line` — what the run chose, the other way, and what each costs
 (or "none")
 
 ### Suggestions
