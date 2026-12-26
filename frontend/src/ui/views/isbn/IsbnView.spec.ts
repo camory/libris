@@ -51,6 +51,7 @@ import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { lea } from "../../../fixture/Readers";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
 import BusySpinner from "../../components/BusySpinner.vue";
@@ -887,6 +888,25 @@ describe("IsbnView", () => {
       name: "Scanner le code-barres",
     });
     expect(button.contains(view.findComponent(ScanBarcode).element)).toBe(true);
+  });
+
+  it("offers the photo square when Libris can read photos", async () => {
+    // When
+    const view = mountView(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { reader: { ...lea, photoScanEnabled: true } },
+    );
+
+    // Then
+    await within(view.element as HTMLElement).findByRole("button", {
+      name: "Photographier l'ouvrage",
+    });
   });
 
   it("readies the beep when the camera opens", async () => {
@@ -2312,9 +2332,11 @@ describe("IsbnView", () => {
     {
       readingsApi = new FakeReadingsApi(),
       tagsApi = new FakeTagsApi(),
+      reader = lea,
     }: {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
+      reader?: CurrentReader;
     } = {},
   ) {
     return mount(IsbnView, {
@@ -2323,7 +2345,7 @@ describe("IsbnView", () => {
         provide: {
           [isbnApiKey]: api,
           [barcodeScannerKey]: scanner,
-          [meApiKey]: new FakeMeApi(lea),
+          [meApiKey]: new FakeMeApi(reader),
           [bookshelfApiKey]: bookshelfApi,
           [seriesApiKey]: seriesApi,
           [copiesApiKey]: copiesApi,

@@ -29,6 +29,7 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
@@ -145,7 +146,12 @@ const cardShown = computed(() => {
   return null;
 });
 const canScan = ref(false);
+const reader = ref<CurrentReader>();
 const camera = useTemplateRef<HTMLVideoElement>("camera");
+
+meApi.currentReader().then((current) => {
+  reader.value = current;
+});
 
 onMounted(async () => {
   canScan.value = await barcodeScanner.isAvailable();
@@ -352,6 +358,12 @@ interface EditionOfCard {
         >
           <ScanBarcode :size="22" class="shrink-0" />
         </button>
+        <button
+          v-if="reader?.photoScanEnabled"
+          type="button"
+          :aria-label="t('isbn.photograph')"
+          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+        ></button>
       </form>
     </div>
 

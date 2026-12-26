@@ -69,6 +69,7 @@ const fr = {
     search: "Chercher",
     scan: "Scanner le code-barres",
     closeCamera: "Fermer la caméra",
+    photograph: "Photographier l'ouvrage",
     cameraRefused:
       "Caméra refusée. Autorisez-la dans les réglages du navigateur.",
     edit: "Modifier",
