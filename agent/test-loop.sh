@@ -9,7 +9,12 @@ cat >"$tmp/bin/gh" <<'FAKE'
 #!/usr/bin/env bash
 # Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array) and
 # `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>.
-if [[ "$1 $2" == "pr view" ]]; then
+if [[ "$1" == api || "$1 $2" == "pr create" ]]; then
+  for arg in "$@"; do
+    file="${arg#body=@}"
+    if [[ -f "$file" ]]; then cat "$file"; else echo "$arg"; fi
+  done >>"$GH_CALLS"
+elif [[ "$1 $2" == "pr view" ]]; then
   printf '%s' "${GH_PRS:-[]}" | jq -r ".[] | select(.number == $3) | ${@: -1}"
 else
   head=; for ((i = 1; i <= $#; i++)); do [[ "${!i}" == --head ]] && { i=$((i + 1)); head="${!i}"; }; done
@@ -17,6 +22,7 @@ else
 fi
 FAKE
 chmod +x "$tmp/bin/gh"
+export GH_CALLS="$tmp/gh-calls"
 export PATH="$tmp/bin:$PATH"
 
 # shellcheck disable=SC1091
@@ -266,5 +272,69 @@ git -C "$repo" commit -q -am "all done"; git -C "$repo" push -q origin feature/x
 check "settle: the last task merged, the feature awaits the human's read" \
   "0 1 text=[x] T002 merged: 3 of 3 done, the feature awaits your read" "$(settled T002)"
 unset TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
+
+# read: what the merged task PRs of a feature leave for the human's read, in the order they merged
+check "section: the lines under a heading, up to the next of its level" "- one
+- two" "$(printf '### Blocking\nnone\n\n### Suggestions\n- one\n- two\n\n### Acceptance criteria\n- [x] done\n' | section '### Suggestions')"
+check "section: a section that says none is empty" "" "$(printf '## Follow-ups\nNone.\n\n🤖 Generated with x\n' | section '## Follow-ups')"
+mkdir -p "$repo/agent/briefs"
+printf '# T002\n\n**First of its kind:** the first call to a service\noutside.\n\n## Goal\n' >"$repo/agent/briefs/T002.md"
+printf '# T003\n\n**First of its kind:** none. A second refusal.\n\n## Goal\n' >"$repo/agent/briefs/T003.md"
+git -C "$repo" add agent; git -C "$repo" commit -q -m briefs; git -C "$repo" push -q origin feature/x
+export GH_PRS='[
+ {"number":14,"headRefName":"task/T003-z","mergedAt":"2026-01-03T00:00:00Z","body":"## What\nx\n\n## Follow-ups\nNone.\n","comments":[{"body":"## Reviewer verdict: APPROVE\n\n### Suggestions\nnone\n"}]},
+ {"number":13,"headRefName":"plan/2026-01-02","mergedAt":"2026-01-02T00:00:00Z","body":"## Follow-ups\n- not a task\n","comments":[]},
+ {"number":12,"headRefName":"task/T002-y","mergedAt":"2026-01-01T00:00:00Z","body":"## What\nx\n\n## Follow-ups\n- later b\n\n🤖 Generated with x\n","comments":[{"body":"## Reviewer verdict: REQUEST CHANGES\n\n### Suggestions\n- an old one\n"},{"body":"a word"},{"body":"## Reviewer verdict: APPROVE\n\n### Blocking\nnone\n\n### Suggestions\n- rename a\n\n### Acceptance criteria\n- [x] c\n"}]},
+ {"number":11,"headRefName":"task/T001-w","mergedAt":"2025-12-31T00:00:00Z","body":"## What\nx\n","comments":[]}]'
+check "read: each merged task PR's first of its kind, last verdict's suggestions and follow-ups, in merge order; a task with nothing is left out" \
+"### T002 this one — #12
+
+**First of its kind:** the first call to a service outside.
+
+**Suggestions**
+- rename a
+
+**Follow-ups**
+- later b" "$(cd "$repo" && BASE=feature/x && feature_read)"
+
+# the read is kept in the body of the feature's PR to main, between two marks
+check "with_read: a body with no read gets it at its end" "by hand
+
+<!-- read:start -->
+## Left by the tasks
+
+- a
+<!-- read:end -->" "$(printf 'by hand\n' | with_read '- a')"
+check "with_read: the read already there is replaced, the rest kept" "by hand
+<!-- read:start -->
+## Left by the tasks
+
+- b
+<!-- read:end -->
+after" "$(printf 'by hand\n<!-- read:start -->\nold\n<!-- read:end -->\nafter\n' | with_read '- b')"
+check "with_read: an empty body is the read alone" "<!-- read:start -->
+## Left by the tasks
+
+- a
+<!-- read:end -->" "$(with_read '- a' </dev/null)"
+check "with_read: blank lines at the end of the body are not kept" "5" \
+  "$(printf '<!-- read:start -->\nold\n<!-- read:end -->\n\n\n' | with_read '- a' | wc -l | tr -d ' ')"
+published() {  # published → "<what publish_read said> <the calls gh was handed, on one line>"
+  : >"$GH_CALLS"
+  echo "$(cd "$repo" && BASE=feature/x && publish_read) $(tr '\n' ' ' <"$GH_CALLS")"
+}
+check "publish_read: with no PR for the feature a draft is opened to main, the read its body" "yes" \
+  "$([[ "$(published)" == " pr create --draft --base main --head feature/x --title feat: x --body-file <!-- read:start --> ## Left by the tasks  ### T002 this one — #12"* ]] && echo yes || echo no)"
+tasks_prs="$GH_PRS"
+export GH_PRS="${tasks_prs%]},
+ {\"number\":20,\"headRefName\":\"feature/x\",\"body\":\"by hand\"}]"
+check "publish_read: the feature's PR gets the read in its body, what was written by hand kept" "yes" \
+  "$([[ "$(published)" == "20 api -X PATCH repos/{owner}/{repo}/pulls/20 -F by hand  <!-- read:start --> ## Left by the tasks  ### T002 this one — #12"* ]] && echo yes || echo no)"
+export GH_PRS="${tasks_prs%]},
+ {\"number\":20,\"headRefName\":\"feature/x\",\"body\":\"by hand\"},
+ {\"number\":30,\"headRefName\":\"task/T009-q\",\"headRefOid\":\"abc\",\"url\":\"https://x/pull/30\",\"labels\":[{\"name\":\"review:approve\"}]}]"
+: >"$GH_CALLS"
+( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
+check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
 
 exit "$fail"
