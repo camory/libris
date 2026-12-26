@@ -36,8 +36,17 @@ export GH_PRS='[{"number":12,"state":"OPEN","headRefName":"task/T001-x"}]'
 check "branch_pr: an open PR yields 'number state'" "12 OPEN" "$(branch_pr task/T001-x)"
 check "open_plan_pr: a task PR is not a plan PR" "" "$(open_plan_pr)"
 
-export GH_PRS='[{"number":7,"state":"OPEN","headRefName":"plan/2026-09-08"}]'
+export GH_PRS='[{"number":7,"state":"OPEN","headRefName":"plan/2026-09-08","baseRefName":"main"}]'
 check "open_plan_pr: a plan/* PR yields its number" "7" "$(open_plan_pr)"
+
+check "use_base: no feature is main" "main" "$(use_base ""; echo "$BASE")"
+check "use_base: a feature is its branch" "feature/photo-scan" "$(use_base photo-scan; echo "$BASE")"
+check "open_plan_pr: a plan PR against main is not a feature's" "" "$(use_base photo-scan; open_plan_pr)"
+export GH_PRS='[{"number":8,"state":"OPEN","headRefName":"plan/2026-12-26","baseRefName":"feature/photo-scan"}]'
+check "open_plan_pr: a feature's plan PR is not main's" "" "$(open_plan_pr)"
+check "open_plan_pr: a feature's plan PR yields its number" "8" "$(use_base photo-scan; open_plan_pr)"
+export GH_PRS='[{"number":12,"baseRefName":"feature/photo-scan"}]'
+check "pr_base: the branch a PR targets" "feature/photo-scan" "$(pr_base 12)"
 
 export GH_PRS='[{"number":12,"labels":[{"name":"review:approve"},{"name":"rework"}]}]'
 check "pr_has_label: a set label is found" "yes" "$(pr_has_label 12 rework && echo yes || echo no)"
@@ -79,12 +88,13 @@ export GH_PRS='[]' TASK_BRANCH=
 check "cmd_status: no plan PR shows none" "none" "$(status_line 'open plan PR')"
 check "cmd_status: no task branch shows pending" "pending" "$(status_line 'brief phase')"
 
-export GH_PRS='[{"number":7,"state":"OPEN","headRefName":"plan/2026-09-08","url":"https://x/pull/7"},{"number":12,"state":"CLOSED","headRefName":"task/T001-x","url":"https://x/pull/12","labels":[{"name":"review:approve"}]}]'
+export GH_PRS='[{"number":7,"state":"OPEN","headRefName":"plan/2026-09-08","baseRefName":"main","url":"https://x/pull/7"},{"number":12,"state":"CLOSED","headRefName":"task/T001-x","url":"https://x/pull/12","labels":[{"name":"review:approve"}]}]'
 export TASK_BRANCH=task/T001-x
 check "cmd_status: a plan PR shows its number and URL once" "#7 https://x/pull/7" "$(status_line 'open plan PR')"
 check "cmd_status: a task branch shows once" "done on task/T001-x" "$(status_line 'brief phase')"
 check "cmd_status: a task PR shows once with its state" "PR #12 (CLOSED)" "$(status_line 'implement')"
 check "cmd_status: a review label shows" "review:approve" "$(status_line 'review')"
+check "cmd_status: the base shows" "main" "$(status_line 'base')"
 
 # run_role: what the sandbox is launched with, against a fake compose that records its arguments
 cat >"$tmp/bin/compose" <<FAKE
@@ -107,6 +117,10 @@ check "run_role: a role's handoff threshold reaches the sandbox" "yes" "$([[ "$a
 check "run_role: a role's own window replaces the general one" "yes" "$([[ "$args" == *"--autocompact '1000000'"* ]] && echo yes || echo no)"
 args="$(launched_with reviewer)"
 check "run_role: a role without a threshold is given none" "yes" "$([[ "$args" == *"-e LIBRIS_HANDOFF_AT= agent "* ]] && echo yes || echo no)"
+check "run_role: the base reaches the sandbox" "yes" "$([[ "$args" == *"-e LIBRIS_BASE_BRANCH=main "* ]] && echo yes || echo no)"
+BASE=feature/photo-scan
+check "run_role: a feature's base reaches the sandbox" "yes" "$([[ "$(launched_with reviewer)" == *"-e LIBRIS_BASE_BRANCH=feature/photo-scan "* ]] && echo yes || echo no)"
+BASE=main
 check "run_role: a role without a window takes the general one" "yes" "$([[ "$args" == *"--autocompact '190000'"* ]] && echo yes || echo no)"
 
 # implement: a fresh implementer after each handoff, against a fake run_role that answers the statuses it is given in turn

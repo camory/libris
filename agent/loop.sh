@@ -9,12 +9,15 @@
 #   a review:changes label on it    → the reviewer sent it back with a verdict
 # Every invocation re-derives where it is and resumes at the right phase.
 #
-#   agent/loop.sh plan          planner, backlog mode → plan PR for you to approve
-#   agent/loop.sh next          one task: brief → implement → review, rework when the reviewer blocks, then exit
-#   agent/loop.sh run [N]       up to N tasks, waiting for each PR to be merged between them
-#   agent/loop.sh review <pr>   re-run the reviewer on an existing pull request
-#   agent/loop.sh rework <pr>   implement what was written on a pull request labelled rework or review:changes, then review it again
-#   agent/loop.sh status        show the derived state, run nothing
+#   agent/loop.sh plan [feature]     planner, backlog mode → plan PR for you to approve
+#   agent/loop.sh next [feature]     one task: brief → implement → review, rework when the reviewer blocks, then exit
+#   agent/loop.sh run [N] [feature]  up to N tasks, waiting for each PR to be merged between them
+#   agent/loop.sh review <pr>        re-run the reviewer on an existing pull request
+#   agent/loop.sh rework <pr>        implement what was written on a pull request labelled rework or review:changes, then review it again
+#   agent/loop.sh status [feature]   show the derived state, run nothing
+#
+# With a feature (photo-scan) the base is its branch (feature/photo-scan): the backlog is read there,
+# task branches start from it and pull requests target it. Without one the base is main.
 #
 # Read docs/LOOP.md for the why, agent/README.md for setup and exit codes.
 set -euo pipefail
@@ -27,7 +30,7 @@ COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { log "$*"; exit "${2:-1}"; }
 
-usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 # ---------------------------------------------------------------- environment
 load_env() {
@@ -43,14 +46,22 @@ load_env() {
 have_remote() { git remote get-url origin >/dev/null 2>&1; }
 
 # ------------------------------------------------- state derived from git/GitHub
-sync_main() {
-  git checkout -q main
-  have_remote && git pull -q --ff-only origin main
-  [[ -z "$(git status --porcelain)" ]] || die "working tree not clean on main; inspect 'git status' and clean up before rerunning" 1
+BASE=main
+use_base() {  # use_base [feature] — the base is the feature's branch, main without one
+  BASE="${1:+feature/$1}"; BASE="${BASE:-main}"
 }
 
-next_task() {  # T### of the first unchecked task, or nothing
-  grep -m1 -oE '^- \[ \] T[0-9]{3}' agent/TASKS.md | grep -oE 'T[0-9]{3}' || true
+sync_base() {
+  if have_remote && [[ "$BASE" != main ]]; then
+    git fetch -q origin "$BASE" 2>/dev/null || die "no branch $BASE on origin; cut it from main first" 1
+  fi
+  git checkout -q "$BASE"
+  have_remote && git pull -q --ff-only origin "$BASE"
+  [[ -z "$(git status --porcelain)" ]] || die "working tree not clean on $BASE; inspect 'git status' and clean up before rerunning" 1
+}
+
+next_task() {  # T### of the first unchecked task of the backlog ($1, the working tree's by default), or nothing
+  grep -m1 -oE '^- \[ \] T[0-9]{3}' "${1:-agent/TASKS.md}" | grep -oE 'T[0-9]{3}' || true
 }
 
 task_branch() {  # local branch task/T###-*, or nothing
@@ -62,10 +73,10 @@ branch_pr() {  # "<number> <state>" of the most recent PR whose head is $1, or n
   gh pr list --state all --head "$1" --limit 1 --json number,state --jq '.[0] // empty | "\(.number) \(.state)"' 2>/dev/null || true
 }
 
-open_plan_pr() {  # number of an open plan/* PR, or nothing
+open_plan_pr() {  # number of an open plan/* PR against the base, or nothing
   have_remote || return 0
-  gh pr list --state open --json number,headRefName \
-    --jq '[.[] | select(.headRefName | startswith("plan/"))] | .[0].number // empty' 2>/dev/null || true
+  gh pr list --state open --json number,headRefName,baseRefName \
+    --jq "[.[] | select((.headRefName | startswith(\"plan/\")) and .baseRefName == \"$BASE\")] | .[0].number // empty" 2>/dev/null || true
 }
 
 pr_review_label() {  # review:* label on PR $1, or nothing
@@ -90,6 +101,7 @@ pr_rework_input() { pr_items "$1" "$(pr_last_commit "$1")" verdicts; }  # everyt
 rework_wanted() { pr_has_label "$1" rework || pr_has_label "$1" review:changes; }  # PR $1 was sent back, by the human or by the reviewer
 
 pr_state() { gh pr view "$1" --json state --jq .state 2>/dev/null || echo UNKNOWN; }
+pr_base()  { gh pr view "$1" --json baseRefName --jq .baseRefName 2>/dev/null || true; }
 pr_head()  { gh pr view "$1" --json headRefOid --jq .headRefOid 2>/dev/null || true; }
 pr_url()   { gh pr view "$1" --json url   --jq .url   2>/dev/null || echo "#$1"; }
 
@@ -114,12 +126,12 @@ fill() {  # fill <text> [KEY=VALUE ...] — replaces every {{KEY}} with its VALU
 # run_role <role> <tag> [KEY=VALUE ...]
 #   role: planner-backlog | planner-brief | implementer | implementer-rework | reviewer  (prompt + schema of that name)
 #   tag:  goes into the log file name (task id, "plan", ...)
-#   KEY=VALUE: replaces {{KEY}} in the prompt
+#   KEY=VALUE: replaces {{KEY}} in the prompt; {{BASE_BRANCH}} is always the base
 # Sets STATUS and LAST_LOG. Per-role overrides: PLANNER_BRIEF_MODEL, REVIEWER_EFFORT, IMPLEMENTER_MAX_TURNS, IMPLEMENTER_AUTOCOMPACT, ...
 # A role hands off past <ROLE>_HANDOFF_AT tokens of context; a role without one never does.
 run_role() {
   local role="$1" tag="$2"; shift 2
-  local prompt; prompt=$(fill "$(cat "agent/prompts/$role.md")" "$@")
+  local prompt; prompt=$(fill "$(cat "agent/prompts/$role.md")" BASE_BRANCH="$BASE" "$@")
 
   local var; var=$(tr 'a-z-' 'A-Z_' <<<"$role")
   local mv="${var}_MODEL" ev="${var}_EFFORT" tv="${var}_MAX_TURNS" bv="${var}_MAX_BUDGET_USD" cv="${var}_AUTOCOMPACT" hv="${var}_HANDOFF_AT"
@@ -129,7 +141,7 @@ run_role() {
   local trace="${LAST_LOG%.json}.jsonl"
   log "▶ $role for $tag — model=$model effort=$effort max_turns=$turns budget=\$$budget autocompact=$compact handoff_at=${handoff:-none}"
   set +e
-  "${COMPOSE[@]}" run --rm -T -e "LIBRIS_HANDOFF_AT=$handoff" agent \
+  "${COMPOSE[@]}" run --rm -T -e "LIBRIS_BASE_BRANCH=$BASE" -e "LIBRIS_HANDOFF_AT=$handoff" agent \
     "claude -p --output-format stream-json --verbose --json-schema \"\$(cat agent/schemas/$role.json)\" \
        --model '$model' --effort '$effort' --max-turns '$turns' --max-budget-usd '$budget' \
        --autocompact '$compact' \
@@ -177,13 +189,13 @@ implement() {
 do_task() {
   local wait="$1" task branch pr label prinfo
 
-  sync_main
+  sync_base
   local plan; plan=$(open_plan_pr)
   if [[ -n "$plan" ]]; then
     if (( wait )); then
       log "plan PR #$plan is open — waiting for your merge before taking a task"
       wait_for_pr "$plan" || die "plan PR closed without merge; fix agent/TASKS.md and rerun" 2
-      sync_main
+      sync_base
     else
       log "plan PR #$plan is open: $(pr_url "$plan") — merge or close it, then rerun"; return 0
     fi
@@ -218,7 +230,7 @@ do_task() {
   prinfo=$(branch_pr "$branch"); pr="${prinfo%% *}"
   case "${prinfo#* }" in
     CLOSED) die "PR #$pr for $branch was closed without merge. To retry from a fresh brief: git branch -D $branch (and delete it on GitHub), then rerun" 2 ;;
-    MERGED) die "PR #$pr for $branch is merged but $task is still unchecked — tick it in agent/TASKS.md on main" 2 ;;
+    MERGED) die "PR #$pr for $branch is merged but $task is still unchecked — tick it in agent/TASKS.md on $BASE" 2 ;;
   esac
   if [[ -z "$pr" ]]; then
     implement "$task" "$branch"
@@ -258,7 +270,7 @@ do_task() {
 
 # ------------------------------------------------------------------ commands
 cmd_plan() {
-  load_env; sync_main
+  load_env; sync_base
   local existing; existing=$(open_plan_pr)
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
   sandbox_up; trap sandbox_down EXIT
@@ -293,7 +305,8 @@ cmd_review() {
   load_env
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
-  sync_main; sandbox_up; trap sandbox_down EXIT
+  BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
+  sync_base; sandbox_up; trap sandbox_down EXIT
   run_role reviewer "$task" TASK_ID="$task" PR_NUMBER="$pr" REVIEWS="$(pr_reviews "$pr")"
   [[ "$STATUS" == posted ]] && log "verdict: $(field verdict) (blocking $(field blocking), suggestions $(field suggestions))"
 }
@@ -322,8 +335,9 @@ cmd_rework() {
   load_env
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
+  BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
   rework_wanted "$pr" || die "PR #$pr carries neither the rework label nor review:changes — write your review on the PR, set the label, then rerun" 2
-  sync_main; sandbox_up; trap sandbox_down EXIT
+  sync_base; sandbox_up; trap sandbox_down EXIT
   rework_round "$task" "$pr" "$head"
   log "$task awaits your review: $(pr_url "$pr")"
 }
@@ -332,9 +346,11 @@ cmd_status() {
   [[ -f "$ENV_FILE" ]] && { set -a; source "$ENV_FILE"; set +a; }
   local task branch prinfo pr label plan
   echo "branch (local):  $(git branch --show-current)"
+  echo "base:            $BASE"
   echo "remote:          $(have_remote && git remote get-url origin || echo "none yet")"
   plan=$(open_plan_pr); echo "open plan PR:    ${plan:+#}${plan:-none}${plan:+ $(pr_url "$plan")}"
-  task=$(next_task); echo "next task:       ${task:-none (backlog empty)}"
+  if [[ "$BASE" == main ]]; then task=$(next_task); else task=$(git show "origin/$BASE:agent/TASKS.md" 2>/dev/null | next_task /dev/stdin); fi
+  echo "next task:       ${task:-none (backlog empty)}"
   [[ -n "$task" ]] || return 0
   branch=$(task_branch "$task"); echo "  brief phase:   ${branch:+done on }${branch:-pending}"
   [[ -n "$branch" ]] || return 0
@@ -348,12 +364,12 @@ cmd_status() {
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0   # sourced by agent/test-loop.sh: functions only
 
 case "${1:-}" in
-  plan)    cmd_plan ;;
-  next)    cmd_next ;;
-  run)     cmd_run "${2:-1}" ;;
+  plan)    use_base "${2:-}"; cmd_plan ;;
+  next)    use_base "${2:-}"; cmd_next ;;
+  run)     use_base "${3:-}"; cmd_run "${2:-1}" ;;
   review)  cmd_review "${2:-}" ;;
   rework)  cmd_rework "${2:-}" ;;
-  status)  cmd_status ;;
+  status)  use_base "${2:-}"; cmd_status ;;
   -h|--help|help|"") usage 0 ;;
   *) echo "unknown command: $1"; usage 1 ;;
 esac
