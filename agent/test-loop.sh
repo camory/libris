@@ -267,4 +267,28 @@ check "settle: the last task merged, the feature awaits the human's read" \
   "0 1 text=[x] T002 merged: 3 of 3 done, the feature awaits your read" "$(settled T002)"
 unset TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
 
+# read: what the merged task PRs of a feature leave for the human's read, in the order they merged
+check "section: the lines under a heading, up to the next of its level" "- one
+- two" "$(printf '### Blocking\nnone\n\n### Suggestions\n- one\n- two\n\n### Acceptance criteria\n- [x] done\n' | section '### Suggestions')"
+check "section: a section that says none is empty" "" "$(printf '## Follow-ups\nNone.\n\n🤖 Generated with x\n' | section '## Follow-ups')"
+mkdir -p "$repo/agent/briefs"
+printf '# T002\n\n**First of its kind:** the first call to a service\noutside.\n\n## Goal\n' >"$repo/agent/briefs/T002.md"
+printf '# T003\n\n**First of its kind:** none. A second refusal.\n\n## Goal\n' >"$repo/agent/briefs/T003.md"
+git -C "$repo" add agent; git -C "$repo" commit -q -m briefs; git -C "$repo" push -q origin feature/x
+export GH_PRS='[
+ {"number":14,"headRefName":"task/T003-z","mergedAt":"2026-01-03T00:00:00Z","body":"## What\nx\n\n## Follow-ups\nNone.\n","comments":[{"body":"## Reviewer verdict: APPROVE\n\n### Suggestions\nnone\n"}]},
+ {"number":13,"headRefName":"plan/2026-01-02","mergedAt":"2026-01-02T00:00:00Z","body":"## Follow-ups\n- not a task\n","comments":[]},
+ {"number":12,"headRefName":"task/T002-y","mergedAt":"2026-01-01T00:00:00Z","body":"## What\nx\n\n## Follow-ups\n- later b\n\n🤖 Generated with x\n","comments":[{"body":"## Reviewer verdict: REQUEST CHANGES\n\n### Suggestions\n- an old one\n"},{"body":"a word"},{"body":"## Reviewer verdict: APPROVE\n\n### Blocking\nnone\n\n### Suggestions\n- rename a\n\n### Acceptance criteria\n- [x] c\n"}]},
+ {"number":11,"headRefName":"task/T001-w","mergedAt":"2025-12-31T00:00:00Z","body":"## What\nx\n","comments":[]}]'
+check "read: each merged task PR's first of its kind, last verdict's suggestions and follow-ups, in merge order; a task with nothing is left out" \
+"### T002 this one — #12
+
+**First of its kind:** the first call to a service outside.
+
+**Suggestions**
+- rename a
+
+**Follow-ups**
+- later b" "$(cd "$repo" && BASE=feature/x && feature_read)"
+
 exit "$fail"
