@@ -60,7 +60,7 @@ scenario test.
       service failing or late is the photo scan unavailable. Realises
       S10, S14 the service failing and late; un-skips those three tests.
 
-- [ ] T273 Backend: the values read are put right by rule.
+- [x] T273 Backend: the values read are put right by rule.
       The domain answers what the service read by its rules, unit-tested
       on recorded answers without the model (D07, D13): an ISBN of ten
       digits as its ISBN-13, its check digit *X* included, as a typed one
