@@ -57,7 +57,7 @@ budget, deviations declared and never silent. In addition:
 ## Before pushing: self-review
 Once tests pass, read the whole diff of the rework (`git diff origin/{{BRANCH}}`)
 against the reviews and `CLAUDE.md`, then the whole branch
-(`git diff main...HEAD`) against the brief as amended. Then, for each
+(`git diff {{BASE_BRANCH}}...HEAD`) against the brief as amended. Then, for each
 declaration the rework adds or moves in a file, a test's helper or fixture
 above all, open the file and check that it sits below its first user, in the
 order the file reaches it, among the declarations already there. Fix what
