@@ -53,7 +53,6 @@ class PhotoScanScenarios @Autowired constructor(
   private val tom = libris.reader("tom", "Tom")
 
   @Test
-  @Disabled("photo-scan")
   fun `S1 The photo square shows when Libris can read photos, a Libris given a key`() {
     // When
     val me = lea.visits().value
@@ -196,7 +195,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, more than four photos`() {
     // When
     val refusal = lea.scans(List(5) { A_PHOTO }).refusal
@@ -326,7 +324,6 @@ class PhotoScanWithoutKeyScenarios @Autowired constructor(
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  @Disabled("photo-scan")
   fun `S1 The photo square shows when Libris can read photos, a Libris given no key`() {
     // When
     val me = lea.visits().value
@@ -336,7 +333,6 @@ class PhotoScanWithoutKeyScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S14 The photo scan is refused or unavailable, a Libris with no key`() {
     // When
     val refusal = lea.scans(listOf(A_PHOTO)).refusal
