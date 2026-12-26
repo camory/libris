@@ -317,6 +317,8 @@ check "with_read: an empty body is the read alone" "<!-- read:start -->
 
 - a
 <!-- read:end -->" "$(with_read '- a' </dev/null)"
+check "with_read: blank lines at the end of the body are not kept" "5" \
+  "$(printf '<!-- read:start -->\nold\n<!-- read:end -->\n\n\n' | with_read '- a' | wc -l | tr -d ' ')"
 published() {  # published → "<what publish_read said> <the calls gh was handed, on one line>"
   : >"$GH_CALLS"
   echo "$(cd "$repo" && BASE=feature/x && publish_read) $(tr '\n' ' ' <"$GH_CALLS")"

@@ -491,9 +491,11 @@ feature_read() {
 with_read() {  # with_read <read> — the PR body on stdin with the read between its two marks: replaced when there, put at its end otherwise
   READ="$1" awk '
     function read_block() { print "<!-- read:start -->"; print "## Left by the tasks"; print ""; print ENVIRON["READ"]; print "<!-- read:end -->" }
-    $0 == "<!-- read:start -->" { read_block(); inside = 1; written = 1; next }
+    $0 == "<!-- read:start -->" { while (blank > 0) { print ""; blank-- }; read_block(); inside = 1; written = 1; next }
     $0 == "<!-- read:end -->" { inside = 0; next }
-    !inside { print }
+    inside { next }
+    /^[[:space:]]*$/ { blank++; next }
+    { while (blank > 0) { print ""; blank-- }; print }
     END { if (!written) { if (NR) print ""; read_block() } }'
 }
 
