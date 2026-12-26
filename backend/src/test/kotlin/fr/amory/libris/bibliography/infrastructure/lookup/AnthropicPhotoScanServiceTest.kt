@@ -144,6 +144,85 @@ class AnthropicPhotoScanServiceTest {
     preview.shouldBeNull()
   }
 
+  @Test
+  fun `a report whose kind is none of Libris's reads no kind and the rest`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"kind\":\"BD\"", "\"kind\":\"COMIC\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.kind.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
+  @Test
+  fun `a contributor whose role is none of Libris's is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"role\":\"ARTIST\"", "\"role\":\"INKER\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.contributions.toList() shouldBe listOf(Contribution("Jean Dufaux", WRITER))
+    preview.isbn shouldBe isbnOf(MURENA_14)
+  }
+
+  @Test
+  fun `a number read as the text null is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"publication_year\":2026", "\"publication_year\":\"null\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.publicationYear.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
+  @Test
+  fun `an ISBN read as ten digits with the check digit X reads as its ISBN-13`() {
+    // Given
+    photoScanService.answers(
+      recordedWith(LES_CARNETS_DE_L_APOTHICAIRE_1, "\"isbn\":\"9782371023376\"", "\"isbn\":\"237102337X\""),
+    )
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.isbn shouldBe isbnOf("9782371023376")
+  }
+
+  @Test
+  fun `an ISBN of thirteen digits with a wrong check digit is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"isbn\":\"9782505145516\"", "\"isbn\":\"9782505145517\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.isbn.shouldBeNull()
+    preview.title shouldBe "À l'ombre de Mithra"
+    preview.publisher shouldBe "Dargaud"
+  }
+
+  private fun recordedWith(isbn: String, value: String, replacement: String) =
+    recorded("photo-scan/$isbn.json")
+      .also { check(value in it) { "no $value in the recording of $isbn" } }
+      .replace(value, replacement)
+
   private companion object {
     const val KEY = "a-key"
     const val MODEL = "claude-haiku-5-5"

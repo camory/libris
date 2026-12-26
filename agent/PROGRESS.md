@@ -382,3 +382,25 @@ Format:
   paragraphs, not whole.
 - Left over: T273 the rules of the ISBN, the shape and the empty value;
   T274 the livre, the manga and the volume with no series.
+
+## 2026-12-26 — T273 The values read are put right by rule — done
+- Did: `Kind.of` and `ContributionRole.of` read an enum by its exact name;
+  the adapter maps through them and drops a contributor with no role of
+  Libris's; `ScannedPreview.of` leaves out a blank text, a number below one
+  and a language that is not two lower-case letters, before the title rule.
+- Decided: the year and the volume are kept when `>= 1`, the language
+  through a private `Regex("[a-z]{2}")` beside `ScannedPreview`, a blank
+  text through a private `unlessBlank()`; the language's emptiness is the
+  regular expression's, not the blank rule's. `ScannedPreviewTest`'s helper
+  defaults to Murena 14's recorded values and carries
+  `@Suppress("LongParameterList")`, since `ScannedPreview`'s `copy` is
+  private. The adapter test's `recordedWith(isbn, value, replacement)`
+  checks the value is in the recording, so a replacement that misses fails
+  rather than proving nothing. Steps 2 and 4 were red (`valueOf` as step 1's
+  and 3's green); steps 7, 8, 9, 11 and 15 guards, their mutations in the PR.
+- Deviations from the brief: step 7's mutation reads a present value as
+  `asString().toInt()`, a missing one still null, since a missing field
+  read so would lose every recording, not only the case's.
+- Left over: two commit subjects run past 72 characters, not rewritten;
+  the PR title is the squash subject. T274 the livre, the manga and the
+  volume with no series.

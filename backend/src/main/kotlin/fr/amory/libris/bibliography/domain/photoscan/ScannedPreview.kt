@@ -33,20 +33,31 @@ data class ScannedPreview private constructor(
       publicationYear: Int?,
       language: String?,
       summary: String?): ScannedPreview {
-      val titledAsItsSeries = kind == BD && subtitle != null && title != null && series?.isNamed(title) == true
+      val readTitle = title.unlessBlank()
+      val readSubtitle = subtitle.unlessBlank()
+      val titledAsItsSeries =
+        kind == BD && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
       return ScannedPreview(
         isbn = isbn,
         kind = kind,
-        title = if (titledAsItsSeries) subtitle else title,
-        subtitle = if (titledAsItsSeries) null else subtitle,
+        title = if (titledAsItsSeries) readSubtitle else readTitle,
+        subtitle = if (titledAsItsSeries) null else readSubtitle,
         contributions = contributions,
-        series = series,
-        collection = collection,
-        publisher = publisher,
-        publicationYear = publicationYear,
-        language = language,
-        summary = summary,
+        series = series?.let { it.copy(volumeNumber = it.volumeNumber.positive()) },
+        collection = collection.unlessBlank(),
+        publisher = publisher.unlessBlank(),
+        publicationYear = publicationYear.positive(),
+        language = language?.takeIf { LANGUAGE.matches(it) },
+        summary = summary.unlessBlank(),
       )
     }
   }
 }
+
+private fun String?.unlessBlank(): String? =
+  this?.takeUnless { it.isBlank() }
+
+private fun Int?.positive(): Int? =
+  this?.takeIf { it >= 1 }
+
+private val LANGUAGE = Regex("[a-z]{2}")

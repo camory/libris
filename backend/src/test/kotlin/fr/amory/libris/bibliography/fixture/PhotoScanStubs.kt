@@ -27,6 +27,10 @@ class PhotoScanStubs(private val server: WireMockServer) {
     server.verify(0, anyRequestedFor(anyUrl()))
   }
 
+  fun answers(body: String) {
+    server.stubFor(post(urlPathEqualTo(MESSAGES)).willReturn(okJson(body)))
+  }
+
   private companion object {
     const val MESSAGES = "/v1/messages"
     const val LATE = 2_000

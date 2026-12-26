@@ -59,7 +59,7 @@ class AnthropicPhotoScanService(
   private fun previewOf(report: JsonNode): ScannedPreview =
     ScannedPreview.of(
       isbn = textOf(report, "isbn")?.let { Isbn.of(it) },
-      kind = textOf(report, "kind")?.let { Kind.valueOf(it) },
+      kind = textOf(report, "kind")?.let { Kind.of(it) },
       title = textOf(report, "title"),
       subtitle = textOf(report, "subtitle"),
       contributions = contributionsOf(report),
@@ -76,8 +76,13 @@ class AnthropicPhotoScanService(
       report
         .path("contributors")
         .values()
-        .mapNotNull { Contribution.of(textOf(it, "name"), ContributionRole.valueOf(textOf(it, "role").orEmpty())) },
+        .mapNotNull { contributionOf(it) },
     )
+
+  private fun contributionOf(contributor: JsonNode): Contribution? =
+    textOf(contributor, "role")
+      ?.let { ContributionRole.of(it) }
+      ?.let { Contribution.of(textOf(contributor, "name"), it) }
 }
 
 private const val MAX_TOKENS = 4096

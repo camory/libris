@@ -39,7 +39,71 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe null
   }
 
-  private fun scanned(kind: Kind, title: String, subtitle: String?, series: SeriesEntry) =
+  @Test
+  fun `an empty text is not read`() {
+    // When
+    val preview = scanned(title = "", subtitle = "", collection = "", publisher = "", language = "", summary = "\n")
+
+    // Then
+    preview.title shouldBe null
+    preview.subtitle shouldBe null
+    preview.collection shouldBe null
+    preview.publisher shouldBe null
+    preview.language shouldBe null
+    preview.summary shouldBe null
+  }
+
+  @Test
+  fun `a BD titled as its series with an empty subtitle keeps its title`() {
+    // When
+    val preview = scanned(BD, title = "Murena", subtitle = "", SeriesEntry("Murena", 14))
+
+    // Then
+    preview.title shouldBe "Murena"
+    preview.subtitle shouldBe null
+  }
+
+  @Test
+  fun `a zero is not read`() {
+    // When
+    val preview = scanned(series = SeriesEntry("Murena", 0), publicationYear = 0)
+
+    // Then
+    preview.publicationYear shouldBe null
+    preview.series shouldBe SeriesEntry("Murena", null)
+  }
+
+  @Test
+  fun `a number below zero is not read`() {
+    // When
+    val preview = scanned(series = SeriesEntry("Murena", -14), publicationYear = -2026)
+
+    // Then
+    preview.publicationYear shouldBe null
+    preview.series shouldBe SeriesEntry("Murena", null)
+  }
+
+  @Test
+  fun `a language that is no two-letter code is not read`() {
+    scanned(language = "French").language shouldBe null
+  }
+
+  @Test
+  fun `a language in capitals is not read`() {
+    scanned(language = "FR").language shouldBe null
+  }
+
+  @Suppress("LongParameterList")
+  private fun scanned(
+    kind: Kind = BD,
+    title: String = "Murena",
+    subtitle: String? = "À l'ombre de Mithra",
+    series: SeriesEntry = SeriesEntry("Murena", 14),
+    collection: String? = null,
+    publisher: String? = "Dargaud",
+    publicationYear: Int? = 2026,
+    language: String? = "fr",
+    summary: String? = null) =
     ScannedPreview.of(
       isbn = null,
       kind = kind,
@@ -47,10 +111,10 @@ class ScannedPreviewTest {
       subtitle = subtitle,
       contributions = Contributions.of(emptyList()),
       series = series,
-      collection = null,
-      publisher = null,
-      publicationYear = null,
-      language = null,
-      summary = null,
+      collection = collection,
+      publisher = publisher,
+      publicationYear = publicationYear,
+      language = language,
+      summary = summary,
     )
 }
