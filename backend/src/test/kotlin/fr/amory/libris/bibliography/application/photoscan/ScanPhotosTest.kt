@@ -8,6 +8,9 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoS
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
+import fr.amory.libris.bibliography.domain.Contribution
+import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
+import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.SeriesEntry
@@ -17,6 +20,7 @@ import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
+import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
@@ -225,6 +229,20 @@ class ScanPhotosTest {
     result shouldBe Scanned(MURENA_14_SCANNED, MURENA_14_COVER_ON_OFFER)
     coverLookup.asked shouldBe listOf(isbnOf("9782505145516"))
   }
+
+  @Test
+  fun `photos with no ISBN read are answered with no cover, none asked`() {
+    // Given
+    val coverLookup = CoverLookupAnswering(MURENA_14_COVER_ON_OFFER)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(NO_ISBN_SCANNED), editions, seriesRepository, coverLookup)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO))
+
+    // Then
+    result shouldBe Scanned(NO_ISBN_SCANNED, null)
+    coverLookup.asked shouldBe emptyList()
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
@@ -260,3 +278,18 @@ private val MURENA_14_COVER = CoverName("9c56cc51b374c3ba189210d5b6d4bf57790d351
 
 private val MURENA_14_COVER_ON_OFFER =
   CoverCandidate(INVENTAIRE, "https://inventaire.io/img/entities/100x600/34d6e7d9")
+
+private val NO_ISBN_SCANNED = ScannedPreview.of(
+  isbn = null,
+  kind = BD,
+  title = "À l'ombre de Mithra",
+  subtitle = null,
+  contributions = Contributions.of(listOf(Contribution("Jean Dufaux", WRITER), Contribution("Jérémy", ARTIST))),
+  seriesName = "Murena",
+  volumeNumber = 14,
+  collection = null,
+  publisher = "Dargaud",
+  publicationYear = 2026,
+  language = "fr",
+  summary = null,
+)
