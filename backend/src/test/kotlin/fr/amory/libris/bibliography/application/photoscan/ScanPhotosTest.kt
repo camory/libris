@@ -10,6 +10,7 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanne
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
@@ -169,6 +170,20 @@ class ScanPhotosTest {
     // Then
     result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null)
   }
+
+  @Test
+  fun `a held edition with a stored cover is answered with the name of its cover`() {
+    // Given
+    val murena14 = MURENA_14.copy(coverName = MURENA_14_COVER)
+    editions.insert(murena14)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO))
+
+    // Then
+    result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(murena14, null)), MURENA_14_COVER)
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
@@ -199,3 +214,5 @@ private val MURENA_14 = Edition(
   summary = null,
   coverName = null,
 )
+
+private val MURENA_14_COVER = CoverName("9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab")

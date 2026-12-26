@@ -33,7 +33,7 @@ class ScanPhotos(
     preview.isbn?.let(editions::findByIsbn)?.let(::held) ?: Scanned(preview)
 
   private fun held(edition: Edition): Held? =
-    EditionPreview.of(edition, null)?.let { Held(edition.id, it, null) }
+    EditionPreview.of(edition, null)?.let { Held(edition.id, it, edition.coverName) }
 }
 
 private const val MOST_PHOTOS = 4
