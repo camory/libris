@@ -113,7 +113,7 @@ describe("Photo scan", () => {
     window.history.replaceState(null, "", "/");
   });
 
-  it.skip("S1 The photo square shows when Libris can read photos, a Libris given a key", async () => {
+  it("S1 The photo square shows when Libris can read photos, a Libris given a key", async () => {
     // Given
     const screen = open({ me: canReadPhotos });
 
@@ -121,7 +121,7 @@ describe("Photo scan", () => {
     await screen.findByRole("button", { name: "Photographier l'ouvrage" });
   });
 
-  it.skip("S1 The photo square shows when Libris can read photos, a Libris given none", async () => {
+  it("S1 The photo square shows when Libris can read photos, a Libris given none", async () => {
     // Given
     const screen = open({
       me: { ...lea, photoScanEnabled: false },
