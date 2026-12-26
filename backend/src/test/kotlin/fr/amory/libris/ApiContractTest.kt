@@ -11,11 +11,11 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Found
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.SourcesUnavailable
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.UnknownIsbn
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
-import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
@@ -81,6 +81,8 @@ import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
+import fr.amory.libris.library.application.photoscan.PhotoScan
+import fr.amory.libris.library.application.photoscan.ScanPhotosForReader
 import fr.amory.libris.library.application.reading.ListReadings
 import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.reading.SetReadingResult
@@ -151,7 +153,7 @@ class ApiContractTest @Autowired constructor(
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
   private val listLatestEditions: ListLatestEditions,
-  private val scanPhotos: ScanPhotos) {
+  private val scanPhotosForReader: ScanPhotosForReader) {
   @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.1.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
@@ -342,18 +344,32 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun photoScansAnswer() {
-    given(scanPhotos(photosReading("held"))).willReturn(Scanned(MURENA_14_SCANNED))
-    given(scanPhotos(photosReading("scanned"))).willReturn(Scanned(MURENA_14_SCANNED))
-    given(scanPhotos(photosReading("no photo scan"))).willReturn(NoPhotoScan)
-    given(scanPhotos(photosReading("late"))).willReturn(PhotoScanUnavailable)
-    given(scanPhotos(photosReading("one", "two", "three", "four", "five"))).willReturn(TooManyPhotos)
+    given(scanPhotosForReader(contracteerId(), photosReading("held")))
+      .willReturn(
+        PhotoScan(
+          PhotoScanResult.Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          listOf(COPY_OF_ASTERIX_1),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+        ),
+      )
+    given(scanPhotosForReader(contracteerId(), photosReading("scanned"))).willReturn(noCopy(Scanned(MURENA_14_SCANNED)))
+    given(scanPhotosForReader(contracteerId(), photosReading("no photo scan"))).willReturn(noCopy(NoPhotoScan))
+    given(scanPhotosForReader(contracteerId(), photosReading("late"))).willReturn(noCopy(PhotoScanUnavailable))
+    given(scanPhotosForReader(contracteerId(), photosReading("one", "two", "three", "four", "five")))
+      .willReturn(noCopy(TooManyPhotos))
   }
 
   private fun noCopy(answer: EditionLookupResult) =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
+  private fun contracteerId(): ReaderId =
+    ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
+
   private fun photosReading(vararg texts: String): List<ByteArray> =
     argThat<List<ByteArray>> { photos -> photos.map { String(it) } == texts.toList() } ?: emptyList()
+
+  private fun noCopy(answer: PhotoScanResult) =
+    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
   @TestConfiguration
   class FixedReaderHeaders {

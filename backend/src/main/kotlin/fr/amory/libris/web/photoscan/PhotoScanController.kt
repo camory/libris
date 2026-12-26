@@ -8,8 +8,10 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoS
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
-import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.library.application.photoscan.PhotoScan
+import fr.amory.libris.library.application.photoscan.ScanPhotosForReader
+import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.catalogue.ReaderReadingResponse
 import fr.amory.libris.web.isbn.ContributionResponse
@@ -26,18 +28,22 @@ import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 
 @RestController
-class PhotoScanController(private val scanPhotos: ScanPhotos) {
+class PhotoScanController(private val scanPhotosForReader: ScanPhotosForReader) {
   @PostMapping("/api/v1/photo-scans")
-  fun photoScan(@RequestParam("photos", required = false) parts: List<MultipartFile>?): ResponseEntity<Any> =
-    when (val result = scanPhotos(parts.orEmpty().map { it.bytes })) {
+  fun photoScan(
+    @AuthenticationPrincipal reader: Reader,
+    @RequestParam("photos", required = false) parts: List<MultipartFile>?): ResponseEntity<Any> {
+    val scan = scanPhotosForReader(reader.id, parts.orEmpty().map { it.bytes })
+    return when (val result = scan.answer) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
-      is Held              -> ResponseEntity.ok(PhotoScanResponse.from(result))
+      is Held              -> ResponseEntity.ok(PhotoScanResponse.from(result, scan))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
       TooManyPhotos        -> photosRefused("too-many-photos").asResponse()
@@ -45,6 +51,7 @@ class PhotoScanController(private val scanPhotos: ScanPhotos) {
       PhotoTooLarge        -> photosRefused("photo-too-large").asResponse()
       NotAJpeg             -> photosRefused("not-a-jpeg").asResponse()
     }
+  }
 
   private fun photosRefused(code: String): ProblemDetail =
     validationProblem(listOf(ValidationErrorResponse(field = "photos", code = code)))
@@ -92,7 +99,7 @@ data class PhotoScanResponse(
         tags = emptyList(),
       )
 
-    fun from(held: Held): PhotoScanResponse =
+    fun from(held: Held, scan: PhotoScan): PhotoScanResponse =
       PhotoScanResponse(
         id = held.id.value.toString(),
         isbn13 = held.preview.isbn.digits,
@@ -108,10 +115,10 @@ data class PhotoScanResponse(
         pageCount = held.preview.pageCount,
         summary = held.preview.summary,
         covers = listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }),
-        copies = emptyList(),
-        myReading = null,
-        readings = emptyList(),
-        tags = emptyList(),
+        copies = scan.copies.map { CopyResponse.from(it) },
+        myReading = scan.readersView.reading?.let { ReadingResponse.from(it) },
+        readings = scan.readersView.readings.map { ReaderReadingResponse.from(it) },
+        tags = scan.readersView.tags.map { TagResponse.from(it) },
       )
   }
 }
