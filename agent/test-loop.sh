@@ -7,13 +7,17 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin"
 cat >"$tmp/bin/gh" <<'FAKE'
 #!/usr/bin/env bash
-# Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array) and
-# `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>.
+# Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array),
+# `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>, and
+# `gh run list ... --jq <expr>` from $GH_RUNS, most recent first, kept to --event when given.
 if [[ "$1" == api || "$1 $2" == "pr create" ]]; then
   for arg in "$@"; do
     file="${arg#body=@}"
     if [[ -f "$file" ]]; then cat "$file"; else echo "$arg"; fi
   done >>"$GH_CALLS"
+elif [[ "$1 $2" == "run list" ]]; then
+  event=; for ((i = 1; i <= $#; i++)); do [[ "${!i}" == --event ]] && { i=$((i + 1)); event="${!i}"; }; done
+  printf '%s' "${GH_RUNS:-[]}" | jq -r --arg event "$event" '[.[] | select($event == "" or .event == $event)]' | jq -r "${@: -1}"
 elif [[ "$1 $2" == "pr view" ]]; then
   printf '%s' "${GH_PRS:-[]}" | jq -r ".[] | select(.number == $3) | ${@: -1}"
 else
@@ -53,6 +57,15 @@ check "open_plan_pr: a feature's plan PR is not main's" "" "$(open_plan_pr)"
 check "open_plan_pr: a feature's plan PR yields its number" "8" "$(use_base photo-scan; open_plan_pr)"
 export GH_PRS='[{"number":12,"baseRefName":"feature/photo-scan"}]'
 check "pr_base: the branch a PR targets" "feature/photo-scan" "$(pr_base 12)"
+
+BOTH='[{"event":"pull_request","status":"completed","conclusion":"failure"},{"event":"push","status":"completed","conclusion":"success"}]'
+check "ci_state: no run is none" "none" "$(GH_RUNS='[]' ci_state abc push)"
+check "ci_state: a run still going is running" "running" \
+  "$(GH_RUNS='[{"event":"push","status":"in_progress","conclusion":""}]' ci_state abc push)"
+check "ci_state: the push run is green under a red pull request run" "green" "$(GH_RUNS="$BOTH" ci_state abc push)"
+check "ci_state: the pull request run is red beside a green push run" "red" "$(GH_RUNS="$BOTH" ci_state abc pull_request)"
+check "ci_state: a commit with a pull request run alone has no push run" "none" \
+  "$(GH_RUNS='[{"event":"pull_request","status":"completed","conclusion":"success"}]' ci_state abc push)"
 
 export GH_PRS='[{"number":12,"labels":[{"name":"review:approve"},{"name":"rework"}]}]'
 check "pr_has_label: a set label is found" "yes" "$(pr_has_label 12 rework && echo yes || echo no)"
@@ -106,7 +119,7 @@ readied() {  # readied <base> → the exit code of base_ready standing on the ba
   echo "$rc"
 }
 CI_POLL_SECONDS=0 CI_APPEAR_POLLS=2
-GREEN='[{"status":"completed","conclusion":"success"}]' RED='[{"status":"completed","conclusion":"failure"}]'
+GREEN='[{"event":"push","status":"completed","conclusion":"success"}]' RED='[{"event":"push","status":"completed","conclusion":"failure"}]'
 holds_main() { git -C "$repo" merge-base --is-ancestor origin/main "$1" && echo yes || echo no; }
 head_of() { git -C "$repo" rev-parse "$1"; }
 
@@ -122,18 +135,18 @@ check "merge_main: a conflict leaves the tree clean and pushes nothing" "clean s
 # base_ready: main merged in, then the CI of the feature branch's head, answered by the fake gh
 git -C "$repo" switch -q feature/x
 git -C "$repo" merge -q -X ours -m "the conflict resolved by hand" origin/main >/dev/null 2>&1; git -C "$repo" push -q origin feature/x
-export GH_PRS="$GREEN"
+export GH_RUNS="$GREEN"
 check "base_ready: a green head lets the loop go on" "0" "$(readied feature/x)"
-export GH_PRS="$RED"
+export GH_RUNS="$RED"
 check "base_ready: a red head stops the loop" "2" "$(readied feature/x)"
-export GH_PRS='[]'
+export GH_RUNS='[]'
 check "base_ready: a head CI never ran on lets the loop go on" "0" "$(readied feature/x)"
 put main d "from main again"
 check "base_ready: after its own merge, no CI run stops the loop" "2" "$(readied feature/x)"
 put main e "and again"
-export GH_PRS="$GREEN"
+export GH_RUNS="$GREEN"
 check "base_ready: after its own merge, a green run lets the loop go on" "0 yes" "$(readied feature/x) $(git -C "$repo" fetch -q origin; holds_main origin/feature/x)"
-export GH_PRS='[]'
+export GH_RUNS='[]'
 check "base_ready: main is not concerned" "0" "$(readied main)"
 
 before=$(head_of main)
