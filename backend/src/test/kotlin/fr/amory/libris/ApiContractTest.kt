@@ -11,6 +11,10 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Found
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.SourcesUnavailable
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.UnknownIsbn
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
+import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
@@ -27,6 +31,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidates
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
+import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
@@ -103,6 +108,7 @@ import jakarta.servlet.Filter
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletRequestWrapper
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.argThat
 import org.mockito.ArgumentMatchers.eq
 import org.mockito.BDDMockito.given
 import org.springframework.beans.factory.annotation.Autowired
@@ -143,7 +149,8 @@ class ApiContractTest @Autowired constructor(
   private val listReadings: ListReadings,
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
-  private val listLatestEditions: ListLatestEditions) {
+  private val listLatestEditions: ListLatestEditions,
+  private val scanPhotos: ScanPhotos) {
   @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.1.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
@@ -169,6 +176,7 @@ class ApiContractTest @Autowired constructor(
     settingTagsAnswers()
     tagNamesAnswer()
     latestEditionsAnswer()
+    photoScansAnswer()
   }
 
   private fun contracteerIsWelcomed() {
@@ -331,6 +339,16 @@ class ApiContractTest @Autowired constructor(
     given(listLatestEditions(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
       .willReturn(listOf(ASTERIX_1_HELD))
   }
+
+  private fun photoScansAnswer() {
+    given(scanPhotos(photosReading("held"))).willReturn(Scanned(MURENA_14_SCANNED))
+    given(scanPhotos(photosReading("scanned"))).willReturn(Scanned(MURENA_14_SCANNED))
+    given(scanPhotos(photosReading("no photo scan"))).willReturn(NoPhotoScan)
+    given(scanPhotos(photosReading("late"))).willReturn(PhotoScanUnavailable)
+  }
+
+  private fun photosReading(text: String): List<ByteArray> =
+    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == listOf(text) } ?: emptyList()
 
   private fun noCopy(answer: EditionLookupResult) =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
@@ -520,6 +538,20 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
+
+private val MURENA_14_SCANNED = ScannedPreview(
+  isbn = isbnOf("9782505145516"),
+  kind = BD,
+  title = "À l'ombre de Mithra",
+  subtitle = null,
+  contributions = Contributions.of(listOf(Contribution("Jean Dufaux", WRITER), Contribution("Jérémy", ARTIST))),
+  series = SeriesEntry("Murena", 14),
+  collection = null,
+  publisher = "Dargaud",
+  publicationYear = 2026,
+  language = "fr",
+  summary = null,
+)
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
