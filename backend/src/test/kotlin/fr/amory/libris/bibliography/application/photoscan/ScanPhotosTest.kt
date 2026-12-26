@@ -1,6 +1,8 @@
 package fr.amory.libris.bibliography.application.photoscan
 
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.fixture.PhotoScanServiceAnswering
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -12,6 +14,15 @@ class ScanPhotosTest {
 
     // When / Then
     scanPhotos(listOf(A_PHOTO, ANOTHER_PHOTO)) shouldBe NoPhotoScan
+  }
+
+  @Test
+  fun `a photo scan service that failed leaves the photo scan unavailable`() {
+    // Given
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(null))
+
+    // When / Then
+    scanPhotos(listOf(A_PHOTO)) shouldBe PhotoScanUnavailable
   }
 }
 
