@@ -38,6 +38,18 @@ describe("PhotoBlock", () => {
         .disabled,
     ).toBe(true);
   });
+
+  it("says the photos go to an external service", () => {
+    // When
+    const { screen } = show();
+
+    // Then
+    expect(
+      screen.getByText(
+        "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
+      ),
+    ).toBeDefined();
+  });
 });
 
 function show() {

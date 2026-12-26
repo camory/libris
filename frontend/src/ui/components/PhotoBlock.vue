@@ -24,5 +24,6 @@ const { t } = useI18n();
     >
       {{ t("isbn.photos.read") }}
     </button>
+    <p class="text-body text-muted">{{ t("isbn.photos.external") }}</p>
   </div>
 </template>
