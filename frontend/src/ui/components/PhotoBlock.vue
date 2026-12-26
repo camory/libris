@@ -44,7 +44,7 @@ const { t } = useI18n();
     </div>
     <button
       type="button"
-      disabled
+      :disabled="photos.length === 0"
       class="flex h-[50px] w-full items-center justify-center rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
     >
       {{ t("isbn.photos.read") }}

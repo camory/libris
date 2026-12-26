@@ -59,6 +59,17 @@ describe("PhotoBlock", () => {
     ).toBe(true);
   });
 
+  it("accepts a read from one photo", () => {
+    // When
+    const { screen } = show(photos(1));
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Lire les photos" })
+        .disabled,
+    ).toBe(false);
+  });
+
   it("says the photos go to an external service", () => {
     // When
     const { screen } = show();
