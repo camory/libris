@@ -53,6 +53,16 @@ class ScannedPreviewTest {
     preview.summary shouldBe null
   }
 
+  @Test
+  fun `a BD titled as its series with an empty subtitle keeps its title`() {
+    // When
+    val preview = scanned(BD, title = "Murena", subtitle = "", SeriesEntry("Murena", 14))
+
+    // Then
+    preview.title shouldBe "Murena"
+    preview.subtitle shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
