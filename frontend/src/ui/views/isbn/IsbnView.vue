@@ -161,7 +161,7 @@ meApi.currentReader().then((current) => {
 
 onMounted(async () => {
   canScan.value = await barcodeScanner.isAvailable();
-  if (canScan.value) {
+  if (canScan.value && !photosOpen.value) {
     await openCamera();
   }
 });

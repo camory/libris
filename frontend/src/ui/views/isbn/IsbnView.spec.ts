@@ -48,6 +48,7 @@ import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { later } from "../../../fixture/later";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { lea } from "../../../fixture/Readers";
@@ -1031,6 +1032,30 @@ describe("IsbnView", () => {
     expect(
       screen.queryByRole("button", { name: "Fermer la caméra" }),
     ).toBeNull();
+  });
+
+  it("opens no camera on arrival once the photo square is tapped", async () => {
+    // Given
+    const availability = later<boolean>();
+    const scanner = new ScannerAvailableOnDemand(availability.answer);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await tapPhotoSquare(screen);
+
+    // When
+    availability.arrives(true);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Scanner le code-barres" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Fermer les photos" }),
+    ).toBeDefined();
+    expect(scanner.readsInto).toEqual([]);
   });
 
   it("gives the camera the place of the photo block on a tap of the scan square", async () => {
@@ -2747,6 +2772,16 @@ class AuthorNamesInTurn extends FakeAuthorsApi {
 
   override names(): Promise<string[]> {
     return Promise.resolve(this.turns.shift() ?? []);
+  }
+}
+
+class ScannerAvailableOnDemand extends FakeBarcodeScanner {
+  constructor(private readonly availability: Promise<boolean>) {
+    super(true, neverRead);
+  }
+
+  override isAvailable(): Promise<boolean> {
+    return this.availability;
   }
 }
 
