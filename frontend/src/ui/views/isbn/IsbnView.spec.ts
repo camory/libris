@@ -2604,6 +2604,35 @@ describe("IsbnView", () => {
     expect(scanner.stops).toBe(1);
   });
 
+  it("holds no photo when the screen is opened again", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const view = mountReadingPhotos(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      phoneCamera,
+    );
+    const screen = within(view.element as HTMLElement);
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    view.unmount();
+
+    // When
+    const again = within(
+      mountReadingPhotos(new FakeIsbnApi(unknownIsbn), undefined, phoneCamera)
+        .element as HTMLElement,
+    );
+    await tapPhotoSquare(again);
+
+    // Then
+    expect(
+      again.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+    expect(
+      again.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
   function open(
     api: IsbnApi,
     scanner?: FakeBarcodeScanner,
