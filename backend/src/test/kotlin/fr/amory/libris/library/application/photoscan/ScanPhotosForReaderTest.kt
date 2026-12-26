@@ -1,5 +1,6 @@
 package fr.amory.libris.library.application.photoscan
 
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Held
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
@@ -45,6 +46,7 @@ import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 
 class ScanPhotosForReaderTest {
@@ -103,6 +105,25 @@ class ScanPhotosForReaderTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
     )
+  }
+
+  @Test
+  fun `a held edition on no bookshelf the reader belongs to is answered with no copy, no reading and no tag`() {
+    // Given
+    editions.insert(MURENA_14)
+    val juliette = readerNamed("juliette", "Juliette").also { readers.insert(it) }
+    copyOf(MURENA_14, bookshelfOf("Bibliothèque de Juliette", Membership(juliette.id, OWNER)))
+    readings.insert(Reading(ReadingId.new(), lea, MURENA_14.id, FINISHED, null, now, now))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), juliette.id, MURENA_14.id, names, now))
+
+    // When
+    val result = scanPhotosForReader(lea, listOf(A_PHOTO))
+
+    // Then
+    result.answer.shouldBeInstanceOf<Held>().id shouldBe MURENA_14.id
+    result.copies shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
