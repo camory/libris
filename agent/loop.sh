@@ -197,8 +197,9 @@ settle() {  # settle <task> <pr> <branch> — merges the PR nothing holds and sa
   merge_pr "$2" || die "PR #$2 did not merge into $BASE — merge it by hand, then rerun" 2
   sync_base
   local all left next; all=$(grep -cE '^- \[[ x]\] T[0-9]{3}' agent/TASKS.md || true); left=$(grep -cE '^- \[ \] T[0-9]{3}' agent/TASKS.md || true); next=$(next_task)
-  log "$1 merged: $(( all - left )) of $all done"
-  notify "$1 merged: $(( all - left )) of $all done, ${next:+next $next}${next:-the feature awaits your read}"
+  [[ -n "$next" ]] && next="next $next" || next="the feature awaits your read"
+  log "$1 merged: $(( all - left )) of $all done, $next"
+  notify "$1 merged: $(( all - left )) of $all done, $next"
 }
 
 wait_for_pr() {  # blocks until PR $1 is MERGED (returns 0) or CLOSED (returns 1)

@@ -239,8 +239,8 @@ echo '**First of its kind:** the first call to a service outside.' >"$repo/agent
 git -C "$repo" add agent; git -C "$repo" commit -q -m brief
 labelled() { export GH_PRS="[{\"number\":12,\"url\":\"https://x/pull/12\",\"headRefOid\":\"abc\",\"labels\":[${1:+{\"name\":\"$1\"\}}]}]"; }
 held() {  # held <base> <task> <branch> <ci> → what holds PR 12, or nothing
-  local ci="$4"
-  ( cd "$repo" && BASE="$1" && ci_state() { echo "$ci"; } && held_for "$2" 12 "$3" ) 2>/dev/null
+  local answered="$4"
+  ( cd "$repo" && BASE="$1" && ci_state() { echo "$answered"; } && held_for "$2" 12 "$3" ) 2>/dev/null
 }
 labelled review:changes
 check "held_for: a PR the reviewer sent back is held by its verdict" "review:changes" "$(held feature/x T002 task/T002-y green)"
@@ -255,10 +255,10 @@ check "held_for: a task with no brief is held" "review:approve, first of its kin
 check "held_for: a red CI holds the PR" "review:approve, CI red" "$(held feature/x T002 task/T002-y red)"
 check "held_for: a PR CI never ran on is held" "review:approve, CI none" "$(held feature/x T002 task/T002-y none)"
 check "held_for: approved, nothing new, green: nothing holds the PR" "" "$(held feature/x T002 task/T002-y green)"
-settled() {  # settled <task> <branch> → "<exit code> <merges asked> <the text curl was handed>"
+settled() {  # settled <task> <branch> → "<exit code> <merges asked> <the text curl was handed>", the backlog read by loop.sh's own next_task
   : >"$CURL_CALLS"; : >"$tmp/merges"
   local rc=0
-  ( cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { echo "$1" >>"$tmp/merges"; } && settle "$1" 12 "$2" ) >/dev/null 2>&1 || rc=$?
+  ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { echo "$1" >>"$tmp/merges"; } && settle "$1" 12 "$2" ) >/dev/null 2>&1 || rc=$?
   echo "$rc $(wc -l <"$tmp/merges") $(grep '^text=' "$CURL_CALLS" || true)"
 }
 check "settle: a PR nothing holds is merged, and the human told where the feature stands" \
