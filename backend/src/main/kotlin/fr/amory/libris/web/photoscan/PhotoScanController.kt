@@ -33,8 +33,8 @@ import org.springframework.web.multipart.MultipartFile
 @RestController
 class PhotoScanController(private val scanPhotos: ScanPhotos) {
   @PostMapping("/api/v1/photo-scans")
-  fun photoScan(@RequestParam("photos") parts: List<MultipartFile>): ResponseEntity<Any> =
-    when (val result = scanPhotos(parts.map { it.bytes })) {
+  fun photoScan(@RequestParam("photos", required = false) parts: List<MultipartFile>?): ResponseEntity<Any> =
+    when (val result = scanPhotos(parts.orEmpty().map { it.bytes })) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
