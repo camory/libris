@@ -48,6 +48,7 @@ import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { later } from "../../../fixture/later";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import { lea } from "../../../fixture/Readers";
@@ -948,6 +949,143 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("opens the photo block on a tap of the photo square", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+  });
+
+  it("names the photo square the way back while the block is open", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer les photos" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeNull();
+  });
+
+  it("keeps the camera on the photo square while the block is open", async () => {
+    // Given
+    const view = mountReadingPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await tapPhotoSquare(within(view.element as HTMLElement));
+
+    // Then
+    const button = within(view.element as HTMLElement).getByRole("button", {
+      name: "Fermer les photos",
+    });
+    expect(button.contains(view.findComponent(Camera).element)).toBe(true);
+  });
+
+  it("closes the photo block on a second tap of the photo square", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeDefined();
+  });
+
+  it("closes the camera on a tap of the photo square", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await screen.findByRole("button", { name: "Fermer la caméra" });
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(scanner.stops).toBe(1);
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+  });
+
+  it("opens no camera on arrival once the photo square is tapped", async () => {
+    // Given
+    const availability = later<boolean>();
+    const scanner = new ScannerAvailableOnDemand(availability.answer);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await tapPhotoSquare(screen);
+
+    // When
+    availability.arrives(true);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Scanner le code-barres" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Fermer les photos" }),
+    ).toBeDefined();
+    expect(scanner.readsInto).toEqual([]);
+  });
+
+  it("gives the camera the place of the photo block on a tap of the scan square", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await screen.findByRole("button", { name: "Fermer la caméra" });
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer la caméra" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeDefined();
+  });
+
+  it("closes the photo block on a search and shows its answer", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(found));
+    await tapPhotoSquare(screen);
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -1037,6 +1175,85 @@ describe("IsbnView", () => {
     ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
     expect(screen.queryByRole("button", { name: "Lire la suite" })).toBeNull();
     expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+  });
+
+  it("gives the photo block the place of the card", async () => {
+    // Given
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(found),
+      openReadingPhotos,
+    );
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(screen.queryByRole("heading", { name: "Romance dawn" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeNull();
+  });
+
+  it("shows the card again as left when the photo block closes", async () => {
+    // Given
+    summaryMeasures({ scrollHeight: 240, clientHeight: 118 });
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(summarised),
+      openReadingPhotos,
+    );
+    await press(screen, "Couverture Open Library");
+    await press(screen, "Lire la suite");
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen
+        .getByRole("img", { name: "Couverture de Romance dawn" })
+        .getAttribute("src"),
+    ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
+    expect(screen.queryByRole("button", { name: "Lire la suite" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+  });
+
+  it("hides the sentence of a failed lookup while the photo block is open", async () => {
+    // Given
+    const screen = openReadingPhotos(
+      new FakeIsbnApi(new TypeError("Failed to fetch")),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+  });
+
+  it("shows the sentence of a failed lookup again when the photo block closes", async () => {
+    // Given
+    const screen = openReadingPhotos(
+      new FakeIsbnApi(new TypeError("Failed to fetch")),
+    );
+    await ask(screen, "9782723488525");
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
   });
 
   it("replaces the form by the answer of the code the camera reads", async () => {
@@ -2316,6 +2533,23 @@ describe("IsbnView", () => {
     );
   }
 
+  function openReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
+    return within(mountReadingPhotos(api, scanner).element as HTMLElement);
+  }
+
+  function mountReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
+    return mountView(
+      api,
+      scanner,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { reader: { ...lea, photoScanEnabled: true } },
+    );
+  }
+
   function openCard(
     isbnApi: IsbnApi,
     {
@@ -2346,8 +2580,8 @@ describe("IsbnView", () => {
     );
   }
 
-  async function answeredUnderClosedCamera(api: IsbnApi) {
-    const screen = open(api, new FakeBarcodeScanner(true, neverRead));
+  async function answeredUnderClosedCamera(api: IsbnApi, opened = open) {
+    const screen = opened(api, new FakeBarcodeScanner(true, neverRead));
     await flushPromises();
     await press(screen, "Fermer la caméra");
     await ask(screen, "9782723488525");
@@ -2417,6 +2651,13 @@ describe("IsbnView", () => {
 
   async function press(screen: Screen, name: string) {
     await fireEvent.click(screen.getByRole("button", { name }));
+    await flushPromises();
+  }
+
+  async function tapPhotoSquare(screen: Screen) {
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Photographier l'ouvrage" }),
+    );
     await flushPromises();
   }
 
@@ -2524,6 +2765,16 @@ class AuthorNamesInTurn extends FakeAuthorsApi {
 
   override names(): Promise<string[]> {
     return Promise.resolve(this.turns.shift() ?? []);
+  }
+}
+
+class ScannerAvailableOnDemand extends FakeBarcodeScanner {
+  constructor(private readonly availability: Promise<boolean>) {
+    super(true, neverRead);
+  }
+
+  override isAvailable(): Promise<boolean> {
+    return this.availability;
   }
 }
 

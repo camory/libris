@@ -11,7 +11,10 @@ import {
   useTemplateRef,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { barcodeScannerKey } from "../../../application/BarcodeScanner";
+import {
+  barcodeScannerKey,
+  type ReadAnswer,
+} from "../../../application/BarcodeScanner";
 import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
@@ -48,6 +51,7 @@ import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
+import PhotoBlock from "../../components/PhotoBlock.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -119,8 +123,10 @@ const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
 const cameraRefused = ref(false);
+const photosOpen = ref(false);
+const answerAway = computed(() => scanning.value || photosOpen.value);
 const answerShown = computed(() => {
-  if (scanning.value) {
+  if (answerAway.value) {
     return null;
   }
   if (addState.value.status === "added" && sent.value) {
@@ -155,17 +161,18 @@ meApi.currentReader().then((current) => {
 
 onMounted(async () => {
   canScan.value = await barcodeScanner.isAvailable();
-  if (canScan.value) {
+  if (canScan.value && !photosOpen.value) {
     await openCamera();
   }
 });
 
 onBeforeUnmount(() => barcodeScanner.stop());
 
-async function openCamera() {
+async function openCamera(): Promise<ReadAnswer> {
   beeper.ready();
   scanning.value = true;
   await nextTick();
+  if (!scanning.value) return { outcome: "nothing" };
   const scanned = await barcodeScanner.read(camera.value!);
   scanning.value = false;
   if (scanned.outcome === "read") {
@@ -183,10 +190,19 @@ async function toggleCamera() {
     return;
   }
   cameraRefused.value = false;
+  photosOpen.value = false;
   const scanned = await openCamera();
   if (scanned.outcome === "refused") {
     cameraRefused.value = true;
   }
+}
+
+function togglePhotos() {
+  if (scanning.value) {
+    barcodeScanner.stop();
+    scanning.value = false;
+  }
+  photosOpen.value = !photosOpen.value;
 }
 
 async function search() {
@@ -194,6 +210,7 @@ async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
   }
+  photosOpen.value = false;
   edition.value = undefined;
   unknownIsbn13.value = undefined;
   copies.value = [];
@@ -361,8 +378,16 @@ interface EditionOfCard {
         <button
           v-if="reader?.photoScanEnabled"
           type="button"
-          :aria-label="t('isbn.photograph')"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+          :aria-label="
+            photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')
+          "
+          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
+          :class="
+            photosOpen
+              ? 'bg-accent text-white'
+              : 'border-[1.5px] border-border bg-surface text-accent'
+          "
+          @click="togglePhotos"
         >
           <Camera :size="22" class="shrink-0" />
         </button>
@@ -402,12 +427,14 @@ interface EditionOfCard {
       </div>
     </div>
 
+    <PhotoBlock v-if="photosOpen" class="mt-5" />
+
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
     <div
       v-else-if="shownIsbn13"
       class="flex flex-col"
-      :class="{ 'mt-5': !scanning }"
+      :class="{ 'mt-5': !answerAway }"
     >
       <KeepAlive :max="1">
         <EditionForm
@@ -493,6 +520,10 @@ interface EditionOfCard {
       />
     </div>
 
-    <FailureMessage v-if="message" class="mt-5" :sentence="t(message)" />
+    <FailureMessage
+      v-if="message && !photosOpen"
+      class="mt-5"
+      :sentence="t(message)"
+    />
   </main>
 </template>
