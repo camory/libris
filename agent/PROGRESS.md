@@ -300,3 +300,19 @@ Format:
   with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
   l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
 - Left over: nothing.
+
+## 2026-12-26 — T270 The photo scan on v1.1.0, the thinnest answer — done
+- Did: the backend pins `v1.1.0`; `/me` says `photoScanEnabled`, and
+  `POST /api/v1/photo-scans` answers through `PhotoList`, `ScanPhotos` and
+  the port `PhotoScanService`, whose bean exists only with a key.
+- Decided: `ScannedPreview` mirrors `EditionPreview` without `pageCount`,
+  every field nullable but `contributions`. `ScanPhotos` reads the nullable
+  port with an early return, then maps the service's null to
+  `PhotoScanUnavailable`. `AnthropicPhotoScanService` takes no argument
+  until T272 needs the key. The contract fixture `MURENA_14_SCANNED`
+  serves `HELD` and `SCANNED` alike, as the brief says, until T275.
+- Deviations from the brief: none.
+- Left over: on a Libris with no key, five photos answer the validation
+  problem, not the not-found one S14 says "whatever the photos": a question
+  for Tophe in the PR body. The glossary has no photo scan entry: proposed
+  in the PR body. T271 the other refusals, T272 the call to Anthropic.

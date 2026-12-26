@@ -230,8 +230,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - The binder keeps an unresolved `${VAR}` as its literal text: a setting
   bound from `${VAR}` alone starts without the variable (T051 found
   the covers directory bound to the path `${LIBRIS_COVERS_DIR}`). An empty
-  default, `${VAR:}`, binds null, which a non-null property refuses at
-  start (seen with `bootRun`; no test covers it).
+  default, `${VAR:}`, binds `""` to a `String` and null to a `Path`, which a
+  non-null property refuses at start (seen with `bootRun`): so
+  `PhotoScanProperties.key` is a non-null `String` and `PhotoScanConfig`
+  tests `isEmpty()` (T270, 2026-12-26).
 - A variable must not carry the environment form of its own setting's name
   (`LIBRIS_COVERS_DIR` for `libris.covers.dir`): the binder then reads it
   straight from the environment, above `application.yaml`, and an exported
@@ -295,9 +297,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   class implementing a domain interface adds one clause to the rule,
   `.and().resideOutsideOfPackage("..domain..")`, and nothing else (decided
   with Tophe on 2026-09-13).
-- A bean of `bibliography.infrastructure.lookup` may not be named `bnf`: the
-  scenario harness owns
-  that name for its WireMock server.
+- A bean of `bibliography.infrastructure.lookup` may not be named `bnf`,
+  `openLibrary`, `inventaire` or `photoScanService`: the scenario harness
+  owns those names for its WireMock servers, and a production bean of one
+  fails every scenario class with `BeanDefinitionOverrideException`; hence
+  `anthropicPhotoScanService` (measured with `photoScanService`, T270).
 - A marcxchange `controlfield` is not a `datafield`: it has a `tag` and text,
   no subfield, and `getElementsByTagNameNS(MARCXCHANGE, "datafield")` never
   sees it. The BnF writes the record's ark in control field 003, as a whole
@@ -666,6 +670,24 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   builds it on the server's base URL), never `covers.openlibrary.org`.
   `?default=false` makes Open Library answer `404`
   for a missing cover instead of a blank picture.
+- The photo scan: the port `PhotoScanService` (`previewIn`, null when the
+  scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`; the
+  use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
+  constructor parameter, since `PhotoScanConfig`'s bean answers null
+  without a key and Spring injects that null; the fake
+  `PhotoScanServiceAnswering`, in `bibliography.fixture`, records the photo
+  lists `asked`. The count of photos is checked at the edge, by
+  `web.photoscan.PhotoList` (T270).
+- The scenario DSL's `MultipartBodyBuilder` (`Libris.postPhotos`) needs
+  Reactive Streams on the class path, which the servlet stack does not
+  bring: `testRuntimeOnly("org.reactivestreams:reactive-streams")` in
+  `build.gradle.kts`; without it a photo scan scenario throws
+  `NoClassDefFoundError: org/reactivestreams/Publisher`. A multipart body
+  Tomcat cannot parse, the verifier's `auto: body type mismatch`, raises
+  `MultipartException`, which `ProblemAdvice` answers; a `ByteArray` has no
+  content equality, so `ApiContractTest` stubs `scanPhotos` with
+  `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text
+  (T270, 2026-12-26).
 - `LookupAnswering`, in `bibliography.fixture`, records the ISBNs it was asked
   and answers them as `asked`, so a case proves a source was never called with
   `source.asked shouldBe emptyList()`.

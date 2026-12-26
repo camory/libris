@@ -347,11 +347,11 @@ class ApiContractTest @Autowired constructor(
     given(scanPhotos(photosReading("late"))).willReturn(PhotoScanUnavailable)
   }
 
-  private fun photosReading(text: String): List<ByteArray> =
-    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == listOf(text) } ?: emptyList()
-
   private fun noCopy(answer: EditionLookupResult) =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+
+  private fun photosReading(text: String): List<ByteArray> =
+    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == listOf(text) } ?: emptyList()
 
   @TestConfiguration
   class FixedReaderHeaders {
