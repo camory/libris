@@ -4,15 +4,8 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhot
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
-import fr.amory.libris.bibliography.domain.Contribution
-import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
-import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
-import fr.amory.libris.bibliography.domain.Contributions
-import fr.amory.libris.bibliography.domain.Kind.BD
-import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
+import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanServiceAnswering
-import fr.amory.libris.bibliography.fixture.isbnOf
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -38,21 +31,21 @@ class ScanPhotosTest {
   @Test
   fun `the photos are answered with what the photo scan service read from them`() {
     // Given
-    val photoScanService = PhotoScanServiceAnswering(MURENA_14)
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
     val scanPhotos = ScanPhotos(photoScanService)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO, ANOTHER_PHOTO))
 
     // Then
-    result shouldBe Scanned(MURENA_14)
+    result shouldBe Scanned(MURENA_14_SCANNED)
     photoScanService.asked shouldBe listOf(listOf(A_PHOTO, ANOTHER_PHOTO))
   }
 
   @Test
   fun `more than four photos are refused, the photo scan service not asked`() {
     // Given
-    val photoScanService = PhotoScanServiceAnswering(MURENA_14)
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
     val scanPhotos = ScanPhotos(photoScanService)
 
     // When
@@ -66,14 +59,14 @@ class ScanPhotosTest {
   @Test
   fun `four photos are asked of the photo scan service`() {
     // Given
-    val photoScanService = PhotoScanServiceAnswering(MURENA_14)
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
     val scanPhotos = ScanPhotos(photoScanService)
 
     // When
     val result = scanPhotos(List(4) { A_PHOTO })
 
     // Then
-    result shouldBe Scanned(MURENA_14)
+    result shouldBe Scanned(MURENA_14_SCANNED)
     photoScanService.asked shouldBe listOf(List(4) { A_PHOTO })
   }
 
@@ -90,17 +83,3 @@ class ScanPhotosTest {
 private val A_PHOTO = "a photo".toByteArray()
 
 private val ANOTHER_PHOTO = "another photo".toByteArray()
-
-private val MURENA_14 = ScannedPreview(
-  isbn = isbnOf("9782505145516"),
-  kind = BD,
-  title = "À l'ombre de Mithra",
-  subtitle = null,
-  contributions = Contributions.of(listOf(Contribution("Jean Dufaux", WRITER), Contribution("Jérémy", ARTIST))),
-  series = SeriesEntry("Murena", 14),
-  collection = null,
-  publisher = "Dargaud",
-  publicationYear = 2026,
-  language = "fr",
-  summary = null,
-)

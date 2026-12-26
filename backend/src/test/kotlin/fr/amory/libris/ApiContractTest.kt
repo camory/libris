@@ -32,10 +32,10 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidates
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
-import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
+import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
@@ -540,20 +540,6 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
-
-private val MURENA_14_SCANNED = ScannedPreview(
-  isbn = isbnOf("9782505145516"),
-  kind = BD,
-  title = "À l'ombre de Mithra",
-  subtitle = null,
-  contributions = Contributions.of(listOf(Contribution("Jean Dufaux", WRITER), Contribution("Jérémy", ARTIST))),
-  series = SeriesEntry("Murena", 14),
-  collection = null,
-  publisher = "Dargaud",
-  publicationYear = 2026,
-  language = "fr",
-  summary = null,
-)
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
