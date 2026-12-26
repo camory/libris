@@ -25,6 +25,8 @@ import { readingsApiKey, type ReadingsApi } from "./application/ReadingsApi";
 import { revisionKey } from "./application/Revision";
 import { searchApiKey, type SearchApi } from "./application/SearchApi";
 import { seriesApiKey, type SeriesApi } from "./application/SeriesApi";
+import type { PhoneCamera } from "./application/PhoneCamera";
+import type { PhotoScanApi } from "./application/PhotoScanApi";
 import { tagsApiKey, type TagsApi } from "./application/TagsApi";
 import AppRoot from "./ui/App.vue";
 import { createLibrisI18n } from "./ui/i18n";
@@ -48,6 +50,8 @@ export interface LibrisPorts {
   searchApi: SearchApi;
   readingsApi: ReadingsApi;
   tagsApi: TagsApi;
+  phoneCamera?: PhoneCamera;
+  photoScanApi?: PhotoScanApi;
 }
 
 export function createLibrisApp(ports: LibrisPorts, revision: string): App {
