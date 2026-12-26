@@ -83,6 +83,11 @@ class ScannedPreviewTest {
     preview.series shouldBe SeriesEntry("Murena", null)
   }
 
+  @Test
+  fun `a language that is no two-letter code is not read`() {
+    scanned(language = "French").language shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,

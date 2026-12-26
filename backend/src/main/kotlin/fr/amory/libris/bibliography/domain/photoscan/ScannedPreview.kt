@@ -47,7 +47,7 @@ data class ScannedPreview private constructor(
         collection = collection.unlessBlank(),
         publisher = publisher.unlessBlank(),
         publicationYear = publicationYear.positive(),
-        language = language.unlessBlank(),
+        language = language?.takeIf { LANGUAGE.matches(it) },
         summary = summary.unlessBlank(),
       )
     }
@@ -59,3 +59,5 @@ private fun String?.unlessBlank(): String? =
 
 private fun Int?.positive(): Int? =
   this?.takeIf { it >= 1 }
+
+private val LANGUAGE = Regex("[a-z]{2}")
