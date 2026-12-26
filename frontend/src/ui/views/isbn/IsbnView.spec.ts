@@ -28,6 +28,10 @@ import {
   type IsbnAnswer,
   type IsbnApi,
 } from "../../../application/IsbnApi";
+import {
+  phoneCameraKey,
+  type PhoneCamera,
+} from "../../../application/PhoneCamera";
 import { meApiKey } from "../../../application/MeApi";
 import {
   readingsApiKey,
@@ -45,6 +49,7 @@ import { FakeBookshelfApi } from "../../../fixture/FakeBookshelfApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
+import { FakePhoneCamera } from "../../../fixture/FakePhoneCamera";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
@@ -960,6 +965,25 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole("button", { name: "Lire les photos" }),
     ).toBeDefined();
+  });
+
+  it("takes a photo on a tap of the tile that adds one", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const screen = within(
+      mountReadingPhotos(new FakeIsbnApi(unknownIsbn), undefined, phoneCamera)
+        .element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Ajouter une photo");
+
+    // Then
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(1);
+    expect(phoneCamera.taken).toBe(1);
   });
 
   it("names the photo square the way back while the block is open", async () => {
@@ -2537,7 +2561,11 @@ describe("IsbnView", () => {
     return within(mountReadingPhotos(api, scanner).element as HTMLElement);
   }
 
-  function mountReadingPhotos(api: IsbnApi, scanner?: FakeBarcodeScanner) {
+  function mountReadingPhotos(
+    api: IsbnApi,
+    scanner?: FakeBarcodeScanner,
+    phoneCamera?: PhoneCamera,
+  ) {
     return mountView(
       api,
       scanner,
@@ -2546,7 +2574,7 @@ describe("IsbnView", () => {
       undefined,
       undefined,
       undefined,
-      { reader: { ...lea, photoScanEnabled: true } },
+      { reader: { ...lea, photoScanEnabled: true }, phoneCamera },
     );
   }
 
@@ -2606,10 +2634,12 @@ describe("IsbnView", () => {
       readingsApi = new FakeReadingsApi(),
       tagsApi = new FakeTagsApi(),
       reader = lea,
+      phoneCamera = new FakePhoneCamera(),
     }: {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
+      phoneCamera?: PhoneCamera;
     } = {},
   ) {
     return mount(IsbnView, {
@@ -2627,6 +2657,7 @@ describe("IsbnView", () => {
           [authorsApiKey]: authorsApi,
           [readingsApiKey]: readingsApi,
           [tagsApiKey]: tagsApi,
+          [phoneCameraKey]: phoneCamera,
         },
       },
     });
