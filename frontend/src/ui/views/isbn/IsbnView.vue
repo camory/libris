@@ -78,7 +78,7 @@ const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
 const phoneCamera = inject(phoneCameraKey)!;
-const { photos, take } = useTakePhotos(phoneCamera);
+const { photos, take, remove } = useTakePhotos(phoneCamera);
 
 const typed = ref("");
 const message = ref<string>();
@@ -431,7 +431,13 @@ interface EditionOfCard {
       </div>
     </div>
 
-    <PhotoBlock v-if="photosOpen" class="mt-5" :photos="photos" @add="take" />
+    <PhotoBlock
+      v-if="photosOpen"
+      class="mt-5"
+      :photos="photos"
+      @add="take"
+      @remove="remove"
+    />
 
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 

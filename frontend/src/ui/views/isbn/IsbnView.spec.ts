@@ -986,6 +986,21 @@ describe("IsbnView", () => {
     expect(phoneCamera.taken).toBe(1);
   });
 
+  it("removes a photo on a tap of its cross", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Retirer la photo");
+
+    // Then
+    expect(
+      screen.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
