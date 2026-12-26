@@ -8,17 +8,20 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoS
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoTooLarge
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
+import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.photoscan.PhotoScanService
 import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
+import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import org.springframework.stereotype.Service
 
 @Service
 class ScanPhotos(
   private val photoScanService: PhotoScanService?,
-  private val editions: EditionRepository) {
+  private val editions: EditionRepository,
+  private val seriesRepository: SeriesRepository) {
   operator fun invoke(photos: List<ByteArray>): PhotoScanResult =
     when {
       photoScanService == null  -> NoPhotoScan
@@ -33,7 +36,10 @@ class ScanPhotos(
     preview.isbn?.let(editions::findByIsbn)?.let(::held) ?: Scanned(preview)
 
   private fun held(edition: Edition): Held? =
-    EditionPreview.of(edition, null)?.let { Held(edition.id, it, edition.coverName) }
+    EditionPreview.of(edition, seriesEntryOf(edition))?.let { Held(edition.id, it, edition.coverName) }
+
+  private fun seriesEntryOf(edition: Edition): SeriesEntry? =
+    edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }
 }
 
 private const val MOST_PHOTOS = 4

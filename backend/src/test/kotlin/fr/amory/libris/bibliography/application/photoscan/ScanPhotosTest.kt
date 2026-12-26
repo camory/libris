@@ -10,24 +10,31 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanne
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
+import fr.amory.libris.bibliography.domain.series.Series
+import fr.amory.libris.bibliography.domain.series.SeriesId
+import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanServiceAnswering
+import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 
 class ScanPhotosTest {
   private val editions = EditionsInMemory()
+  private val seriesRepository = SeriesInMemory()
 
   @Test
   fun `a Libris with no photo scan service has no photo scan`() {
     // Given
-    val scanPhotos = ScanPhotos(null, editions)
+    val scanPhotos = ScanPhotos(null, editions, seriesRepository)
 
     // When / Then
     scanPhotos(listOf(A_PHOTO, ANOTHER_PHOTO)) shouldBe NoPhotoScan
@@ -36,7 +43,7 @@ class ScanPhotosTest {
   @Test
   fun `a photo scan service that failed leaves the photo scan unavailable`() {
     // Given
-    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(null), editions)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(null), editions, seriesRepository)
 
     // When / Then
     scanPhotos(listOf(A_PHOTO)) shouldBe PhotoScanUnavailable
@@ -46,7 +53,7 @@ class ScanPhotosTest {
   fun `the photos are answered with what the photo scan service read from them`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO, ANOTHER_PHOTO))
@@ -60,7 +67,7 @@ class ScanPhotosTest {
   fun `more than four photos are refused, the photo scan service not asked`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(List(5) { A_PHOTO })
@@ -74,7 +81,7 @@ class ScanPhotosTest {
   fun `four photos are asked of the photo scan service`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(List(4) { A_PHOTO })
@@ -87,7 +94,7 @@ class ScanPhotosTest {
   @Test
   fun `a Libris with no photo scan service has no photo scan whatever the photos`() {
     // Given
-    val scanPhotos = ScanPhotos(null, editions)
+    val scanPhotos = ScanPhotos(null, editions, seriesRepository)
 
     // When / Then
     scanPhotos(List(5) { A_PHOTO }) shouldBe NoPhotoScan
@@ -97,7 +104,7 @@ class ScanPhotosTest {
   fun `no photo is refused, the photo scan service not asked`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(emptyList())
@@ -111,7 +118,7 @@ class ScanPhotosTest {
   fun `a photo over 3,000,000 bytes is refused, the photo scan service not asked`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO, photoOf(3_000_001)))
@@ -125,7 +132,7 @@ class ScanPhotosTest {
   fun `a photo of 3,000,000 bytes is asked of the photo scan service`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(photoOf(3_000_000)))
@@ -139,7 +146,7 @@ class ScanPhotosTest {
   fun `a photo that is no JPEG is refused, the photo scan service not asked`() {
     // Given
     val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
-    val scanPhotos = ScanPhotos(photoScanService, editions)
+    val scanPhotos = ScanPhotos(photoScanService, editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO, NOT_A_JPEG))
@@ -152,7 +159,7 @@ class ScanPhotosTest {
   @Test
   fun `a Libris with no photo scan service has no photo scan given no photo`() {
     // Given
-    val scanPhotos = ScanPhotos(null, editions)
+    val scanPhotos = ScanPhotos(null, editions, seriesRepository)
 
     // When / Then
     scanPhotos(emptyList()) shouldBe NoPhotoScan
@@ -162,7 +169,7 @@ class ScanPhotosTest {
   fun `photos whose ISBN read is a held edition's are answered by the held edition`() {
     // Given
     editions.insert(MURENA_14)
-    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO))
@@ -176,13 +183,27 @@ class ScanPhotosTest {
     // Given
     val murena14 = MURENA_14.copy(coverName = MURENA_14_COVER)
     editions.insert(murena14)
-    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions)
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, seriesRepository)
 
     // When
     val result = scanPhotos(listOf(A_PHOTO))
 
     // Then
     result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(murena14, null)), MURENA_14_COVER)
+  }
+
+  @Test
+  fun `a held edition of a series is answered with the name of its series`() {
+    // Given
+    val murena = seriesRepository.findOrInsert(Series(SeriesId.new(), "Murena"))
+    editions.insert(MURENA_14.copy(seriesVolume = SeriesVolume(murena.id, 14)))
+    val scanPhotos = ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, seriesRepository)
+
+    // When
+    val result = scanPhotos(listOf(A_PHOTO))
+
+    // Then
+    result.shouldBeInstanceOf<Held>().preview.series shouldBe SeriesEntry("Murena", 14)
   }
 }
 
