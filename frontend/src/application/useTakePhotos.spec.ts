@@ -44,6 +44,21 @@ describe("useTakePhotos", () => {
     // Then
     expect(photos.value).toEqual([]);
   });
+
+  it("lets a photo go", async () => {
+    // Given
+    const { photos, take, remove } = useTakePhotos(new FakePhoneCamera());
+    await take();
+    await take();
+
+    // When
+    remove(photos.value[0]);
+
+    // Then
+    expect(photos.value.map((photo) => photo.preview)).toEqual([
+      "blob:photo-2",
+    ]);
+  });
 });
 
 class CameraTakingNothing extends FakePhoneCamera {
