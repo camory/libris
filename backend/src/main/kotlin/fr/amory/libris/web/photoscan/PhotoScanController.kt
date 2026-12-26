@@ -1,6 +1,5 @@
 package fr.amory.libris.web.photoscan
 
-import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
@@ -12,8 +11,6 @@ import fr.amory.libris.web.catalogue.ReaderReadingResponse
 import fr.amory.libris.web.isbn.ContributionResponse
 import fr.amory.libris.web.isbn.CoverCandidateResponse
 import fr.amory.libris.web.isbn.SeriesEntryResponse
-import fr.amory.libris.web.photoscan.PhotoList.Photos
-import fr.amory.libris.web.photoscan.PhotoList.Refused
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
 import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
@@ -34,13 +31,7 @@ import org.springframework.web.multipart.MultipartFile
 class PhotoScanController(private val scanPhotos: ScanPhotos) {
   @PostMapping("/api/v1/photo-scans")
   fun photoScan(@RequestParam("photos") parts: List<MultipartFile>): ResponseEntity<Any> =
-    when (val photoList = PhotoList.of(parts)) {
-      is Refused -> validationProblem(listOf(photoList.error)).asResponse()
-      is Photos  -> responseOf(scanPhotos(photoList.photos))
-    }
-
-  private fun responseOf(result: PhotoScanResult): ResponseEntity<Any> =
-    when (result) {
+    when (val result = scanPhotos(parts.map { it.bytes })) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()

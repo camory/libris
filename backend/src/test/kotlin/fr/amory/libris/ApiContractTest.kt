@@ -14,6 +14,7 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Unkno
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.bibliography.domain.Contribution
@@ -345,13 +346,14 @@ class ApiContractTest @Autowired constructor(
     given(scanPhotos(photosReading("scanned"))).willReturn(Scanned(MURENA_14_SCANNED))
     given(scanPhotos(photosReading("no photo scan"))).willReturn(NoPhotoScan)
     given(scanPhotos(photosReading("late"))).willReturn(PhotoScanUnavailable)
+    given(scanPhotos(photosReading("one", "two", "three", "four", "five"))).willReturn(TooManyPhotos)
   }
 
   private fun noCopy(answer: EditionLookupResult) =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
-  private fun photosReading(text: String): List<ByteArray> =
-    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == listOf(text) } ?: emptyList()
+  private fun photosReading(vararg texts: String): List<ByteArray> =
+    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == texts.toList() } ?: emptyList()
 
   @TestConfiguration
   class FixedReaderHeaders {
