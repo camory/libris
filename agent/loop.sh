@@ -7,6 +7,7 @@
 #   a review:* label on that PR     → the review phase is done
 #   a rework label on that PR       → the human sent it back with a review
 #   a review:changes label on it    → the reviewer sent it back with a verdict
+#   a review:question label on it   → the reviewer has a question for the human
 # Every invocation re-derives where it is and resumes at the right phase.
 #
 #   agent/loop.sh plan [feature]     planner, backlog mode → plan PR for you to approve
@@ -293,7 +294,7 @@ do_task() {
   if [[ -z "$label" ]]; then
     run_role reviewer "$task" TASK_ID="$task" PR_NUMBER="$pr" REVIEWS="$(pr_reviews "$pr")"
     case "$STATUS" in
-      posted) log "  verdict: $(field verdict) (blocking $(field blocking), suggestions $(field suggestions))" ;;
+      posted) log "  verdict: $(field verdict) (blocking $(field blocking), questions $(field questions), suggestions $(field suggestions))" ;;
       *) log "  reviewer did not post (status=$STATUS); the PR still awaits your review" ;;
     esac
   else
@@ -356,7 +357,7 @@ cmd_review() {
   BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
   sync_base; sandbox_up; trap sandbox_down EXIT
   run_role reviewer "$task" TASK_ID="$task" PR_NUMBER="$pr" REVIEWS="$(pr_reviews "$pr")"
-  [[ "$STATUS" == posted ]] && log "verdict: $(field verdict) (blocking $(field blocking), suggestions $(field suggestions))"
+  [[ "$STATUS" == posted ]] && log "verdict: $(field verdict) (blocking $(field blocking), questions $(field questions), suggestions $(field suggestions))"
 }
 
 rework_round() {  # rework_round <task> <pr> <branch> — the implementer applies what was written on the PR since its last commit, then the reviewer runs again
@@ -373,7 +374,7 @@ rework_round() {  # rework_round <task> <pr> <branch> — the implementer applie
   esac
   run_role reviewer "$task" TASK_ID="$task" PR_NUMBER="$pr" REVIEWS="$(pr_reviews "$pr")"
   case "$STATUS" in
-    posted) log "  verdict: $(field verdict) (blocking $(field blocking), suggestions $(field suggestions))" ;;
+    posted) log "  verdict: $(field verdict) (blocking $(field blocking), questions $(field questions), suggestions $(field suggestions))" ;;
     *) log "  reviewer did not post (status=$STATUS); the PR still awaits your review" ;;
   esac
 }
