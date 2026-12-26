@@ -169,6 +169,23 @@ class ScannedPreviewTest {
     scanned(title = "À l'ombre de Mithra", subtitle = null).series shouldBe SeriesEntry("Murena", 14)
   }
 
+  @Test
+  fun `a BD with a volume number and no series takes its title as series and its subtitle as title`() {
+    // When
+    val preview = scanned(
+      BD,
+      title = "Murena",
+      subtitle = "À l'ombre de Mithra",
+      seriesName = null,
+      volumeNumber = 14,
+    )
+
+    // Then
+    preview.series shouldBe SeriesEntry("Murena", 14)
+    preview.title shouldBe "À l'ombre de Mithra"
+    preview.subtitle shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind? = BD,
