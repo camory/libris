@@ -102,6 +102,18 @@ class AnthropicPhotoScanServiceTest {
     preview.publicationYear.shouldBeNull()
   }
 
+  @Test
+  fun `a photo scan service that fails reads nothing`() {
+    // Given
+    photoScanService.fails()
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldBeNull()
+  }
+
   private companion object {
     const val MURENA_14 = "9782505145516"
     const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
