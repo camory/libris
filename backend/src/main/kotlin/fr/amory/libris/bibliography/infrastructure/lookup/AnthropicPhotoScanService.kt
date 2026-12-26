@@ -24,7 +24,7 @@ class AnthropicPhotoScanService(
   private val http = sourceRestClient(url, timeout, HTTP_1_1)
 
   override fun previewIn(photos: List<ByteArray>): ScannedPreview? =
-    nullOnFailure { answerTo(photos)?.let { previewOf(it.path("content").values().first().path("input")) } }
+    nullOnFailure { answerTo(photos)?.let { reportIn(it) }?.let { previewOf(it) } }
 
   private fun answerTo(photos: List<ByteArray>): JsonNode? =
     http
@@ -48,6 +48,13 @@ class AnthropicPhotoScanService(
       "tool_choice" to mapOf("type" to "auto"),
       "messages" to listOf(mapOf("role" to "user", "content" to photos.map { imageOf(it) })),
     )
+
+  private fun reportIn(answer: JsonNode): JsonNode? =
+    answer
+      .path("content")
+      .values()
+      .firstOrNull { textOf(it, "type") == "tool_use" && textOf(it, "name") == "report_edition" }
+      ?.path("input")
 
   private fun previewOf(report: JsonNode): ScannedPreview =
     ScannedPreview.of(

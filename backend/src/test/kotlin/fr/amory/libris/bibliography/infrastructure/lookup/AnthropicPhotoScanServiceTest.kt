@@ -3,10 +3,20 @@ package fr.amory.libris.bibliography.infrastructure.lookup
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import com.github.tomakehurst.wiremock.http.RequestMethod.POST
+import fr.amory.libris.bibliography.domain.Contribution
+import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
+import fr.amory.libris.bibliography.domain.ContributionRole.TRANSLATOR
+import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanStubs
+import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recorded
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
@@ -68,8 +78,33 @@ class AnthropicPhotoScanServiceTest {
     JSON.readTree(request.bodyAsString).path("model").asString() shouldBe "another-model"
   }
 
+  @Test
+  fun `a report that follows a text block is read`() {
+    // Given
+    photoScanService.reads(LES_CARNETS_DE_L_APOTHICAIRE_1)
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.kind shouldBe BOOK
+    preview.isbn shouldBe isbnOf(LES_CARNETS_DE_L_APOTHICAIRE_1)
+    preview.contributions.toList() shouldContainExactlyInAnyOrder listOf(
+      Contribution("Hyuganatsu", WRITER),
+      Contribution("Touko Shino", ARTIST),
+      Contribution("Laureline Chaplain", TRANSLATOR),
+      Contribution("Ombeline Marchon", TRANSLATOR),
+    )
+    preview.publisher shouldBe "Lumen"
+    preview.language shouldBe "fr"
+    preview.summary shouldStartWith "Une jeune apothicaire face aux arcanes du pouvoir impérial\n\nÀ dix-sept ans"
+    preview.publicationYear.shouldBeNull()
+  }
+
   private companion object {
     const val MURENA_14 = "9782505145516"
+    const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
     const val KEY = "a-key"
     const val MODEL = "claude-haiku-5-5"
     val PHOTOS = listOf("one".toByteArray(), "two".toByteArray())
