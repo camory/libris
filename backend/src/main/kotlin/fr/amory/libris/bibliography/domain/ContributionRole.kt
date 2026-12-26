@@ -4,5 +4,10 @@ enum class ContributionRole {
   WRITER,
   ARTIST,
   COLOURIST,
-  TRANSLATOR
+  TRANSLATOR;
+
+  companion object {
+    fun of(text: String): ContributionRole? =
+      entries.firstOrNull { it.name == text }
+  }
 }

@@ -827,9 +827,10 @@ nothing else in Libris asks a model.
   the books of the measurement before it merges; the photos stay out of
   the repository.
 - Settings: the key, `LIBRIS_PHOTO_SCAN_KEY`, the model's name,
-  `LIBRIS_PHOTO_SCAN_MODEL`, the service's address,
-  `LIBRIS_PHOTO_SCAN_URL`, Anthropic's unless set, and the time given to
-  the service, `LIBRIS_PHOTO_SCAN_TIMEOUT`, 15 s unless set. Without a key
+  `LIBRIS_PHOTO_SCAN_MODEL`, the measured model `claude-haiku-5-5` unless
+  set, the service's address, `LIBRIS_PHOTO_SCAN_URL`, Anthropic's unless
+  set, and the time given to the service, `LIBRIS_PHOTO_SCAN_TIMEOUT`,
+  15 s unless set. Without a key
   Libris starts, offers no photo scan and says so to the frontend. The
   effort is medium and the thinking off, fixed in the adapter, as measured.
 - The port's contract on time: the service answers within

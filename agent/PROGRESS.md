@@ -300,3 +300,107 @@ Format:
   with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
   l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
 - Left over: nothing.
+
+## 2026-12-26 — T270 The photo scan on v1.1.0, the thinnest answer — done
+- Did: the backend pins `v1.1.0`; `/me` says `photoScanEnabled`, and
+  `POST /api/v1/photo-scans` answers through `PhotoList`, `ScanPhotos` and
+  the port `PhotoScanService`, whose bean exists only with a key.
+- Decided: `ScannedPreview` mirrors `EditionPreview` without `pageCount`,
+  every field nullable but `contributions`. `ScanPhotos` reads the nullable
+  port with an early return, then maps the service's null to
+  `PhotoScanUnavailable`. `AnthropicPhotoScanService` takes no argument
+  until T272 needs the key. The contract fixture `MURENA_14_SCANNED`
+  serves `HELD` and `SCANNED` alike, as the brief says, until T275.
+- Deviations from the brief: none.
+- Left over: on a Libris with no key, five photos answer the validation
+  problem, not the not-found one S14 says "whatever the photos": a question
+  for Tophe in the PR body. The glossary has no photo scan entry: proposed
+  in the PR body. T271 the other refusals, T272 the call to Anthropic.
+
+## 2026-12-26 — T270 The photo scan on v1.1.0, the thinnest answer — reworked
+- Did: `ScanPhotos` counts the photos: `NoPhotoScan` first, whatever the
+  photos, then `TooManyPhotos` past four, then the service. `PhotoList`
+  and its test are gone, and the controller hands the use case every
+  part's bytes. `MURENA_14_SCANNED` is one fixture in `bibliography.fixture`.
+- Decided: the reviewer's verdict of 2026-12-26 sends the order back to
+  spec S14 and the contract's `photoScanEnabled` ("whatever the photos"),
+  over the brief's count at the edge. The count went to the use case, the
+  reviewer's own example, since only a plain use-case test can prove the
+  order there: a check of `CheckPhotoScanEnabled` in the controller is
+  proven by no test. Where the count lives is left to Tophe in the PR
+  body. No test asserts `too-many-photos`, which `v1.1.0` enumerates for
+  no operation (D11). `photosReading` takes the parts' texts as a vararg
+  for the five photos of `400_FIVE_PHOTOS`.
+- Deviations from the brief: the count of photos is a rule of `ScanPhotos`,
+  where the brief put it at the edge and rejected the use case; amended by
+  the review.
+- Left over: T271's refusals (no photo, over 3 MB, no JPEG) go to
+  `ScanPhotos` after `NoPhotoScan` too, which the backend gotchas say;
+  the framework's upload limits answer before any use case, a question
+  for T271's planning.
+
+## 2026-12-26 — T271 Photos Libris cannot read are refused — done
+- Did: `ScanPhotos` answers `NoPhoto`, `PhotoTooLarge` (past 3,000,000
+  bytes) and `NotAJpeg` (no `FF D8 FF` start) after `NoPhotoScan`; the
+  controller takes the part as optional; both multipart limits are 13 MB.
+- Decided: `TooManyPhotos`' problem became `photosRefused(code)` in the
+  controller, shared by the four refusals. The size is checked before the
+  start marker, so a large WebP answers `PhotoTooLarge`; no spec rule tells
+  the two apart. The marker is `"FFD8FF".hexToByteArray()`, since detekt's
+  `MagicNumber` refuses the bytes written as numbers in a plain `val`.
+  The learning test of the request limit was a `@WebSliceTest` in
+  `web.photoscan`, its two answers in the PR body, deleted before the PR.
+- Deviations from the brief: each result's controller branch landed in the
+  cycle that adds the result (steps 2, 3, 5), not at step 7, since the
+  controller's `when` is exhaustive and the use-case test would not compile
+  without it; step 7 kept the optional part alone.
+- Left over: whether a setting of `application.yaml` a spec rule depends on
+  keeps a test, and where, asked of Tophe in the PR body. T272 the call to
+  Anthropic.
+
+## 2026-12-26 — T272 Libris reads the photos — done
+- Did: `AnthropicPhotoScanService` sends the measured request to the
+  Messages API and maps the `report_edition` block through the domain;
+  `ScannedPreview.of` gives a BD titled as its series its subtitle as title,
+  asked of `SeriesEntry.isNamed`. The compose hands over the model and time.
+- Decided: `isNamed` folds as `Contributions` does (NFD, marks dropped,
+  lower case, the spaces at the ends dropped), private to `SeriesEntry.kt`.
+  `ScannedPreview.of` answers a non-null preview: nothing is refused yet.
+  The tool is the spec's JSON as a raw string, parsed once with
+  `JsonMapper.shared()`; the prompt a raw string with `trimIndent()`.
+  A kind or a role none of Libris's throws in `valueOf` and answers null
+  through `nullOnFailure`, which T273 replaces with its rule.
+- Deviations from the brief: the adapter's client speaks HTTP/1.1
+  (`sourceRestClient` gained a `version` parameter, HTTP/2 by default):
+  the JDK client's h2c upgrade of a POST with a body is cancelled by
+  WireMock (`RST_STREAM`), and turning h2c off on the scenario's WireMock
+  would edit `ScenarioTest.kt`, which the criterion on `scenario` forbids.
+  The client is warmed in `@BeforeAll` from step 7, not step 12: the first
+  case's call ran past 200 ms cold. The criterion's `grep -i log` matches
+  "slogan" twice in the measured prompt, which stays word for word; the
+  adapter has no logging. Step 10's summary is asserted by its first
+  paragraphs, not whole.
+- Left over: T273 the rules of the ISBN, the shape and the empty value;
+  T274 the livre, the manga and the volume with no series.
+
+## 2026-12-26 — T273 The values read are put right by rule — done
+- Did: `Kind.of` and `ContributionRole.of` read an enum by its exact name;
+  the adapter maps through them and drops a contributor with no role of
+  Libris's; `ScannedPreview.of` leaves out a blank text, a number below one
+  and a language that is not two lower-case letters, before the title rule.
+- Decided: the year and the volume are kept when `>= 1`, the language
+  through a private `Regex("[a-z]{2}")` beside `ScannedPreview`, a blank
+  text through a private `unlessBlank()`; the language's emptiness is the
+  regular expression's, not the blank rule's. `ScannedPreviewTest`'s helper
+  defaults to Murena 14's recorded values and carries
+  `@Suppress("LongParameterList")`, since `ScannedPreview`'s `copy` is
+  private. The adapter test's `recordedWith(isbn, value, replacement)`
+  checks the value is in the recording, so a replacement that misses fails
+  rather than proving nothing. Steps 2 and 4 were red (`valueOf` as step 1's
+  and 3's green); steps 7, 8, 9, 11 and 15 guards, their mutations in the PR.
+- Deviations from the brief: step 7's mutation reads a present value as
+  `asString().toInt()`, a missing one still null, since a missing field
+  read so would lose every recording, not only the case's.
+- Left over: two commit subjects run past 72 characters, not rewritten;
+  the PR title is the squash subject. T274 the livre, the manga and the
+  volume with no series.

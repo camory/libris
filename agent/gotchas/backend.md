@@ -200,7 +200,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `LIBRIS_COVERS_DIR` (`libris.covers.directory: ${LIBRIS_COVERS_DIR:}`);
   its media type is the text of the file `<name>.type` beside it, and a
   picture without one, or with one that is not `image/…`, is no cover.
-  Nothing reads a format from the bytes. The name is `Cover.name`, the
+  No cover's format is read from its bytes. The name is `Cover.name`, the
   SHA-256 of the bytes in 64 lower-case digits (`"test"` names
   `9f86d0…0a08`, the contract's example); `FileCoverStore.write` writes the
   picture before its `.type`, and leaves a cover already stored as it is.
@@ -230,8 +230,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - The binder keeps an unresolved `${VAR}` as its literal text: a setting
   bound from `${VAR}` alone starts without the variable (T051 found
   the covers directory bound to the path `${LIBRIS_COVERS_DIR}`). An empty
-  default, `${VAR:}`, binds null, which a non-null property refuses at
-  start (seen with `bootRun`; no test covers it).
+  default, `${VAR:}`, binds `""` to a `String` and null to a `Path`, which a
+  non-null property refuses at start (seen with `bootRun`): so
+  `PhotoScanProperties.key` is a non-null `String` and `PhotoScanConfig`
+  tests `isEmpty()` (T270, 2026-12-26).
 - A variable must not carry the environment form of its own setting's name
   (`LIBRIS_COVERS_DIR` for `libris.covers.dir`): the binder then reads it
   straight from the environment, above `application.yaml`, and an exported
@@ -295,9 +297,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   class implementing a domain interface adds one clause to the rule,
   `.and().resideOutsideOfPackage("..domain..")`, and nothing else (decided
   with Tophe on 2026-09-13).
-- A bean of `bibliography.infrastructure.lookup` may not be named `bnf`: the
-  scenario harness owns
-  that name for its WireMock server.
+- A bean of `bibliography.infrastructure.lookup` may not be named `bnf`,
+  `openLibrary`, `inventaire` or `photoScanService`: the scenario harness
+  owns those names for its WireMock servers, and a production bean of one
+  fails every scenario class with `BeanDefinitionOverrideException`; hence
+  `anthropicPhotoScanService` (measured with `photoScanService`, T270).
 - A marcxchange `controlfield` is not a `datafield`: it has a `tag` and text,
   no subfield, and `getElementsByTagNameNS(MARCXCHANGE, "datafield")` never
   sees it. The BnF writes the record's ark in control field 003, as a whole
@@ -367,12 +371,16 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   Spring writes `application/problem+json` and derives `title` from the
   status.
   `ProblemAdvice` answers what fails before a controller runs: a path
-  variable of the wrong type and an unreadable body, as
+  variable of the wrong type (`TypeMismatchException`), an unreadable body
+  (`HttpMessageNotReadableException`) and a multipart body Tomcat cannot
+  parse, the verifier's `auto: body type mismatch` of `POST
+  /api/v1/photo-scans` (`MultipartException`, T270), as
   `/problems/validation` without `detail`, through one `@ExceptionHandler`
-  of the two exceptions. It extends nothing, so any other framework failure
-  keeps Boot's plain error answer. No `spring.mvc.problemdetails.enabled`:
-  turned on alone, it answers these two with no `type` (Spring leaves
-  `about:blank` out) and with a `detail`, and three contract cases go red.
+  of the three exceptions. It extends nothing, so any other framework
+  failure keeps Boot's plain error answer. No
+  `spring.mvc.problemdetails.enabled`: turned on alone, it answers the first
+  two with no `type` (Spring leaves `about:blank` out) and with a `detail`,
+  and three contract cases go red.
 - A request that is not a `GET` and carries no `X-Requested-With` is denied,
   so every test posting through the security chain sends it: the web-slice
   tests by hand, `ApiContractTest`'s `FixedReaderHeaders` in its map, the
@@ -666,6 +674,61 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   builds it on the server's base URL), never `covers.openlibrary.org`.
   `?default=false` makes Open Library answer `404`
   for a missing cover instead of a blank picture.
+- The photo scan: the port `PhotoScanService` (`previewIn`, null when the
+  scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`,
+  built through `ScannedPreview.of`, which decides the title and leaves
+  out what is not read; its adapter
+  `AnthropicPhotoScanService(url, key, model, timeout)`, mapping the kind
+  and the roles through `Kind.of` and `ContributionRole.of`, settings
+  `libris.photo-scan.key`, `model`, `url`, `timeout`, its test comparing the
+  whole request with `scenarios/photo-scan/request.json` and serving a
+  recording with one value replaced through `PhotoScanStubs.answers(body)`; the
+  use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
+  constructor parameter, since `PhotoScanConfig`'s bean answers null
+  without a key and Spring injects that null; the fake
+  `PhotoScanServiceAnswering`, in `bibliography.fixture`, records the photo
+  lists `asked`, and `MURENA_14_SCANNED` beside it serves the use-case tests
+  and `ApiContractTest`. A refusal of the photos (`NoPhoto`,
+  `TooManyPhotos`, `PhotoTooLarge` past 3,000,000 bytes, `NotAJpeg` for
+  bytes not opening with `FF D8 FF`) is a result of `ScanPhotos`, checked
+  after `NoPhotoScan`: a Libris with no key answers the not-found problem
+  whatever the photos (spec S14), which a refusal checked at the edge
+  breaks (T270's review), and the contract's example photos (`held`,
+  `scanned`) are texts no JPEG check at the edge would let through.
+- A data class with a private constructor fails `compileKotlin` under
+  warnings as errors (*Non-public primary constructor is exposed via the
+  generated 'copy()'*) unless it carries `@ConsistentCopyVisibility`, which
+  makes `copy` private too (Kotlin 2.3.21, `ScannedPreview`, T272).
+- The JDK `HttpClient` asks a plain `http://` server for an HTTP/2 upgrade;
+  WireMock 3.13 answers a POST with a body sent so with `RST_STREAM: Stream
+  cancelled`, while a GET goes through. `AnthropicPhotoScanService` builds
+  its client with `sourceRestClient(url, timeout, HTTP_1_1)`; a new POST to
+  a stubbed server does the same (T272, 2026-12-26).
+- `deploy/compose.yaml` repeats the defaults of `application.yaml` for
+  `LIBRIS_PHOTO_SCAN_MODEL` and `LIBRIS_PHOTO_SCAN_TIMEOUT`: Spring takes a
+  placeholder's default only when the variable is absent, so an empty
+  compose default (`:-`) would bind an empty model. The two change together.
+- `@RequestParam("photos")` without `required = false` makes Spring answer a
+  request with no part `photos` itself, Boot's plain `400` with no problem
+  body (`MissingServletRequestPartException`): `PhotoScanController` takes a
+  nullable list read as empty, so no photo reaches `ScanPhotos` (T271).
+- Spring's multipart defaults, 1 MB a part and 10 MB a request, refuse a
+  photo of the contract and a request of four before any controller, and
+  `ProblemAdvice` answers that `MultipartException` as the validation
+  problem with no `errors`. `application.yaml` sets
+  `spring.servlet.multipart.max-file-size` and `max-request-size` to `13MB`
+  (13 × 1024 × 1024 bytes), so four parts of 3,000,000 bytes reach
+  `ScanPhotos` (measured with a learning web-slice test, T271, 2026-12-26).
+- The scenario DSL's `MultipartBodyBuilder` (`Libris.postPhotos`) needs
+  Reactive Streams on the class path, which the servlet stack does not
+  bring: `testRuntimeOnly("org.reactivestreams:reactive-streams")` in
+  `build.gradle.kts`; without it a photo scan scenario throws
+  `NoClassDefFoundError: org/reactivestreams/Publisher`. A `ByteArray` has
+  no content equality, so `ApiContractTest` stubs `scanPhotos` with
+  `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text,
+  `photosReading("one", "two", …)` (T270, 2026-12-26). `postPhotos` sends
+  every part as `image/jpeg` named `photo.jpg`, a WebP included, so no
+  part's `Content-Type` tells a JPEG.
 - `LookupAnswering`, in `bibliography.fixture`, records the ISBNs it was asked
   and answers them as `asked`, so a case proves a source was never called with
   `source.asked shouldBe emptyList()`.
@@ -687,9 +750,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - In Kotlin, the library folds a name through one `internal` `folded`, in
   `library/domain/NameFolding.kt`, used by `BookshelfName.isSameAs` and by
   `TagNames.of`, `TagName`'s `equals` staying exact (T216, T235);
-  `Contributions.kt` holds a second private folding of its own for the
-  authors' names, the same without `œ`/`æ` and with the spaces at the ends
-  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab).
+  the bibliography has an `internal` `folded` of its own, in
+  `bibliography/domain/NameFolding.kt`, used by `Contributions.of` for the
+  authors' names and by `SeriesEntry.isNamed`, the same without `œ`/`æ` and
+  with the spaces at the ends dropped (`trim(' ')`, as `BTRIM` drops the
+  space and leaves a tab).
   Both leave `Ø` whole where the index matches it (see the name-row item).
   `BookshelfName` is not
   `Comparable` and its `equals` stays exact. No Kotlin code sorts a list
