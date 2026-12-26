@@ -154,10 +154,11 @@ answer.
 
 ## Screen
 
-Mockups: to draw with Tophe before planning, exported as
-`specs/series-search/<n>-<state>.jpg`. No route of its own: the series of
-the catalogue, route `/catalogue/series`, of `specs/series-list.md`, the
-words in `?q=`.
+Mockups: <https://claude.ai/artifact/8S38ecnFJVuBHBkLMcFJff>, one
+artboard per state marked *drawn* below, exported as
+`specs/series-search/<n>-<state>.jpg` in the same order. No route of its
+own: the series of the catalogue, route `/catalogue/series`, of
+`specs/series-list.md`, the words in `?q=`.
 
 Top to bottom on a phone: the header of the catalogue, unchanged; the
 switch; the search box; the list, or what stands in its place; the tab
@@ -186,13 +187,13 @@ sentence alone; it gains the series'.
 
 States:
 
-- **Box** (S6), to draw: the series listed under the empty box, its
+- **Box** (S6), drawn: the series listed under the empty box, its
   placeholder and its glyph.
 - **Loading** (S6): the box over the five skeleton rows of the series
   list; on arrival with words, the box holding them.
-- **Narrowed** (S1, S2), to draw: *one* in the box with its cross, the
-  rows of the series it finds, in the list's order.
-- **Nothing** (S3), to draw: *gaston* in the box; *Aucune série ne
+- **Narrowed** (S1, S2), drawn: *one* in the box with its cross, the
+  rows of *One Piece* and *One-Punch Man*, in the list's order.
+- **Nothing** (S3), drawn: *gaston* in the box; *Aucune série ne
   correspond à « gaston ».* in place of the list.
 - **Unavailable** (S6): the box over *Erreur lors du chargement,
   veuillez réessayer plus tard.* with the alert icon, of the series
