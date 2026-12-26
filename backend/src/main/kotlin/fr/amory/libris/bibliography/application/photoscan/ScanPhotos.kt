@@ -18,7 +18,7 @@ class ScanPhotos(private val photoScanService: PhotoScanService?) {
       photos.isEmpty()          -> NoPhoto
       photos.size > MOST_PHOTOS -> TooManyPhotos
       photos.any(::isTooLarge)  -> PhotoTooLarge
-      photos.any(::isNoJpeg)    -> NotAJpeg
+      photos.any(::isNotAJpeg)  -> NotAJpeg
       else                      -> photoScanService.previewIn(photos)?.let(::Scanned) ?: PhotoScanUnavailable
     }
 }
@@ -30,7 +30,7 @@ private fun isTooLarge(photo: ByteArray): Boolean =
 
 private const val MOST_BYTES_A_PHOTO = 3_000_000
 
-private fun isNoJpeg(photo: ByteArray): Boolean =
+private fun isNotAJpeg(photo: ByteArray): Boolean =
   photo.asList().take(JPEG_START.size) != JPEG_START
 
 private val JPEG_START = "FFD8FF".hexToByteArray().asList()
