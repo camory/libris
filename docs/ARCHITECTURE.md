@@ -844,6 +844,7 @@ nothing else in Libris asks a model.
 ## Local development (human)
 
 ```
+docker network create --subnet 172.30.0.0/24 libris-sandbox   # once per machine, unless a loop already ran on it
 docker compose -f agent/compose.yaml up -d postgres   # throwaway DB on localhost:5432 (tmpfs: gone when recreated)
 cp backend/.env.example backend/.env                  # once per checkout; the three database variables
 cd backend && ./gradlew bootRun                      # http://localhost:8080 — trusts the Remote-* headers the caller sets

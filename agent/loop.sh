@@ -31,7 +31,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 ENV_FILE="agent/.env"
-COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
+project_of() {  # the compose project of the checkout at $1: one sandbox per checkout
+  local folder; folder=$(basename "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-')
+  echo "libris-agent-$folder"
+}
+COMPOSE=(env LIBRIS_DB_HOST_PORT=0 docker compose -p "$(project_of "$ROOT")" --env-file "$ENV_FILE" -f agent/compose.yaml)
+NETWORK=libris-sandbox
+SUBNET=172.30.0.0/24
 LOCK="agent/logs/loop.lock"
 
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
@@ -280,7 +286,10 @@ run_role() {
 
 field() { jq -r ".structured_output.$1 // empty" "$LAST_LOG" 2>/dev/null || true; }
 
-sandbox_up()   { "${COMPOSE[@]}" up -d --wait postgres >/dev/null 2>&1; }
+sandbox_up() {  # the network every sandbox shares, created when missing, then this checkout's database
+  docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create --subnet "$SUBNET" "$NETWORK" >/dev/null
+  "${COMPOSE[@]}" up -d --wait postgres >/dev/null 2>&1
+}
 sandbox_down() { "${COMPOSE[@]}" down >/dev/null 2>&1 || true; }
 
 # ------------------------------------------------------------------- phases
