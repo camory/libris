@@ -88,7 +88,7 @@
 
 ```
 agent/loop.sh status        # where the loop is, derived from git and GitHub; runs nothing
-agent/loop.sh read photo-scan  # what the merged task PRs of the feature leave for your read: firsts of their kind, the reviewer's suggestions, follow-ups; runs nothing
+agent/loop.sh read photo-scan  # what the merged task PRs of the feature leave for your read: firsts of their kind, the reviewer's suggestions, follow-ups; printed, and written on the feature's PR to main
 agent/loop.sh plan          # planner in backlog mode → a plan PR you review and merge
 agent/loop.sh next          # one task: brief → implement → review, then exits for your review
 agent/loop.sh run 3         # up to three tasks, waiting for each PR to be merged in between

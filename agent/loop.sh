@@ -16,7 +16,7 @@
 #   agent/loop.sh review <pr>        re-run the reviewer on an existing pull request
 #   agent/loop.sh rework <pr>        implement what was written on a pull request labelled rework or review:changes, then review it again
 #   agent/loop.sh status [feature]   show the derived state, run nothing
-#   agent/loop.sh read <feature>     print what the merged task PRs of the feature leave for your read, run nothing
+#   agent/loop.sh read <feature>     print what the merged task PRs of the feature leave for your read, and write it on the feature's PR
 #
 # With a feature (photo-scan) the base is its branch (feature/photo-scan): the backlog is read there,
 # task branches start from it and pull requests target it. Without one the base is main.
@@ -210,6 +210,7 @@ settle() {  # settle <task> <pr> — merges the PR nothing holds and says where 
   [[ -n "$next" ]] && next="next $next${title:+ $title}" || next="the feature awaits your read"
   log "$1 merged: $(( all - left )) of $all done, $next"
   notify "$1 merged: $(( all - left )) of $all done, $next"
+  publish_read >/dev/null 2>&1 || log "  the read of the feature was not written on its PR"
 }
 
 wait_for_pr() {  # blocks until PR $1 is MERGED (returns 0) or CLOSED (returns 1)
@@ -487,11 +488,38 @@ feature_read() {
               --jq 'sort_by(.mergedAt) | .[] | select(.headRefName | startswith("task/")) | "\(.number) \(.headRefName)"')
 }
 
+with_read() {  # with_read <read> — the PR body on stdin with the read between its two marks: replaced when there, put at its end otherwise
+  READ="$1" awk '
+    function read_block() { print "<!-- read:start -->"; print "## Left by the tasks"; print ""; print ENVIRON["READ"]; print "<!-- read:end -->" }
+    $0 == "<!-- read:start -->" { read_block(); inside = 1; written = 1; next }
+    $0 == "<!-- read:end -->" { inside = 0; next }
+    !inside { print }
+    END { if (!written) { if (NR) print ""; read_block() } }'
+}
+
+feature_pr() { gh pr list --head "$BASE" --base main --state open --json number --jq '.[0].number // empty' 2>/dev/null || true; }  # the open PR of the feature to main, or nothing
+
+publish_read() {  # writes the read of the feature in the body of its PR to main, opened as a draft when there is none; prints the PR's number
+  local read pr file; read=$(feature_read); [[ -n "$read" ]] || return 0
+  pr=$(feature_pr); file=$(mktemp)
+  if [[ -n "$pr" ]]; then
+    gh pr view "$pr" --json body --jq .body | with_read "$read" >"$file"
+    gh api -X PATCH "repos/{owner}/{repo}/pulls/$pr" -F "body=@$file" >/dev/null
+  else
+    with_read "$read" </dev/null >"$file"
+    gh pr create --draft --base main --head "$BASE" --title "feat: ${BASE#feature/}" --body-file "$file" >/dev/null
+    pr=$(feature_pr)
+  fi
+  rm -f "$file"; echo "$pr"
+}
+
 cmd_read() {
   [[ "$BASE" != main ]] || { echo "read takes a feature: agent/loop.sh read <feature>"; exit 1; }
   [[ -f "$ENV_FILE" ]] && { set -a; source "$ENV_FILE"; set +a; }
   git fetch -q origin "$BASE" 2>/dev/null || { echo "no branch $BASE on origin"; exit 1; }
   feature_read
+  local pr; pr=$(publish_read) || { echo; echo "not written on the feature's PR"; exit 1; }
+  if [[ -n "$pr" ]]; then echo; echo "written on PR #$pr: $(pr_url "$pr")"; fi
 }
 
 cmd_status() {

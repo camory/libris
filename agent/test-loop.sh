@@ -9,7 +9,12 @@ cat >"$tmp/bin/gh" <<'FAKE'
 #!/usr/bin/env bash
 # Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array) and
 # `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>.
-if [[ "$1 $2" == "pr view" ]]; then
+if [[ "$1" == api || "$1 $2" == "pr create" ]]; then
+  for arg in "$@"; do
+    file="${arg#body=@}"
+    if [[ -f "$file" ]]; then cat "$file"; else echo "$arg"; fi
+  done >>"$GH_CALLS"
+elif [[ "$1 $2" == "pr view" ]]; then
   printf '%s' "${GH_PRS:-[]}" | jq -r ".[] | select(.number == $3) | ${@: -1}"
 else
   head=; for ((i = 1; i <= $#; i++)); do [[ "${!i}" == --head ]] && { i=$((i + 1)); head="${!i}"; }; done
@@ -17,6 +22,7 @@ else
 fi
 FAKE
 chmod +x "$tmp/bin/gh"
+export GH_CALLS="$tmp/gh-calls"
 export PATH="$tmp/bin:$PATH"
 
 # shellcheck disable=SC1091
@@ -290,5 +296,43 @@ check "read: each merged task PR's first of its kind, last verdict's suggestions
 
 **Follow-ups**
 - later b" "$(cd "$repo" && BASE=feature/x && feature_read)"
+
+# the read is kept in the body of the feature's PR to main, between two marks
+check "with_read: a body with no read gets it at its end" "by hand
+
+<!-- read:start -->
+## Left by the tasks
+
+- a
+<!-- read:end -->" "$(printf 'by hand\n' | with_read '- a')"
+check "with_read: the read already there is replaced, the rest kept" "by hand
+<!-- read:start -->
+## Left by the tasks
+
+- b
+<!-- read:end -->
+after" "$(printf 'by hand\n<!-- read:start -->\nold\n<!-- read:end -->\nafter\n' | with_read '- b')"
+check "with_read: an empty body is the read alone" "<!-- read:start -->
+## Left by the tasks
+
+- a
+<!-- read:end -->" "$(with_read '- a' </dev/null)"
+published() {  # published → "<what publish_read said> <the calls gh was handed, on one line>"
+  : >"$GH_CALLS"
+  echo "$(cd "$repo" && BASE=feature/x && publish_read) $(tr '\n' ' ' <"$GH_CALLS")"
+}
+check "publish_read: with no PR for the feature a draft is opened to main, the read its body" "yes" \
+  "$([[ "$(published)" == " pr create --draft --base main --head feature/x --title feat: x --body-file <!-- read:start --> ## Left by the tasks  ### T002 this one — #12"* ]] && echo yes || echo no)"
+tasks_prs="$GH_PRS"
+export GH_PRS="${tasks_prs%]},
+ {\"number\":20,\"headRefName\":\"feature/x\",\"body\":\"by hand\"}]"
+check "publish_read: the feature's PR gets the read in its body, what was written by hand kept" "yes" \
+  "$([[ "$(published)" == "20 api -X PATCH repos/{owner}/{repo}/pulls/20 -F by hand  <!-- read:start --> ## Left by the tasks  ### T002 this one — #12"* ]] && echo yes || echo no)"
+export GH_PRS="${tasks_prs%]},
+ {\"number\":20,\"headRefName\":\"feature/x\",\"body\":\"by hand\"},
+ {\"number\":30,\"headRefName\":\"task/T009-q\",\"headRefOid\":\"abc\",\"url\":\"https://x/pull/30\",\"labels\":[{\"name\":\"review:approve\"}]}]"
+: >"$GH_CALLS"
+( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
+check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
 
 exit "$fail"
