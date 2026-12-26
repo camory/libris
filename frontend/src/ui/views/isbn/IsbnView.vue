@@ -191,6 +191,13 @@ async function toggleCamera() {
   }
 }
 
+function togglePhotos() {
+  if (scanning.value) {
+    barcodeScanner.stop();
+  }
+  photosOpen.value = !photosOpen.value;
+}
+
 async function search() {
   if (busy.value) return;
   if (scanning.value) {
@@ -372,7 +379,7 @@ interface EditionOfCard {
               ? 'bg-accent text-white'
               : 'border-[1.5px] border-border bg-surface text-accent'
           "
-          @click="photosOpen = !photosOpen"
+          @click="togglePhotos"
         >
           <Camera :size="22" class="shrink-0" />
         </button>

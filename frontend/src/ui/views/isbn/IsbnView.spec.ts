@@ -1015,6 +1015,22 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("closes the camera on a tap of the photo square", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await screen.findByRole("button", { name: "Fermer la caméra" });
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(scanner.stops).toBe(1);
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
