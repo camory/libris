@@ -87,6 +87,18 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
+  fun `S10 Libris reads the photos, four photos of 3 MB`() {
+    // Given
+    photoScanService.reads(MURENA_14)
+
+    // When
+    val scan = lea.scans(List(4) { A_PHOTO_OF_3_MB }).value
+
+    // Then
+    scan.isbn13 shouldBe MURENA_14
+  }
+
+  @Test
   @Disabled("photo-scan")
   fun `S11 A read ISBN Libris holds is answered by the held edition, a copy on a bookshelf the reader belongs to`() {
     // Given
@@ -306,6 +318,7 @@ class PhotoScanScenarios @Autowired constructor(
     val MURENA_14_HELD = NewEdition(isbn13 = MURENA_14, kind = "BD", title = "Murena, tome 14")
     const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
     val A_PHOTO = recordedBytes("covers/tall.jpg")
+    val A_PHOTO_OF_3_MB = A_PHOTO + ByteArray(3_000_000 - A_PHOTO.size)
     val A_PICTURE = recordedBytes("covers/small.webp")
   }
 }
