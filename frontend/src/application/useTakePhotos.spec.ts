@@ -17,4 +17,19 @@ describe("useTakePhotos", () => {
     ]);
     expect(phoneCamera.taken).toBe(1);
   });
+
+  it("holds the photos in the order taken", async () => {
+    // Given
+    const { photos, take } = useTakePhotos(new FakePhoneCamera());
+    await take();
+
+    // When
+    await take();
+
+    // Then
+    expect(photos.value.map((photo) => photo.preview)).toEqual([
+      "blob:photo-1",
+      "blob:photo-2",
+    ]);
+  });
 });

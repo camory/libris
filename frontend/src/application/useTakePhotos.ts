@@ -10,7 +10,7 @@ export function useTakePhotos(phoneCamera: PhoneCamera): {
 
   async function take() {
     const photo = await phoneCamera.takePhoto();
-    photos.value = [photo!];
+    photos.value = [...photos.value, photo!];
   }
 
   return { photos, take };
