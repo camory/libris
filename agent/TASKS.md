@@ -219,13 +219,6 @@
 
 ## Questions for the human
 
-- **Photo scan, not planned**: `specs/photo-scan.md` is still `draft`;
-  its *Open* still waits on the card answers, done since 2026-12-21; its
-  *Contract* names no release of `camory/libris-api`, which by the
-  rename's *Why* comes after `v1.0.0` and on its names; and its scenario
-  tests are not committed, so no task has one to un-skip. It is planned
-  once *Open* is empty, the release named and the tests committed
-  skipped.
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,

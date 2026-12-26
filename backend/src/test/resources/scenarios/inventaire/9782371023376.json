@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "inv:122e1382822a26a80843e6cf6f2cf2a9": {
+      "_id": "122e1382822a26a80843e6cf6f2cf2a9",
+      "_rev": "1-15d6d6a023735e699964a82c9b7ff909",
+      "type": "edition",
+      "labels": {
+        "fromclaims": "Les carnets de l'apothicaire [1]"
+      },
+      "claims": {
+        "wdt:P31": [
+          "wd:Q3331189"
+        ],
+        "wdt:P629": [
+          "inv:122e1382822a26a80843e6cf6f2ce5a5"
+        ],
+        "wdt:P212": [
+          "978-2-37102-337-6"
+        ],
+        "wdt:P957": [
+          "2-37102-337-X"
+        ],
+        "invp:P2": [
+          "a8af20ce78fa5a6cee5501cb8bc61f8b34337071"
+        ],
+        "wdt:P1476": [
+          "Les carnets de l'apothicaire [1]"
+        ],
+        "wdt:P577": [
+          "2022"
+        ],
+        "wdt:P268": [
+          "470840889"
+        ],
+        "wdt:P407": [
+          "wd:Q150"
+        ]
+      },
+      "created": 1698373054498,
+      "version": 2,
+      "updated": 1698373054499,
+      "uri": "inv:122e1382822a26a80843e6cf6f2cf2a9",
+      "originalLang": "fr",
+      "image": {
+        "url": "/img/entities/a8af20ce78fa5a6cee5501cb8bc61f8b34337071"
+      },
+      "invId": "122e1382822a26a80843e6cf6f2cf2a9"
+    }
+  },
+  "redirects": {
+    "isbn:9782371023376": "inv:122e1382822a26a80843e6cf6f2cf2a9"
+  },
+  "warnings": [
+    "Action parameters are deprecated: instead of /api/entities?action=by-uris, use /api/entities/by-uris"
+  ]
+}
