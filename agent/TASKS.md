@@ -96,7 +96,7 @@ scenario test.
       ask inventaire.io nothing, proved by the use case's test (D07).
       Realises S12; un-skips its four backend tests.
 
-- [ ] T277 Frontend: the photo square shows when Libris can read photos.
+- [x] T277 Frontend: the photo square shows when Libris can read photos.
       `vitest.global-setup.ts` pins `v1.1.0`; the current reader's client reads `photoScanEnabled`,
       now required (D05, D07). With it true the photo square stands at the
       right of the scan square, as tall as the field, a camera named
