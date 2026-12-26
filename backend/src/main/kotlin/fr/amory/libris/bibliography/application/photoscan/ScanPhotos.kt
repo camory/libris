@@ -40,11 +40,11 @@ class ScanPhotos(
   private fun held(edition: Edition): Held? =
     EditionPreview.of(edition, seriesEntryOf(edition))?.let { Held(edition.id, it, edition.coverName) }
 
-  private fun scanned(preview: ScannedPreview): Scanned =
-    Scanned(preview, preview.isbn?.let(coverLookup::candidateFor))
-
   private fun seriesEntryOf(edition: Edition): SeriesEntry? =
     edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }
+
+  private fun scanned(preview: ScannedPreview): Scanned =
+    Scanned(preview, preview.isbn?.let(coverLookup::candidateFor))
 }
 
 private const val MOST_PHOTOS = 4

@@ -687,8 +687,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
   constructor parameter, since `PhotoScanConfig`'s bean answers null
   without a key and Spring injects that null. `ScanPhotos` also takes
-  `EditionRepository` and `SeriesRepository` and answers `Held` for an ISBN
-  read that Libris holds; `ScanPhotosForReader`, in
+  `EditionRepository`, `SeriesRepository` and `CoverLookup`, answers `Held`
+  for an ISBN read that Libris holds and otherwise `Scanned` with the
+  `coverCandidate` `CoverLookup` offers for the ISBN read (none asked
+  without one; `CoverLookupAnswering(null)` in the tests that need none); `ScanPhotosForReader`, in
   `library.application.photoscan`, adds the reader's copies and the readers'
   view as `PhotoScan`, and is what `PhotoScanController` and
   `ApiContractTest` call, its stubs taking
