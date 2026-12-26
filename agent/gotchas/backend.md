@@ -750,9 +750,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - In Kotlin, the library folds a name through one `internal` `folded`, in
   `library/domain/NameFolding.kt`, used by `BookshelfName.isSameAs` and by
   `TagNames.of`, `TagName`'s `equals` staying exact (T216, T235);
-  `Contributions.kt` holds a second private folding of its own for the
-  authors' names, the same without `œ`/`æ` and with the spaces at the ends
-  dropped (`trim(' ')`, as `BTRIM` drops the space and leaves a tab).
+  the bibliography has an `internal` `folded` of its own, in
+  `bibliography/domain/NameFolding.kt`, used by `Contributions.of` for the
+  authors' names and by `SeriesEntry.isNamed`, the same without `œ`/`æ` and
+  with the spaces at the ends dropped (`trim(' ')`, as `BTRIM` drops the
+  space and leaves a tab).
   Both leave `Ø` whole where the index matches it (see the name-row item).
   `BookshelfName` is not
   `Comparable` and its `equals` stays exact. No Kotlin code sorts a list
