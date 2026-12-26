@@ -583,3 +583,22 @@ The tool:
 
 ## Tasks
 
+- T270 — S1, S14 more than four photos and a Libris with no key — backend
+- T271 — S14 no photo, a photo over 3 MB, a file that is no JPEG — backend
+- T272 — S10, S14 the service failing and late, S13 the title of a BD — backend
+- T273 — S13 the rules of the ISBN, the shape and the empty value — backend
+- T274 — S13 the rules of the title, the series and the name — backend
+- T275 — S11 — backend
+- T276 — S12 — backend
+- T277 — S1 — frontend
+- T278 — S2 — frontend
+- T279 — S3, no photo, a fourth photo, a photo removed by its cross — frontend
+- T280 — S3 the block closed then opened again, an add — frontend
+- T281 — S6 — frontend
+- T282 — S4 — frontend
+- T283 — S7 — frontend
+- T284 — S15 — frontend
+- T285 — S5 — frontend
+- T286 — S8 — frontend
+- T287 — S9 — frontend
+- S15, S16 — backend, green since #597, no task
