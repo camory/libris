@@ -1,4 +1,5 @@
 import { within } from "@testing-library/dom";
+import { Plus } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
@@ -16,6 +17,15 @@ describe("PhotoBlock", () => {
         { normalizer: (text) => text },
       ),
     ).toBeDefined();
+  });
+
+  it("offers a tile that adds a photo", () => {
+    // When
+    const { wrapper, screen } = show();
+
+    // Then
+    const tile = screen.getByRole("button", { name: "Ajouter une photo" });
+    expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
   });
 });
 
