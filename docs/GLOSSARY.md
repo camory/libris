@@ -184,6 +184,12 @@ The outside service that reads the photos for Libris. A Libris given no
 key has none, and offers no photo scan.
 _Avoid_: AI, model; the service's maker by name, outside its adapter.
 
+**Scanned preview**:
+What a photo scan read of an edition: the fields of an edition preview,
+each one present only when it was read and Libris can keep it.
+*In the API*: the fields of a `PhotoScan` whose `id` is null.
+_Avoid_: edition preview (for what was read on photos), reading, result.
+
 **Source**:
 A public catalogue Libris asks: the BnF and Open Library about an edition,
 those two and Inventaire for its cover.
