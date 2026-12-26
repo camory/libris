@@ -676,10 +676,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   for a missing cover instead of a blank picture.
 - The photo scan: the port `PhotoScanService` (`previewIn`, null when the
   scan failed) and `ScannedPreview` in `bibliography.domain.photoscan`,
-  built through `ScannedPreview.of`, which decides the title; its adapter
-  `AnthropicPhotoScanService(url, key, model, timeout)`, settings
+  built through `ScannedPreview.of`, which decides the title and leaves
+  out what is not read; its adapter
+  `AnthropicPhotoScanService(url, key, model, timeout)`, mapping the kind
+  and the roles through `Kind.of` and `ContributionRole.of`, settings
   `libris.photo-scan.key`, `model`, `url`, `timeout`, its test comparing the
-  whole request with `scenarios/photo-scan/request.json`; the
+  whole request with `scenarios/photo-scan/request.json` and serving a
+  recording with one value replaced through `PhotoScanStubs.answers(body)`; the
   use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
   constructor parameter, since `PhotoScanConfig`'s bean answers null
   without a key and Spring injects that null; the fake
