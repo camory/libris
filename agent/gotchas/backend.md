@@ -371,12 +371,16 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   Spring writes `application/problem+json` and derives `title` from the
   status.
   `ProblemAdvice` answers what fails before a controller runs: a path
-  variable of the wrong type and an unreadable body, as
+  variable of the wrong type (`TypeMismatchException`), an unreadable body
+  (`HttpMessageNotReadableException`) and a multipart body Tomcat cannot
+  parse, the verifier's `auto: body type mismatch` of `POST
+  /api/v1/photo-scans` (`MultipartException`, T270), as
   `/problems/validation` without `detail`, through one `@ExceptionHandler`
-  of the two exceptions. It extends nothing, so any other framework failure
-  keeps Boot's plain error answer. No `spring.mvc.problemdetails.enabled`:
-  turned on alone, it answers these two with no `type` (Spring leaves
-  `about:blank` out) and with a `detail`, and three contract cases go red.
+  of the three exceptions. It extends nothing, so any other framework
+  failure keeps Boot's plain error answer. No
+  `spring.mvc.problemdetails.enabled`: turned on alone, it answers the first
+  two with no `type` (Spring leaves `about:blank` out) and with a `detail`,
+  and three contract cases go red.
 - A request that is not a `GET` and carries no `X-Requested-With` is denied,
   so every test posting through the security chain sends it: the web-slice
   tests by hand, `ApiContractTest`'s `FixedReaderHeaders` in its map, the
@@ -676,18 +680,19 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   constructor parameter, since `PhotoScanConfig`'s bean answers null
   without a key and Spring injects that null; the fake
   `PhotoScanServiceAnswering`, in `bibliography.fixture`, records the photo
-  lists `asked`. The count of photos is checked at the edge, by
-  `web.photoscan.PhotoList` (T270).
+  lists `asked`, and `MURENA_14_SCANNED` beside it serves the use-case tests
+  and `ApiContractTest`. A refusal of the photos (`TooManyPhotos`) is a
+  result of `ScanPhotos`, checked after `NoPhotoScan`: a Libris with no key
+  answers the not-found problem whatever the photos (spec S14), which a
+  refusal checked at the edge breaks (T270's review).
 - The scenario DSL's `MultipartBodyBuilder` (`Libris.postPhotos`) needs
   Reactive Streams on the class path, which the servlet stack does not
   bring: `testRuntimeOnly("org.reactivestreams:reactive-streams")` in
   `build.gradle.kts`; without it a photo scan scenario throws
-  `NoClassDefFoundError: org/reactivestreams/Publisher`. A multipart body
-  Tomcat cannot parse, the verifier's `auto: body type mismatch`, raises
-  `MultipartException`, which `ProblemAdvice` answers; a `ByteArray` has no
-  content equality, so `ApiContractTest` stubs `scanPhotos` with
-  `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text
-  (T270, 2026-12-26).
+  `NoClassDefFoundError: org/reactivestreams/Publisher`. A `ByteArray` has
+  no content equality, so `ApiContractTest` stubs `scanPhotos` with
+  `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text,
+  `photosReading("one", "two", …)` (T270, 2026-12-26).
 - `LookupAnswering`, in `bibliography.fixture`, records the ISBNs it was asked
   and answers them as `asked`, so a case proves a source was never called with
   `source.asked shouldBe emptyList()`.
