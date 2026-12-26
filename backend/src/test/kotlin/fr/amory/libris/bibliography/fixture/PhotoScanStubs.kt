@@ -13,6 +13,10 @@ class PhotoScanStubs(private val server: WireMockServer) {
     server.stubFor(post(urlPathEqualTo(MESSAGES)).willReturn(okJson(recorded("photo-scan/$isbn.json"))))
   }
 
+  fun answers(body: String) {
+    server.stubFor(post(urlPathEqualTo(MESSAGES)).willReturn(okJson(body)))
+  }
+
   fun readsTooLate(isbn: String) {
     server.stubFor(
       post(urlPathEqualTo(MESSAGES)).willReturn(okJson(recorded("photo-scan/$isbn.json")).withFixedDelay(LATE)),

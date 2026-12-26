@@ -144,6 +144,21 @@ class AnthropicPhotoScanServiceTest {
     preview.shouldBeNull()
   }
 
+  @Test
+  fun `a report whose kind is none of Libris's reads no kind and the rest`() {
+    // Given
+    photoScanService.answers(recorded("photo-scan/$MURENA_14.json").replace("\"kind\":\"BD\"", "\"kind\":\"COMIC\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.kind.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
   private companion object {
     const val KEY = "a-key"
     const val MODEL = "claude-haiku-5-5"

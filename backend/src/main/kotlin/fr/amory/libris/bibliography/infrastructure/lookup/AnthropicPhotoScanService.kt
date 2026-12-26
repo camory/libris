@@ -59,7 +59,7 @@ class AnthropicPhotoScanService(
   private fun previewOf(report: JsonNode): ScannedPreview =
     ScannedPreview.of(
       isbn = textOf(report, "isbn")?.let { Isbn.of(it) },
-      kind = textOf(report, "kind")?.let { Kind.valueOf(it) },
+      kind = textOf(report, "kind")?.let { Kind.of(it) },
       title = textOf(report, "title"),
       subtitle = textOf(report, "subtitle"),
       contributions = contributionsOf(report),
