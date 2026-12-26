@@ -221,9 +221,9 @@ died() {  # died <message> <code> → "<exit code> <the text curl was handed>"
 }
 check "die: a stop is notified, with its message" "4 text=[photo-scan] stopped: planner blocked: no spec" "$(died "planner blocked: no spec" 4)"
 export GH_PRS='[{"number":12,"url":"https://x/pull/12"}]'
-check "awaits: a PR waiting for the human is notified, with what holds it" \
+check "awaits: a PR waiting for the human is notified, with what holds it, bare when the backlog does not name the task" \
   "text=[photo-scan] T271 awaits you (review:question): https://x/pull/12" \
-  "$(: >"$CURL_CALLS"; ( BASE=feature/photo-scan; awaits T271 12 review:question ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
+  "$(: >"$CURL_CALLS"; ( cd "$tmp" && BASE=feature/photo-scan && awaits T271 12 review:question ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
 
 # held_for and settle: a task PR of a feature merges by itself unless something holds it
 mkdir -p "$repo/agent/briefs"
@@ -255,6 +255,9 @@ check "held_for: a task with no brief is held" "review:approve, first of its kin
 check "held_for: a red CI holds the PR" "review:approve, CI red" "$(held feature/x T002 task/T002-y red)"
 check "held_for: a PR CI never ran on is held" "review:approve, CI none" "$(held feature/x T002 task/T002-y none)"
 check "held_for: approved, nothing new, green: nothing holds the PR" "" "$(held feature/x T002 task/T002-y green)"
+check "task_title: the words after the number, of a task done or not" "this one|next|" "$(cd "$repo" && echo "$(task_title T002)|$(task_title T003)|$(task_title T009)")"
+check "started: the start of a task is notified with its title" "text=[x] T003 started: next" \
+  "$(: >"$CURL_CALLS"; ( cd "$repo" && BASE=feature/x && started T003 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
 settled() {  # settled <task> <branch> → "<exit code> <merges asked> <the text curl was handed>", the backlog read by loop.sh's own next_task
   : >"$CURL_CALLS"; : >"$tmp/merges"
   local rc=0
@@ -262,9 +265,9 @@ settled() {  # settled <task> <branch> → "<exit code> <merges asked> <the text
   echo "$rc $(wc -l <"$tmp/merges") $(grep '^text=' "$CURL_CALLS" || true)"
 }
 check "settle: a PR nothing holds is merged, and the human told where the feature stands" \
-  "0 1 text=[x] T002 merged: 2 of 3 done, next T003" "$(settled T002 task/T002-y)"
+  "0 1 text=[x] T002 merged: 2 of 3 done, next T003 next" "$(settled T002 task/T002-y)"
 check "settle: a held PR is left to the human, told why" \
-  "1 0 text=[x] T003 awaits you (review:approve, first of its kind): https://x/pull/12" "$(settled T003 task/T003-z)"
+  "1 0 text=[x] T003 next — awaits you (review:approve, first of its kind): https://x/pull/12" "$(settled T003 task/T003-z)"
 git -C "$repo" switch -q feature/x
 printf -- '- [x] T001 done\n- [x] T002 this one\n- [x] T003 last\n' >"$repo/agent/TASKS.md"
 git -C "$repo" commit -q -am "all done"; git -C "$repo" push -q origin feature/x
