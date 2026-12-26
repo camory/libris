@@ -35,7 +35,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.TestPropertySource
@@ -143,7 +142,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S12 A read ISBN Libris does not hold comes with the cover on offer, inventaire_io has a picture`() {
     // Given
     photoScanService.reads(LES_CARNETS_DE_L_APOTHICAIRE_1)
@@ -159,7 +157,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S12 A read ISBN Libris does not hold comes with the cover on offer, inventaire_io has none`() {
     // Given
     photoScanService.reads(MURENA_14)
@@ -174,7 +171,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S12 A read ISBN Libris does not hold comes with the cover on offer, inventaire_io fails`() {
     // Given
     photoScanService.reads(MURENA_14)
@@ -189,7 +185,6 @@ class PhotoScanScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("photo-scan")
   fun `S12 A read ISBN Libris does not hold comes with the cover on offer, inventaire_io is late`() {
     // Given
     photoScanService.reads(LES_CARNETS_DE_L_APOTHICAIRE_1)
