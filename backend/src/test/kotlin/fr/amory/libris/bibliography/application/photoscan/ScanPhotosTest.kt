@@ -108,6 +108,20 @@ class ScanPhotosTest {
     result shouldBe PhotoTooLarge
     photoScanService.asked shouldBe emptyList()
   }
+
+  @Test
+  fun `a photo of 3,000,000 bytes is asked of the photo scan service`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14_SCANNED)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(listOf(photoOf(3_000_000)))
+
+    // Then
+    result shouldBe Scanned(MURENA_14_SCANNED)
+    photoScanService.asked shouldBe listOf(listOf(photoOf(3_000_000)))
+  }
 }
 
 private fun photoOf(size: Int): ByteArray =
