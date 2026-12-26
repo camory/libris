@@ -123,7 +123,10 @@ describe("Photo scan", () => {
 
   it.skip("S1 The photo square shows when Libris can read photos, a Libris given none", async () => {
     // Given
-    const screen = open({ me: { ...lea, photoScanEnabled: false } });
+    const screen = open({
+      me: { ...lea, photoScanEnabled: false },
+      scanner: new FakeBarcodeScanner(true),
+    });
 
     // Then
     await screen.findByRole("button", { name: "Scanner le code-barres" });
