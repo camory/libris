@@ -124,9 +124,9 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 
 On `main` the reviewer never stops the loop: its verdict is advisory, and the
 merge is yours. On a feature branch a task's pull request merges by itself
-when the reviewer approves, its brief says `First of its kind: none` and CI
-is green on its head; with a question, a block the rework did not clear, a
-first of its kind or a red CI it awaits you, and the loop says why.
+when the reviewer approves and CI is green on its head; with a question, a
+block the rework did not clear or a red CI it awaits you, and the loop says
+why.
 
 ## Tuning
 

@@ -226,53 +226,45 @@ check "awaits: a PR waiting for the human is notified, with what holds it, bare 
   "$(: >"$CURL_CALLS"; ( cd "$tmp" && BASE=feature/photo-scan && awaits T271 12 review:question ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
 
 # held_for and settle: a task PR of a feature merges by itself unless something holds it
-mkdir -p "$repo/agent/briefs"
+mkdir -p "$repo/agent"
 git -C "$repo" switch -q feature/x
 printf -- '- [x] T001 done\n- [x] T002 this one\n- [ ] T003 next\n' >"$repo/agent/TASKS.md"
 git -C "$repo" add agent; git -C "$repo" commit -q -m backlog; git -C "$repo" push -q origin feature/x
-git -C "$repo" switch -q -c task/T002-y
-echo '**First of its kind:** none. A second refusal, like the first.' >"$repo/agent/briefs/T002.md"
-git -C "$repo" add agent; git -C "$repo" commit -q -m brief
-git -C "$repo" switch -q -c task/T003-z feature/x
-mkdir -p "$repo/agent/briefs"
-echo '**First of its kind:** the first call to a service outside.' >"$repo/agent/briefs/T003.md"
-git -C "$repo" add agent; git -C "$repo" commit -q -m brief
 labelled() { export GH_PRS="[{\"number\":12,\"url\":\"https://x/pull/12\",\"headRefOid\":\"abc\",\"labels\":[${1:+{\"name\":\"$1\"\}}]}]"; }
-held() {  # held <base> <task> <branch> <ci> → what holds PR 12, or nothing
-  local answered="$4"
-  ( cd "$repo" && BASE="$1" && ci_state() { echo "$answered"; } && held_for "$2" 12 "$3" ) 2>/dev/null
+held() {  # held <base> <ci> → what holds PR 12, or nothing
+  local answered="$2"
+  ( cd "$repo" && BASE="$1" && ci_state() { echo "$answered"; } && held_for 12 ) 2>/dev/null
 }
 labelled review:changes
-check "held_for: a PR the reviewer sent back is held by its verdict" "review:changes" "$(held feature/x T002 task/T002-y green)"
+check "held_for: a PR the reviewer sent back is held by its verdict" "review:changes" "$(held feature/x green)"
 labelled review:question
-check "held_for: a question holds the PR" "review:question" "$(held feature/x T002 task/T002-y green)"
+check "held_for: a question holds the PR" "review:question" "$(held feature/x green)"
 labelled ""
-check "held_for: a PR with no verdict is held" "no verdict" "$(held feature/x T002 task/T002-y green)"
+check "held_for: a PR with no verdict is held" "no verdict" "$(held feature/x green)"
 labelled review:approve
-check "held_for: on main an approved PR is the human's" "review:approve" "$(held main T002 task/T002-y green)"
-check "held_for: a first of its kind is held" "review:approve, first of its kind" "$(held feature/x T003 task/T003-z green)"
-check "held_for: a task with no brief is held" "review:approve, first of its kind" "$(held feature/x T004 task/T003-z green)"
-check "held_for: a red CI holds the PR" "review:approve, CI red" "$(held feature/x T002 task/T002-y red)"
-check "held_for: a PR CI never ran on is held" "review:approve, CI none" "$(held feature/x T002 task/T002-y none)"
-check "held_for: approved, nothing new, green: nothing holds the PR" "" "$(held feature/x T002 task/T002-y green)"
+check "held_for: on main an approved PR is the human's" "review:approve" "$(held main green)"
+check "held_for: a red CI holds the PR" "review:approve, CI red" "$(held feature/x red)"
+check "held_for: a PR CI never ran on is held" "review:approve, CI none" "$(held feature/x none)"
+check "held_for: approved and green: nothing holds the PR" "" "$(held feature/x green)"
 check "task_title: the words after the number, of a task done or not" "this one|next|" "$(cd "$repo" && echo "$(task_title T002)|$(task_title T003)|$(task_title T009)")"
 check "started: the start of a task is notified with its title" "text=[x] T003 started: next" \
   "$(: >"$CURL_CALLS"; ( cd "$repo" && BASE=feature/x && started T003 ) >/dev/null 2>&1; grep '^text=' "$CURL_CALLS" || true)"
-settled() {  # settled <task> <branch> → "<exit code> <merges asked> <the text curl was handed>", the backlog read by loop.sh's own next_task
+settled() {  # settled <task> → "<exit code> <merges asked> <the text curl was handed>", the backlog read by loop.sh's own next_task
   : >"$CURL_CALLS"; : >"$tmp/merges"
   local rc=0
-  ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { echo "$1" >>"$tmp/merges"; } && settle "$1" 12 "$2" ) >/dev/null 2>&1 || rc=$?
+  ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { echo "$1" >>"$tmp/merges"; } && settle "$1" 12 ) >/dev/null 2>&1 || rc=$?
   echo "$rc $(wc -l <"$tmp/merges") $(grep '^text=' "$CURL_CALLS" || true)"
 }
 check "settle: a PR nothing holds is merged, and the human told where the feature stands" \
-  "0 1 text=[x] T002 merged: 2 of 3 done, next T003 next" "$(settled T002 task/T002-y)"
+  "0 1 text=[x] T002 merged: 2 of 3 done, next T003 next" "$(settled T002)"
+labelled review:question
 check "settle: a held PR is left to the human, told why" \
-  "1 0 text=[x] T003 next — awaits you (review:approve, first of its kind): https://x/pull/12" "$(settled T003 task/T003-z)"
-git -C "$repo" switch -q feature/x
+  "1 0 text=[x] T003 next — awaits you (review:question): https://x/pull/12" "$(settled T003)"
+labelled review:approve
 printf -- '- [x] T001 done\n- [x] T002 this one\n- [x] T003 last\n' >"$repo/agent/TASKS.md"
 git -C "$repo" commit -q -am "all done"; git -C "$repo" push -q origin feature/x
 check "settle: the last task merged, the feature awaits the human's read" \
-  "0 1 text=[x] T002 merged: 3 of 3 done, the feature awaits your read" "$(settled T002 task/T002-y)"
+  "0 1 text=[x] T002 merged: 3 of 3 done, the feature awaits your read" "$(settled T002)"
 unset TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
 
 exit "$fail"
