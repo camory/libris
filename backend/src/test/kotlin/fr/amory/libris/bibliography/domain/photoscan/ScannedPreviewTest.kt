@@ -88,6 +88,11 @@ class ScannedPreviewTest {
     scanned(language = "French").language shouldBe null
   }
 
+  @Test
+  fun `a language in capitals is not read`() {
+    scanned(language = "FR").language shouldBe null
+  }
+
   @Suppress("LongParameterList")
   private fun scanned(
     kind: Kind = BD,
