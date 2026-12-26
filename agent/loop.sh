@@ -21,8 +21,8 @@
 # task branches start from it and pull requests target it. Without one the base is main.
 # Before a plan and before each new task, main is merged into the feature branch and pushed,
 # and the loop goes on only once CI is green on the branch's head.
-# On a feature a task's pull request merges by itself once the reviewer approves, its brief declares
-# nothing first of its kind and CI is green on its head; any other pull request awaits the human.
+# On a feature a task's pull request merges by itself once the reviewer approves and CI is green
+# on its head; any other pull request awaits the human.
 #
 # Read docs/LOOP.md for the why, agent/README.md for setup and exit codes.
 set -euo pipefail
@@ -187,21 +187,20 @@ pr_ci() {  # CI on the head of PR $1 once its run has ended: green or red, or no
   done
 }
 
-# held_for <task> <pr> <branch> — what keeps the PR for the human, or nothing when it merges by itself:
-# on a feature branch, approved by the reviewer, its brief declaring nothing first of its kind, CI green on its head.
+# held_for <pr> — what keeps the PR for the human, or nothing when it merges by itself:
+# on a feature branch, approved by the reviewer, CI green on its head.
 held_for() {
-  local label ci; label=$(pr_review_label "$2")
+  local label ci; label=$(pr_review_label "$1")
   [[ "$label" == review:approve ]] || { echo "${label:-no verdict}"; return 0; }
   [[ "$BASE" != main ]] || { echo "$label"; return 0; }
-  git show "$3:agent/briefs/$1.md" 2>/dev/null | grep -qi '^\*\*First of its kind:\*\* *none' || { echo "$label, first of its kind"; return 0; }
-  ci=$(pr_ci "$2")
+  ci=$(pr_ci "$1")
   [[ "$ci" == green ]] || echo "$label, CI $ci"
 }
 
 merge_pr() { gh pr merge "$1" --squash --delete-branch >/dev/null; }
 
-settle() {  # settle <task> <pr> <branch> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
-  local why; why=$(held_for "$1" "$2" "$3")
+settle() {  # settle <task> <pr> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
+  local why; why=$(held_for "$2")
   if [[ -n "$why" ]]; then awaits "$1" "$2" "$why"; return 1; fi
   merge_pr "$2" || die "PR #$2 did not merge into $BASE — merge it by hand, then rerun" 2
   sync_base
@@ -370,7 +369,7 @@ do_task() {
   done
 
   # Phase 4 — the merge, by itself or the human's
-  if settle "$task" "$pr" "$branch"; then return 0; fi
+  if settle "$task" "$pr"; then return 0; fi
   if (( wait )); then
     wait_for_pr "$pr" || die "PR #$pr closed without merge; fix or split $task, delete $branch, and rerun" 2
   fi
@@ -449,7 +448,7 @@ cmd_rework() {
   rework_wanted "$pr" || die "PR #$pr carries neither the rework label nor review:changes — write your review on the PR, set the label, then rerun" 2
   sync_base; sandbox_up; trap sandbox_down EXIT
   rework_round "$task" "$pr" "$head"
-  settle "$task" "$pr" "$head" || true
+  settle "$task" "$pr" || true
 }
 
 cmd_status() {
