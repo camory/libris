@@ -39,7 +39,7 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe null
   }
 
-  private fun scanned(kind: Kind, title: String?, subtitle: String?, series: SeriesEntry?) =
+  private fun scanned(kind: Kind, title: String, subtitle: String?, series: SeriesEntry) =
     ScannedPreview.of(
       isbn = null,
       kind = kind,

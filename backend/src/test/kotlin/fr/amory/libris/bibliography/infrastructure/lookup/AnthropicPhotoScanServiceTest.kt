@@ -145,16 +145,16 @@ class AnthropicPhotoScanServiceTest {
   }
 
   private companion object {
-    const val MURENA_14 = "9782505145516"
-    const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
     const val KEY = "a-key"
     const val MODEL = "claude-haiku-5-5"
-    val PHOTOS = listOf("one".toByteArray(), "two".toByteArray())
-    val TIMEOUT: Duration = ofMillis(200)
-    val WARM_UP_TIMEOUT: Duration = ofSeconds(20)
-    val JSON: JsonMapper = JsonMapper.builder().build()
+    const val MURENA_14 = "9782505145516"
+    const val LES_CARNETS_DE_L_APOTHICAIRE_1 = "9782371023376"
     val server = WireMockServer(options().dynamicPort())
+    val TIMEOUT: Duration = ofMillis(200)
     val photoScanService = PhotoScanStubs(server)
+    val PHOTOS = listOf("one".toByteArray(), "two".toByteArray())
+    val JSON: JsonMapper = JsonMapper.builder().build()
+    val WARM_UP_TIMEOUT: Duration = ofSeconds(20)
 
     @BeforeAll
     @JvmStatic

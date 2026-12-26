@@ -50,7 +50,7 @@ scenario test.
       Realises S14 no photo, a photo over 3 MB, a file that is no JPEG;
       un-skips those three backend tests.
 
-- [ ] T272 Backend: Libris reads the photos.
+- [x] T272 Backend: Libris reads the photos.
       The bibliography reads the photos through Anthropic's Messages
       API with the request as measured in the spec, the model
       `claude-haiku-5-5` unless set, its settings in the production

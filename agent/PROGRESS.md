@@ -357,3 +357,28 @@ Format:
 - Left over: whether a setting of `application.yaml` a spec rule depends on
   keeps a test, and where, asked of Tophe in the PR body. T272 the call to
   Anthropic.
+
+## 2026-12-26 — T272 Libris reads the photos — done
+- Did: `AnthropicPhotoScanService` sends the measured request to the
+  Messages API and maps the `report_edition` block through the domain;
+  `ScannedPreview.of` gives a BD titled as its series its subtitle as title,
+  asked of `SeriesEntry.isNamed`. The compose hands over the model and time.
+- Decided: `isNamed` folds as `Contributions` does (NFD, marks dropped,
+  lower case, the spaces at the ends dropped), private to `SeriesEntry.kt`.
+  `ScannedPreview.of` answers a non-null preview: nothing is refused yet.
+  The tool is the spec's JSON as a raw string, parsed once with
+  `JsonMapper.shared()`; the prompt a raw string with `trimIndent()`.
+  A kind or a role none of Libris's throws in `valueOf` and answers null
+  through `nullOnFailure`, which T273 replaces with its rule.
+- Deviations from the brief: the adapter's client speaks HTTP/1.1
+  (`sourceRestClient` gained a `version` parameter, HTTP/2 by default):
+  the JDK client's h2c upgrade of a POST with a body is cancelled by
+  WireMock (`RST_STREAM`), and turning h2c off on the scenario's WireMock
+  would edit `ScenarioTest.kt`, which the criterion on `scenario` forbids.
+  The client is warmed in `@BeforeAll` from step 7, not step 12: the first
+  case's call ran past 200 ms cold. The criterion's `grep -i log` matches
+  "slogan" twice in the measured prompt, which stays word for word; the
+  adapter has no logging. Step 10's summary is asserted by its first
+  paragraphs, not whole.
+- Left over: T273 the rules of the ISBN, the shape and the empty value;
+  T274 the livre, the manga and the volume with no series.
