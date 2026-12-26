@@ -1031,6 +1031,26 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("gives the camera the place of the photo block on a tap of the scan square", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn), scanner);
+    await screen.findByRole("button", { name: "Fermer la caméra" });
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer la caméra" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Lire les photos" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();

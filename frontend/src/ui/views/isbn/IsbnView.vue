@@ -186,6 +186,7 @@ async function toggleCamera() {
     return;
   }
   cameraRefused.value = false;
+  photosOpen.value = false;
   const scanned = await openCamera();
   if (scanned.outcome === "refused") {
     cameraRefused.value = true;
