@@ -5,7 +5,7 @@ import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
 import IconButton from "./IconButton.vue";
 
 defineProps<{ photos: Photo[] }>();
-const emit = defineEmits<{ add: [] }>();
+const emit = defineEmits<{ add: []; remove: [photo: Photo] }>();
 
 const { t } = useI18n();
 </script>
@@ -27,6 +27,7 @@ const { t } = useI18n();
         <IconButton
           :label="t('isbn.photos.remove')"
           class="absolute -top-1.5 -right-1.5"
+          @click="emit('remove', photo)"
         >
           <span
             class="flex size-6 items-center justify-center rounded-full bg-surface"

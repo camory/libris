@@ -71,6 +71,20 @@ describe("PhotoBlock", () => {
     ).toEqual(["blob:photo-1", "blob:photo-2"]);
   });
 
+  it("hands up the photo whose cross is tapped", async () => {
+    // Given
+    const taken = photos(2);
+    const { wrapper, screen } = show(taken);
+
+    // When
+    await fireEvent.click(
+      screen.getAllByRole("button", { name: "Retirer la photo" })[1],
+    );
+
+    // Then
+    expect(wrapper.emitted("remove")).toEqual([[taken[1]]]);
+  });
+
   it("accepts no read while it holds no photo", () => {
     // When
     const { screen } = show();
