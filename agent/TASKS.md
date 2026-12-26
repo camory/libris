@@ -125,7 +125,7 @@ scenario test.
       Realises S3, its case, no photo, a fourth photo, a photo removed by
       its cross; un-skips those four frontend tests.
 
-- [ ] T280 Frontend: the photos stay until an add.
+- [x] T280 Frontend: the photos stay until an add.
       The photos stay when the block closes, by its square, the scan
       square, a search or a barcode read, and show again when it opens;
       an add empties the block, and leaving the screen drops them.

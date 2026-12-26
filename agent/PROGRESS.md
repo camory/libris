@@ -544,3 +544,15 @@ Format:
   photo's weight under 1 MB are left to Tophe on the Pixel; revoking the
   previews' object URLs goes with the task that drops the photos (T280).
   T280 the photos stay until an add.
+
+## 2026-12-26 — T280 The photos stay until an add — done
+- Did: `IsbnView` holds `useTakePhotos` in a `shallowRef`, read through a
+  `computed`, and builds a fresh one when an add answers `added`; the five
+  S3 scenarios of the block's closings and of an add are un-skipped.
+- Decided: nothing the brief left open. The four closings and the view
+  cases of a failed add and of a screen opened again were guards, their
+  mutations in the PR; the add was red first, in the scenario and the view.
+  `mountReadingPhotos` takes the add fourth.
+- Deviations from the brief: none.
+- Left over: revoking the previews' object URLs, named in the PR's
+  follow-ups as T279's did. T281 the photos sent.
