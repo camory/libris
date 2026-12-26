@@ -78,6 +78,61 @@ export GH_PRS='[{"number":12,"commits":[{"committedDate":"2026-09-26T23:33:49Z"}
   "comments":[{"createdAt":"2026-09-26T23:30:00Z","body":"## Reviewer verdict: APPROVE"}]}]'
 check "pr_rework_input: nothing newer than the last commit yields nothing" "" "$(pr_rework_input 12)"
 
+# merge_main: main is brought into the feature branch, against a real repository and its origin
+origin="$tmp/origin.git"; repo="$tmp/repo"
+git init -q --bare "$origin"; git init -q -b main "$repo"
+git -C "$repo" config user.email test@example.com; git -C "$repo" config user.name test
+put() {  # put <branch> <file> <content> — one commit on the branch, pushed
+  git -C "$repo" switch -q "$1"; echo "$3" >"$repo/$2"
+  git -C "$repo" add "$2"; git -C "$repo" commit -q -m "$2 on $1"; git -C "$repo" push -q origin "$1"
+}
+echo base >"$repo/a"; git -C "$repo" add a; git -C "$repo" commit -q -m init
+git -C "$repo" remote add origin "$origin"; git -C "$repo" push -q -u origin main
+git -C "$repo" switch -q -c feature/x; git -C "$repo" push -q -u origin feature/x
+merged() {  # merged <base> → the exit code of merge_main standing on the base
+  local rc=0
+  ( cd "$repo" && git switch -q "$1" && BASE="$1" && merge_main ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+readied() {  # readied <base> → the exit code of base_ready standing on the base
+  local rc=0
+  ( cd "$repo" && git switch -q "$1" && BASE="$1" && base_ready ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+CI_POLL_SECONDS=0 CI_APPEAR_POLLS=2
+GREEN='[{"status":"completed","conclusion":"success"}]' RED='[{"status":"completed","conclusion":"failure"}]'
+holds_main() { git -C "$repo" merge-base --is-ancestor origin/main "$1" && echo yes || echo no; }
+head_of() { git -C "$repo" rev-parse "$1"; }
+
+before=$(head_of feature/x)
+check "merge_main: a feature level with main is left alone" "0 same" "$(merged feature/x) $([[ "$(head_of feature/x)" == "$before" ]] && echo same || echo moved)"
+put main b "from main"; put feature/x c "from the feature"
+check "merge_main: main moved, the feature takes it" "0 yes" "$(merged feature/x) $(holds_main feature/x)"
+check "merge_main: the merge is pushed" "yes" "$(git -C "$repo" fetch -q origin; holds_main origin/feature/x)"
+put main a "main's line"; put feature/x a "the feature's line"
+before=$(head_of origin/feature/x)
+check "merge_main: a conflict stops the loop" "2" "$(merged feature/x)"
+check "merge_main: a conflict leaves the tree clean and pushes nothing" "clean same" "$([[ -z "$(git -C "$repo" status --porcelain)" ]] && echo clean || echo dirty) $([[ "$(head_of origin/feature/x)" == "$before" ]] && echo same || echo moved)"
+# base_ready: main merged in, then the CI of the feature branch's head, answered by the fake gh
+git -C "$repo" switch -q feature/x
+git -C "$repo" merge -q -X ours -m "the conflict resolved by hand" origin/main >/dev/null 2>&1; git -C "$repo" push -q origin feature/x
+export GH_PRS="$GREEN"
+check "base_ready: a green head lets the loop go on" "0" "$(readied feature/x)"
+export GH_PRS="$RED"
+check "base_ready: a red head stops the loop" "2" "$(readied feature/x)"
+export GH_PRS='[]'
+check "base_ready: a head CI never ran on lets the loop go on" "0" "$(readied feature/x)"
+put main d "from main again"
+check "base_ready: after its own merge, no CI run stops the loop" "2" "$(readied feature/x)"
+put main e "and again"
+export GH_PRS="$GREEN"
+check "base_ready: after its own merge, a green run lets the loop go on" "0 yes" "$(readied feature/x) $(git -C "$repo" fetch -q origin; holds_main origin/feature/x)"
+export GH_PRS='[]'
+check "base_ready: main is not concerned" "0" "$(readied main)"
+
+before=$(head_of main)
+check "merge_main: main itself is left alone" "0 same" "$(merged main) $([[ "$(head_of main)" == "$before" ]] && echo same || echo moved)"
+
 # cmd_status: the next task and its branch come from the functions below, not from the repository
 ENV_FILE=/nonexistent
 next_task() { echo T001; }

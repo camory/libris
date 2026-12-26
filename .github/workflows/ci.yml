@@ -6,7 +6,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
 
 jobs:
   changes:
@@ -62,7 +62,7 @@ jobs:
       - if: steps.present.outputs.yes == 'true'
         working-directory: backend
         run: ./gradlew check --no-daemon
-      - if: steps.present.outputs.yes == 'true' && (github.event_name == 'push' || github.base_ref == 'main')
+      - if: steps.present.outputs.yes == 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main')
         name: No skipped test
         working-directory: backend
         run: |
@@ -104,7 +104,7 @@ jobs:
       - if: steps.present.outputs.yes == 'true'
         working-directory: frontend
         run: npm ci && npm test -- --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/vitest.json" && npm run build
-      - if: steps.present.outputs.yes == 'true' && (github.event_name == 'push' || github.base_ref == 'main')
+      - if: steps.present.outputs.yes == 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main')
         name: No skipped test
         run: |
           skipped=$(jq '.numPendingTests + .numTodoTests' "$RUNNER_TEMP/vitest.json")
