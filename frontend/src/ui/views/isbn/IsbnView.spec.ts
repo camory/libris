@@ -977,6 +977,29 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("keeps the camera on the photo square while the block is open", async () => {
+    // Given
+    const view = mountView(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { reader: { ...lea, photoScanEnabled: true } },
+    );
+
+    // When
+    await tapPhotoSquare(within(view.element as HTMLElement));
+
+    // Then
+    const button = within(view.element as HTMLElement).getByRole("button", {
+      name: "Fermer les photos",
+    });
+    expect(button.contains(view.findComponent(Camera).element)).toBe(true);
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
