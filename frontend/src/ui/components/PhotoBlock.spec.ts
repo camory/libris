@@ -1,7 +1,8 @@
 import { within } from "@testing-library/dom";
-import { Plus } from "@lucide/vue";
+import { Plus, X } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { Photo } from "../../domain/Photo";
 import { createLibrisI18n } from "../i18n";
 import PhotoBlock from "./PhotoBlock.vue";
 
@@ -28,6 +29,25 @@ describe("PhotoBlock", () => {
     expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
   });
 
+  it("shows each photo in a tile with its cross", () => {
+    // When
+    const { wrapper, screen } = show(photos(2));
+
+    // Then
+    const crosses = screen.getAllByRole("button", { name: "Retirer la photo" });
+    const icons = wrapper.findAllComponents(X);
+    expect(crosses).toHaveLength(2);
+    expect(icons).toHaveLength(2);
+    crosses.forEach((cross, index) =>
+      expect(cross.contains(icons[index].element)).toBe(true),
+    );
+    expect(
+      screen
+        .getAllByRole("presentation")
+        .map((image) => image.getAttribute("src")),
+    ).toEqual(["blob:photo-1", "blob:photo-2"]);
+  });
+
   it("accepts no read while it holds no photo", () => {
     // When
     const { screen } = show();
@@ -52,9 +72,17 @@ describe("PhotoBlock", () => {
   });
 });
 
-function show() {
+function show(photos: Photo[] = []) {
   const wrapper = mount(PhotoBlock, {
+    props: { photos },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };
+}
+
+function photos(count: number): Photo[] {
+  return Array.from({ length: count }, (_, index) => ({
+    jpeg: new Blob([`photo ${index + 1}`], { type: "image/jpeg" }),
+    preview: `blob:photo-${index + 1}`,
+  }));
 }

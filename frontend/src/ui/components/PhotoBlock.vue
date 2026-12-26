@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { Plus, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
+import type { Photo } from "../../domain/Photo";
+import IconButton from "./IconButton.vue";
+
+defineProps<{ photos: Photo[] }>();
 
 const { t } = useI18n();
 </script>
@@ -9,6 +13,27 @@ const { t } = useI18n();
   <div class="flex flex-col gap-5">
     <p class="text-body text-muted">{{ t("isbn.photos.advice") }}</p>
     <div class="grid grid-cols-4 gap-2">
+      <div
+        v-for="photo in photos"
+        :key="photo.preview"
+        class="relative aspect-square"
+      >
+        <img
+          :src="photo.preview"
+          alt=""
+          class="size-full rounded-xl object-cover"
+        />
+        <IconButton
+          :label="t('isbn.photos.remove')"
+          class="absolute -top-1.5 -right-1.5"
+        >
+          <span
+            class="flex size-6 items-center justify-center rounded-full bg-surface"
+          >
+            <X :size="16" class="text-text" />
+          </span>
+        </IconButton>
+      </div>
       <button
         type="button"
         :aria-label="t('isbn.photos.add')"

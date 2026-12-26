@@ -75,6 +75,7 @@ const fr = {
       advice:
         "Jusqu'à quatre photos. Les plus utiles\u00A0: la couverture, la page de titre, la page des mentions légales et le dos.",
       add: "Ajouter une photo",
+      remove: "Retirer la photo",
       read: "Lire les photos",
       external:
         "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
