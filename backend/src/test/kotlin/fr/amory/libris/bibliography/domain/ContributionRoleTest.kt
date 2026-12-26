@@ -9,4 +9,9 @@ class ContributionRoleTest {
   fun `a role is read by its name`() {
     ContributionRole.of("TRANSLATOR") shouldBe TRANSLATOR
   }
+
+  @Test
+  fun `a text that names no role is none`() {
+    ContributionRole.of("INKER") shouldBe null
+  }
 }

@@ -8,6 +8,6 @@ enum class ContributionRole {
 
   companion object {
     fun of(text: String): ContributionRole? =
-      valueOf(text)
+      entries.firstOrNull { it.name == text }
   }
 }
