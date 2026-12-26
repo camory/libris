@@ -652,6 +652,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`application/FindFailure.ts`), drawn by `FindFailureMessage`; a view's
   `v-if` names the two failure statuses so that `vue-tsc` narrows `state`
   (`BookshelfView`).
+- `IsbnView`'s `openCamera` sets `scanning` and awaits `nextTick()` before
+  `barcodeScanner.read()`, and a scenario mounted through `createLibrisApp`
+  finds *Fermer la caméra* in that tick: a `stop()` there stops nothing and
+  the read opens afterwards. A close sets `scanning` false itself and
+  `openCamera` reads nothing once it is false (`togglePhotos`, T278); view
+  specs hide it, their `flushPromises()` letting the read start first.
 - `findComponent(SomeIcon)` over a tree that draws none answers an empty
   wrapper whose `.element` throws `Cannot call element on an empty
   VueWrapper`: that is the red of a case asserting an icon before the icon is

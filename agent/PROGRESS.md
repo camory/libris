@@ -482,3 +482,24 @@ Format:
   items, swept in by `commit -a`; not rewritten. U07's icon list and
   U08's example sentence (the old header line) are proposed for
   `docs/DESIGN.md` in the PR. T278 the tap on the square.
+
+## 2026-12-26 — T278 The photo square opens its block — done
+- Did: `PhotoBlock` (`ui/components`) draws the empty block: the advice,
+  the *+* tile, *Lire les photos* disabled, the external service's line;
+  `IsbnView` opens it from the photo square in the answer's place.
+- Decided: `photosOpen` joins `scanning` in one `answerAway`, which empties
+  the `KeepAlive` as the camera does; a failed lookup's sentence is hidden
+  by `photosOpen` alone, so the camera's leaving it (a bug, in
+  `agent/PROPOSED.md`) stays as it is. The scan square closes the block in
+  `toggleCamera`, the tap's own handler, as `search` does for a search.
+  Steps 8, 12 and 14 were guards, their mutations in the PR; every other
+  step was red first.
+- Deviations from the brief: after step 16 three scenarios stayed red
+  (lines 149, 179, 215): the photo tap fell in the tick `openCamera` waits
+  before `read()`, so `stop()` stopped nothing. A `fix` commit makes
+  `togglePhotos` set `scanning` false and `openCamera` read nothing once it
+  is; no view case shows it, the scenarios are its proof. A `style` commit
+  formats three expectations of `IsbnView.spec.ts`.
+- Left over: the tiles' layout and the block's spacing are left to Tophe on
+  the Pixel; U07's list may gain `Plus` and `Camera` (PR). T279 one to four
+  photos in tiles.

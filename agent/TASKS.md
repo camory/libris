@@ -105,7 +105,7 @@ scenario test.
       l'ouvrage.* in both. Walking skeleton; realises S1; un-skips its
       two frontend tests.
 
-- [ ] T278 Frontend: the photo square opens its block.
+- [x] T278 Frontend: the photo square opens its block.
       A tap on the photo square closes the camera and opens the photo
       block under the field in the answer's place, the square on and
       named *Fermer les photos*; a second tap gives the card back as it
