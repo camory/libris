@@ -117,7 +117,7 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 | Code | Meaning | What to do |
 |------|---------|------------|
 | 0 | done for now: PR awaiting you, or backlog empty | review and merge |
-| 1 | setup problem (env file, dirty tree, credentials, bad argument) | fix and rerun |
+| 1 | setup problem (env file, dirty tree, credentials, bad argument), or another loop holds this checkout | fix and rerun; wait for the other loop, or run from another clone |
 | 2 | a PR was closed without merge, or a stale branch/PR blocks the task | follow the message, usually delete the task branch or fix `TASKS.md` |
 | 3 | a run reported success but the branch or PR it claims does not exist | inspect the log |
 | 4 | the planner or implementer reported `blocked`, or the implementer handed off `IMPLEMENTER_SEGMENTS` times without finishing | answer the blocker in docs, tasks or env; after handoffs, split the task or rerun to continue from its branch |

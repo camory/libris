@@ -352,4 +352,17 @@ export GH_PRS="${tasks_prs%]},
 ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
 check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
 
+held() {  # held → the exit code of hold_checkout
+  local rc=0
+  ( hold_checkout ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+LOCK="$tmp/loop.lock"
+check "hold_checkout: a checkout no loop holds is taken" "0" "$(held)"
+exec 8>"$LOCK"; flock -n 8
+check "hold_checkout: a checkout another loop holds stops the loop" "1" "$(held)"
+check "hold_checkout: the loop that is refused says why" "another loop holds this checkout" "$( ( hold_checkout ) 2>&1 | cut -d' ' -f2- )"
+exec 8>&-
+check "hold_checkout: a checkout the other loop left is taken" "0" "$(held)"
+
 exit "$fail"
