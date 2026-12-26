@@ -1164,6 +1164,24 @@ describe("IsbnView", () => {
     expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
   });
 
+  it("hides the sentence of a failed lookup while the photo block is open", async () => {
+    // Given
+    const screen = openReadingPhotos(
+      new FakeIsbnApi(new TypeError("Failed to fetch")),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.queryByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+  });
+
   it("replaces the form by the answer of the code the camera reads", async () => {
     // Given
     const screen = open(

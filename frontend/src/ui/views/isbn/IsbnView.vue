@@ -513,6 +513,10 @@ interface EditionOfCard {
       />
     </div>
 
-    <FailureMessage v-if="message" class="mt-5" :sentence="t(message)" />
+    <FailureMessage
+      v-if="message && !photosOpen"
+      class="mt-5"
+      :sentence="t(message)"
+    />
   </main>
 </template>
