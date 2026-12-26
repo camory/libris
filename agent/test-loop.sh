@@ -115,7 +115,7 @@ check "merge_main: a conflict stops the loop" "2" "$(merged feature/x)"
 check "merge_main: a conflict leaves the tree clean and pushes nothing" "clean same" "$([[ -z "$(git -C "$repo" status --porcelain)" ]] && echo clean || echo dirty) $([[ "$(head_of origin/feature/x)" == "$before" ]] && echo same || echo moved)"
 # base_ready: main merged in, then the CI of the feature branch's head, answered by the fake gh
 git -C "$repo" switch -q feature/x
-git -C "$repo" merge -q -X ours -m "the conflict resolved by hand" origin/main; git -C "$repo" push -q origin feature/x
+git -C "$repo" merge -q -X ours -m "the conflict resolved by hand" origin/main >/dev/null 2>&1; git -C "$repo" push -q origin feature/x
 export GH_PRS="$GREEN"
 check "base_ready: a green head lets the loop go on" "0" "$(readied feature/x)"
 export GH_PRS="$RED"
