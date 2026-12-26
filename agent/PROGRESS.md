@@ -463,6 +463,6 @@ Format:
   characters were wrapped, as detekt's `MaximumLineLength` requires; the
   brief said the existing cases change in nothing else. The gotchas'
   photo scan bullet went in with the refactor commit.
-- Left over: the step 2 commit subject runs to 83 characters, not
+- Left over: the step 2 commit subject runs to 82 characters, not
   rewritten; the PR title is the squash subject. T281 shows the cover on
   offer on the form and sends its source on the add (S6).
