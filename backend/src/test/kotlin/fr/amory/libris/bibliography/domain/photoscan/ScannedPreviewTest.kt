@@ -1,0 +1,35 @@
+package fr.amory.libris.bibliography.domain.photoscan
+
+import fr.amory.libris.bibliography.domain.Contributions
+import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.SeriesEntry
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+
+class ScannedPreviewTest {
+  @Test
+  fun `a BD titled as its series takes its subtitle as title`() {
+    // When
+    val preview = scanned(BD, title = "Murena", subtitle = "À l'ombre de Mithra", SeriesEntry("Murena", 14))
+
+    // Then
+    preview.title shouldBe "À l'ombre de Mithra"
+    preview.subtitle shouldBe null
+  }
+
+  private fun scanned(kind: Kind, title: String?, subtitle: String?, series: SeriesEntry?) =
+    ScannedPreview.of(
+      isbn = null,
+      kind = kind,
+      title = title,
+      subtitle = subtitle,
+      contributions = Contributions.of(emptyList()),
+      series = series,
+      collection = null,
+      publisher = null,
+      publicationYear = null,
+      language = null,
+      summary = null,
+    )
+}
