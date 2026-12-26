@@ -173,6 +173,21 @@ class AnthropicPhotoScanServiceTest {
     preview.isbn shouldBe isbnOf(MURENA_14)
   }
 
+  @Test
+  fun `a number read as the text null is not read and the rest is`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"publication_year\":2026", "\"publication_year\":\"null\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.publicationYear.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
   private fun recordedWith(isbn: String, value: String, replacement: String) =
     recorded("photo-scan/$isbn.json")
       .also { check(value in it) { "no $value in the recording of $isbn" } }
