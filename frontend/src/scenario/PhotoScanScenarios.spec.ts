@@ -135,7 +135,7 @@ describe("Photo scan", () => {
     ).toBeNull();
   });
 
-  it.skip("S2 The photo square opens its block, the camera open", async () => {
+  it("S2 The photo square opens its block, the camera open", async () => {
     // Given
     const screen = open({ me: canReadPhotos, scanner: aCameraThatStaysOpen() });
     await screen.findByRole("button", { name: "Fermer la caméra" });
@@ -149,7 +149,7 @@ describe("Photo scan", () => {
     expect(cameraOpen(screen)).toBe(false);
   });
 
-  it.skip("S2 The photo square opens its block, a card under the field", async () => {
+  it("S2 The photo square opens its block, a card under the field", async () => {
     // Given
     const screen = open({ me: canReadPhotos, isbn: aSourceKnowsOnePiece1() });
     await ask(screen, "9782723488525");
@@ -168,7 +168,7 @@ describe("Photo scan", () => {
     expect(blockOpen(screen)).toBe(false);
   });
 
-  it.skip("S2 The photo square opens its block, the block open and the scan square tapped", async () => {
+  it("S2 The photo square opens its block, the block open and the scan square tapped", async () => {
     // Given
     const screen = open({ me: canReadPhotos, scanner: aCameraThatStaysOpen() });
     await fireEvent.click(await photoSquare(screen));
@@ -184,7 +184,7 @@ describe("Photo scan", () => {
     expect(blockOpen(screen)).toBe(false);
   });
 
-  it.skip("S2 The photo square opens its block, a search closes the block and looks up", async () => {
+  it("S2 The photo square opens its block, a search closes the block and looks up", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = open({ me: canReadPhotos, isbn });
@@ -200,7 +200,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S2 The photo square opens its block, a barcode read closes the block and looks up", async () => {
+  it("S2 The photo square opens its block, a barcode read closes the block and looks up", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const read = later<string | null>();
