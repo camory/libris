@@ -51,6 +51,24 @@ describe("FileInputPhoneCamera", () => {
     ]);
     expect([browser.canvas.width, browser.canvas.height]).toEqual([1500, 2000]);
   });
+
+  it("never enlarges a small photo and still writes it as a JPEG", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.fileOf({ width: 1600, height: 1200 }));
+    const photo = await taking;
+
+    // Then
+    expect(browser.canvas.drawn).toEqual([
+      { picture: browser.pictures[0], x: 0, y: 0, width: 1600, height: 1200 },
+    ]);
+    expect([browser.canvas.width, browser.canvas.height]).toEqual([1600, 1200]);
+    expect(browser.canvas.askedType).toBe("image/jpeg");
+    expect(photo?.jpeg).toBe(browser.canvas.jpeg);
+  });
 });
 
 function browserPhotos() {
