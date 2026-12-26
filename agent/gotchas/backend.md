@@ -686,7 +686,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   recording with one value replaced through `PhotoScanStubs.answers(body)`; the
   use cases `ScanPhotos` and `CheckPhotoScanEnabled` take it as a nullable
   constructor parameter, since `PhotoScanConfig`'s bean answers null
-  without a key and Spring injects that null; the fake
+  without a key and Spring injects that null. `ScanPhotos` also takes
+  `EditionRepository` and `SeriesRepository` and answers `Held` for an ISBN
+  read that Libris holds; `ScanPhotosForReader`, in
+  `library.application.photoscan`, adds the reader's copies and the readers'
+  view as `PhotoScan`, and is what `PhotoScanController` and
+  `ApiContractTest` call, its stubs taking
+  `ReaderId(eq(CONTRACTEER.id.value) ?: …)` before `photosReading(...)`; the fake
   `PhotoScanServiceAnswering`, in `bibliography.fixture`, records the photo
   lists `asked`, and `MURENA_14_SCANNED` beside it serves the use-case tests
   and `ApiContractTest`. A refusal of the photos (`NoPhoto`,
@@ -725,7 +731,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   bring: `testRuntimeOnly("org.reactivestreams:reactive-streams")` in
   `build.gradle.kts`; without it a photo scan scenario throws
   `NoClassDefFoundError: org/reactivestreams/Publisher`. A `ByteArray` has
-  no content equality, so `ApiContractTest` stubs `scanPhotos` with
+  no content equality, so `ApiContractTest` stubs `scanPhotosForReader` with
   `argThat<List<ByteArray>> { … } ?: emptyList()` on the parts' text,
   `photosReading("one", "two", …)` (T270, 2026-12-26). `postPhotos` sends
   every part as `image/jpeg` named `photo.jpg`, a WebP included, so no

@@ -79,7 +79,7 @@ scenario test.
       answered as read, a surname alone staying alone. Realises S13 the
       rules of the title, the series and the name.
 
-- [ ] T275 Backend: a read ISBN Libris holds is answered by the held edition.
+- [x] T275 Backend: a read ISBN Libris holds is answered by the held edition.
       When the ISBN read, ten digits through its ISBN-13 (T273), is a
       held edition's, Libris answers that edition as the lookup of its
       ISBN does, with its `id`, and nothing of what the photos say: the

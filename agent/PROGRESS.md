@@ -420,3 +420,28 @@ Format:
   since the series is decided before the title from step 1.
 - Left over: two commit subjects run past 72 characters (77 and 73), not
   rewritten; the PR title is the squash subject. T275 a held edition.
+
+## 2026-12-26 — T275 A read ISBN Libris holds is answered by the held edition — done
+- Did: `ScanPhotos` asks `EditionRepository` for the ISBN read and answers
+  `Held` with the edition's preview, cover name and series; the library's
+  `ScanPhotosForReader` adds the reader's copies and the readers' view, and
+  `PhotoScanController` calls it alone with the reader principal.
+- Decided: `ScanPhotosForReader` keeps `LookupIsbnForReader`'s rule as a copy
+  of its two private steps (`copiesVisibleTo`, `withoutCopy`), and
+  `ScanPhotos` the held read of `LookupEditionByIsbn` (`held`,
+  `seriesEntryOf`): the brief allowed sharing them, but each is two lines
+  over types of its own package (`PhotoScanResult` against
+  `EditionLookupResult`), so nothing was moved. `ApiContractTest` names its
+  photo scan answer `noCopy(PhotoScanResult)` beside the lookup's `noCopy`,
+  and the reader matcher sits in `contracteerId()`, called first in each stub.
+- Deviations from the brief: `SeriesRepository` joined `ScanPhotos` at step 4
+  and `ReadersViewOf` joined `ScanPhotosForReader` at step 6, not at steps 2
+  and 5: a constructor argument no case reads fails detekt's
+  `UnusedPrivateProperty`, so the red of steps 4 and 6 is the construction
+  that does not compile. Step 6's first green asked the view of every held
+  edition and turned the no-copy S11 case red at `readings`; the commit took
+  the no-view-without-copy rule at once, so step 7 is the guard the brief
+  foresaw, its mutation in the PR. Step 3 was red, not a guard.
+- Left over: four commit subjects run past 72 characters (73 to 78), not
+  rewritten; the PR title is the squash subject. T276 the cover on offer
+  with a scan Libris does not hold (S12).
