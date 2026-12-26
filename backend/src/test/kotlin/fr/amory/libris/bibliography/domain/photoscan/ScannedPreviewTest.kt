@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.domain.photoscan
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -16,6 +17,16 @@ class ScannedPreviewTest {
     // Then
     preview.title shouldBe "À l'ombre de Mithra"
     preview.subtitle shouldBe null
+  }
+
+  @Test
+  fun `a manga titled as its series keeps its title and subtitle`() {
+    // When
+    val preview = scanned(MANGA, title = "One Piece", subtitle = "Romance Dawn", SeriesEntry("One Piece", 1))
+
+    // Then
+    preview.title shouldBe "One Piece"
+    preview.subtitle shouldBe "Romance Dawn"
   }
 
   private fun scanned(kind: Kind, title: String?, subtitle: String?, series: SeriesEntry?) =
