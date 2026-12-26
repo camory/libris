@@ -363,8 +363,15 @@ interface EditionOfCard {
         <button
           v-if="reader?.photoScanEnabled"
           type="button"
-          :aria-label="t('isbn.photograph')"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+          :aria-label="
+            photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')
+          "
+          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
+          :class="
+            photosOpen
+              ? 'bg-accent text-white'
+              : 'border-[1.5px] border-border bg-surface text-accent'
+          "
           @click="photosOpen = true"
         >
           <Camera :size="22" class="shrink-0" />

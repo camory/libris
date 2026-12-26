@@ -70,6 +70,7 @@ const fr = {
     scan: "Scanner le code-barres",
     closeCamera: "Fermer la caméra",
     photograph: "Photographier l'ouvrage",
+    closePhotos: "Fermer les photos",
     photos: {
       advice:
         "Jusqu'à quatre photos. Les plus utiles\u00A0: la couverture, la page de titre, la page des mentions légales et le dos.",

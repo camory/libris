@@ -961,6 +961,22 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("names the photo square the way back while the block is open", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer les photos" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
