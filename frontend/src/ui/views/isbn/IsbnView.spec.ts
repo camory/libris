@@ -1140,6 +1140,30 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("shows the card again as left when the photo block closes", async () => {
+    // Given
+    summaryMeasures({ scrollHeight: 240, clientHeight: 118 });
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(summarised),
+      openReadingPhotos,
+    );
+    await press(screen, "Couverture Open Library");
+    await press(screen, "Lire la suite");
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen
+        .getByRole("img", { name: "Couverture de Romance dawn" })
+        .getAttribute("src"),
+    ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
+    expect(screen.queryByRole("button", { name: "Lire la suite" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+  });
+
   it("replaces the form by the answer of the code the camera reads", async () => {
     // Given
     const screen = open(
