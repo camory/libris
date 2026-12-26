@@ -147,7 +147,7 @@ class AnthropicPhotoScanServiceTest {
   @Test
   fun `a report whose kind is none of Libris's reads no kind and the rest`() {
     // Given
-    photoScanService.answers(recorded("photo-scan/$MURENA_14.json").replace("\"kind\":\"BD\"", "\"kind\":\"COMIC\""))
+    photoScanService.answers(recordedWith(MURENA_14, "\"kind\":\"BD\"", "\"kind\":\"COMIC\""))
 
     // When
     val preview = service.previewIn(PHOTOS)
@@ -174,7 +174,9 @@ class AnthropicPhotoScanServiceTest {
   }
 
   private fun recordedWith(isbn: String, value: String, replacement: String) =
-    recorded("photo-scan/$isbn.json").replace(value, replacement)
+    recorded("photo-scan/$isbn.json")
+      .also { check(value in it) { "no $value in the recording of $isbn" } }
+      .replace(value, replacement)
 
   private companion object {
     const val KEY = "a-key"
