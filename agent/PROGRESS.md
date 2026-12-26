@@ -503,3 +503,22 @@ Format:
 - Left over: the tiles' layout and the block's spacing are left to Tophe on
   the Pixel; U07's list may gain `Plus` and `Camera` (PR). T279 one to four
   photos in tiles.
+
+## 2026-12-26 — T278 The photo square opens its block — reworked
+- Did: the camera no longer opens on arrival once the photo square is
+  tapped; `mountReadingPhotos` builds the view reading photos for
+  `openReadingPhotos` and the icon case; the gotcha on the camera's tick
+  says that only the photo square's close sets `scanning` false.
+- Decided: the reviewer's verdict of 2026-12-26 settled the arrival race
+  the first run left as a question: the spec's *Screen* and U04 keep one
+  way on at a time, and S2 says a photo tap closes the camera, so the
+  arrival's `openCamera()` waits for a closed block. Its proof is the view
+  case *opens no camera on arrival once the photo square is tapped*, over a
+  spec-local `ScannerAvailableOnDemand` whose `isAvailable()` answers a
+  `later<boolean>()`; red first on *Fermer la caméra* beside *Fermer les
+  photos*.
+- Deviations from the brief: none. T277's two photo-square cases still
+  write out the photo reader: their behaviour is outside the reviews.
+- Left over: three commit subjects of the first run over 72 characters,
+  not rewritten; the squash title fits. The tiles' layout to Tophe on the
+  Pixel. T279 one to four photos in tiles.
