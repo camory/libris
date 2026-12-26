@@ -11,7 +11,10 @@ import {
   useTemplateRef,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { barcodeScannerKey } from "../../../application/BarcodeScanner";
+import {
+  barcodeScannerKey,
+  type ReadAnswer,
+} from "../../../application/BarcodeScanner";
 import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
@@ -165,10 +168,11 @@ onMounted(async () => {
 
 onBeforeUnmount(() => barcodeScanner.stop());
 
-async function openCamera() {
+async function openCamera(): Promise<ReadAnswer> {
   beeper.ready();
   scanning.value = true;
   await nextTick();
+  if (!scanning.value) return { outcome: "nothing" };
   const scanned = await barcodeScanner.read(camera.value!);
   scanning.value = false;
   if (scanned.outcome === "read") {
@@ -196,6 +200,7 @@ async function toggleCamera() {
 function togglePhotos() {
   if (scanning.value) {
     barcodeScanner.stop();
+    scanning.value = false;
   }
   photosOpen.value = !photosOpen.value;
 }
