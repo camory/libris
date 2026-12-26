@@ -86,8 +86,8 @@ merge_main() {  # brings main into the feature branch the loop stands on, and pu
   MAIN_MERGED=1
 }
 
-ci_state() {  # CI on commit $1: green, red, running, or none when no run exists
-  local run; run=$(gh run list --commit "$1" --workflow ci --limit 1 --json status,conclusion \
+ci_state() {  # CI run of commit $1 for the event $2 (push, pull_request): green, red, running, or none when no run exists
+  local run; run=$(gh run list --commit "$1" --workflow ci --event "$2" --limit 1 --json status,conclusion \
     --jq '.[0] // empty | "\(.status) \(.conclusion)"' 2>/dev/null || true)
   case "$run" in
     "") echo none ;;
@@ -104,7 +104,7 @@ base_ready() {
   merge_main
   local sha polls=0; sha=$(git rev-parse HEAD)
   while :; do
-    case "$(ci_state "$sha")" in
+    case "$(ci_state "$sha" push)" in
       green) return 0 ;;
       red) die "CI is red on $BASE (${sha:0:8}) — fix the branch, then rerun" 2 ;;
       none) (( MAIN_MERGED )) || return 0
@@ -180,7 +180,7 @@ awaits() {  # awaits <task> <pr> <what holds it> — the PR is the human's: said
 pr_ci() {  # CI on the head of PR $1 once its run has ended: green or red, or none when no run appeared
   local sha polls=0 state; sha=$(pr_head "$1")
   while :; do
-    state=$(ci_state "$sha")
+    state=$(ci_state "$sha" pull_request)
     case "$state" in
       green|red) echo "$state"; return 0 ;;
       none) (( polls < CI_APPEAR_POLLS )) || { echo none; return 0; }
