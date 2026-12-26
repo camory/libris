@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.application.photoscan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
@@ -46,6 +47,20 @@ class ScanPhotosTest {
     // Then
     result shouldBe Scanned(MURENA_14)
     photoScanService.asked shouldBe listOf(listOf(A_PHOTO, ANOTHER_PHOTO))
+  }
+
+  @Test
+  fun `more than four photos are refused, the photo scan service not asked`() {
+    // Given
+    val photoScanService = PhotoScanServiceAnswering(MURENA_14)
+    val scanPhotos = ScanPhotos(photoScanService)
+
+    // When
+    val result = scanPhotos(List(5) { A_PHOTO })
+
+    // Then
+    result shouldBe TooManyPhotos
+    photoScanService.asked shouldBe emptyList()
   }
 }
 

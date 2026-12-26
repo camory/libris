@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.application.photoscan.ScanPhotos
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.web.bookshelf.CopyResponse
@@ -14,6 +15,7 @@ import fr.amory.libris.web.isbn.SeriesEntryResponse
 import fr.amory.libris.web.photoscan.PhotoList.Photos
 import fr.amory.libris.web.photoscan.PhotoList.Refused
 import fr.amory.libris.web.problem.NOT_FOUND_PROBLEM
+import fr.amory.libris.web.problem.ValidationErrorResponse
 import fr.amory.libris.web.problem.asResponse
 import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
@@ -21,6 +23,7 @@ import fr.amory.libris.web.reading.ReadingResponse
 import fr.amory.libris.web.tag.TagResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
+import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -41,7 +44,11 @@ class PhotoScanController(private val scanPhotos: ScanPhotos) {
       is Scanned           -> ResponseEntity.ok(PhotoScanResponse.from(result))
       PhotoScanUnavailable -> problem(SERVICE_UNAVAILABLE, PHOTO_SCAN_UNAVAILABLE_PROBLEM).asResponse()
       NoPhotoScan          -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
+      TooManyPhotos        -> tooManyPhotos().asResponse()
     }
+
+  private fun tooManyPhotos(): ProblemDetail =
+    validationProblem(listOf(ValidationErrorResponse(field = "photos", code = "too-many-photos")))
 }
 
 data class PhotoScanResponse(
