@@ -59,6 +59,11 @@
    and paste the result as `CLAUDE_CODE_OAUTH_TOKEN`, or use an
    `ANTHROPIC_API_KEY`.
 5. `cp agent/.env.example agent/.env` and fill it in. `chmod 600 agent/.env`.
+   Optional, to be told on Telegram when a pull request awaits you or the
+   loop stops: create a bot with `@BotFather` (`/newbot`), send it one
+   message, read your chat id in
+   `https://api.telegram.org/bot<token>/getUpdates` (`message.chat.id`), and
+   set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 6. Build the sandbox: `docker compose -f agent/compose.yaml build agent`.
    The sandbox is capped at 3 CPUs and 6 GB (see `compose.yaml`) so the other
    services on bestheda keep running during builds.
