@@ -32,6 +32,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 ENV_FILE="agent/.env"
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
+LOCK="agent/logs/loop.lock"
 
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 notify() {  # one Telegram message to the human, when a bot and a chat are set; a message that cannot be sent is logged, never fatal
@@ -53,6 +54,11 @@ load_env() {
   [[ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]] || die "no Claude credential in $ENV_FILE" 1
   [[ -n "${GH_TOKEN:-}" ]] || die "no GH_TOKEN in $ENV_FILE" 1
   mkdir -p agent/logs
+}
+
+hold_checkout() {  # one loop per checkout, held until the loop ends: a second one stops at once, and tells no one but its terminal
+  exec 9>"$LOCK"
+  flock -n 9 || { log "another loop holds this checkout"; exit 1; }
 }
 
 have_remote() { git remote get-url origin >/dev/null 2>&1; }
@@ -383,7 +389,7 @@ do_task() {
 
 # ------------------------------------------------------------------ commands
 cmd_plan() {
-  load_env; sync_base
+  load_env; hold_checkout; sync_base
   local existing; existing=$(open_plan_pr)
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
   base_ready
@@ -398,13 +404,13 @@ cmd_plan() {
 }
 
 cmd_next() {
-  load_env; sandbox_up; trap sandbox_down EXIT
+  load_env; hold_checkout; sandbox_up; trap sandbox_down EXIT
   do_task 0 || { (( $? == 10 )) && log "backlog empty — nothing to do"; }
 }
 
 cmd_run() {
   local n="${1:-1}" i rc
-  load_env; sandbox_up; trap sandbox_down EXIT
+  load_env; hold_checkout; sandbox_up; trap sandbox_down EXIT
   for ((i = 1; i <= n; i++)); do
     log "── iteration $i/$n ──"
     rc=0; do_task $(( i < n )) || rc=$?
@@ -416,7 +422,7 @@ cmd_run() {
 
 cmd_review() {
   local pr="${1:?usage: agent/loop.sh review <pr-number>}"
-  load_env
+  load_env; hold_checkout
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
   BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
@@ -446,7 +452,7 @@ rework_round() {  # rework_round <task> <pr> <branch> — the implementer applie
 
 cmd_rework() {
   local pr="${1:?usage: agent/loop.sh rework <pr-number>}"
-  load_env
+  load_env; hold_checkout
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
   BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
