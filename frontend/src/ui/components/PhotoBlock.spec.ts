@@ -1,4 +1,4 @@
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { Plus, X } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
@@ -27,6 +27,19 @@ describe("PhotoBlock", () => {
     // Then
     const tile = screen.getByRole("button", { name: "Ajouter une photo" });
     expect(tile.contains(wrapper.findComponent(Plus).element)).toBe(true);
+  });
+
+  it("hands up a tap on the tile that adds a photo", async () => {
+    // Given
+    const { wrapper, screen } = show();
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter une photo" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("add")).toEqual([[]]);
   });
 
   it("offers no tile that adds a photo at four photos", () => {

@@ -5,6 +5,7 @@ import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
 import IconButton from "./IconButton.vue";
 
 defineProps<{ photos: Photo[] }>();
+const emit = defineEmits<{ add: [] }>();
 
 const { t } = useI18n();
 </script>
@@ -39,6 +40,7 @@ const { t } = useI18n();
         type="button"
         :aria-label="t('isbn.photos.add')"
         class="flex aspect-square items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+        @click="emit('add')"
       >
         <Plus :size="22" class="shrink-0" />
       </button>
