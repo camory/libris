@@ -53,11 +53,17 @@
    ```
    gh label create review:approve --color 0E8A16 --description "Reviewer run found no blocking issue"
    gh label create review:changes --color D93F0B --description "Reviewer run found blocking issues"
+   gh label create review:question --color FBCA04 --description "Reviewer run has a question for the human"
    ```
 4. **Claude credential**: on the host run `claude setup-token` (subscription)
    and paste the result as `CLAUDE_CODE_OAUTH_TOKEN`, or use an
    `ANTHROPIC_API_KEY`.
 5. `cp agent/.env.example agent/.env` and fill it in. `chmod 600 agent/.env`.
+   Optional, to be told on Telegram when a pull request awaits you or the
+   loop stops: create a bot with `@BotFather` (`/newbot`), send it one
+   message, read your chat id in
+   `https://api.telegram.org/bot<token>/getUpdates` (`message.chat.id`), and
+   set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 6. Build the sandbox: `docker compose -f agent/compose.yaml build agent`.
    The sandbox is capped at 3 CPUs and 6 GB (see `compose.yaml`) so the other
    services on bestheda keep running during builds.
@@ -116,7 +122,11 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 | 4 | the planner or implementer reported `blocked`, or the implementer handed off `IMPLEMENTER_SEGMENTS` times without finishing | answer the blocker in docs, tasks or env; after handoffs, split the task or rerun to continue from its branch |
 | 6 | no valid report (crash, budget or turn cap hit) | inspect the log and its `.stderr` |
 
-The reviewer never stops the loop: its verdict is advisory.
+On `main` the reviewer never stops the loop: its verdict is advisory, and the
+merge is yours. On a feature branch a task's pull request merges by itself
+when the reviewer approves, its brief says `First of its kind: none` and CI
+is green on its head; with a question, a block the rework did not clear, a
+first of its kind or a red CI it awaits you, and the loop says why.
 
 ## Tuning
 
