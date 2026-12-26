@@ -932,6 +932,22 @@ describe("IsbnView", () => {
     expect(button.contains(view.findComponent(Camera).element)).toBe(true);
   });
 
+  it("offers no photo square when Libris cannot read photos", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi(unknownIsbn),
+      new FakeBarcodeScanner(true, neverRead),
+    );
+
+    // When
+    await screen.findByRole("button", { name: "Fermer la caméra" });
+
+    // Then
+    expect(
+      screen.queryByRole("button", { name: "Photographier l'ouvrage" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
