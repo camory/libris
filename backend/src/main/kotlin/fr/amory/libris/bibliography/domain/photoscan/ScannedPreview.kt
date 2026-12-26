@@ -33,20 +33,26 @@ data class ScannedPreview private constructor(
       publicationYear: Int?,
       language: String?,
       summary: String?): ScannedPreview {
-      val titledAsItsSeries = kind == BD && subtitle != null && title != null && series?.isNamed(title) == true
+      val readTitle = title.unlessBlank()
+      val readSubtitle = subtitle.unlessBlank()
+      val titledAsItsSeries =
+        kind == BD && readSubtitle != null && readTitle != null && series?.isNamed(readTitle) == true
       return ScannedPreview(
         isbn = isbn,
         kind = kind,
-        title = if (titledAsItsSeries) subtitle else title,
-        subtitle = if (titledAsItsSeries) null else subtitle,
+        title = if (titledAsItsSeries) readSubtitle else readTitle,
+        subtitle = if (titledAsItsSeries) null else readSubtitle,
         contributions = contributions,
         series = series,
-        collection = collection,
-        publisher = publisher,
+        collection = collection.unlessBlank(),
+        publisher = publisher.unlessBlank(),
         publicationYear = publicationYear,
-        language = language,
-        summary = summary,
+        language = language.unlessBlank(),
+        summary = summary.unlessBlank(),
       )
     }
   }
 }
+
+private fun String?.unlessBlank(): String? =
+  this?.takeUnless { it.isBlank() }

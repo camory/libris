@@ -39,7 +39,30 @@ class ScannedPreviewTest {
     preview.subtitle shouldBe null
   }
 
-  private fun scanned(kind: Kind, title: String, subtitle: String?, series: SeriesEntry) =
+  @Test
+  fun `an empty text is not read`() {
+    // When
+    val preview = scanned(title = "", subtitle = "", collection = "", publisher = "", language = "", summary = "\n")
+
+    // Then
+    preview.title shouldBe null
+    preview.subtitle shouldBe null
+    preview.collection shouldBe null
+    preview.publisher shouldBe null
+    preview.language shouldBe null
+    preview.summary shouldBe null
+  }
+
+  @Suppress("LongParameterList")
+  private fun scanned(
+    kind: Kind = BD,
+    title: String = "Murena",
+    subtitle: String? = "À l'ombre de Mithra",
+    series: SeriesEntry = SeriesEntry("Murena", 14),
+    collection: String? = null,
+    publisher: String? = "Dargaud",
+    language: String? = "fr",
+    summary: String? = null) =
     ScannedPreview.of(
       isbn = null,
       kind = kind,
@@ -47,10 +70,10 @@ class ScannedPreviewTest {
       subtitle = subtitle,
       contributions = Contributions.of(emptyList()),
       series = series,
-      collection = null,
-      publisher = null,
+      collection = collection,
+      publisher = publisher,
       publicationYear = null,
-      language = null,
-      summary = null,
+      language = language,
+      summary = summary,
     )
 }
