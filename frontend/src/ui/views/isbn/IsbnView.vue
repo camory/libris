@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, Pencil, ScanBarcode, Search, X } from "@lucide/vue";
 import {
   computed,
   inject,
@@ -30,6 +30,7 @@ import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
@@ -145,7 +146,12 @@ const cardShown = computed(() => {
   return null;
 });
 const canScan = ref(false);
+const reader = ref<CurrentReader>();
 const camera = useTemplateRef<HTMLVideoElement>("camera");
+
+meApi.currentReader().then((current) => {
+  reader.value = current;
+});
 
 onMounted(async () => {
   canScan.value = await barcodeScanner.isAvailable();
@@ -351,6 +357,14 @@ interface EditionOfCard {
           @click="toggleCamera"
         >
           <ScanBarcode :size="22" class="shrink-0" />
+        </button>
+        <button
+          v-if="reader?.photoScanEnabled"
+          type="button"
+          :aria-label="t('isbn.photograph')"
+          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
+        >
+          <Camera :size="22" class="shrink-0" />
         </button>
       </form>
     </div>

@@ -21,6 +21,7 @@ describe("FetchMeApi", () => {
     expect(["READER", "ADMIN"]).toContain(reader.role);
     expect(reader.defaultBookshelf.id).toEqual(expect.any(String));
     expect(reader.defaultBookshelf.name).toEqual(expect.any(String));
+    expect(reader.photoScanEnabled).toEqual(expect.any(Boolean));
   });
 
   it("reports an expired session and answers nothing", async () => {

@@ -8,6 +8,7 @@ interface CurrentReaderResponse {
   email: string;
   role: "READER" | "ADMIN";
   defaultBookshelf: { id: string; name: string };
+  photoScanEnabled: boolean;
 }
 
 export class FetchMeApi implements MeApi {
@@ -35,6 +36,7 @@ export class FetchMeApi implements MeApi {
         id: body.defaultBookshelf.id,
         name: body.defaultBookshelf.name,
       },
+      photoScanEnabled: body.photoScanEnabled,
     };
   }
 }

@@ -466,3 +466,19 @@ Format:
 - Left over: the step 2 commit subject runs to 82 characters, not
   rewritten; the PR title is the squash subject. T281 shows the cover on
   offer on the form and sends its source on the add (S6).
+
+## 2026-12-26 — T277 The photo square shows when Libris can read photos — done
+- Did: the frontend pins `v1.1.0`; `FetchMeApi` maps `photoScanEnabled`,
+  now required on `CurrentReader`; `IsbnView` reads the reader and draws
+  the photo square, a `Camera` named *Photographier l'ouvrage*, when true.
+- Decided: the reader is read once in `IsbnView`'s setup into a ref, as
+  `HomeView` does; the square is drawn with the scan square's off classes,
+  no `@click` and no `disabled`, as the brief says. The guard case waits
+  for *Fermer la caméra*: a browser that reads barcodes opens the camera
+  on arrival, so the scan square is found under that name. Steps 1 to 5
+  were red, step 6 the guard, its mutation in the PR.
+- Deviations from the brief: none.
+- Left over: the `refactor` commit also carries the two gotchas' pin
+  items, swept in by `commit -a`; not rewritten. U07's icon list and
+  U08's example sentence (the old header line) are proposed for
+  `docs/DESIGN.md` in the PR. T278 the tap on the square.
