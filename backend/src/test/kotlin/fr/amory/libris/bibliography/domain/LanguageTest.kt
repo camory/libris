@@ -1,5 +1,6 @@
 package fr.amory.libris.bibliography.domain
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -18,5 +19,11 @@ class LanguageTest {
     Language.of("f") shouldBe null
     Language.of("fé") shouldBe null
     Language.of("") shouldBe null
+  }
+
+  @Test
+  fun `the constructor refuses what is not two lower-case letters`() {
+    // Given / When / Then
+    shouldThrow<IllegalArgumentException> { Language("FR") }
   }
 }
