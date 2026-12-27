@@ -175,6 +175,23 @@ describe("FetchPhotoScanApi", () => {
     // Then
     expect(signals.map((signal) => signal.aborted)).toEqual([false]);
   });
+
+  it("leaves no timer once Libris answers", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        new Response(JSON.stringify(murena14Scanned), { status: 200 }),
+      ),
+    );
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+
+    // When
+    await api.scan([photo("cover")]);
+
+    // Then
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 function neverAnswering(signals: AbortSignal[]) {
