@@ -180,6 +180,28 @@ check "cmd_status: a task PR shows once with its state" "PR #12 (CLOSED)" "$(sta
 check "cmd_status: a review label shows" "review:approve" "$(status_line 'review')"
 check "cmd_status: the base shows" "main" "$(status_line 'base')"
 
+# the sandbox of a checkout: its own compose project on the one network, against a fake docker that records its calls
+check "project_of: a checkout's project carries its folder's name" "libris-agent-libris-series-search" "$(project_of /home/x/libris-series-search)"
+check "project_of: what a project name cannot hold becomes a dash" "libris-agent-libris-two" "$(project_of /home/x/Libris.Two)"
+check "COMPOSE: the loop speaks to its checkout's project" "yes" "$([[ " ${COMPOSE[*]} " == *" -p $(project_of "$ROOT") "* ]] && echo yes || echo no)"
+check "COMPOSE: the loop's database takes a free port of the host" "yes" "$([[ " ${COMPOSE[*]} " == *" LIBRIS_DB_HOST_PORT=0 "* ]] && echo yes || echo no)"
+cat >"$tmp/bin/docker" <<'FAKE'
+#!/usr/bin/env bash
+# Fake docker: records its arguments in $DOCKER_CALLS; `docker network inspect <name>` succeeds for a name listed in $DOCKER_NETWORKS.
+echo "$*" >>"$DOCKER_CALLS"
+if [[ "$1 $2" == "network inspect" ]]; then [[ " ${DOCKER_NETWORKS:-} " == *" $3 "* ]]; fi
+FAKE
+chmod +x "$tmp/bin/docker"
+export DOCKER_CALLS="$tmp/docker-calls"
+docker_called() {  # docker_called <words> → yes when a recorded call holds them
+  grep -q -- "$1" "$DOCKER_CALLS" && echo yes || echo no
+}
+: >"$DOCKER_CALLS"; DOCKER_NETWORKS="" sandbox_up
+check "sandbox_up: a missing network is created on the fenced subnet" "yes" "$(docker_called 'network create --subnet 172.30.0.0/24 libris-sandbox')"
+check "sandbox_up: the database of the checkout's project is started" "yes" "$(docker_called "compose -p $(project_of "$ROOT") .* up -d --wait postgres")"
+: >"$DOCKER_CALLS"; DOCKER_NETWORKS="libris-sandbox" sandbox_up
+check "sandbox_up: a network already there is left alone" "no" "$(docker_called 'network create')"
+
 # run_role: what the sandbox is launched with, against a fake compose that records its arguments
 cat >"$tmp/bin/compose" <<FAKE
 #!/usr/bin/env bash

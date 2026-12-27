@@ -67,8 +67,9 @@
 6. Build the sandbox: `docker compose -f agent/compose.yaml build agent`.
    The sandbox is capped at 3 CPUs and 6 GB (see `compose.yaml`) so the other
    services on bestheda keep running during builds.
-7. **Fence the sandbox off the LAN** (once, needs sudo). The sandbox network is
-   pinned to `172.30.0.0/24`; the script drops its traffic to private ranges
+7. **Fence the sandbox off the LAN** (once, needs sudo). Every sandbox is on
+   the one network `libris-sandbox`, pinned to `172.30.0.0/24`, which the loop
+   creates when it is missing; the script drops its traffic to private ranges
    and to this host while leaving the internet open:
    ```
    agent/host/sandbox-firewall.sh --dry-run          # see the rules
@@ -107,8 +108,13 @@ While a run is in progress:
 
 ```
 tail -f agent/logs/*.stderr          # the agent's progress messages
-docker compose -f agent/compose.yaml ps
+docker compose -p libris-agent-<folder of the checkout> -f agent/compose.yaml ps
 ```
+
+Each checkout has its own sandbox: a compose project named after its folder
+(`libris-agent-libris` for `~/dev/libris`), with its own database, on a free
+port of the host, and its own cache volumes. Two loops run at once from two
+clones; one ending leaves the other's database running.
 
 Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 
