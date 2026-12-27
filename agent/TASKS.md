@@ -250,6 +250,39 @@
   domain, a stored language of another shape emptied; the two refactors
   left behaviour as it was.
 
+## Bookshop cover — specs/bookshop-cover.md
+
+Backend only: no screen, no contract release, so no pin moves (D04). The
+source comes first, then the pages that give no cover, then the pace. The
+branch is deployed whole, so the site is never asked without its pace.
+
+- [ ] T299 Backend: the bookshop gives the cover the first source lacks.
+      The bibliography's cover worker asks leslibraires.fr second, after
+      inventaire.io and before Open Library: the page of the ISBN, its
+      redirect followed, then the picture the page names, at the address it
+      gives, under the name the other sources are asked under. An add that
+      chose `leslibraires.fr` awaits it alone; the lookup offers no candidate
+      of it. The site's address is a setting, the scenario tests' at the stub.
+      Realises S1 and un-skips its test; the covers S7 tests stay green
+      unchanged. The page's ISBN is not checked yet: T300 (D02, D07, D12).
+- [ ] T300 Backend: a page that gives no cover sends the worker on.
+      A page counts when it bears the ISBN asked; a page of another ISBN, a
+      page with no picture, an unknown ISBN and an error of the site each
+      give no cover, and the worker asks Open Library. Realises S2 and
+      un-skips its four cases: the page of another ISBN is the red one, the
+      three others may be green at once and stay as guards. Then red in the
+      test of the source: a page over five megabytes gives no cover, and one
+      not whole within the sources' timeout neither (D02, D07).
+- [ ] T301 Backend: two pages are asked five seconds apart.
+      A page asked less than five seconds after the last one waits for what
+      is left of the five, within a run of the worker and from one run to the
+      next; the picture never waits, and the pace is not a setting. Realises
+      S3 and un-skips nothing: the spec proves it by a unit test, red first,
+      the clock and the wait in its hands: two seconds after, a wait of
+      three; five seconds or more after, none. The scenario tests share one
+      Libris and a clock that stands still: a stand-in takes the wait there,
+      none waits for real, and all stay green unchanged (D07).
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
