@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { seriesInOrder, type Series } from "./Series";
+import { seriesFoundBy, seriesInOrder, type Series } from "./Series";
 
 describe("seriesInOrder", () => {
   it("sorts the series by name, ignoring case and accents", () => {
     expect(
       seriesInOrder([onePiece, emileEtMargot, dragonQuest, asterix], "fr"),
     ).toEqual([asterix, dragonQuest, emileEtMargot, onePiece]);
+  });
+});
+
+describe("seriesFoundBy", () => {
+  it("finds the series whose name begins with the word", () => {
+    expect(seriesFoundBy("ast", [asterix], "fr")).toEqual([asterix]);
   });
 });
 
