@@ -242,41 +242,13 @@
   keeps the photos; on contract `v1.1.0`; checked from the phone on
   staging.
 
-## Tidy — agent/PROPOSED.md
-
-The entries of *Promoted*, each prefixed with the ID of the task that
-takes it; the run that ticks a task removes its entry. One bug of the
-frontend, then two refactors of the backend, the shared read before the
-value so that the value's task changes one held read, not two. None
-touches the contract (D04) or a scenario test: every scenario test
-running today stays green and guards them.
-
-- [x] T296 Frontend: the lookup's sentence gone under the camera.
-      Bug, its entry T296: after a lookup Libris does not answer, a tap
-      on the scan square opens the camera with *Erreur lors de la
-      recherche, veuillez réessayer plus tard.* still under it. Red first
-      in the lookup screen's tests: once the camera opens, its view alone
-      is under the field's line, as the lookup page's *Camera open*
-      draws, and a tap closing it gives the sentence back as left, as the
-      photo block does (D05, D07, U05). The lookup page scenario tests
-      stay green unchanged.
-- [x] T297 Backend: the held edition under an ISBN, read once.
-      Refactor, its entry T297: the bibliography's lookup of an ISBN and
-      its photo scan each find the held edition under an ISBN and build
-      its preview, its series entry included, in a copy of their own; one
-      read of the bibliography's lookup answers the held edition's id,
-      preview and cover name, or nothing, and both call it (D02, D12).
-      Behaviour stays as it is: the fast entry, card answers and photo
-      scan scenario tests and `cd backend && ./gradlew check` green.
-- [x] T298 Backend: an edition's language, a value of its own.
-      Refactor, its entry T298: an edition's language is a value of the
-      bibliography's domain, two lower-case letters, answered by its `of`
-      or refused (D12), held by the edition, its details and both
-      previews, text only at the edges (D02). The one change is the
-      stored data: a migration, red first in its test, empties a stored
-      language of another shape, and the read refuses one (D11). An add
-      or an edit still answers `not-a-language`, a photo scan still drops
-      one; every scenario test green unchanged.
+- Tidy, T296 to T298, done 2026-12-27, `agent/PROPOSED.md`: the three
+  entries Tophe promoted on 2026-12-27 after the photo scan; a failed
+  lookup's sentence leaves when the camera opens and comes back when it
+  closes; the held edition under an ISBN is read once for the lookup and
+  the photo scan; an edition's language is a value of the bibliography's
+  domain, a stored language of another shape emptied; the two refactors
+  left behaviour as it was.
 
 ## Questions for the human
 
