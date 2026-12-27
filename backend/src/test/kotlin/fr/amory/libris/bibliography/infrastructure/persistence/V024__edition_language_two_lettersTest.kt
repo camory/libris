@@ -36,6 +36,18 @@ class V024__edition_language_two_lettersTest @Autowired constructor(private val 
     languageOf(edition) shouldBe "fr"
   }
 
+  @Test
+  fun `a stored language in capitals is emptied`() {
+    // Given
+    val edition = editionStored(language = "FR")
+
+    // When
+    migration()
+
+    // Then
+    languageOf(edition) shouldBe null
+  }
+
   private fun editionStored(language: String): UUID =
     UUID.randomUUID().also { id ->
       jdbcClient
