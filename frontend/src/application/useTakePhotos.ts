@@ -6,6 +6,7 @@ export function useTakePhotos(phoneCamera: PhoneCamera): {
   photos: Ref<Photo[]>;
   take: () => Promise<void>;
   remove: (photo: Photo) => void;
+  empty: () => void;
 } {
   const photos = ref<Photo[]>([]);
 
@@ -16,7 +17,14 @@ export function useTakePhotos(phoneCamera: PhoneCamera): {
 
   function remove(photo: Photo) {
     photos.value = photos.value.filter((kept) => kept !== photo);
+    phoneCamera.release(photo);
   }
 
-  return { photos, take, remove };
+  function empty() {
+    const emptied = photos.value;
+    photos.value = [];
+    emptied.forEach((photo) => phoneCamera.release(photo));
+  }
+
+  return { photos, take, remove, empty };
 }

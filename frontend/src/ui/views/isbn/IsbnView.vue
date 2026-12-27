@@ -192,7 +192,10 @@ onMounted(async () => {
   }
 });
 
-onBeforeUnmount(() => barcodeScanner.stop());
+onBeforeUnmount(() => {
+  barcodeScanner.stop();
+  takePhotos.value.empty();
+});
 
 async function openCamera(): Promise<ReadAnswer> {
   beeper.ready();
@@ -291,7 +294,7 @@ async function readPhotos() {
     heldFromPhotos.value = true;
     scans.value += 1;
     showCard(card, answer);
-    takePhotos.value = useTakePhotos(phoneCamera);
+    startPhotosAfresh();
     return;
   }
   if (answer?.outcome !== "scanned") return;
@@ -307,9 +310,14 @@ async function readPhotos() {
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
-  takePhotos.value = useTakePhotos(phoneCamera);
+  startPhotosAfresh();
   void listSeriesNames();
   void listAuthorNames();
+}
+
+function startPhotosAfresh() {
+  takePhotos.value.empty();
+  takePhotos.value = useTakePhotos(phoneCamera);
 }
 
 function editionHolder() {
@@ -385,7 +393,7 @@ async function send(edition: EditionPreview<string | null>) {
   if (answer.status === "added") {
     heldFromPhotos.value = false;
     showOn(card, answer.editionId, answer);
-    takePhotos.value = useTakePhotos(phoneCamera);
+    startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);
   }
 }

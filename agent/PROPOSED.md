@@ -24,6 +24,11 @@
 
 ## Tidy
 
+- Frontend: `IsbnView.vue` takes `phoneCameraKey` and `photoScanApiKey`
+  with `inject(…)!` while `LibrisPorts` declares both optional: a mount
+  without them logs Vue's *injection not found* warning and would throw
+  on a tap (T279's review, 2026-12-27).
+
 ## Loop, CI and gate
 
 ## Promoted
