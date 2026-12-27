@@ -115,7 +115,9 @@ const addCopyToBookshelf = shallowRef(
 const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
-const busy = computed(() => searching.value || adding.value);
+const busy = computed(
+  () => searching.value || adding.value || photoScanRunning.value,
+);
 const shownCopies = computed(() =>
   addState.value.status === "added"
     ? [...copies.value, addState.value.copy]

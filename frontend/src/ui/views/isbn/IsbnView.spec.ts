@@ -1331,6 +1331,35 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("accepts nothing on the magnifier while the photo scan runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = within(
+      mountReadingPhotos(api, undefined, undefined, undefined, {
+        photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+      }).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723488525" },
+    });
+
+    // When
+    await press(screen, "Chercher");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Chercher" })
+        .disabled,
+    ).toBe(true);
+    expect(api.asked).toEqual([]);
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
