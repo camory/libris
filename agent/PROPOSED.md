@@ -24,10 +24,10 @@
 
 ## Promoted
 
-- Frontend: `IsbnView` leaves a lookup's sentence under the camera: after
+- T296 Frontend: `IsbnView` leaves a lookup's sentence under the camera: after
   a failed lookup, a tap on the scan square opens the camera with *Erreur
   lors de la recherche…* still under it; a component test (T278, 2026-12-26).
-- Backend: `Language`, a value in `bibliography.domain` beside `Isbn`:
+- T298 Backend: `Language`, a value in `bibliography.domain` beside `Isbn`:
   two lower-case letters, `Language.of(text)` answering it or nothing. The
   regex leaves `EditionDetailsRequest` (still `not-a-language`) and
   `ScannedPreview` (still no language). `Edition`, `EditionDetails`,
@@ -35,7 +35,7 @@
   the web answers and `JdbcEditionRepository`. A migration empties a stored
   `language` of another shape, with its test, and the read is strict
   (T273; the model decided with Tophe, 2026-12-27).
-- Backend: `ScanPhotos` repeats the held half of `LookupEditionByIsbn`:
+- T297 Backend: `ScanPhotos` repeats the held half of `LookupEditionByIsbn`:
   the private `held` and `seriesEntryOf`, and `Held(id, preview,
   coverName)` in both results. One read in `bibliography.application.lookup`,
   the held edition under an ISBN, answers a `HeldPreview` (id, preview,
