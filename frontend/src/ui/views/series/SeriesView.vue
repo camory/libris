@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
-import { computed, inject } from "vue";
+import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
 import { seriesInOrder } from "../../../domain/Series";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import SearchField from "../../components/SearchField.vue";
 import SeriesRow from "../../components/SeriesRow.vue";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
+const searchText = ref("");
 
 const seriesByName = computed(() =>
   state.value.status === "listed"
@@ -29,6 +31,13 @@ void list();
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
     <CatalogueSwitch class="mb-5" />
+    <SearchField
+      v-if="state.status === 'listed'"
+      v-model="searchText"
+      :label="t('series.search.label')"
+      :placeholder="t('series.search.placeholder')"
+      class="mb-5"
+    />
 
     <div
       v-if="state.status === 'loading'"

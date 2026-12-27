@@ -42,6 +42,23 @@ describe("SeriesView", () => {
     expect(under(viewSwitch, screen.getByRole("list"))).toBe(true);
   });
 
+  it("shows the search box between the switch and the series", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]));
+
+    // When
+    await flushPromises();
+
+    // Then
+    const box = screen.getByRole("searchbox", {
+      name: "Rechercher dans les séries",
+    });
+    expect(
+      under(screen.getByRole("navigation", { name: "Vue du catalogue" }), box),
+    ).toBe(true);
+    expect(under(box, screen.getByRole("list"))).toBe(true);
+  });
+
   it("shows five skeleton rows while the series are coming", () => {
     // When
     const { wrapper } = open(new FakeSeriesApi([]));
