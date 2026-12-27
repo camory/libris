@@ -438,8 +438,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   codes sit at positions 4 to 7, `t` marking a comic strip; a record without
   the field names no form. The language an ouvrage was translated from is
   field 101 `$c`, in the BnF's own three-letter codes (`jpn`, `kor`, `chi`),
-  which are not the ISO 639-1 codes the `LANGUAGES` map of `BnfSource`
-  answers for the `language` field.
+  which are not the ISO 639-1 codes the `LANGUAGES` map of `BnfRecord.kt`
+  answers, as a `Language`, for the `language` field.
 - UNIMARC field 330 `$a` is the summary, as the BnF holds it: HTML markup
   escaped in the XML (`&lt;p&gt;`), so `UnimarcRecord.value` hands it over
   as `<p>`, `<br/>`, `<b>`, `<i>`, with entities of the markup left as
@@ -471,6 +471,12 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   migration not applied to database: 013`); measured 2026-11-01 with
   `V014`. `CleanSchema` on both annotations is what lets them share the
   database.
+- An SQL migration's test (`V024__edition_language_two_lettersTest`) reads
+  the file with `ClassPathResource("db/migration/….sql")` and runs its text
+  through `jdbcClient.sql(…).update()` over rows its case inserted, in the
+  slice's rolled-back transaction: the slice context applied it at start,
+  so the statement must change nothing on rows it already fixed for the
+  case to observe it (T298, 2026-12-27).
 - A source's mapping never throws on the text a source sends: what it
   cannot read stays as written or is left out. An exception that leaves a
   source fails the whole lookup, the other sources' answers included, and
@@ -679,8 +685,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   built through `ScannedPreview.of`, which takes the series' name and the
   volume number as read, decides the series, then the title, and leaves
   out what is not read; its adapter
-  `AnthropicPhotoScanService(url, key, model, timeout)`, mapping the kind
-  and the roles through `Kind.of` and `ContributionRole.of`, settings
+  `AnthropicPhotoScanService(url, key, model, timeout)`, mapping the kind,
+  the roles and the language through `Kind.of`, `ContributionRole.of` and
+  `Language.of`, settings
   `libris.photo-scan.key`, `model`, `url`, `timeout`, its test comparing the
   whole request with `scenarios/photo-scan/request.json` and serving a
   recording with one value replaced through `PhotoScanStubs.answers(body)`; the

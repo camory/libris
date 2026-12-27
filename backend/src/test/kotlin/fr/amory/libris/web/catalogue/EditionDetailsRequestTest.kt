@@ -6,6 +6,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.web.bookshelf.ContributionRequest
 import fr.amory.libris.web.bookshelf.SeriesEntryRequest
@@ -34,7 +35,7 @@ class EditionDetailsRequestTest {
         collection = "Shonen manga",
         publisher = "Glénat",
         publicationYear = 2013,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 208,
         summary = "Luffy et Zoro affrontent le pirate Baggy le clown.",
       ),
@@ -171,7 +172,7 @@ private val DETAILS_OF_BAGGY_AND_HIS_MEN = EditionDetails(
   collection = "Shonen manga",
   publisher = "Glénat",
   publicationYear = 2013,
-  language = "fr",
+  language = Language("fr"),
   pageCount = 208,
   summary = "Luffy et Zoro affrontent le pirate Baggy le clown.",
 )

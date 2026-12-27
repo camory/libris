@@ -2,6 +2,7 @@ package fr.amory.libris.bibliography.application.edition
 
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 
 data class EditionDetails(
@@ -13,7 +14,7 @@ data class EditionDetails(
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
-  val language: String?,
+  val language: Language?,
   val pageCount: Int?,
   val summary: String?) {
   init {
@@ -31,7 +32,7 @@ data class EditionDetails(
       collection: String?,
       publisher: String?,
       publicationYear: Int?,
-      language: String?,
+      language: Language?,
       pageCount: Int?,
       summary: String?): EditionDetails? =
       title.takeUnless { it.isBlank() }?.let {

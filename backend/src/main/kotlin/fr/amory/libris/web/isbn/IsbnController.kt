@@ -99,7 +99,7 @@ data class IsbnLookupResponse(
         collection = preview.collection,
         publisher = preview.publisher,
         publicationYear = preview.publicationYear,
-        language = preview.language,
+        language = preview.language?.value,
         pageCount = preview.pageCount,
         summary = preview.summary,
         covers = covers,

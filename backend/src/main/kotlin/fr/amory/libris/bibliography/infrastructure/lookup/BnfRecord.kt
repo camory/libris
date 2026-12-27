@@ -11,12 +11,13 @@ import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 
 private val AUTHOR_TAGS = setOf("700", "701", "702")
 private val ROLES = mapOf("070" to WRITER, "440" to ARTIST, "730" to TRANSLATOR)
-private val LANGUAGES = mapOf("fre" to "fr")
+private val LANGUAGES = mapOf("fre" to Language("fr"))
 private val MANGA_LANGUAGES = setOf("jpn", "kor", "chi")
 private const val COMIC_STRIP = 't'
 private const val FORM_AT = 4

@@ -371,3 +371,19 @@ Format:
   two *… name of its series* cases, as the brief measured on `main`.
 - Left over: the library's `seriesEntryOf` in `HeldEditionReads.kt` repeats
   the read's private one, an entry under *Tidy* of `agent/PROPOSED.md`.
+
+## 2026-12-27 — T298 An edition's language, a value of its own — done
+- Did: `Language`, in `bibliography.domain`, two lower-case letters, its
+  `of` answering it or `null` and its constructor refusing another shape;
+  `Edition`, `EditionDetails`, `EditionPreview` and `ScannedPreview` hold
+  it, the text left to the web DTOs, the lookups and `JdbcEditionRepository`.
+  `V024` empties a stored language of another shape, the read refuses one.
+- Decided: `EditionDetailsRequest.validate` reads the language through
+  `Language.of` once, beside the series entry, and its refusal sits in
+  `validate` after the series' instead of in `outOfBounds`, so the checked
+  value is not computed twice; the errors keep their order and detekt's
+  `CyclomaticComplexMethod` stays under its threshold. The two moved
+  photo scan cases sit beside the kind's in `AnthropicPhotoScanServiceTest`.
+- Deviations from the brief: `NewEditionRequestTest` needed no change: its
+  `language = "fr"` is the request's text, which stays a `String`.
+- Left over: nothing.

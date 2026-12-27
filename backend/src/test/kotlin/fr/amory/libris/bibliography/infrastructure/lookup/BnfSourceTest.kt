@@ -10,6 +10,7 @@ import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverSource.BNF
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
@@ -76,7 +77,7 @@ class BnfSourceTest {
         collection = null,
         publisher = "Dargaud Benelux",
         publicationYear = 2025,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 52,
         summary = null,
       ),
@@ -110,7 +111,7 @@ class BnfSourceTest {
         collection = null,
         publisher = "Dargaud Benelux",
         publicationYear = 2020,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 50,
         summary = null,
       ),
@@ -138,7 +139,7 @@ class BnfSourceTest {
         collection = null,
         publisher = "Lumen",
         publicationYear = 2026,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 348,
         summary = APOTHICAIRE_SUMMARY,
       ),
@@ -171,7 +172,7 @@ class BnfSourceTest {
         collection = "Shonen",
         publisher = "Tonkam",
         publicationYear = 2009,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 224,
         summary = DRAGON_QUEST_SUMMARY,
       ),
@@ -498,7 +499,7 @@ class BnfSourceTest {
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 203,
       summary = null,
     )

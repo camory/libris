@@ -11,6 +11,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.TRANSLATOR
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanStubs
@@ -101,7 +102,7 @@ class AnthropicPhotoScanServiceTest {
       Contribution("Ombeline Marchon", TRANSLATOR),
     )
     preview.publisher shouldBe "Lumen"
-    preview.language shouldBe "fr"
+    preview.language shouldBe Language("fr")
     preview.summary shouldStartWith "Une jeune apothicaire face aux arcanes du pouvoir impérial\n\nÀ dix-sept ans"
     preview.publicationYear.shouldBeNull()
   }
@@ -156,6 +157,36 @@ class AnthropicPhotoScanServiceTest {
     // Then
     preview.shouldNotBeNull()
     preview.kind.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
+  @Test
+  fun `a report whose language is no two-letter code reads no language and the rest`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"language\":\"fr\"", "\"language\":\"French\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.language.shouldBeNull()
+    preview.isbn shouldBe isbnOf(MURENA_14)
+    preview.publisher shouldBe "Dargaud"
+  }
+
+  @Test
+  fun `a report whose language is in capitals reads no language and the rest`() {
+    // Given
+    photoScanService.answers(recordedWith(MURENA_14, "\"language\":\"fr\"", "\"language\":\"FR\""))
+
+    // When
+    val preview = service.previewIn(PHOTOS)
+
+    // Then
+    preview.shouldNotBeNull()
+    preview.language.shouldBeNull()
     preview.isbn shouldBe isbnOf(MURENA_14)
     preview.publisher shouldBe "Dargaud"
   }

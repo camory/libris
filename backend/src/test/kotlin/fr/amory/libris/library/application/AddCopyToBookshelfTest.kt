@@ -8,6 +8,7 @@ import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.fixture.AwaitedCoversInMemory
 import fr.amory.libris.bibliography.fixture.CoverWorkerObserving
@@ -244,7 +245,7 @@ class AddCopyToBookshelfTest {
         collection = "Shonen manga",
         publisher = "Glénat",
         publicationYear = 2013,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 208,
         summary = "Luffy prend la mer pour devenir le roi des pirates.",
       ),

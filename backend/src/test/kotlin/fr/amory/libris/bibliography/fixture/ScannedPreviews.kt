@@ -5,6 +5,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.cover.CoverSource.INVENTAIRE
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
@@ -20,7 +21,7 @@ val MURENA_14_SCANNED = ScannedPreview.of(
   collection = null,
   publisher = "Dargaud",
   publicationYear = 2026,
-  language = "fr",
+  language = Language("fr"),
   summary = null,
 )
 

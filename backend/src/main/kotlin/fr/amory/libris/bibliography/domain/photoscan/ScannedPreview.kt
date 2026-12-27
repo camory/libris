@@ -5,6 +5,7 @@ import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 
 @ConsistentCopyVisibility
@@ -18,7 +19,7 @@ data class ScannedPreview private constructor(
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
-  val language: String?,
+  val language: Language?,
   val summary: String?) {
   companion object {
     @Suppress("LongParameterList")
@@ -33,7 +34,7 @@ data class ScannedPreview private constructor(
       collection: String?,
       publisher: String?,
       publicationYear: Int?,
-      language: String?,
+      language: Language?,
       summary: String?): ScannedPreview {
       val readTitle = title.unlessBlank()
       val readSubtitle = subtitle.unlessBlank()
@@ -52,7 +53,7 @@ data class ScannedPreview private constructor(
         collection = collection.unlessBlank(),
         publisher = publisher.unlessBlank(),
         publicationYear = publicationYear.positive(),
-        language = language?.takeIf { LANGUAGE.matches(it) },
+        language = language,
         summary = summary.unlessBlank(),
       )
     }
@@ -64,5 +65,3 @@ private fun String?.unlessBlank(): String? =
 
 private fun Int?.positive(): Int? =
   this?.takeIf { it >= 1 }
-
-private val LANGUAGE = Regex("[a-z]{2}")
