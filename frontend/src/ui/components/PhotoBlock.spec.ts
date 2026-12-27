@@ -1,5 +1,5 @@
 import { fireEvent, within } from "@testing-library/dom";
-import { Plus, X } from "@lucide/vue";
+import { CircleAlert, Plus, X } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../../domain/Photo";
@@ -235,6 +235,14 @@ describe("PhotoBlock", () => {
     expect(
       screen.getByText("Rien n'a pu être lu sur ces photos."),
     ).toBeDefined();
+  });
+
+  it("says no failure while the photo scan has not failed", () => {
+    // When
+    const { wrapper } = show(photos(1));
+
+    // Then
+    expect(wrapper.findAllComponents(CircleAlert)).toHaveLength(0);
   });
 });
 
