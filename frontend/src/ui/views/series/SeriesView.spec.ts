@@ -6,6 +6,7 @@ import type { Router } from "vue-router";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { later } from "../../../fixture/later";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -85,6 +86,22 @@ describe("SeriesView", () => {
     expect(wrapper.findAllComponents(SeriesRowSkeleton)).toHaveLength(5);
   });
 
+  it("shows the search box over the skeleton rows while the series are coming", () => {
+    // When
+    const { wrapper, screen } = open(new FakeSeriesApi([]));
+
+    // Then
+    const box = screen.getByRole("searchbox", {
+      name: "Rechercher dans les séries",
+    });
+    expect(
+      under(screen.getByRole("navigation", { name: "Vue du catalogue" }), box),
+    ).toBe(true);
+    expect(
+      under(box, wrapper.findAllComponents(SeriesRowSkeleton)[0]!.element),
+    ).toBe(true);
+  });
+
   it("shows no skeleton row once the series have come", async () => {
     // Given
     const { wrapper } = open(new FakeSeriesApi([]));
@@ -108,6 +125,17 @@ describe("SeriesView", () => {
       screen.getByText("Les séries de vos bibliothèques apparaîtront ici."),
     ).toBeDefined();
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
+  });
+
+  it("shows no search box when the reader has no series", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([]));
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
   it("asks the series on each arrival", async () => {
@@ -297,6 +325,33 @@ describe("SeriesView", () => {
     ).toEqual([expect.stringContaining("One piece")]);
   });
 
+  it("holds the words of its address while the series are coming", () => {
+    // When
+    const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one");
+  });
+
+  it("narrows the series that come by the words typed while they were coming", async () => {
+    // Given
+    const series = later<Series[]>();
+    const { wrapper, screen } = open(new FakeSeriesApi(series.answer));
+    await type(screen, "one");
+
+    // When
+    series.arrives([onePiece, asterix]);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+    wrapper.unmount();
+  });
+
   it("empties the box and lists every series when the address loses its words", async () => {
     // Given
     const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
@@ -342,6 +397,26 @@ describe("SeriesView", () => {
       ),
     ).toBeDefined();
     expect(wrapper.findAllComponents(CircleAlert)).toHaveLength(1);
+  });
+
+  it("shows the search box over the sentence when the series do not come", async () => {
+    // Given
+    const { screen } = open(
+      new FakeSeriesApi(new TypeError("Failed to fetch")),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      under(
+        screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+        screen.getByText(
+          "Erreur lors du chargement, veuillez réessayer plus tard.",
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("lists nothing when the series do not come", async () => {
