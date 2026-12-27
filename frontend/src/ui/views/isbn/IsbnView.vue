@@ -283,6 +283,7 @@ async function readPhotos() {
     heldFromPhotos.value = true;
     scans.value += 1;
     showCard(card, answer);
+    takePhotos.value = useTakePhotos(phoneCamera);
     return;
   }
   if (answer?.outcome !== "scanned") return;
