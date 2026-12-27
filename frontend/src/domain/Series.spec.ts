@@ -27,6 +27,10 @@ describe("seriesFoundBy", () => {
       lArabeDuFutur,
     ]);
   });
+
+  it("finds a word after a hyphen", () => {
+    expect(seriesFoundBy("man", [spiderMan], "fr")).toEqual([spiderMan]);
+  });
 });
 
 const onePiece: Series = {
@@ -65,6 +69,14 @@ const lArabeDuFutur: Series = {
   id: "5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8091",
   name: "L'Arabe du futur",
   editionCount: 6,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const spiderMan: Series = {
+  id: "6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8091a2",
+  name: "Spider-Man",
+  editionCount: 4,
   coverUrl: null,
   kind: "BD",
 };
