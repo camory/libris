@@ -16,6 +16,7 @@ import { FetchPhotoScanApi } from "./FetchPhotoScanApi";
 describe("FetchPhotoScanApi", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it("answers what the photos say", async () => {
@@ -145,7 +146,31 @@ describe("FetchPhotoScanApi", () => {
       "title page",
     ]);
   });
+
+  it("gives up after 25 seconds", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("fetch", neverAnswering([]));
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+    const scanning = expect(api.scan([photo("cover")])).rejects.toThrow();
+
+    // When
+    await vi.advanceTimersByTimeAsync(25_000);
+
+    // Then
+    await scanning;
+  });
 });
+
+function neverAnswering(signals: AbortSignal[]) {
+  return (_: string, init: RequestInit) =>
+    new Promise<Response>((_, reject) => {
+      const signal = init.signal;
+      if (!signal) return;
+      signals.push(signal);
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+}
 
 function photo(content: string) {
   return new Blob([content], { type: "image/jpeg" });

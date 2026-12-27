@@ -37,6 +37,8 @@ export class FetchPhotoScanApi implements PhotoScanApi {
   async scan(photos: Blob[]): Promise<PhotoScanAnswer> {
     const body = new FormData();
     for (const photo of photos) body.append("photos", photo);
+    const giveUp = new AbortController();
+    setTimeout(() => giveUp.abort(), longestWait);
     const response = await fetch(`${this.baseUrl}/api/v1/photo-scans`, {
       method: "POST",
       headers: {
@@ -44,6 +46,7 @@ export class FetchPhotoScanApi implements PhotoScanApi {
         "X-Requested-With": "XMLHttpRequest",
       },
       body,
+      signal: giveUp.signal,
     });
     if (response.status !== 200) return problemOf(response, problems);
     const scanned = (await response.json()) as PhotoScanResponse;
@@ -52,6 +55,8 @@ export class FetchPhotoScanApi implements PhotoScanApi {
       : heldOf(scanned.id, scanned);
   }
 }
+
+const longestWait = 25_000;
 
 function scannedOf(body: PhotoScanResponse): PhotoScanAnswer {
   return {
