@@ -4,6 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../../domain/Photo";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import PhotoBlock from "./PhotoBlock.vue";
 
 describe("PhotoBlock", () => {
@@ -122,6 +123,23 @@ describe("PhotoBlock", () => {
     expect(wrapper.emitted("read")).toEqual([[]]);
   });
 
+  it("is busy while the photo scan runs", () => {
+    // When
+    const { wrapper, screen } = show(photos(1), true);
+
+    // Then
+    const button = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Lecture en cours…",
+    });
+    expect(button.disabled).toBe(true);
+    expect(button.contains(wrapper.findComponent(BusySpinner).element)).toBe(
+      true,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+  });
+
   it("says the photos go to an external service", () => {
     // When
     const { screen } = show();
@@ -135,9 +153,9 @@ describe("PhotoBlock", () => {
   });
 });
 
-function show(photos: Photo[] = []) {
+function show(photos: Photo[] = [], busy = false) {
   const wrapper = mount(PhotoBlock, {
-    props: { photos },
+    props: { photos, busy },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };

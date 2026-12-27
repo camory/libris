@@ -463,6 +463,7 @@ interface EditionOfCard {
       v-if="photosOpen"
       class="mt-5"
       :photos="photos"
+      :busy="false"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
       @read="readPhotos"

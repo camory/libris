@@ -2,9 +2,10 @@
 import { Plus, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
+import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 
-defineProps<{ photos: Photo[] }>();
+defineProps<{ photos: Photo[]; busy: boolean }>();
 const emit = defineEmits<{ add: []; remove: [photo: Photo]; read: [] }>();
 
 const { t } = useI18n();
@@ -48,11 +49,12 @@ const { t } = useI18n();
     </div>
     <button
       type="button"
-      :disabled="photos.length === 0"
-      class="flex h-[50px] w-full items-center justify-center rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
+      :disabled="photos.length === 0 || busy"
+      class="flex h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
       @click="emit('read')"
     >
-      {{ t("isbn.photos.read") }}
+      <BusySpinner v-if="busy" class="size-4" />
+      {{ t(busy ? "isbn.photos.scanning" : "isbn.photos.read") }}
     </button>
     <p class="text-body text-muted">{{ t("isbn.photos.external") }}</p>
   </div>
