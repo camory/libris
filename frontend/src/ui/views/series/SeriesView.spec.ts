@@ -85,6 +85,22 @@ describe("SeriesView", () => {
     expect(wrapper.findAllComponents(SeriesRowSkeleton)).toHaveLength(5);
   });
 
+  it("shows the search box over the skeleton rows while the series are coming", () => {
+    // When
+    const { wrapper, screen } = open(new FakeSeriesApi([]));
+
+    // Then
+    const box = screen.getByRole("searchbox", {
+      name: "Rechercher dans les séries",
+    });
+    expect(
+      under(screen.getByRole("navigation", { name: "Vue du catalogue" }), box),
+    ).toBe(true);
+    expect(
+      under(box, wrapper.findAllComponents(SeriesRowSkeleton)[0]!.element),
+    ).toBe(true);
+  });
+
   it("shows no skeleton row once the series have come", async () => {
     // Given
     const { wrapper } = open(new FakeSeriesApi([]));
