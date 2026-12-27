@@ -212,6 +212,7 @@ async function toggleCamera() {
 }
 
 function togglePhotos() {
+  if (busy.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
     scanning.value = false;
@@ -416,6 +417,7 @@ interface EditionOfCard {
           :aria-label="
             photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')
           "
+          :disabled="busy"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
           :class="
             photosOpen

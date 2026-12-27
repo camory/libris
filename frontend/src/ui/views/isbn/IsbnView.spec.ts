@@ -1280,6 +1280,27 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("accepts nothing on the photo square while the lookup runs", async () => {
+    // Given
+    const screen = openReadingPhotos(
+      new FakeIsbnApi(new Promise<IsbnAnswer>(() => {})),
+    );
+    const square = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Photographier l'ouvrage",
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await fireEvent.click(square);
+    await flushPromises();
+
+    // Then
+    expect(square.disabled).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
