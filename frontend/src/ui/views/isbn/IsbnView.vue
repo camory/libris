@@ -85,6 +85,9 @@ const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
 const photoScanApi = inject(photoScanApiKey)!;
 const scanPhotos = useScanPhotos(photoScanApi);
+const photoScanRunning = computed(
+  () => scanPhotos.state.value.status === "scanning",
+);
 
 const typed = ref("");
 const message = ref<string>();
@@ -463,7 +466,7 @@ interface EditionOfCard {
       v-if="photosOpen"
       class="mt-5"
       :photos="photos"
-      :busy="false"
+      :busy="photoScanRunning"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
       @read="readPhotos"
