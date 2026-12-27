@@ -18,64 +18,71 @@
 
 ## Bugs
 
-- Frontend: `IsbnView` leaves a failed lookup's sentence under the camera:
-  Libris not answering a lookup, a tap on *Scanner le code-barres* opens
-  the camera with *Erreur lors de la recherche…* still under it (T278, 2026-12-26).
-
 ## Tidy
-
-- Frontend: `IsbnView.vue` takes `phoneCameraKey` and `photoScanApiKey`
-  with `inject(…)!` while `LibrisPorts` declares both optional: a mount
-  without them logs Vue's *injection not found* warning and would throw
-  on a tap (T279's review, 2026-12-27).
 
 ## Loop, CI and gate
 
 ## Promoted
 
+- T298 Backend: `Language`, a value in `bibliography.domain` beside `Isbn`:
+  two lower-case letters, `Language.of(text)` answering it or nothing. The
+  regex leaves `EditionDetailsRequest` (still `not-a-language`) and
+  `ScannedPreview` (still no language). `Edition`, `EditionDetails`,
+  `EditionPreview` and `ScannedPreview` hold a `Language?`, text only in
+  the web answers and `JdbcEditionRepository`. A migration empties a stored
+  `language` of another shape, with its test, and the read is strict
+  (T273; the model decided with Tophe, 2026-12-27).
+- T297 Backend: `ScanPhotos` repeats the held half of `LookupEditionByIsbn`:
+  the private `held` and `seriesEntryOf`, and `Held(id, preview,
+  coverName)` in both results. One read in `bibliography.application.lookup`,
+  the held edition under an ISBN, answers a `HeldPreview` (id, preview,
+  cover name) or nothing; both use cases call it and both `Held` carry it.
+  `LookupIsbnForReader` and `ScanPhotosForReader` stay as they are
+  (T275; the model decided with Tophe, 2026-12-27).
+
 ## With Tophe
 
-- Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
-  import `catalogue` (`ReaderReading`, `readerReadingsOf`) and `tag`,
-  which import the root back: a cycle in one layer; where the two reads
-  belong is Tophe's to decide (T256, 2026-12-21).
-- Backend: `BnfSource` builds its cover candidate on the constant
-  `https://catalogue.bnf.fr/couverture` while `libris.sources.bnf-covers-url`
-  exists; build it on the setting, with `FastEntryScenarios` reading the
-  stub's address, a scenario edit that is Tophe's (Tophe, 2026-11-14).
-- Backend tests: `SummaryScenarios` boots a context of its own for its
-  `spring.flyway.target=12`; migrating to 12 through a `Flyway` built from
-  the context's configuration, as its second half already does, would let
-  it share the scenario context. Tophe's scenario (Tophe, 2026-11-14).
+- Frontend: `LibrisPorts` declares `phoneCamera` and `photoScanApi`
+  optional while `IsbnView.vue` takes both with `inject(…)!`; make the two
+  required, the port lists of the scenario files change with it, Tophe's
+  (T279's review, 2026-12-27).
+- Backend: a cycle in `library.application`: the root's
+  `AddCopyToBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
+  `SetTags` uses the root's `readersCopiesOf`. The root mixes the bookshelf
+  use cases and four shared reads (`CopyOnBookshelf`, `ReaderBookshelf`,
+  their `…Reads.kt`); the split and its names are Tophe's. First step:
+  `catalogue`'s `ReaderReading` and `readerReadingsOf` have `ReadersView`
+  as only user and go beside it (T256, 2026-12-21; read again 2026-12-27).
 - Frontend: the ports answer `{ outcome: "problem"; type }`, so a
   `/problems/…` slug crosses into the application layer and every fake and
   view speaks it. The adapter alone should turn the status into an outcome
   in the spec's words (`unknown`, `unavailable`, `refused`…), the views map
   outcomes to messages, and the `Fetch*Api` specs assert outcomes; the
-  failure Givens of thirteen scenario test files change with it, Tophe's
-  (found reviewing contract v0.8.0 with Tophe, 2026-09-30).
+  failure Givens of twenty-one scenario test files change with it, Tophe's
+  (found reviewing contract v0.8.0 with Tophe, 2026-09-30; counted
+  again 2026-12-27).
 - Loop: `sandbox_down` runs `compose down`, which leaves the one-off `run`
   container, so an interrupted loop leaves the agent running and spending.
-  Remove the run containers too (`docker compose rm -sf agent`, to verify),
-  with a case in `agent/test-loop.sh` (found 2026-09-08).
-- Loop: resume after the usage window resets. A role whose JSON ends with
-  `is_error: true` and "You've hit your session limit · resets …" leaves no
-  report and the loop exits 6 with the task half done. Sleep until the
-  reset and rerun the role once with `claude -p --resume <session_id>`,
-  with a case in `agent/test-loop.sh` (seen 2026-09-08).
-- Gate: nothing runs Prettier, so `src/domain/Copy.ts`,
+  Measured on Compose 5.5.1: `down`, `down --remove-orphans` and
+  `rm -sf agent` all leave it; remove it by its labels (the project and
+  `com.docker.compose.oneoff=True`) with `docker rm -f`, with a case in
+  `agent/test-loop.sh` (found 2026-09-08, measured 2026-12-27).
+- Gate: nothing runs Prettier, so six files are unformatted on `main` and
+  `npm run format` rewrites them: `src/domain/Copy.ts`,
   `src/scenario/CoversScenarios.spec.ts`,
-  `src/scenario/ReadingScenarios.spec.ts` and
-  `src/ui/components/EditionPreviewCard.spec.ts` are unformatted on `main`
-  and `npm run format` rewrites them. Add a `prettier --check` to the
-  frontend gate and format the four (found on T032, decided 2026-11-14).
-- Frontend tests: `SearchScenarios` writes a `later()` of its own, a
-  promise settled by hand; take the generic of `src/fixture` once it is
-  there, a scenario edit, Tophe's (T178, 2026-11-14).
-- Frontend tests: three scenario files define and delete a `scrollIntoView`
-  that `vitest.setup.ts` now defines for every spec file; drop theirs, a
-  scenario edit, Tophe's (found on T188, 2026-11-15).
-- No check holds a commit subject to D10's 72 characters: T184, T185,
-  T189, T203, T204, T227 and T228 slipped; a `guardrails` step over the
-  PR's commits, or the sandbox's guard hook on `git commit`, would refuse
-  it (found on T189, 2026-11-15).
+  `src/scenario/ReadingScenarios.spec.ts`,
+  `src/ui/components/EditionForm.spec.ts`,
+  `src/ui/components/EditionPreviewCard.spec.ts` and
+  `src/ui/views/isbn/IsbnView.vue`. Add a `prettier --check` to the
+  frontend gate and format the six (found on T032, decided 2026-11-14,
+  counted again 2026-12-27).
+- Frontend tests: `SearchScenarios` and `SeriesSearchScenarios` each
+  write a `later()` of their own and `ScanBeepScenarios` settles two
+  promises by hand, while `src/fixture/later.ts` holds the generic; take
+  it in the three, a scenario edit, Tophe's (T178, 2026-11-14; read again
+  2026-12-27).
+- Frontend tests: `EditionFormScenarios`, `AuthorsEditScenarios`,
+  `HeldEditionEditScenarios` and `LookupPageScenarios` define and delete a
+  `scrollIntoView` that `vitest.setup.ts` defines for every spec file;
+  drop theirs, a scenario edit, Tophe's (found on T188, 2026-11-15; four
+  files on 2026-12-27).
