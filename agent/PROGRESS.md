@@ -684,3 +684,22 @@ Format:
   start afresh, named in the PR's follow-ups as T279's and T280's did. A
   scan that reads nothing still empties the block; T287 makes it a
   failure that keeps the photos.
+
+## 2026-12-27 — T287 A photo scan that fails says why — done
+- Did: `useScanPhotos` resolves `null` and is `failed` with `unavailable`,
+  `refused` or `nothingRead` (`saysNothing` in `domain/ScannedEdition.ts`);
+  `PhotoBlock` says why under its button; `FetchPhotoScanApi` gives up
+  after 25 s; S9's four cases un-skipped and green.
+- Decided: `failureOf` reads the answer, a rejection taken as `null`, so
+  the three failures sit in one function; `FetchPhotoScanApi.scan` holds
+  the timer and hands the request to a private `answerTo`, so the
+  `finally` clears it once the body is read too. The view case after an
+  add closes the block with *Fermer les photos* before the add, since the
+  open block takes the card's place, and reopens it after the ask, which
+  closes it. Steps 3 (two guards), 4 and 6 (one guard each) had their
+  mutations run, listed in the PR.
+- Deviations from the brief: none.
+- Left over: one commit subject of 75 characters (`a problem the photo
+  scan does not know…`), not rewritten; the squash title fits. The
+  sentence staying through a photo added or removed, left as the brief
+  settled it, named in the PR's follow-ups.

@@ -3,9 +3,14 @@ import { Plus, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
 import BusySpinner from "./BusySpinner.vue";
+import FailureMessage from "./FailureMessage.vue";
 import IconButton from "./IconButton.vue";
 
-defineProps<{ photos: Photo[]; busy: boolean }>();
+defineProps<{
+  photos: Photo[];
+  busy: boolean;
+  failure: "unavailable" | "refused" | "nothingRead" | null;
+}>();
 const emit = defineEmits<{ add: []; remove: [photo: Photo]; read: [] }>();
 
 const { t } = useI18n();
@@ -58,6 +63,10 @@ const { t } = useI18n();
       <BusySpinner v-if="busy" class="size-4" />
       {{ t(busy ? "isbn.photos.scanning" : "isbn.photos.read") }}
     </button>
+    <FailureMessage
+      v-if="failure"
+      :sentence="t(`isbn.photos.failure.${failure}`)"
+    />
     <p class="text-body text-muted">{{ t("isbn.photos.external") }}</p>
   </div>
 </template>

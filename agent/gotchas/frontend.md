@@ -109,7 +109,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   when given. The scan: port `PhotoScanApi` (`photoScanApiKey`, optional
   and provided only when given too, `FetchPhotoScanApi`, its `FormData`
   of parts `photos` keyed in the mock by each part's text, `FakePhotoScanApi`),
-  domain `domain/ScannedEdition.ts`, use case `useScanPhotos` (since T281).
+  domain `domain/ScannedEdition.ts` (`saysNothing`), use case
+  `useScanPhotos` (since T281), which resolves `null` on a failure and
+  holds it in its state (`ScanFailure`, since T287).
+- `FetchPhotoScanApi` gives up after 25 s through an `AbortController` and
+  a `setTimeout`: `AbortSignal.timeout` is not driven by
+  `vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })`, and its
+  spec's stub rejects with `init.signal.reason` on abort (T287).
 - jsdom has no `createImageBitmap` and no canvas context:
   `FileInputPhoneCamera` is handed the document, the decoding and
   `URL.createObjectURL` behind functions, and its spec runs over stand-ins

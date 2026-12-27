@@ -84,9 +84,11 @@ const phoneCamera = inject(phoneCameraKey)!;
 const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
 const photoScanApi = inject(photoScanApiKey)!;
-const scanPhotos = useScanPhotos(photoScanApi);
-const photoScanRunning = computed(
-  () => scanPhotos.state.value.status === "scanning",
+const scanPhotos = shallowRef(useScanPhotos(photoScanApi));
+const scanState = computed(() => scanPhotos.value.state.value);
+const photoScanRunning = computed(() => scanState.value.status === "scanning");
+const photoScanFailure = computed(() =>
+  scanState.value.status === "failed" ? scanState.value.failure : null,
 );
 
 const typed = ref("");
@@ -275,7 +277,7 @@ function startOver() {
 }
 
 async function readPhotos() {
-  const answer = await scanPhotos.scan(photos.value).catch(() => null);
+  const answer = await scanPhotos.value.scan(photos.value);
   if (answer?.outcome === "held") {
     startOver();
     const card = cardHolders();
@@ -376,6 +378,7 @@ async function send(edition: EditionPreview<string | null>) {
     heldFromPhotos.value = false;
     showOn(card, answer.editionId, answer);
     takePhotos.value = useTakePhotos(phoneCamera);
+    scanPhotos.value = useScanPhotos(photoScanApi);
   }
 }
 
@@ -503,6 +506,7 @@ interface CardAnswer {
       class="mt-5"
       :photos="photos"
       :busy="photoScanRunning"
+      :failure="photoScanFailure"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
       @read="readPhotos"

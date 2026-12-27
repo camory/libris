@@ -16,6 +16,7 @@ import { FetchPhotoScanApi } from "./FetchPhotoScanApi";
 describe("FetchPhotoScanApi", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it("answers what the photos say", async () => {
@@ -145,6 +146,52 @@ describe("FetchPhotoScanApi", () => {
       "title page",
     ]);
   });
+
+  it("gives up after 25 seconds", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("fetch", neverAnswering([]));
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+    const scanning = expect(api.scan([photo("cover")])).rejects.toThrow();
+
+    // When
+    await vi.advanceTimersByTimeAsync(25_000);
+
+    // Then
+    await scanning;
+  });
+
+  it("still waits at 24 999 ms", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", neverAnswering(signals));
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+    void api.scan([photo("cover")]);
+
+    // When
+    await vi.advanceTimersByTimeAsync(24_999);
+
+    // Then
+    expect(signals.map((signal) => signal.aborted)).toEqual([false]);
+  });
+
+  it("leaves no timer once Libris answers", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        new Response(JSON.stringify(murena14Scanned), { status: 200 }),
+      ),
+    );
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+
+    // When
+    await api.scan([photo("cover")]);
+
+    // Then
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 function photo(content: string) {
@@ -171,3 +218,13 @@ const murena14Scanned = {
   readings: [],
   tags: [],
 };
+
+function neverAnswering(signals: AbortSignal[]) {
+  return (_url: string, init: RequestInit) =>
+    new Promise<Response>((_, reject) => {
+      const signal = init.signal;
+      if (!signal) return;
+      signals.push(signal);
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+}

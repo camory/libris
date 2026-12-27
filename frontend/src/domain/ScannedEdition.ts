@@ -13,3 +13,11 @@ export interface ScannedEdition {
   language: string | null;
   summary: string | null;
 }
+
+export function saysNothing(scan: ScannedEdition): boolean {
+  const { contributions, ...fields } = scan;
+  return (
+    contributions.length === 0 &&
+    Object.values(fields).every((value) => value === null)
+  );
+}

@@ -685,7 +685,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(0);
   });
 
-  it.skip.each<[string, PhotoScanAnswer | Error, string]>([
+  it.each<[string, PhotoScanAnswer | Error, string]>([
     [
       "Libris does not answer",
       new TypeError("Failed to fetch"),

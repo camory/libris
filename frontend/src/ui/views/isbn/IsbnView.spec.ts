@@ -1586,6 +1586,39 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("opens the block without the sentence after an add", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+        {
+          photoScanApi: new FakePhotoScanApi({
+            outcome: "problem",
+            type: "/problems/validation",
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+    await tapPhotoSquare(screen);
+    await press(screen, "Lire les photos");
+    await press(screen, "Fermer les photos");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    await tapPhotoSquare(screen);
+    expect(
+      screen.queryByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeNull();
+  });
+
   it("keeps the photos through an add that fails", async () => {
     // Given
     const screen = within(
@@ -1690,6 +1723,38 @@ describe("IsbnView", () => {
     await press(screen, "Lire les photos");
 
     // Then
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(2);
+  });
+
+  it("says why a photo scan failed under its button", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            outcome: "problem",
+            type: "/problems/validation",
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(
+      screen.getByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeDefined();
     expect(
       screen.getAllByRole("button", { name: "Retirer la photo" }),
     ).toHaveLength(2);

@@ -1,5 +1,5 @@
 import { fireEvent, within } from "@testing-library/dom";
-import { Plus, X } from "@lucide/vue";
+import { CircleAlert, Plus, X } from "@lucide/vue";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../../domain/Photo";
@@ -194,11 +194,65 @@ describe("PhotoBlock", () => {
       ),
     ).toBeDefined();
   });
+
+  it("says the photo scan is unavailable between its button and the external line", () => {
+    // When
+    const { screen } = show(photos(1), false, "unavailable");
+
+    // Then
+    const sentence = screen.getByText(
+      "Erreur lors de la lecture, veuillez réessayer plus tard.",
+    );
+    const button = screen.getByRole("button", { name: "Lire les photos" });
+    const external = screen.getByText(
+      "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
+    );
+    expect(
+      button.compareDocumentPosition(sentence) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      sentence.compareDocumentPosition(external) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("says the photos were refused", () => {
+    // When
+    const { screen } = show(photos(1), false, "refused");
+
+    // Then
+    expect(
+      screen.getByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeDefined();
+  });
+
+  it("says nothing could be read on the photos", () => {
+    // When
+    const { screen } = show(photos(1), false, "nothingRead");
+
+    // Then
+    expect(
+      screen.getByText("Rien n'a pu être lu sur ces photos."),
+    ).toBeDefined();
+  });
+
+  it("says no failure while the photo scan has not failed", () => {
+    // When
+    const { wrapper } = show(photos(1));
+
+    // Then
+    expect(wrapper.findAllComponents(CircleAlert)).toHaveLength(0);
+  });
 });
 
-function show(photos: Photo[] = [], busy = false) {
+function show(
+  photos: Photo[] = [],
+  busy = false,
+  failure: "unavailable" | "refused" | "nothingRead" | null = null,
+) {
   const wrapper = mount(PhotoBlock, {
-    props: { photos, busy },
+    props: { photos, busy, failure },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };
