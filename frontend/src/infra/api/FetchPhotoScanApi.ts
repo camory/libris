@@ -3,8 +3,11 @@ import type {
   PhotoScanApi,
 } from "../../application/PhotoScanApi";
 import type { ContributionRole, Kind } from "../../domain/EditionPreview";
+import { copyOf, type CopyResponse } from "./copyOf";
+import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
-interface PhotoScanResponse {
+interface PhotoScanResponse extends ReadersViewResponse {
+  id: string | null;
   isbn13: string | null;
   kind: Kind | null;
   title: string | null;
@@ -15,7 +18,9 @@ interface PhotoScanResponse {
   publisher: string | null;
   publicationYear: number | null;
   language: string | null;
+  pageCount: number | null;
   summary: string | null;
+  copies: CopyResponse[];
   covers: { source: string; url: string }[];
 }
 
@@ -31,25 +36,57 @@ export class FetchPhotoScanApi implements PhotoScanApi {
       body,
     });
     const scanned = (await response.json()) as PhotoScanResponse;
-    return {
-      outcome: "scanned",
-      scan: {
-        isbn13: scanned.isbn13,
-        kind: scanned.kind,
-        title: scanned.title,
-        subtitle: scanned.subtitle,
-        contributions: scanned.contributions,
-        series: scanned.series,
-        collection: scanned.collection,
-        publisher: scanned.publisher,
-        publicationYear: scanned.publicationYear,
-        language: scanned.language,
-        summary: scanned.summary,
-      },
-      covers: scanned.covers.map((cover) => ({
-        source: cover.source,
-        url: cover.url,
-      })),
-    };
+    return scanned.id === null
+      ? scannedOf(scanned)
+      : heldOf(scanned.id, scanned);
   }
+}
+
+function scannedOf(body: PhotoScanResponse): PhotoScanAnswer {
+  return {
+    outcome: "scanned",
+    scan: {
+      isbn13: body.isbn13,
+      kind: body.kind,
+      title: body.title,
+      subtitle: body.subtitle,
+      contributions: body.contributions,
+      series: body.series,
+      collection: body.collection,
+      publisher: body.publisher,
+      publicationYear: body.publicationYear,
+      language: body.language,
+      summary: body.summary,
+    },
+    covers: coversOf(body),
+  };
+}
+
+function heldOf(id: string, body: PhotoScanResponse): PhotoScanAnswer {
+  return {
+    outcome: "held",
+    id,
+    edition: {
+      isbn13: body.isbn13!,
+      kind: body.kind!,
+      title: body.title!,
+      subtitle: body.subtitle,
+      contributions: body.contributions,
+      series: body.series,
+      collection: body.collection,
+      publisher: body.publisher,
+      publicationYear: body.publicationYear,
+      language: body.language,
+      pageCount: body.pageCount,
+      summary: body.summary,
+    },
+    copies: body.copies.map(copyOf),
+    covers: coversOf(body),
+    readings: readingsOf(body),
+    tags: body.tags,
+  };
+}
+
+function coversOf(body: PhotoScanResponse) {
+  return body.covers.map((cover) => ({ source: cover.source, url: cover.url }));
 }
