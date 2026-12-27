@@ -111,7 +111,7 @@ data class PhotoScanResponse(
         collection = held.heldPreview.preview.collection,
         publisher = held.heldPreview.preview.publisher,
         publicationYear = held.heldPreview.preview.publicationYear,
-        language = held.heldPreview.preview.language,
+        language = held.heldPreview.preview.language?.value,
         pageCount = held.heldPreview.preview.pageCount,
         summary = held.heldPreview.preview.summary,
         covers = listOfNotNull(held.heldPreview.coverName?.let { CoverCandidateResponse.from(it) }),

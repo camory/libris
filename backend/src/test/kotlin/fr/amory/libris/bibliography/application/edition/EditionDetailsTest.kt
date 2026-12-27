@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
@@ -22,7 +23,7 @@ class EditionDetailsTest {
       collection = null,
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 208,
       summary = null,
     )
@@ -43,7 +44,7 @@ class EditionDetailsTest {
         collection = null,
         publisher = "Glénat",
         publicationYear = 2013,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 208,
         summary = null,
       )

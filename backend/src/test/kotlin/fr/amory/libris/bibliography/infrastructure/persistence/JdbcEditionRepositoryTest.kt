@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
@@ -214,7 +215,7 @@ class JdbcEditionRepositoryTest @Autowired constructor(
       collection = "Edition originale",
       publisher = "Glénat Manga",
       publicationYear = 2014,
-      language = "ja",
+      language = Language("ja"),
       pageCount = 192,
       summary = "Luffy affronte Baggy le clown.",
       coverName = CoverName("34d6e7d99cec5b0922b9eccfeb03748ab2b4db9934d6e7d99cec5b0922b9eccf"),
@@ -389,7 +390,7 @@ class JdbcEditionRepositoryTest @Autowired constructor(
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 208,
       summary = "Luffy prend la mer pour devenir le roi des pirates.",
       coverName = CoverName("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"),
