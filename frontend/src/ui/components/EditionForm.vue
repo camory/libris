@@ -32,7 +32,7 @@ import NameStatusWord from "./NameStatusWord.vue";
 import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
-  isbn13: string;
+  isbn13: string | null;
   edition?: EditionPreview | Edition | ScannedEdition;
   copies: Copy[];
   covers: CoverCandidate[];
@@ -189,7 +189,7 @@ function send() {
   authorRefusals.value = new Map(
     authors.value.map(({ key }, index) => [key, refused[index] ?? null]),
   );
-  if (focusFirstRefused(refused)) return;
+  if (focusFirstRefused(refused) || props.isbn13 === null) return;
   emit("send", editionOf(props.isbn13, draft, locale.value));
 }
 
@@ -224,8 +224,11 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :shown-source="shownSource"
           @cover-source="emit('coverSource', $event)"
         />
-        <div class="flex min-w-0 flex-1 gap-2">
-          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div class="flex min-w-0 flex-1 justify-end gap-2">
+          <div
+            v-if="isbn13 !== null"
+            class="flex min-w-0 flex-1 flex-col gap-1.5"
+          >
             <p class="text-label text-muted">{{ t("isbn.card.isbn") }}</p>
             <p class="text-body tabular-nums">{{ isbn13 }}</p>
           </div>

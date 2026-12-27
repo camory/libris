@@ -599,3 +599,23 @@ Format:
   the camera's arrival.
 - Left over: four commit subjects over 72 characters, not rewritten; the
   squash title fits. T287 a failed or late scan's sentences.
+
+## 2026-12-27 — T283 Photos with no ISBN give the form filled — done
+- Did: `EditionForm` takes `isbn13: string | null` and draws no ISBN line
+  without one; a `scanned` answer with no ISBN shows the form of the photos
+  read, keeping the ISBN of a form under the field; the two S7 scenarios
+  are un-skipped.
+- Decided: `IsbnView`'s `answerShown` reads a new `answerUnderField`, what
+  shows with the block and the camera closed, and `readPhotos` keeps
+  `shownIsbn13` only when that is the form. The form is keyed by `scans`,
+  bumped by each `scanned` answer alone. With the ISBN line gone, the
+  corner's row takes `justify-end` so the cross stays at the right. With no
+  ISBN, `EditionForm`'s `send` emits nothing, after the refusals are shown.
+  `EditionForm.spec.ts`' `form` takes an `isbn13` option, defaulting to the
+  edition's ISBN or `9782000000006`. Step 6 was the guard, its mutation in
+  the PR; every other step was red first, the S7 scenarios green at step 4.
+- Deviations from the brief: none.
+- Left over: one commit subject of 73 characters, not rewritten; the
+  squash title fits. A held edition with no copy, opened by its pencil,
+  keeps its ISBN in a form that adds after a scan with none: named in the
+  PR's follow-ups, for T285. T284 an edition without ISBN is added.

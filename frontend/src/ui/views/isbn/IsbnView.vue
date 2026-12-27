@@ -94,6 +94,7 @@ const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
 const edition = ref<EditionPreview>();
 const scanned = ref<ScannedEdition>();
+const scans = ref(0);
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
 const editing = ref(false);
@@ -141,10 +142,10 @@ const scanning = ref(false);
 const cameraRefused = ref(false);
 const photosOpen = ref(false);
 const answerAway = computed(() => scanning.value || photosOpen.value);
-const answerShown = computed(() => {
-  if (answerAway.value) {
-    return null;
-  }
+const answerShown = computed(() =>
+  answerAway.value ? null : answerUnderField.value,
+);
+const answerUnderField = computed(() => {
   if (addState.value.status === "added" && sent.value) {
     return "added";
   }
@@ -278,10 +279,14 @@ function startOver() {
 
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
-  if (answer?.outcome !== "scanned" || answer.scan.isbn13 === null) return;
+  if (answer?.outcome !== "scanned") return;
+  const kept =
+    answerUnderField.value === "form" ? shownIsbn13.value : undefined;
   startOver();
-  typed.value = answer.scan.isbn13;
-  unknownIsbn13.value = answer.scan.isbn13;
+  scans.value += 1;
+  if (answer.scan.isbn13 !== null || kept === undefined)
+    typed.value = answer.scan.isbn13 ?? "";
+  unknownIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
@@ -479,14 +484,15 @@ interface EditionOfCard {
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
     <div
-      v-else-if="shownIsbn13"
+      v-else-if="shownIsbn13 || scanned"
       class="flex flex-col"
       :class="{ 'mt-5': !answerAway }"
     >
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"
-          :isbn13="shownIsbn13"
+          :key="scans"
+          :isbn13="shownIsbn13 ?? null"
           :edition="edition ?? scanned"
           :copies="shownCopies"
           :covers="covers"

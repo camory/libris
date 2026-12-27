@@ -198,6 +198,24 @@ const scannedWithAnIsbn: PhotoScanAnswer = {
   covers: [],
 };
 
+const scannedWithoutAnIsbn: PhotoScanAnswer = {
+  outcome: "scanned",
+  scan: {
+    isbn13: null,
+    kind: "BD",
+    title: "Le Cadeau de César",
+    subtitle: null,
+    contributions: [{ name: "René Goscinny", role: "WRITER" }],
+    series: { name: "Astérix", volumeNumber: 21 },
+    collection: null,
+    publisher: null,
+    publicationYear: null,
+    language: null,
+    summary: null,
+  },
+  covers: [],
+};
+
 describe("IsbnView", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
@@ -1074,6 +1092,119 @@ describe("IsbnView", () => {
     );
     expect(field(screen).value).toBe("9782505145516");
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+  });
+
+  it("shows the form of photos read with no ISBN in place of the card", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "Le Cadeau de César",
+    );
+    expect(field(screen).value).toBe("");
+    expect(screen.getAllByText("ISBN")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+  });
+
+  it("keeps the unknown ISBN in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782000000006");
+    await fireEvent.input(screen.getByLabelText("Titre"), {
+      target: { value: "Mon titre" },
+    });
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "Le Cadeau de César",
+    );
+    expect(field(screen).value).toBe("9782000000006");
+    expect(screen.getByText("9782000000006")).toBeDefined();
+  });
+
+  it("keeps the ISBN of a form opened by the pencil in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "Le Cadeau de César",
+    );
+    expect(field(screen).value).toBe("9782723488525");
+    expect(screen.getByText("9782723488525")).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Annuler les modifications" }),
+    ).toBeNull();
+  });
+
+  it("keeps no ISBN of the card just added in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782000000006");
+    await fireEvent.input(screen.getByLabelText("Titre"), {
+      target: { value: "Mon titre" },
+    });
+    await press(screen, "Ajouter à ma bibliothèque");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(field(screen).value).toBe("");
+    expect(screen.getAllByText("ISBN")).toHaveLength(1);
   });
 
   it("names the photo square the way back while the block is open", async () => {
