@@ -26,6 +26,7 @@ frontend's alone, so there is no backend task. The first task is the
 walking skeleton with no pin bump: the box and the matching rule, through
 the thinnest scenario. Each task after it adds one scenario. *S6 … no
 series* has run green since #632 and stays green. No task realises it.
+T292 adds the four letters S1 gained after T291 (#655).
 
 - [x] T288 Frontend: a word typed narrows the series listed.
       At each keystroke the box under the switch narrows the listed series,
@@ -60,6 +61,16 @@ series* has run green since #632 and stays green. No task realises it.
       ouvrages' does (search S9, S10). It leaves only when Libris answers
       no series (series-list S5) (U04, U05). Realises S6 over the loading
       rows and Libris does not answer; un-skips those two frontend tests.
+
+- [ ] T292 Frontend: the series search reads ø, ł, œ and æ as the ouvrages'.
+      The matching rule reads *ø* as *o*, *ł* as *l*, *œ* as *oe* and *æ*
+      as *ae*, in the series' name and in the text typed alike, before it
+      cuts either into words. The domain's rule has a unit test per new case
+      of S1: *bjorn* finds *Bjørn le Morphir*, *lodz* *Łódź*, *oedipe*
+      *Œdipe*, *aequo* *Ex æquo*, *cœur* *Coeur de pirate*; T288's cases
+      stay green (D05, D07). Realises S1's four letters. Un-skips nothing:
+      S1's scenario test is green since T288 and the spec proves the
+      letters by the unit test alone, which is where the task starts red.
 
 *Done (Tophe, on the Pixel, from the installed app on staging): in
 *Catalogue*, choose *Séries* and read the box under the switch, *Nom de
