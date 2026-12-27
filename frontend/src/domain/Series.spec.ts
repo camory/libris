@@ -80,6 +80,12 @@ describe("seriesFoundBy", () => {
     expect(seriesFoundBy("aequo", [exAequo], "fr")).toEqual([exAequo]);
   });
 
+  it("reads the four letters in the text typed too", () => {
+    expect(seriesFoundBy("cœur", [coeurDePirate], "fr")).toEqual([
+      coeurDePirate,
+    ]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -181,6 +187,14 @@ const exAequo: Series = {
   id: "1e2f3a4b-5c6d-4e7f-8a81-a2b3c4d5e6f7",
   name: "Ex æquo",
   editionCount: 2,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const coeurDePirate: Series = {
+  id: "2f3a4b5c-6d7e-4f80-9b92-b3c4d5e6f708",
+  name: "Coeur de pirate",
+  editionCount: 3,
   coverUrl: null,
   kind: "BD",
 };
