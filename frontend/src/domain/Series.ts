@@ -24,17 +24,19 @@ export function seriesFoundBy(
   series: Series[],
   locale: string,
 ): Series[] {
-  const words = wordsOf(folded(text, locale));
+  const words = wordsOf(text, locale);
   return series.filter((one) => {
-    const nameWords = wordsOf(folded(one.name, locale));
+    const nameWords = wordsOf(one.name, locale);
     return words.every((word) =>
       nameWords.some((nameWord) => nameWord.startsWith(word)),
     );
   });
 }
 
-function wordsOf(text: string) {
-  return text.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
+function wordsOf(text: string, locale: string) {
+  return folded(text, locale)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
 }
 
 function folded(text: string, locale: string) {
