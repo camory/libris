@@ -204,6 +204,10 @@ human-readable versions.
    worktree and a database per run, the diary and the backlog split so two
    lanes never edit the same lines.
 3. A scheduled trigger (systemd timer) so runs happen overnight.
+4. A prefix per feature in a task's ID (`SS-03`), so the ID names its
+   feature and each feature counts alone. To decide first: who chooses the
+   prefix, what the tasks of *Tidy* on `main` carry, and the two shapes side
+   by side, T001 to the last `T` number staying as they are.
 
 ## Decision log
 
@@ -256,3 +260,4 @@ Decisions taken while designing the loop, newest last.
 - 2026-12-26 · resumed, not started · The loop derives where a task stands at each launch, so a task taken up again (after a stop, an answered question, a held pull request) was announced as started a second time: T273 said so ten seconds before it merged. A task that already has its branch is now announced as resumed. To be seen with use whether the message is worth keeping.
 - 2026-12-27 · one loop per checkout · A loop switches branches in its checkout and wants a clean tree, so a second loop started there would work on the first one's files. `plan`, `next`, `run`, `review` and `rework` take a lock on the checkout (`agent/logs/loop.lock`) and keep it until the process ends; a second one stops at once with exit code 1, and sends no Telegram message, since "stopped" would read as the running loop's. `status` and `read` take none. First piece of running two features at once: one clone and one sandbox per feature.
 - 2026-12-27 · one sandbox per checkout · Two loops shared the compose project `libris-agent`: one database for both gates, and the `compose down` of one stopped the other's. The project is now named after the checkout's folder (`libris-agent-<folder>`), so each loop has its database and its cache volumes. All projects stay on the one network `libris-sandbox` (172.30.0.0/24), declared external and created by the loop when missing, so the firewall keeps its single subnet and nothing needs sudo; a network per feature would have needed a subnet and a rule each. On a shared network the name `postgres` answers with every project's database (measured: two addresses), so the sandbox reaches its own by the container's name. A loop's database takes a free port of the host; 5432 stays the human's, from the plain `docker compose -f agent/compose.yaml up -d postgres`. The cost: a cold cache once per checkout.
+- 2026-12-27 · task numbers across branches · A feature's backlog lives on its branch, so a planner on a second feature saw only `main`'s numbers and would have given T270 again while photo scan held T270 to T287: two briefs of one name, colliding on `main`. The loop now hands each planner run, backlog and brief mode, the first number no backlog on origin holds, read from `agent/TASKS.md` on every branch, open plans included. The count is the script's, not the run's, so `agent/test-loop.sh` covers it. Two planners launched at the same moment could still take one number; they are launched by hand, one at a time.

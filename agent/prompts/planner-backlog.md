@@ -67,9 +67,10 @@ phase is planned on its feature branch, never on `main`.
   never edits the contract and never opens on a contract precondition; the
   first backend task and the first frontend task of a feature bump the pinned
   contract release to the one the spec names, and nothing else about it.
-- IDs are stable. Never renumber or reuse an ID. New tasks take the next free
-  number after the highest ID in `agent/TASKS.md`, the *Done* section
-  included.
+- IDs are stable. Never renumber or reuse an ID. New tasks take the numbers
+  from `{{FIRST_FREE_ID}}` on, in order: it is the first number no backlog
+  holds, on this branch or any other, and a lower number that looks free
+  here is another feature's.
 - Plan only what a spec describes. What PRD §4 lists as *Still to spec* is
   not planned: point to those lines under a final `## Questions for the
   human` as "no spec yet", never copy them, and keep the items listed there
