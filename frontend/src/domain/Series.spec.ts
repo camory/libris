@@ -47,6 +47,10 @@ describe("seriesFoundBy", () => {
       lArabeDuFutur,
     ]);
   });
+
+  it("requires every word", () => {
+    expect(seriesFoundBy("one naruto", [onePiece], "fr")).toEqual([]);
+  });
 });
 
 const onePiece: Series = {
