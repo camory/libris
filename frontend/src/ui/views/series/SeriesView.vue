@@ -59,7 +59,7 @@ void list();
         </li>
       </ul>
       <p v-else class="text-lead text-muted">
-        {{ t("series.search.nothing", { query: searchText }) }}
+        {{ t("series.search.nothing", { query: searchText.trim() }) }}
       </p>
     </template>
     <FailureMessage

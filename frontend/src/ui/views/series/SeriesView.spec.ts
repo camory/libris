@@ -181,6 +181,23 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("quotes the words without the spaces at their ends", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "  gaston ");
+
+    // Then
+    expect(
+      screen.getByText("Aucune série ne correspond à «\u00A0gaston\u00A0».", {
+        normalizer: (text) => text,
+      }),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
