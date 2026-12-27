@@ -91,6 +91,17 @@ describe("FetchPhotoScanApi", () => {
       type: "/problems/validation",
     });
   });
+
+  it("answers a problem when this Libris cannot read photos", async () => {
+    // Given
+    const api = new FetchPhotoScanApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.scan([photo("no photo scan")]);
+
+    // Then
+    expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
 });
 
 function photo(content: string) {

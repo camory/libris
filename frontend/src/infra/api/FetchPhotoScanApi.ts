@@ -25,7 +25,10 @@ interface PhotoScanResponse extends ReadersViewResponse {
   covers: { source: string; url: string }[];
 }
 
-const problems = new Map([[400, "/problems/validation"]]);
+const problems = new Map([
+  [400, "/problems/validation"],
+  [404, "/problems/not-found"],
+]);
 
 export class FetchPhotoScanApi implements PhotoScanApi {
   constructor(private readonly baseUrl: string) {}
