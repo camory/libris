@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../domain/Photo";
 import { FakePhotoScanApi } from "../fixture/FakePhotoScanApi";
+import { later } from "../fixture/later";
 import type { PhotoScanAnswer } from "./PhotoScanApi";
 import { useScanPhotos } from "./useScanPhotos";
 
@@ -28,6 +29,19 @@ describe("useScanPhotos", () => {
 
     // Then
     expect(state.value).toEqual({ status: "ready" });
+  });
+
+  it("is scanning while Libris has not answered", () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+    );
+
+    // When
+    void scan([photo("cover")]);
+
+    // Then
+    expect(state.value).toEqual({ status: "scanning" });
   });
 });
 

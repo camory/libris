@@ -2,7 +2,7 @@ import { ref, type Ref } from "vue";
 import type { Photo } from "../domain/Photo";
 import type { PhotoScanAnswer, PhotoScanApi } from "./PhotoScanApi";
 
-export type ScanState = { status: "ready" };
+export type ScanState = { status: "ready" } | { status: "scanning" };
 
 export function useScanPhotos(photoScanApi: PhotoScanApi): {
   state: Ref<ScanState>;
@@ -11,6 +11,7 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
   const state = ref<ScanState>({ status: "ready" });
 
   function scan(photos: Photo[]) {
+    state.value = { status: "scanning" };
     return photoScanApi.scan(photos.map((photo) => photo.jpeg));
   }
 
