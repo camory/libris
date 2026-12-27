@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.0.0` since T265); it
+  `camory/libris-api` (`v1.1.0` since T277); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -101,6 +101,28 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `setTimeout` and `clearTimeout` for its taps only.
 - `ScanBeepScenarios` runs over the real `WebStorageBeepSetting` on
   `localStorage`, which it clears after each test.
+- The photo scan's photos: port `PhoneCamera` (`phoneCameraKey`,
+  `FileInputPhoneCamera` in `infra/camera`, `FakePhoneCamera`), domain
+  `domain/Photo.ts` (`Photo`, `hasRoomForAPhoto`), use case
+  `useTakePhotos` (`take`, `remove`, `empty`), held by `IsbnView`; drawn by
+  `PhotoBlock`. A photo let go is released through the port (`release`
+  frees its preview): `remove`, `empty`, and `IsbnView`'s
+  `startPhotosAfresh` and unmount. `phoneCamera` is optional in `LibrisPorts`, provided only
+  when given. The scan: port `PhotoScanApi` (`photoScanApiKey`, optional
+  and provided only when given too, `FetchPhotoScanApi`, its `FormData`
+  of parts `photos` keyed in the mock by each part's text, `FakePhotoScanApi`),
+  domain `domain/ScannedEdition.ts` (`saysNothing`), use case
+  `useScanPhotos` (since T281), which resolves `null` on a failure and
+  holds it in its state (`ScanFailure`, since T287).
+- `FetchPhotoScanApi` gives up after 25 s through an `AbortController` and
+  a `setTimeout`: `AbortSignal.timeout` is not driven by
+  `vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })`, and its
+  spec's stub rejects with `init.signal.reason` on abort (T287).
+- jsdom has no `createImageBitmap` and no canvas context:
+  `FileInputPhoneCamera` is handed the document, the decoding,
+  `URL.createObjectURL` and `URL.revokeObjectURL` behind functions, and its spec runs over stand-ins
+  of the input, the canvas and the page; `createImageBitmap` handed itself
+  in `bootstrap` reds the smoke case on `ReferenceError` (T279).
 - The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case
   `useRemoveCopy(copiesApi, afterRemoval)`, fake `FakeCopiesApi`; every
   client maps a copy with `copyOf` (`infra/api/copyOf.ts`), checked with
@@ -160,6 +182,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - While a bookshelf's row asks its removal, its *Dans …* text is gone, so
   "no *Dans Chambre*" holds before the removal answers: count the trashes
   too.
+- The add's preview is `EditionPreview<string | null>`, from `editionOf`
+  and `EditionForm`'s `send` through `BookshelfApi.add`, `IsbnView` and
+  `EditionPreviewCard`; `EditionPreview` with no argument keeps
+  `isbn13: string`, since `AuthorsEditScenarios` and `ScanBeepScenarios`
+  read it as a string (T284).
 - The save of a held edition: port `EditionsApi` (`editionsApiKey`), use
   case `useSaveEdition`, fake `FakeEditionsApi` (its answer or an `Error`,
   `asked`); drawn by `EditionPageView`.
@@ -198,6 +225,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   another lookup's: `search` replaces them all, `dropRemovedCopy` the
   add's alone. Take the holders into locals before the await
   (`cardHolders()`, since T253), as `send` does before the add.
+- `IsbnView`'s `dropRemovedCopy` puts the card back in place of the card
+  just added, once its copy is removed, without `startOver`: a state of the card
+  that `startOver` alone clears comes back with it, so what an add takes
+  away is cleared by `send` on `added` (`heldFromPhotos`, T285's rework).
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ edition: ref(null) })` (`IsbnView`'s `editionHolder`, T253).
@@ -218,6 +249,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   is always uncalled and proves nothing. *S3 Not an ISBN* proves the
   sources are not asked through the screen: its fake knows One Piece 1 and
   answers any ISBN, and the card must not show "Romance dawn".
+- `toEqual` does not read a `Blob`'s content. In jsdom it holds any two
+  `Blob`s equal, whatever their content, length or type. Without a DOM
+  (`withoutDom`, where `useScanPhotos.spec.ts` runs) it tells them apart
+  by length and by type only: `"cover"` and `"titre"` of one type are
+  equal. A case about which photo was sent compares each with `toBe`, or
+  reads `await blob.text()` (measured 2026-12-27).
 - `expect.toSatisfy(predicate, message)` is an asymmetric matcher in
   Vitest 5: it is how one `toEqual` over a whole object asserts a nullable
   field (`value === null || typeof value === "string"`) against the values
@@ -471,8 +508,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   deactivates the one shown, which comes back as left, and any switch
   between answers builds the new one afresh; without the card's `:key`
   the card just added reuses the card's `CoverChoice` and Covers S3 reds
-  (T232). A `:max` above 1, or an `include`/`exclude` keeping the card
-  out of the cache, reds S13; one keeping the form out reds S14.
+  (T232). The form is keyed by `scans`, a counter each `scanned` or
+  `held` answer of the photos bumps and nothing else, and the card by
+  `` `${answerShown}${scans}` ``, so a scan's answer builds its form or its
+  card afresh while the camera and the block bring it back as left (T283,
+  T285). A `:max` above 1, or an `include`/`exclude` keeping the card out
+  of the cache, reds S13; one keeping the form out reds S14.
 - The backend denies every non-GET without `X-Requested-With`, and the
   contract does not state the header, so `contracteer mock` answers the same
   without it: a frontend client that sends a `POST`, `PUT` or `DELETE` sets
@@ -661,6 +702,17 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`application/FindFailure.ts`), drawn by `FindFailureMessage`; a view's
   `v-if` names the two failure statuses so that `vue-tsc` narrows `state`
   (`BookshelfView`).
+- `IsbnView`'s `openCamera` sets `scanning` and awaits `nextTick()` before
+  `barcodeScanner.read()`, and a scenario mounted through `createLibrisApp`
+  finds *Fermer la caméra* in that tick: a `stop()` there stops nothing and
+  the read opens afterwards. Only the photo square's close sets `scanning`
+  false itself (`togglePhotos`, T278), and `openCamera` reads nothing once
+  it is false; `toggleCamera`'s close and `search` call `stop()` alone, so
+  a tap of theirs in that tick still lets the read open. View specs hide
+  it, their `flushPromises()` letting the read start first. The camera
+  opening on arrival waits for `isAvailable()` and opens only while the
+  photo block is closed; a view case settles that answer by hand with the
+  spec's `ScannerAvailableOnDemand` over `later<boolean>()` (T278's rework).
 - `findComponent(SomeIcon)` over a tree that draws none answers an empty
   wrapper whose `.element` throws `Cannot call element on an empty
   VueWrapper`: that is the red of a case asserting an icon before the icon is

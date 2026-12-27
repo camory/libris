@@ -448,7 +448,8 @@ list of several choices (U04), 32 on the tab bar, 48 for an empty state
 (U05). A component imports the icon it shows under its Lucide name:
 `House`, `ScanBarcode`, `Library`, `BookOpen`, `CircleAlert`, `Search`,
 `RefreshCw`, `CirclePlus`, `Check`, `Star`, `Crown`, `Pencil`, `X`,
-`Trash2`, `ChevronDown`. No hand-drawn icon, no icon font.
+`Trash2`, `ChevronDown`, `Camera`, `Plus`. No hand-drawn icon, no icon
+font.
 
 An icon next to a word is decoration: `aria-hidden`, the word carries the
 meaning. An icon alone is a button (U04) or a tab (U03) and carries its
@@ -461,8 +462,8 @@ person: scénario, dessin, couleurs, traduction. Every sentence and label
 lives in the `fr` catalogue; a component never holds a French string.
 
 Sentences are short, in the plain present, without exclamation marks, and
-end with a full stop when they are sentences (*Scannez le code-barres ou
-saisissez l'ISBN.*) and without one when they are labels or messages of a
+end with a full stop when they are sentences (*Saisissez l'ISBN de
+l'ouvrage.*) and without one when they are labels or messages of a
 few words (*ISBN*, *ISBN invalide*, *Chercher*). The reader is addressed as
 *vous*. An action in progress ends with an ellipsis (*Recherche en
 cours…*). A title names the thing done on the screen, in the infinitive with

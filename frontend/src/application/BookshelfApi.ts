@@ -17,7 +17,7 @@ export type AddAnswer =
 export interface BookshelfApi {
   add(
     bookshelfId: string,
-    edition: EditionPreview,
+    edition: EditionPreview<string | null>,
     coverSource?: string | null,
   ): Promise<AddAnswer>;
 }

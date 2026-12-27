@@ -11,12 +11,12 @@ export type SaveState =
 
 export function useSaveEdition(editionsApi: EditionsApi): {
   state: Ref<SaveState>;
-  save: (id: string, edition: EditionPreview) => Promise<void>;
+  save: (id: string, edition: EditionPreview<string | null>) => Promise<void>;
   reset: () => void;
 } {
   const state = ref<SaveState>({ status: "ready" });
 
-  async function save(id: string, edition: EditionPreview) {
+  async function save(id: string, edition: EditionPreview<string | null>) {
     state.value = { status: "saving" };
     try {
       const answer = await editionsApi.save(id, detailsOf(edition));
@@ -36,7 +36,7 @@ export function useSaveEdition(editionsApi: EditionsApi): {
   return { state, save, reset };
 }
 
-function detailsOf(edition: EditionPreview): EditionDetails {
+function detailsOf(edition: EditionPreview<string | null>): EditionDetails {
   const details = { ...edition };
   Reflect.deleteProperty(details, "isbn13");
   return details;

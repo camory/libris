@@ -11,6 +11,11 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Found
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.SourcesUnavailable
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.UnknownIsbn
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
+import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
@@ -30,6 +35,8 @@ import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
+import fr.amory.libris.bibliography.fixture.MURENA_14_COVER_ON_OFFER
+import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
@@ -75,6 +82,8 @@ import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.lookup.IsbnLookup
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
+import fr.amory.libris.library.application.photoscan.PhotoScan
+import fr.amory.libris.library.application.photoscan.ScanPhotosForReader
 import fr.amory.libris.library.application.reading.ListReadings
 import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.reading.SetReadingResult
@@ -103,6 +112,7 @@ import jakarta.servlet.Filter
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletRequestWrapper
 import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.argThat
 import org.mockito.ArgumentMatchers.eq
 import org.mockito.BDDMockito.given
 import org.springframework.beans.factory.annotation.Autowired
@@ -143,8 +153,9 @@ class ApiContractTest @Autowired constructor(
   private val listReadings: ListReadings,
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
-  private val listLatestEditions: ListLatestEditions) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.0.0/openapi.yaml")
+  private val listLatestEditions: ListLatestEditions,
+  private val scanPhotosForReader: ScanPhotosForReader) {
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.1.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -169,6 +180,7 @@ class ApiContractTest @Autowired constructor(
     settingTagsAnswers()
     tagNamesAnswer()
     latestEditionsAnswer()
+    photoScansAnswer()
   }
 
   private fun contracteerIsWelcomed() {
@@ -332,8 +344,34 @@ class ApiContractTest @Autowired constructor(
       .willReturn(listOf(ASTERIX_1_HELD))
   }
 
+  private fun photoScansAnswer() {
+    given(scanPhotosForReader(contracteerId(), photosReading("held")))
+      .willReturn(
+        PhotoScan(
+          PhotoScanResult.Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          listOf(COPY_OF_ASTERIX_1),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+        ),
+      )
+    given(scanPhotosForReader(contracteerId(), photosReading("scanned")))
+      .willReturn(noCopy(Scanned(MURENA_14_SCANNED, MURENA_14_COVER_ON_OFFER)))
+    given(scanPhotosForReader(contracteerId(), photosReading("no photo scan"))).willReturn(noCopy(NoPhotoScan))
+    given(scanPhotosForReader(contracteerId(), photosReading("late"))).willReturn(noCopy(PhotoScanUnavailable))
+    given(scanPhotosForReader(contracteerId(), photosReading("one", "two", "three", "four", "five")))
+      .willReturn(noCopy(TooManyPhotos))
+  }
+
   private fun noCopy(answer: EditionLookupResult) =
     IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+
+  private fun contracteerId(): ReaderId =
+    ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
+
+  private fun photosReading(vararg texts: String): List<ByteArray> =
+    argThat<List<ByteArray>> { photos -> photos.map { String(it) } == texts.toList() } ?: emptyList()
+
+  private fun noCopy(answer: PhotoScanResult) =
+    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 
   @TestConfiguration
   class FixedReaderHeaders {

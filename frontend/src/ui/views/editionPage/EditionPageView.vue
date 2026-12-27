@@ -101,7 +101,7 @@ function edit() {
   void listAuthorNames();
 }
 
-async function saveEdits(edition: EditionPreview) {
+async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
   show(saveState.value.edition);
@@ -138,9 +138,7 @@ const covers = computed<CoverCandidate[]>(() => {
 <template>
   <main class="mx-auto w-full max-w-120 px-5 pt-5 pb-5">
     <HeldEditionCardSkeleton v-if="state.status === 'loading'" />
-    <template
-      v-else-if="state.status === 'found' && editing && state.edition.isbn13"
-    >
+    <template v-else-if="state.status === 'found' && editing">
       <h1 class="sr-only">{{ state.edition.title }}</h1>
       <EditionForm
         :isbn13="state.edition.isbn13"
@@ -177,7 +175,7 @@ const covers = computed<CoverCandidate[]>(() => {
       :removal-failed="removal.status === 'unavailable'"
       @remove="remove"
     >
-      <template v-if="state.edition.isbn13" #corner>
+      <template #corner>
         <IconButton :label="t('isbn.edit')" @click="edit">
           <Pencil :size="22" class="shrink-0" />
         </IconButton>

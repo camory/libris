@@ -8,12 +8,14 @@ import { FetchCopiesApi } from "./infra/api/FetchCopiesApi";
 import { FetchEditionsApi } from "./infra/api/FetchEditionsApi";
 import { FetchIsbnApi } from "./infra/api/FetchIsbnApi";
 import { FetchMeApi } from "./infra/api/FetchMeApi";
+import { FetchPhotoScanApi } from "./infra/api/FetchPhotoScanApi";
 import { FetchReadersApi } from "./infra/api/FetchReadersApi";
 import { FetchReadingsApi } from "./infra/api/FetchReadingsApi";
 import { FetchSeriesApi } from "./infra/api/FetchSeriesApi";
 import { FetchTagsApi } from "./infra/api/FetchTagsApi";
 import { WebAudioBeeper } from "./infra/audio/WebAudioBeeper";
 import { CameraBarcodeScanner } from "./infra/camera/CameraBarcodeScanner";
+import { FileInputPhoneCamera } from "./infra/camera/FileInputPhoneCamera";
 import { ServiceWorkerAppUpdate } from "./infra/pwa/ServiceWorkerAppUpdate";
 import { WebStorageBeepSetting } from "./infra/storage/WebStorageBeepSetting";
 
@@ -43,6 +45,13 @@ export function bootstrap(origin: string, revision: string): App {
       searchApi: catalogueApi,
       readingsApi: new FetchReadingsApi(origin),
       tagsApi: new FetchTagsApi(origin),
+      phoneCamera: new FileInputPhoneCamera(
+        () => document,
+        (file) => createImageBitmap(file),
+        (blob) => URL.createObjectURL(blob),
+        (preview) => URL.revokeObjectURL(preview),
+      ),
+      photoScanApi: new FetchPhotoScanApi(origin),
     },
     revision,
   );

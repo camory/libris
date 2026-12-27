@@ -157,7 +157,9 @@ Then the form shows with what the photos say
 Two cases: nothing or a card under the field, the form then carrying no
 ISBN, the field emptied and no ISBN line in the form; a form with an ISBN
 under the field, the new form keeping that ISBN, so that a barcode already
-scanned is never lost. Proof: frontend scenario test over the fakes, one
+scanned is never lost. Over the form of an edition Libris holds, opened by
+its pencil, the ISBN is not kept: the edition's ISBN is not the
+photographed book's. Proof: frontend scenario test over the fakes, one
 per case.
 
 **S8 A photo scan replaces what the form held** · frontend
@@ -191,6 +193,8 @@ Three cases, three sentences: Libris or the photo scan service late or
 failing, *Erreur lors de la lecture, veuillez réessayer plus tard.*; the
 photos refused, *Photos refusées. Reprenez-les et réessayez.*; a photo scan
 that answers no field and no ISBN, *Rien n'a pu être lu sur ces photos.*
+The sentence goes when a photo is added or removed: it spoke of the photos
+as they were.
 The screen gives up on a photo scan after 25 s, above the 15 s Libris
 gives the photo scan service and the time it gives inventaire.io after
 it (S12), the photos' way up included. Proof: frontend scenario
@@ -451,5 +455,154 @@ nine-digit SBN of the books before 1970, which is not read; a
 ceiling on what the photo scans cost; a search on a bookshop's site; the
 title rule applied to the BnF's records.
 
+## The request as measured
+
+What Libris sends to the photo scan service, word for word as it was
+measured on 2026-12-25 with the model `claude-haiku-5-5`: the adapter
+sends this and nothing else (D13). The tool reports more than S10 asks
+for; the adapter leaves the rest unread, and the tool is not trimmed.
+
+One request to Anthropic's Messages API, version `2023-06-01`:
+`max_tokens` 4096, `output_config.effort` `medium`, `thinking.type`
+`disabled`, `tool_choice.type` `auto`, the one tool below, and one user
+message whose content is the photos in the order given, each an image
+block of base64 `image/jpeg`.
+
+The system prompt:
+
+```text
+The user sends one or more photos of one printed book, such as its front cover, its back cover, or the page with its legal notice (copyright, dépôt légal, ISBN, printer). A photo may be rotated.
+
+Read the book's details from the photos only. Never complete from memory or guess what the photos do not show: leave such a field out of the report. Never write an empty value or a remark in a field; remarks go in doubt.
+Copy names and titles with the spelling printed, but with ordinary capitals: a title or a name printed all in capitals is written as in a sentence.
+- isbn: the ISBN, digits only, wherever it is printed (legal page, back cover, barcode).
+- title: the whole title. Words that continue the title's phrase belong to the title, whatever their print size.
+- subtitle: a separate phrase printed under the title that names the work. A slogan or catchphrase is never a subtitle, and neither is a genre word such as "roman".
+- contributors: the people the front cover or the title page credits for the work: writer, artist, colourist, translator. The writer of a preface, a photographer and people only named in the presentation text are not contributors.
+- publisher: the imprint printed on the front cover or the spine, the house that published this edition. The holder of the © line and an original publisher named on the title page are not the publisher of this edition.
+- collection: the collection or label of the publisher this book belongs to, when printed, often on the back cover or the spine. Never the publisher's own name.
+- series and volume: only for a work in numbered volumes. A collection is not a series.
+- kind: MANGA or BD for a comic; BOOK for everything else, including an illustrated novel whose cover looks like a manga.
+- copyright_year: the year of the © line (the work's first edition).
+- legal_deposit: the dépôt légal as printed (month and year), the date of this printing.
+- publication_year: the year of the dépôt légal, and nothing else. Without a dépôt légal in the photos, leave it out; a © year is not it.
+- language: the language of the text as a two-letter code, such as fr.
+- summary: the presentation text of the back cover, copied as printed, paragraphs kept. A slogan or catchphrase printed above the text is its first paragraph. Leave out the press quotes and the lines that advertise other books or the publisher.
+
+Answer with the report_edition tool.
+```
+
+The tool:
+
+```json
+{
+  "name": "report_edition",
+  "description": "Report the details read from the photos.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "isbn": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "subtitle": {
+        "type": "string"
+      },
+      "contributors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "WRITER",
+                "ARTIST",
+                "COLOURIST",
+                "TRANSLATOR"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "role"
+          ]
+        }
+      },
+      "series": {
+        "type": "string"
+      },
+      "volume": {
+        "type": "integer"
+      },
+      "collection": {
+        "type": "string"
+      },
+      "publisher": {
+        "type": "string"
+      },
+      "copyright_year": {
+        "type": "integer"
+      },
+      "legal_deposit": {
+        "type": "string"
+      },
+      "publication_year": {
+        "type": "integer"
+      },
+      "printer": {
+        "type": "string"
+      },
+      "language": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "page_count": {
+        "type": "integer"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "BOOK",
+          "BD",
+          "MANGA"
+        ]
+      },
+      "doubt": {
+        "type": "string",
+        "description": "Anything you could not read or are unsure of, in one sentence."
+      }
+    },
+    "required": []
+  }
+}
+```
+
 ## Tasks
 
+- T270 — S1, S14 more than four photos and a Libris with no key — backend
+- T271 — S14 no photo, a photo over 3 MB, a file that is no JPEG — backend
+- T272 — S10, S14 the service failing and late, S13 the title of a BD — backend
+- T273 — S13 the rules of the ISBN, the shape and the empty value — backend
+- T274 — S13 the rules of the title, the series and the name — backend
+- T275 — S11 — backend
+- T276 — S12 — backend
+- T277 — S1 — frontend
+- T278 — S2 — frontend
+- T279 — S3, no photo, a fourth photo, a photo removed by its cross — frontend
+- T280 — S3 the block closed then opened again, an add — frontend
+- T281 — S6 — frontend
+- T282 — S4 — frontend
+- T283 — S7 — frontend
+- T284 — S15 — frontend
+- T285 — S5 — frontend
+- T286 — S8 — frontend
+- T287 — S9 — frontend
+- S15, S16 — backend, green since #597, no task

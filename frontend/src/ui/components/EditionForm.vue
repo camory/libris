@@ -21,6 +21,7 @@ import {
 } from "../../domain/EditionPreview";
 import { languageWord, languageWords } from "../../domain/Language";
 import { nameStatus } from "../../domain/NameStatus";
+import type { ScannedEdition } from "../../domain/ScannedEdition";
 import { suggestionsFor } from "../../domain/Suggestion";
 import AuthorBox from "./AuthorBox.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
@@ -31,8 +32,8 @@ import NameStatusWord from "./NameStatusWord.vue";
 import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
-  isbn13: string;
-  edition?: EditionPreview | Edition;
+  isbn13: string | null;
+  edition?: EditionPreview | Edition | ScannedEdition;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;
@@ -46,7 +47,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   coverSource: [source: string | null];
-  send: [edition: EditionPreview];
+  send: [edition: EditionPreview<string | null>];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();
@@ -85,7 +86,9 @@ const values = reactive<Record<Field, string>>({
   publisher: text(answered?.publisher),
   publicationYear: text(answered?.publicationYear),
   language: language === null ? "" : languageWord(language, locale.value),
-  pageCount: text(answered?.pageCount),
+  pageCount: text(
+    answered && "pageCount" in answered ? answered.pageCount : null,
+  ),
 });
 const summary = ref(text(answered?.summary));
 let lastKey = 0;
@@ -221,8 +224,11 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :shown-source="shownSource"
           @cover-source="emit('coverSource', $event)"
         />
-        <div class="flex min-w-0 flex-1 gap-2">
-          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div class="flex min-w-0 flex-1 justify-end gap-2">
+          <div
+            v-if="isbn13 !== null"
+            class="flex min-w-0 flex-1 flex-col gap-1.5"
+          >
             <p class="text-label text-muted">{{ t("isbn.card.isbn") }}</p>
             <p class="text-body tabular-nums">{{ isbn13 }}</p>
           </div>

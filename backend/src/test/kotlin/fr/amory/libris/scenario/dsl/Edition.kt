@@ -21,3 +21,8 @@ val NewEdition.details: EditionDetails
   get() = EditionDetails(
     kind, title, subtitle, contributions, series, collection, publisher, publicationYear, language, pageCount, summary,
   )
+
+val NewEditionWithoutIsbn.details: EditionDetails
+  get() = EditionDetails(
+    kind, title, subtitle, contributions, series, collection, publisher, publicationYear, language, pageCount, summary,
+  )

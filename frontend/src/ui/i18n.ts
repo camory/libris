@@ -63,14 +63,32 @@ const fr = {
   },
   isbn: {
     title: "Ajouter un ouvrage",
-    hint: "Scannez le code-barres ou saisissez l'ISBN.",
+    hint: "Saisissez l'ISBN de l'ouvrage.",
     label: "ISBN",
     placeholder: "978-2-7234-8852-5",
     search: "Chercher",
     scan: "Scanner le code-barres",
     closeCamera: "Fermer la caméra",
+    photograph: "Photographier l'ouvrage",
+    closePhotos: "Fermer les photos",
+    photos: {
+      advice:
+        "Jusqu'à quatre photos. Les plus utiles\u00A0: la couverture, la page de titre, la page des mentions légales et le dos.",
+      add: "Ajouter une photo",
+      remove: "Retirer la photo",
+      read: "Lire les photos",
+      scanning: "Lecture en cours…",
+      failure: {
+        unavailable: "Erreur lors de la lecture, veuillez réessayer plus tard.",
+        refused: "Photos refusées. Reprenez-les et réessayez.",
+        nothingRead: "Rien n'a pu être lu sur ces photos.",
+      },
+      external:
+        "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
+    },
     cameraRefused:
       "Caméra refusée. Autorisez-la dans les réglages du navigateur.",
+    alreadyHeld: "Cet ouvrage existe déjà dans Libris.",
     edit: "Modifier",
     cancelEdit: "Annuler les modifications",
     searching: "Recherche en cours…",

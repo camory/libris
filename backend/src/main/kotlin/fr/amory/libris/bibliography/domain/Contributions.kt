@@ -1,8 +1,5 @@
 package fr.amory.libris.bibliography.domain
 
-import java.text.Normalizer
-import java.text.Normalizer.Form.NFD
-
 @JvmInline
 value class Contributions private constructor(private val all: Set<Contribution>) : Iterable<Contribution> {
   override fun iterator(): Iterator<Contribution> =
@@ -20,12 +17,3 @@ value class Contributions private constructor(private val all: Set<Contribution>
       )
   }
 }
-
-private fun folded(name: String): String =
-  Normalizer
-    .normalize(name, NFD)
-    .replace(COMBINING_MARKS, "")
-    .lowercase()
-    .trim(' ')
-
-private val COMBINING_MARKS = Regex("\\p{Mn}")

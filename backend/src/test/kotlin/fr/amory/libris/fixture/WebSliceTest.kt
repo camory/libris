@@ -2,6 +2,7 @@ package fr.amory.libris.fixture
 
 import fr.amory.libris.bibliography.application.cover.FindCover
 import fr.amory.libris.bibliography.application.edition.ListAuthorNames
+import fr.amory.libris.bibliography.application.photoscan.CheckPhotoScanEnabled
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberToBookshelf
@@ -20,6 +21,7 @@ import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
 import fr.amory.libris.library.application.catalogue.ListLatestEditions
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.lookup.LookupIsbnForReader
+import fr.amory.libris.library.application.photoscan.ScanPhotosForReader
 import fr.amory.libris.library.application.reading.ListReadings
 import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.tag.ListTagNames
@@ -71,6 +73,8 @@ import org.springframework.test.web.servlet.client.RestTestClient
     SetTags::class,
     ListTagNames::class,
     ListLatestEditions::class,
+    ScanPhotosForReader::class,
+    CheckPhotoScanEnabled::class,
   ],
 )
 annotation class WebSliceTest

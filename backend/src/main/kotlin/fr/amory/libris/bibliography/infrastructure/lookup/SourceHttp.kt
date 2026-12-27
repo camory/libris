@@ -6,13 +6,16 @@ import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import java.net.http.HttpClient
 import java.net.http.HttpClient.Redirect.NORMAL
+import java.net.http.HttpClient.Version
+import java.net.http.HttpClient.Version.HTTP_2
 import java.time.Duration
 
 private const val PICTURE_LIMIT = 5 * 1024 * 1024
 
-internal fun sourceRestClient(baseUrl: String, timeout: Duration): RestClient {
+internal fun sourceRestClient(baseUrl: String, timeout: Duration, version: Version = HTTP_2): RestClient {
   val client = HttpClient
     .newBuilder()
+    .version(version)
     .followRedirects(NORMAL)
     .connectTimeout(timeout)
     .build()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, Pencil, ScanBarcode, Search, X } from "@lucide/vue";
 import {
   computed,
   inject,
@@ -9,9 +9,13 @@ import {
   ref,
   shallowRef,
   useTemplateRef,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { barcodeScannerKey } from "../../../application/BarcodeScanner";
+import {
+  barcodeScannerKey,
+  type ReadAnswer,
+} from "../../../application/BarcodeScanner";
 import { authorsApiKey } from "../../../application/AuthorsApi";
 import { beeperKey } from "../../../application/Beeper";
 import { beepSettingKey } from "../../../application/BeepSetting";
@@ -19,6 +23,8 @@ import { bookshelfApiKey } from "../../../application/BookshelfApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
+import { phoneCameraKey } from "../../../application/PhoneCamera";
+import { photoScanApiKey } from "../../../application/PhotoScanApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
@@ -26,10 +32,13 @@ import { useAddCopyToBookshelf } from "../../../application/useAddCopyToBookshel
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
+import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakePhotos } from "../../../application/useTakePhotos";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import { Isbn } from "../../../domain/Isbn";
 import type {
@@ -37,6 +46,7 @@ import type {
   ReaderReading,
   ReadingChange,
 } from "../../../domain/Reading";
+import type { ScannedEdition } from "../../../domain/ScannedEdition";
 import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
@@ -47,6 +57,8 @@ import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
+import PhotoBlock from "../../components/PhotoBlock.vue";
+import WayInSquare from "../../components/WayInSquare.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -70,24 +82,42 @@ const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
+const phoneCamera = inject(phoneCameraKey)!;
+const takePhotos = shallowRef(useTakePhotos(phoneCamera));
+const photos = computed(() => takePhotos.value.photos.value);
+const photoScanApi = inject(photoScanApiKey)!;
+const scanPhotos = shallowRef(useScanPhotos(photoScanApi));
+const scanState = computed(() => scanPhotos.value.state.value);
+const photoScanRunning = computed(() => scanState.value.status === "scanning");
+const photoScanFailure = computed(() =>
+  scanState.value.status === "failed" ? scanState.value.failure : null,
+);
+
+watch(photos, () => {
+  if (scanState.value.status === "failed")
+    scanPhotos.value = useScanPhotos(photoScanApi);
+});
 
 const typed = ref("");
 const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
-const edition = ref<EditionPreview>();
-const unknownIsbn13 = ref<string>();
+const edition = ref<EditionPreview<string | null>>();
+const scanned = ref<ScannedEdition>();
+const scans = ref(0);
+const formIsbn13 = ref<string>();
 const held = ref(false);
+const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
 const coverSource = ref<string | null>(null);
-const sent = ref<EditionPreview>();
+const sent = ref<EditionPreview<string | null>>();
 const sentCoverSource = ref<string | null>(null);
 const sentCovers = computed(() =>
   covers.value.filter(({ source }) => source === sentCoverSource.value),
 );
 const shownIsbn13 = computed(
-  () => edition.value?.isbn13 ?? unknownIsbn13.value,
+  () => edition.value?.isbn13 ?? formIsbn13.value,
 );
 const searching = ref(false);
 const addCopyToBookshelf = shallowRef(
@@ -96,7 +126,9 @@ const addCopyToBookshelf = shallowRef(
 const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
-const busy = computed(() => searching.value || adding.value);
+const busy = computed(
+  () => searching.value || adding.value || photoScanRunning.value,
+);
 const shownCopies = computed(() =>
   addState.value.status === "added"
     ? [...copies.value, addState.value.copy]
@@ -118,10 +150,12 @@ const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
 const scanning = ref(false);
 const cameraRefused = ref(false);
-const answerShown = computed(() => {
-  if (scanning.value) {
-    return null;
-  }
+const photosOpen = ref(false);
+const answerAway = computed(() => scanning.value || photosOpen.value);
+const answerShown = computed(() =>
+  answerAway.value ? null : answerUnderField.value,
+);
+const answerUnderField = computed(() => {
   if (addState.value.status === "added" && sent.value) {
     return "added";
   }
@@ -145,21 +179,30 @@ const cardShown = computed(() => {
   return null;
 });
 const canScan = ref(false);
+const reader = ref<CurrentReader>();
 const camera = useTemplateRef<HTMLVideoElement>("camera");
+
+meApi.currentReader().then((current) => {
+  reader.value = current;
+});
 
 onMounted(async () => {
   canScan.value = await barcodeScanner.isAvailable();
-  if (canScan.value) {
+  if (canScan.value && !photosOpen.value) {
     await openCamera();
   }
 });
 
-onBeforeUnmount(() => barcodeScanner.stop());
+onBeforeUnmount(() => {
+  barcodeScanner.stop();
+  takePhotos.value.empty();
+});
 
-async function openCamera() {
+async function openCamera(): Promise<ReadAnswer> {
   beeper.ready();
   scanning.value = true;
   await nextTick();
+  if (!scanning.value) return { outcome: "nothing" };
   const scanned = await barcodeScanner.read(camera.value!);
   scanning.value = false;
   if (scanned.outcome === "read") {
@@ -177,10 +220,20 @@ async function toggleCamera() {
     return;
   }
   cameraRefused.value = false;
+  photosOpen.value = false;
   const scanned = await openCamera();
   if (scanned.outcome === "refused") {
     cameraRefused.value = true;
   }
+}
+
+function togglePhotos() {
+  if (busy.value) return;
+  if (scanning.value) {
+    barcodeScanner.stop();
+    scanning.value = false;
+  }
+  photosOpen.value = !photosOpen.value;
 }
 
 async function search() {
@@ -188,28 +241,14 @@ async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
   }
-  edition.value = undefined;
-  unknownIsbn13.value = undefined;
-  copies.value = [];
-  covers.value = [];
-  coverSource.value = null;
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  removeCopyFromCard.value = copyRemoval();
-  setReading.value = useSetReading(readingsApi);
-  setTags.value = useSetTags(tagsApi);
-  editionOfCard.value = editionHolder();
+  startOver();
   const card = cardHolders();
-  sent.value = undefined;
-  editing.value = false;
-  message.value = undefined;
-  cameraRefused.value = false;
   const isbn13 = Isbn.of(typed.value)?.digits ?? null;
   if (isbn13 === null) {
     message.value = "isbn.invalid";
     return;
   }
-  void listSeriesNames();
-  void listAuthorNames();
+  listNames();
   searching.value = true;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
   searching.value = false;
@@ -218,17 +257,71 @@ async function search() {
     return;
   }
   if (answer.outcome === "found") {
-    edition.value = answer.edition;
-    held.value = answer.id !== null;
-    copies.value = answer.copies;
-    covers.value = answer.covers;
-    if (answer.id !== null && answer.copies.length > 0)
-      showOn(card, answer.id, answer);
+    showCard(card, answer);
   } else if (answer.type === "/problems/not-found") {
-    unknownIsbn13.value = isbn13;
+    formIsbn13.value = isbn13;
   } else {
     message.value = "isbn.error";
   }
+}
+
+function startOver() {
+  photosOpen.value = false;
+  edition.value = undefined;
+  scanned.value = undefined;
+  heldFromPhotos.value = false;
+  formIsbn13.value = undefined;
+  copies.value = [];
+  covers.value = [];
+  coverSource.value = null;
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  removeCopyFromCard.value = copyRemoval();
+  setReading.value = useSetReading(readingsApi);
+  setTags.value = useSetTags(tagsApi);
+  editionOfCard.value = editionHolder();
+  sent.value = undefined;
+  editing.value = false;
+  message.value = undefined;
+  cameraRefused.value = false;
+}
+
+async function readPhotos() {
+  const answer = await scanPhotos.value.scan(photos.value);
+  if (answer?.outcome === "held") {
+    startOver();
+    const card = cardHolders();
+    typed.value = answer.edition.isbn13;
+    heldFromPhotos.value = true;
+    scans.value += 1;
+    showCard(card, answer);
+    startPhotosAfresh();
+    return;
+  }
+  if (answer?.outcome !== "scanned") return;
+  const kept =
+    answerUnderField.value === "form" && !held.value
+      ? shownIsbn13.value
+      : undefined;
+  startOver();
+  scans.value += 1;
+  if (answer.scan.isbn13 !== null || kept === undefined)
+    typed.value = answer.scan.isbn13 ?? "";
+  formIsbn13.value = answer.scan.isbn13 ?? kept;
+  scanned.value = answer.scan;
+  held.value = false;
+  covers.value = answer.covers;
+  startPhotosAfresh();
+  listNames();
+}
+
+function listNames() {
+  void listSeriesNames();
+  void listAuthorNames();
+}
+
+function startPhotosAfresh() {
+  takePhotos.value.empty();
+  takePhotos.value = useTakePhotos(phoneCamera);
 }
 
 function editionHolder() {
@@ -241,6 +334,15 @@ function cardHolders() {
     tagging: setTags.value,
     edition: editionOfCard.value.edition,
   };
+}
+
+function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
+  edition.value = answer.edition;
+  held.value = answer.id !== null;
+  copies.value = answer.copies;
+  covers.value = answer.covers;
+  if (answer.id !== null && answer.copies.length > 0)
+    showOn(card, answer.id, answer);
 }
 
 function showOn(
@@ -285,19 +387,33 @@ function dropRemovedCopy(copyId: string) {
   }
 }
 
-async function send(edition: EditionPreview) {
+async function send(edition: EditionPreview<string | null>) {
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;
   sentCoverSource.value = coverSource.value;
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
-  if (answer.status === "added") showOn(card, answer.editionId, answer);
+  if (answer.status === "added") {
+    heldFromPhotos.value = false;
+    showOn(card, answer.editionId, answer);
+    startPhotosAfresh();
+    scanPhotos.value = useScanPhotos(photoScanApi);
+  }
 }
 
 interface EditionOfCard {
   id: string;
   others: ReaderReading[];
+}
+
+interface CardAnswer {
+  id: string | null;
+  edition: EditionPreview;
+  copies: Copy[];
+  covers: CoverCandidate[];
+  readings: EditionReadings;
+  tags: Tag[];
 }
 </script>
 
@@ -337,21 +453,24 @@ interface EditionOfCard {
             <Search v-else :size="22" class="shrink-0" />
           </IconButton>
         </div>
-        <button
+        <WayInSquare
           v-if="canScan"
-          type="button"
-          :aria-label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          :label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          :on="scanning"
           :disabled="busy"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
-          :class="
-            scanning
-              ? 'bg-accent text-white'
-              : 'border-[1.5px] border-border bg-surface text-accent'
-          "
           @click="toggleCamera"
         >
           <ScanBarcode :size="22" class="shrink-0" />
-        </button>
+        </WayInSquare>
+        <WayInSquare
+          v-if="reader?.photoScanEnabled"
+          :label="photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')"
+          :on="photosOpen"
+          :disabled="busy"
+          @click="togglePhotos"
+        >
+          <Camera :size="22" class="shrink-0" />
+        </WayInSquare>
       </form>
     </div>
 
@@ -388,18 +507,36 @@ interface EditionOfCard {
       </div>
     </div>
 
+    <PhotoBlock
+      v-if="photosOpen"
+      class="mt-5"
+      :photos="photos"
+      :busy="photoScanRunning"
+      :failure="photoScanFailure"
+      @add="takePhotos.take"
+      @remove="takePhotos.remove"
+      @read="readPhotos"
+    />
+
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
     <div
-      v-else-if="shownIsbn13"
+      v-else-if="shownIsbn13 || scanned"
       class="flex flex-col"
-      :class="{ 'mt-5': !scanning }"
+      :class="{ 'mt-5': !answerAway }"
     >
+      <p
+        v-if="heldFromPhotos && answerShown === 'card'"
+        class="mb-2 text-body text-muted"
+      >
+        {{ t("isbn.alreadyHeld") }}
+      </p>
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"
-          :isbn13="shownIsbn13"
-          :edition="edition"
+          :key="scans"
+          :isbn13="shownIsbn13 ?? null"
+          :edition="edition ?? scanned"
           :copies="shownCopies"
           :covers="covers"
           :held="held"
@@ -424,7 +561,7 @@ interface EditionOfCard {
         </EditionForm>
         <EditionPreviewCard
           v-else-if="cardShown"
-          :key="answerShown!"
+          :key="`${answerShown}${scans}`"
           v-bind="cardShown"
           :held="held"
           :copies="shownCopies"
@@ -479,6 +616,10 @@ interface EditionOfCard {
       />
     </div>
 
-    <FailureMessage v-if="message" class="mt-5" :sentence="t(message)" />
+    <FailureMessage
+      v-if="message && !photosOpen"
+      class="mt-5"
+      :sentence="t(message)"
+    />
   </main>
 </template>

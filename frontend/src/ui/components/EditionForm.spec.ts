@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { EditionPreview } from "../../domain/EditionPreview";
+import type { ScannedEdition } from "../../domain/ScannedEdition";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { bibliothequeDeLea } from "../../fixture/Editions";
 import { createLibrisI18n } from "../i18n";
@@ -57,6 +58,36 @@ describe("EditionForm", () => {
 
     // Then
     expect(text).toMatch(/ISBN.*9782000000006/);
+  });
+
+  it("draws no ISBN line when the photos read none", () => {
+    // When
+    const wrapper = form(
+      {
+        isbn13: null,
+        kind: "BD",
+        title: "Le Cadeau de César",
+        subtitle: null,
+        contributions: [],
+        series: null,
+        collection: null,
+        publisher: null,
+        publicationYear: null,
+        language: null,
+        summary: null,
+      },
+      [],
+      [],
+      { isbn13: null },
+    );
+
+    // Then
+    expect(
+      within(wrapper.element as HTMLElement).queryByText("ISBN"),
+    ).toBeNull();
+    expect(
+      wrapper.findAll("p").filter((line) => line.text() === ""),
+    ).toEqual([]);
   });
 
   it("says no bookshelf of the reader holds a copy", () => {
@@ -207,6 +238,32 @@ describe("EditionForm", () => {
         .filter((radio) => radio.checked)
         .map((radio) => radio.labels?.[0]?.textContent?.trim()),
     ).toEqual(["Manga"]);
+  });
+
+  it("chooses Livre and leaves Éditeur empty when the photos read neither", () => {
+    // When
+    const fields = screen({
+      isbn13: "9782505145516",
+      kind: null,
+      title: "À l'ombre de Mithra",
+      subtitle: null,
+      contributions: [],
+      series: null,
+      collection: null,
+      publisher: null,
+      publicationYear: null,
+      language: null,
+      summary: null,
+    });
+
+    // Then
+    expect(
+      fields
+        .getAllByRole<HTMLInputElement>("radio")
+        .filter((radio) => radio.checked)
+        .map((radio) => radio.labels?.[0]?.textContent?.trim()),
+    ).toEqual(["Livre"]);
+    expect(fields.getByLabelText<HTMLInputElement>("Éditeur").value).toBe("");
   });
 
   it("names the volume field Album for a BD", async () => {
@@ -680,6 +737,40 @@ describe("EditionForm", () => {
           isbn13: "9782000000006",
           kind: "BOOK",
           title: "Astérix",
+          subtitle: null,
+          contributions: [],
+          series: null,
+          collection: null,
+          publisher: null,
+          publicationYear: null,
+          language: null,
+          pageCount: null,
+          summary: null,
+        },
+      ],
+    ]);
+  });
+
+  it("sends no ISBN when it has none", async () => {
+    // Given
+    const wrapper = form(undefined, [], [], { isbn13: null });
+    const screen = within(wrapper.element as HTMLElement);
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: "Le Cadeau de César" },
+    });
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("send")).toEqual([
+      [
+        {
+          isbn13: null,
+          kind: "BOOK",
+          title: "Le Cadeau de César",
           subtitle: null,
           contributions: [],
           series: null,
@@ -1406,7 +1497,7 @@ describe("EditionForm", () => {
   }
 
   function screen(
-    edition?: EditionPreview,
+    edition?: EditionPreview | ScannedEdition,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     options: Parameters<typeof form>[3] = {},
@@ -1417,10 +1508,11 @@ describe("EditionForm", () => {
   }
 
   function form(
-    edition?: EditionPreview,
+    edition?: EditionPreview | ScannedEdition,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     {
+      isbn13 = edition?.isbn13 ?? "9782000000006",
       busy = false,
       failed = false,
       corner,
@@ -1431,6 +1523,7 @@ describe("EditionForm", () => {
       held = false,
       action = "add",
     }: {
+      isbn13?: string | null;
       busy?: boolean;
       failed?: boolean;
       corner?: string;
@@ -1444,7 +1537,7 @@ describe("EditionForm", () => {
   ) {
     return mount(EditionForm, {
       props: {
-        isbn13: edition?.isbn13 ?? "9782000000006",
+        isbn13,
         edition,
         copies,
         covers,

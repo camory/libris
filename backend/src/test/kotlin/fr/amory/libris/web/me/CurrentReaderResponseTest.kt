@@ -19,6 +19,7 @@ class CurrentReaderResponseTest {
       juliette,
       bookshelfOwnedBy(juliette),
       listOf(SimpleGrantedAuthority("ROLE_READER")),
+      photoScanEnabled = false,
     )
 
     // Then
@@ -35,6 +36,7 @@ class CurrentReaderResponseTest {
       tophe,
       bookshelfOwnedBy(tophe),
       listOf(SimpleGrantedAuthority("ROLE_READER"), SimpleGrantedAuthority("ROLE_ADMIN")),
+      photoScanEnabled = false,
     )
 
     // Then

@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 13MB
+      max-request-size: 13MB
   datasource:
     url: ${LIBRIS_DB_URL}
     username: ${LIBRIS_DB_USER}
@@ -6,6 +10,11 @@ spring:
 libris:
   covers:
     directory: ${LIBRIS_COVERS_DIR:}
+  photo-scan:
+    key: ${LIBRIS_PHOTO_SCAN_KEY:}
+    model: ${LIBRIS_PHOTO_SCAN_MODEL:claude-haiku-5-5}
+    url: ${LIBRIS_PHOTO_SCAN_URL:https://api.anthropic.com}
+    timeout: ${LIBRIS_PHOTO_SCAN_TIMEOUT:15s}
   sources:
     bnf-url: ${LIBRIS_BNF_URL:https://catalogue.bnf.fr/api/SRU}
     bnf-covers-url: ${LIBRIS_BNF_COVERS_URL:https://catalogue.bnf.fr/couverture}

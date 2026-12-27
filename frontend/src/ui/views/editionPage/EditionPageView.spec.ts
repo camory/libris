@@ -401,7 +401,9 @@ describe("EditionPageView", () => {
       name: "Couverture de Romance dawn",
     });
     expect(cover.getAttribute("src")).toBe(romanceDawn.coverUrl);
-    expect(buttonsBesideTheReading(screen)).toEqual([]);
+    expect(buttonsBesideTheReading(screen)).toEqual([
+      screen.getByRole("button", { name: "Modifier" }),
+    ]);
   });
 
   it("shows the stand-in when no cover is stored", async () => {
@@ -737,7 +739,7 @@ describe("EditionPageView", () => {
     ]);
   });
 
-  it("offers no pencil on an edition with no ISBN", async () => {
+  it("offers the pencil on an edition with no ISBN", async () => {
     // Given
     const wrapper = mountEditionPageView({
       outcome: "found",
@@ -749,10 +751,43 @@ describe("EditionPageView", () => {
 
     // Then
     expect(
-      within(wrapper.element as HTMLElement).queryByRole("button", {
+      within(wrapper.element as HTMLElement).getByRole("button", {
         name: "Modifier",
       }),
-    ).toBeNull();
+    ).toBeDefined();
+  });
+
+  it("shows the form with no ISBN line on the pencil of an edition with no ISBN", async () => {
+    // Given
+    const screen = await pageOf(asterixLeGaulois);
+
+    // When
+    await tapPencil(screen);
+
+    // Then
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Titre" }).value,
+    ).toBe("Astérix le Gaulois");
+    expect(screen.queryByText("ISBN")).toBeNull();
+  });
+
+  it("saves the edits of an edition with no ISBN under its id", async () => {
+    // Given
+    const editionsApi = new FakeEditionsApi({
+      outcome: "saved",
+      edition: asterixLeGaulois,
+    });
+    const screen = await pageOf(asterixLeGaulois, { editionsApi });
+    await tapPencil(screen);
+    await typeTitle(screen, "Astérix le gaulois");
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    expect(
+      editionsApi.asked.map(({ id, edition }) => [id, edition.title]),
+    ).toEqual([[asterixLeGaulois.id, "Astérix le gaulois"]]);
   });
 
   it("shows the form in place of the card on the pencil", async () => {

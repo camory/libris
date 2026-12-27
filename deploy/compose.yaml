@@ -24,6 +24,9 @@ services:
       LIBRIS_DB_USER: libris
       LIBRIS_DB_PASSWORD: ${LIBRIS_DB_PASSWORD:?}
       LIBRIS_COVERS_DIR: /var/lib/libris/covers
+      LIBRIS_PHOTO_SCAN_KEY: ${LIBRIS_PHOTO_SCAN_KEY:-}
+      LIBRIS_PHOTO_SCAN_MODEL: ${LIBRIS_PHOTO_SCAN_MODEL:-claude-haiku-5-5}
+      LIBRIS_PHOTO_SCAN_TIMEOUT: ${LIBRIS_PHOTO_SCAN_TIMEOUT:-15s}
     volumes:
       - covers:/var/lib/libris/covers
     depends_on:

@@ -1,5 +1,6 @@
 package fr.amory.libris.web.me
 
+import fr.amory.libris.bibliography.application.photoscan.CheckPhotoScanEnabled
 import fr.amory.libris.library.application.ChooseDefaultBookshelf
 import fr.amory.libris.library.application.ChooseDefaultResult.Chosen
 import fr.amory.libris.library.application.ChooseDefaultResult.NoSuchBookshelf
@@ -28,10 +29,16 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class MeController(
   private val findDefaultBookshelf: FindDefaultBookshelf,
-  private val chooseDefaultBookshelf: ChooseDefaultBookshelf) {
+  private val chooseDefaultBookshelf: ChooseDefaultBookshelf,
+  private val checkPhotoScanEnabled: CheckPhotoScanEnabled) {
   @GetMapping("/api/v1/me")
   fun me(@AuthenticationPrincipal reader: Reader, authentication: Authentication): CurrentReaderResponse =
-    CurrentReaderResponse.from(reader, findDefaultBookshelf(reader), authentication.authorities)
+    CurrentReaderResponse.from(
+      reader,
+      findDefaultBookshelf(reader),
+      authentication.authorities,
+      checkPhotoScanEnabled(),
+    )
 
   @PutMapping("/api/v1/me/default-bookshelf")
   fun chooseDefault(
@@ -49,12 +56,14 @@ data class CurrentReaderResponse(
   val displayName: String,
   val email: String,
   val role: ReaderRole,
-  val defaultBookshelf: BookshelfResponse) {
+  val defaultBookshelf: BookshelfResponse,
+  val photoScanEnabled: Boolean) {
   companion object {
     fun from(
       reader: Reader,
       defaultBookshelf: Bookshelf,
-      authorities: Collection<GrantedAuthority>): CurrentReaderResponse =
+      authorities: Collection<GrantedAuthority>,
+      photoScanEnabled: Boolean): CurrentReaderResponse =
       CurrentReaderResponse(
         id = reader.id.value.toString(),
         username = reader.username,
@@ -62,6 +71,7 @@ data class CurrentReaderResponse(
         email = reader.email,
         role = if (authorities.any { it.authority == ADMIN_AUTHORITY }) ADMIN else READER,
         defaultBookshelf = BookshelfResponse.from(defaultBookshelf),
+        photoScanEnabled = photoScanEnabled,
       )
   }
 }

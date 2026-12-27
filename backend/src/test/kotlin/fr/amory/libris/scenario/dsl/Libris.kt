@@ -1,9 +1,14 @@
 package fr.amory.libris.scenario.dsl
 
+import org.springframework.http.HttpEntity
 import org.springframework.http.MediaType.APPLICATION_JSON
 import org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON
+import org.springframework.http.MediaType.IMAGE_JPEG
+import org.springframework.http.MediaType.MULTIPART_FORM_DATA
 import org.springframework.http.MediaType.parseMediaType
+import org.springframework.http.client.MultipartBodyBuilder
 import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.util.MultiValueMap
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
@@ -37,6 +42,23 @@ class Libris(private val http: RestTestClient) {
         .body(JSON.writeValueAsString(body))
         .exchange(),
     ) { read(textOf(it)) }
+
+  fun <T> postPhotos(reader: Reader, path: String, photos: List<ByteArray>, read: (String) -> T): Answer<T> =
+    Answer(
+      http.post()
+        .uri(path)
+        .headers { it.putAll(reader.headers) }
+        .contentType(MULTIPART_FORM_DATA)
+        .accept(APPLICATION_JSON, APPLICATION_PROBLEM_JSON)
+        .body(partsOf(photos))
+        .exchange(),
+    ) { read(textOf(it)) }
+
+  private fun partsOf(photos: List<ByteArray>): MultiValueMap<String, HttpEntity<*>> {
+    val parts = MultipartBodyBuilder()
+    photos.forEach { parts.part("photos", it, IMAGE_JPEG).filename("photo.jpg") }
+    return parts.build()
+  }
 
   fun view(reader: Reader, path: String): Answer<Picture> =
     Answer(
@@ -90,7 +112,7 @@ class Reader(val libris: Libris, username: String, val displayName: String, priv
     visits().value
 }
 
-data class Me(val id: String, val defaultBookshelf: Bookshelf)
+data class Me(val id: String, val defaultBookshelf: Bookshelf, val photoScanEnabled: Boolean?)
 
 @PublishedApi
 internal val JSON: JsonMapper = JsonMapper.builder().build()
