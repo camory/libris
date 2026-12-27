@@ -177,7 +177,7 @@ scenario test.
       typed; a photo scan that succeeds empties the block, which opens
       again with no photo. Realises S8; un-skips its frontend test.
 
-- [ ] T287 Frontend: a photo scan that fails says why.
+- [x] T287 Frontend: a photo scan that fails says why.
       Under *Lire les photos*: *Erreur lors de la lecture, veuillez
       réessayer plus tard.* when Libris does not answer or the photo scan
       is unavailable; *Photos refusées. Reprenez-les et réessayez.* when
