@@ -250,6 +250,22 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes the words without the spaces at their ends", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, " one ");
+
+    // Then
+    expect(address()).toBe("/catalogue/series?q=one");
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
