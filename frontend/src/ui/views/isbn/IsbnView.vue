@@ -94,6 +94,7 @@ const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
 const edition = ref<EditionPreview>();
 const scanned = ref<ScannedEdition>();
+const scans = ref(0);
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
 const editing = ref(false);
@@ -279,9 +280,12 @@ function startOver() {
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
   if (answer?.outcome !== "scanned") return;
+  const kept = unknownIsbn13.value;
   startOver();
-  typed.value = answer.scan.isbn13 ?? "";
-  unknownIsbn13.value = answer.scan.isbn13 ?? undefined;
+  scans.value += 1;
+  if (answer.scan.isbn13 !== null || kept === undefined)
+    typed.value = answer.scan.isbn13 ?? "";
+  unknownIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
@@ -486,6 +490,7 @@ interface EditionOfCard {
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"
+          :key="scans"
           :isbn13="shownIsbn13 ?? null"
           :edition="edition ?? scanned"
           :copies="shownCopies"

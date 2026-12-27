@@ -1121,6 +1121,35 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
   });
 
+  it("keeps the unknown ISBN in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782000000006");
+    await fireEvent.input(screen.getByLabelText("Titre"), {
+      target: { value: "Mon titre" },
+    });
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "Le Cadeau de César",
+    );
+    expect(field(screen).value).toBe("9782000000006");
+    expect(screen.getByText("9782000000006")).toBeDefined();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
