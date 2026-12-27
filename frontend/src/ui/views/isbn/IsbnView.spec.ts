@@ -1301,6 +1301,40 @@ describe("IsbnView", () => {
     expect(screen.getByText(heldSentence)).toBeDefined();
   });
 
+  it("builds the held card of the photos read afresh", async () => {
+    // Given
+    summaryMeasures({ scrollHeight: 240, clientHeight: 118 });
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(summarised),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            ...heldWithACopy,
+            edition: {
+              ...onePiece2,
+              summary: "Luffy affronte Baggy le clown.",
+            },
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Lire la suite");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Lire la suite" }),
+    ).toBeDefined();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));

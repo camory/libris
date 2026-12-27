@@ -287,6 +287,7 @@ async function readPhotos() {
     edition.value = answer.edition;
     held.value = true;
     heldFromPhotos.value = true;
+    scans.value += 1;
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.copies.length > 0) showOn(card, answer.id, answer);
@@ -537,7 +538,7 @@ interface EditionOfCard {
         </EditionForm>
         <EditionPreviewCard
           v-else-if="cardShown"
-          :key="answerShown!"
+          :key="`${answerShown}${scans}`"
           v-bind="cardShown"
           :held="held"
           :copies="shownCopies"
