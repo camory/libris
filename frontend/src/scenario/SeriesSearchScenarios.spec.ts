@@ -140,7 +140,7 @@ describe("Series search", () => {
     expect(document.activeElement).not.toBe(box(screen));
   });
 
-  it.skip("S3 No series matches", async () => {
+  it("S3 No series matches", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
