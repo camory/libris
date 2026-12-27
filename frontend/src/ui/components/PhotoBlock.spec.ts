@@ -101,6 +101,21 @@ describe("PhotoBlock", () => {
     expect(wrapper.emitted("remove")).toEqual([[taken[1]]]);
   });
 
+  it("accepts no tap on a cross while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(2), true);
+    const crosses = screen.getAllByRole<HTMLButtonElement>("button", {
+      name: "Retirer la photo",
+    });
+
+    // When
+    await fireEvent.click(crosses[1]);
+
+    // Then
+    expect(crosses.map((cross) => cross.disabled)).toEqual([true, true]);
+    expect(wrapper.emitted("remove")).toBeUndefined();
+  });
+
   it("accepts no read while it holds no photo", () => {
     // When
     const { screen } = show();

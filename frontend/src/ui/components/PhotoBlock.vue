@@ -27,8 +27,9 @@ const { t } = useI18n();
         />
         <IconButton
           :label="t('isbn.photos.remove')"
+          :disabled="busy"
           class="absolute -top-1.5 -right-1.5"
-          @click="emit('remove', photo)"
+          @click="!busy && emit('remove', photo)"
         >
           <span
             class="flex size-6 items-center justify-center rounded-full bg-surface"
