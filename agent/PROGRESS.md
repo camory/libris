@@ -673,3 +673,14 @@ Format:
   the sentence back, left as the first run built it and named in the PR.
   The 75-character subject of `bd9d9c4e`, not rewritten. T286 a photo scan
   replaces what the form held.
+
+## 2026-12-27 — T286 A photo scan replaces what the form held — done
+- Did: the `held` and `scanned` branches of `IsbnView`'s `readPhotos`
+  build a fresh `useTakePhotos`, as `send` does on `added`, so a photo
+  scan that succeeds leaves the block empty; S8 un-skipped and green.
+- Decided: nothing; the brief settled the held answer as a success.
+- Deviations from the brief: none.
+- Left over: the previews' object URLs left unrevoked when the photos
+  start afresh, named in the PR's follow-ups as T279's and T280's did. A
+  scan that reads nothing still empties the block; T287 makes it a
+  failure that keeps the photos.
