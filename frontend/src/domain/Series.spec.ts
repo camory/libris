@@ -68,6 +68,10 @@ describe("seriesFoundBy", () => {
     ]);
   });
 
+  it("reads ł as l", () => {
+    expect(seriesFoundBy("lodz", [lodz], "fr")).toEqual([lodz]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -145,6 +149,14 @@ const bjornLeMorphir: Series = {
   id: "8b9c0d1e-2f3a-4b4c-9d5e-7f8091a2b3c4",
   name: "Bjørn le Morphir",
   editionCount: 3,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const lodz: Series = {
+  id: "9c0d1e2f-3a4b-4c5d-8e6f-8091a2b3c4d5",
+  name: "Łódź",
+  editionCount: 2,
   coverUrl: null,
   kind: "BD",
 };

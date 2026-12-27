@@ -54,4 +54,5 @@ function folded(text: string, locale: string) {
 
 const plainSpellingOf: Record<string, string> = {
   ø: "o",
+  ł: "l",
 };
