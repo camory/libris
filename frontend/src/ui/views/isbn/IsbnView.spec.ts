@@ -1394,6 +1394,27 @@ describe("IsbnView", () => {
     expect(scanner.readsInto).toHaveLength(1);
   });
 
+  it("keeps the photo block on the photo square while the photo scan runs", async () => {
+    // Given
+    const screen = await openScanningPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Fermer les photos",
+      }).disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Retirer la photo" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
