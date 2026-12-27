@@ -300,3 +300,17 @@ Format:
   with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
   l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
 - Left over: nothing.
+
+## 2026-12-27 — T288 A word typed narrows the series listed — done
+- Did: `seriesFoundBy(text, series, locale)` in `domain/Series.ts`, the
+  series' box in `SeriesView` narrowing on its model; `SearchField` takes
+  its `label` and `placeholder`; U04 names the series' box.
+- Decided: the view's text is `searchText`, as `CatalogueView`'s, and the
+  computed list `seriesFound`, which replaces `seriesByName`. The fold of
+  `seriesFoundBy` is its own, one character at a time like
+  `suggestionsFor`'s, `folded` of `Suggestion.ts` staying private; the cut
+  into words folds first, so *Astérix* stays one word.
+- Deviations from the brief: none.
+- Left over: the no-match sentence (T289), `?q=` (T290), the box over the
+  loading rows and the failure (T291). The two folds, `Series.ts` and
+  `Suggestion.ts`, are alike: the reviewer's to judge.
