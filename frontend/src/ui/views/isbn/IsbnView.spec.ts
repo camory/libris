@@ -1695,6 +1695,38 @@ describe("IsbnView", () => {
     ).toHaveLength(2);
   });
 
+  it("says why a photo scan failed under its button", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            outcome: "problem",
+            type: "/problems/validation",
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(
+      screen.getByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeDefined();
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(2);
+  });
+
   it("reads Lecture en cours… while the photo scan runs", async () => {
     // Given
     const screen = within(

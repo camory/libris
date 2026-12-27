@@ -88,6 +88,11 @@ const scanPhotos = useScanPhotos(photoScanApi);
 const photoScanRunning = computed(
   () => scanPhotos.state.value.status === "scanning",
 );
+const photoScanFailure = computed(() =>
+  scanPhotos.state.value.status === "failed"
+    ? scanPhotos.state.value.failure
+    : null,
+);
 
 const typed = ref("");
 const message = ref<string>();
@@ -275,7 +280,7 @@ function startOver() {
 }
 
 async function readPhotos() {
-  const answer = await scanPhotos.scan(photos.value).catch(() => null);
+  const answer = await scanPhotos.scan(photos.value);
   if (answer?.outcome === "held") {
     startOver();
     const card = cardHolders();
@@ -503,6 +508,7 @@ interface CardAnswer {
       class="mt-5"
       :photos="photos"
       :busy="photoScanRunning"
+      :failure="photoScanFailure"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
       @read="readPhotos"
