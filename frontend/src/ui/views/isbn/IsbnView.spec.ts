@@ -1334,14 +1334,7 @@ describe("IsbnView", () => {
   it("accepts nothing on the magnifier while the photo scan runs", async () => {
     // Given
     const api = new FakeIsbnApi(found);
-    const screen = within(
-      mountReadingPhotos(api, undefined, undefined, undefined, {
-        photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
-      }).element as HTMLElement,
-    );
-    await tapPhotoSquare(screen);
-    await press(screen, "Ajouter une photo");
-    await press(screen, "Lire les photos");
+    const screen = await openScanningPhotos(api);
     await fireEvent.input(field(screen), {
       target: { value: "9782723488525" },
     });
@@ -1363,14 +1356,7 @@ describe("IsbnView", () => {
   it("asks nothing on the go key while the photo scan runs", async () => {
     // Given
     const api = new FakeIsbnApi(found);
-    const screen = within(
-      mountReadingPhotos(api, undefined, undefined, undefined, {
-        photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
-      }).element as HTMLElement,
-    );
-    await tapPhotoSquare(screen);
-    await press(screen, "Ajouter une photo");
-    await press(screen, "Lire les photos");
+    const screen = await openScanningPhotos(api);
     await fireEvent.input(field(screen), {
       target: { value: "9782723488525" },
     });
@@ -2882,6 +2868,18 @@ describe("IsbnView", () => {
       undefined,
       { reader: { ...lea, photoScanEnabled: true }, phoneCamera, photoScanApi },
     );
+  }
+
+  async function openScanningPhotos(api: IsbnApi) {
+    const screen = within(
+      mountReadingPhotos(api, undefined, undefined, undefined, {
+        photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+      }).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+    return screen;
   }
 
   function openCard(
