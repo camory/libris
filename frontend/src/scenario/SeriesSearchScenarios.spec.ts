@@ -249,7 +249,7 @@ describe("Series search", () => {
     expect(box(screen).value).toBe("");
   });
 
-  it.skip("S6 The box shows unless the reader has no series, over the loading rows", async () => {
+  it("S6 The box shows unless the reader has no series, over the loading rows", async () => {
     // Given
     const answer = later();
 
@@ -283,7 +283,7 @@ describe("Series search", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
-  it.skip("S6 The box shows unless the reader has no series, Libris does not answer", async () => {
+  it("S6 The box shows unless the reader has no series, Libris does not answer", async () => {
     // Given
     const libris = new FakeSeriesApi(new TypeError("Failed to fetch"));
 
