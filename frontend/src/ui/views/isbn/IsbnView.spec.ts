@@ -1345,6 +1345,17 @@ describe("IsbnView", () => {
     expect(screen.queryByText(heldSentence)).toBeNull();
   });
 
+  it("hides the sentence under the photo block opened again", async () => {
+    // Given
+    const screen = await heldCardFromPhotos();
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(screen.queryByText(heldSentence)).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
