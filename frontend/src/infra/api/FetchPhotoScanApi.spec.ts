@@ -194,16 +194,6 @@ describe("FetchPhotoScanApi", () => {
   });
 });
 
-function neverAnswering(signals: AbortSignal[]) {
-  return (_: string, init: RequestInit) =>
-    new Promise<Response>((_, reject) => {
-      const signal = init.signal;
-      if (!signal) return;
-      signals.push(signal);
-      signal.addEventListener("abort", () => reject(signal.reason));
-    });
-}
-
 function photo(content: string) {
   return new Blob([content], { type: "image/jpeg" });
 }
@@ -228,3 +218,13 @@ const murena14Scanned = {
   readings: [],
   tags: [],
 };
+
+function neverAnswering(signals: AbortSignal[]) {
+  return (_url: string, init: RequestInit) =>
+    new Promise<Response>((_, reject) => {
+      const signal = init.signal;
+      if (!signal) return;
+      signals.push(signal);
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+}
