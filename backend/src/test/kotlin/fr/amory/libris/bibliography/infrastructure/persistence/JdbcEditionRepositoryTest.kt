@@ -179,6 +179,20 @@ class JdbcEditionRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `a stored language of another shape is refused when read`() {
+    // Given
+    val edition = onePieceTomeOne()
+    editions.insert(edition)
+    jdbcClient
+      .sql("UPDATE edition SET language = 'fre' WHERE edition.id = :id")
+      .param("id", edition.id.value)
+      .update()
+
+    // When / Then
+    shouldThrow<IllegalArgumentException> { editions.findByIsbn(isbnOf(ONE_PIECE)) }
+  }
+
+  @Test
   fun `the editions of the given ids are read back whole, none other`() {
     // Given
     val tomeOne = onePieceTomeOne()
