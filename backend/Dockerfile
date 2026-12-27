@@ -1,8 +1,14 @@
 FROM eclipse-temurin:25.0.4_7-jdk-noble AS build
 WORKDIR /workspace
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradle gradle
+RUN mkdir -p src/main/kotlin \
+    && echo 'fun main() {}' > src/main/kotlin/Stub.kt \
+    && ./gradlew --no-daemon bootJar \
+    && rm -rf src build
 COPY . .
 ARG VERSION=dev
-RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar -Pversion=$VERSION
+RUN ./gradlew --no-daemon bootJar -Pversion=$VERSION
 
 FROM eclipse-temurin:25.0.4_7-jre-noble
 ARG VERSION=dev
