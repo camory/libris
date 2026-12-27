@@ -53,6 +53,20 @@ class CoverFetchesTest {
   }
 
   @Test
+  fun `with no chosen source, leslibraires fr is not asked for a cover inventaire io has`() {
+    // Given
+    val leslibraires = CoverFetchAnswering(LESLIBRAIRES, jpeg)
+    val coverFetches = CoverFetches.of(listOf(leslibraires, CoverFetchAnswering(INVENTAIRE, webp)))
+
+    // When
+    val cover = coverFetches.coverFor(isbnOf(ONE_PIECE), null)
+
+    // Then
+    cover shouldBe webp
+    leslibraires.asked.shouldBeEmpty()
+  }
+
+  @Test
   fun `with no chosen source, a cover that is no picture is passed for the next source's`() {
     // Given
     val openLibrary = CoverFetchAnswering(OPEN_LIBRARY, jpeg)
