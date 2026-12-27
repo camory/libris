@@ -401,6 +401,24 @@ there. On a Libris with no key: no photo square.*
   title when it has no subtitle; every other row reads as before; checked
   from the phone on staging.
 
+- Series search, T288 to T293, done 2026-12-27, `specs/series-search.md`:
+  a box over the series of the catalogue narrows them by the words of
+  their names as the reader types, says when none is found and keeps its
+  words in the address; the series search and the form's suggestions read
+  *ø*, *ł*, *œ* and *æ* through one fold; checked from the phone on
+  staging.
+
+- Tidy, T294, done 2026-12-27, `agent/PROPOSED.md`: the entry Tophe
+  promoted on 2026-12-27, one refactor of the frontend's tests; the
+  series view's tests read the no-match sentence and open on the series'
+  address through one helper each; the refactor left behaviour as it was.
+
+- Tidy, T295, done 2026-12-27, `agent/PROPOSED.md`: the entry Tophe
+  promoted on 2026-12-27 after T294, one refactor of the frontend's
+  tests; the catalogue view's tests read the no-match sentence and open
+  on the catalogue's address through one helper each, the sentence read
+  with its non-breaking spaces in every case.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*

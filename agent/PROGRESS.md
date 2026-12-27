@@ -703,3 +703,29 @@ Format:
   scan does not know…`), not rewritten; the squash title fits. The
   sentence staying through a photo added or removed, left as the brief
   settled it, named in the PR's follow-ups.
+
+## 2026-12-27 — Series search done, with Tophe
+- Did: Tophe walked the feature from the phone, on staging
+  (`local-429b5bb`, the head of `feature/series-search` built on the
+  staging box). The spec is done; the Series search section (T288 to
+  T293) of `agent/TASKS.md` is one line under *Done*.
+- Decided: its entries moved to `agent/archive/progress-series-search.md`,
+  as the phases before it did. Two of the reviewers' suggestions, both in
+  `SeriesView.spec.ts`, are one entry of `agent/PROPOSED.md`, promoted by
+  Tophe; the fold shared by `Series.ts` and `Suggestion.ts`, suggested on
+  T288, was done by T293.
+- Left over: nothing.
+
+## 2026-12-27 — Tidy done, with Tophe
+- Did: T294 is ticked; the phase *Tidy* of `agent/TASKS.md` is one line
+  under *Done*.
+- Decided: its entry moved to `agent/archive/progress-tidy-2026-12-27.md`.
+- Left over: nothing.
+
+## 2026-12-27 — Tidy done a second time, with Tophe
+- Did: T295 is ticked; the phase *Tidy* of `agent/TASKS.md` is one line
+  under *Done*.
+- Decided: its entry moved to `agent/archive/progress-tidy-2026-12-27.md`,
+  with T294's. What its reviewer asked of the gotcha on a spec helper's
+  `screen` is in `agent/gotchas/frontend.md`.
+- Left over: nothing.

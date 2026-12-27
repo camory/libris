@@ -4,7 +4,7 @@
 series by a word of its name, as they type, without scrolling to it. Now,
 because the ouvrages have their search box and the series view, which
 lists every series of the reader's bookshelves in one go, has none.
-**Status:** planned
+**Status:** done 2026-12-27
 
 ## Scenarios
 
@@ -16,7 +16,10 @@ nor by the titles of its editions.
 
 The word rule is the ouvrages' (`specs/search.md`): the text typed is
 made of words, every one required, in any order; a word is found in a
-series when it begins a word of its name, ignoring case and accents. A
+series when it begins a word of its name, ignoring case and accents.
+Four letters that no accent makes are read as the ouvrages' search reads
+them, in the name and in the text typed alike: *ø* as *o*, *ł* as *l*,
+*œ* as *oe*, *æ* as *ae*. A
 word of a name begins at its start and after anything that is neither a
 letter nor a digit: *L'Arabe du futur* holds *l*, *arabe*, *du* and
 *futur*, *Spider-Man* holds *spider* and *man*, *20th Century Boys*
@@ -50,7 +53,9 @@ futur*; *asterix* and *ASTÉRIX* found in *Astérix*; *arabe* found in
 *L'Arabe du futur*; *man* found in *Spider-Man*; *20* found in *20th
 Century Boys*; *iece* not found in *One Piece*; *one naruto* not found in
 *One Piece*; *spider-man* found in *Spider-Man*; *l'arabe* found in
-*L'Arabe du futur*; blank text and *-* found in every name. Frontend scenario test over
+*L'Arabe du futur*; *bjorn* found in *Bjørn le Morphir*; *lodz* found in
+*Łódź*; *oedipe* found in *Œdipe*; *aequo* found in *Ex æquo*; *cœur*
+found in *Coeur de pirate*; blank text and *-* found in every name. Frontend scenario test over
 the series' fake: three series listed, a word typed, the rows of the two
 it finds, in the list's order.
 
@@ -152,6 +157,33 @@ series' fake, one per case: the box over the loading rows; no box over
 the empty sentence; the box over the sentence of a Libris that does not
 answer.
 
+**S7 The suggestions of the form read the same letters** · frontend
+
+```gherkin
+Given names Libris holds, of series, of authors, of tags or of languages
+
+When the reader types in a field that suggests them
+
+Then a name is suggested when it contains the text, ø read as o, ł as l,
+     œ as oe and æ as ae, in the name and in the text typed alike
+	And the part of the name the text matched shows as matched, a letter
+	    read as two matched whole
+```
+
+The letters are S1's, given to the suggestions the fields of the form
+share: the series' and the language's (`specs/edition-form.md`), the
+authors' (`specs/authors-edit.md`) and the tags' (`specs/tags.md`), which
+ignored case and accents alone. The rest of their rule stands: a name is
+suggested when it contains the text, anywhere, up to five, sorted by
+name. *Existante* and *Nouvelle* already read these letters, as the
+stored names do. One reading of the letters serves the series search and
+the suggestions. Proof: unit test of the suggestion rule, one per case:
+*oed* suggests *Œdipe*, *Œd* matched; *cœur* suggests *Coeur de pirate*,
+*Coeur* matched; *bjor* suggests *Bjørn le Morphir*, *Bjør* matched;
+*lodz* suggests *Łódź*, the whole name matched; *aequo* suggests *Ex
+æquo*, *æquo* matched; *edipe*, which begins inside a letter read as
+two, suggests *Œdipe*, the whole name matched.
+
 ## Screen
 
 Mockups: <https://claude.ai/artifact/8S38ecnFJVuBHBkLMcFJff>, one
@@ -220,4 +252,16 @@ the keyboard open. Type a word, choose *Ouvrages* then *Séries*: the box
 empty. On the second account of the family, choose *Séries*: the empty
 sentence and no box.
 
+Checked by Tophe on staging, recorded on 2026-12-27: the head of the
+feature branch built on the staging box, `local-429b5bb`, with the
+letters of S1 and of S7 in it.
+
 ## Tasks
+
+- T288 — S1, S2, S5 — frontend
+- T289 — S3 — frontend
+- T290 — S4 — frontend
+- T291 — S6 over the loading rows, Libris does not answer — frontend
+- T292 — S1, ø, ł, œ and æ — frontend
+- T293 — S7 — frontend
+- S6 no series — frontend, green since #632, no task

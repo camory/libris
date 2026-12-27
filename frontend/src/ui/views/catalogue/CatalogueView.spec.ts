@@ -126,6 +126,16 @@ describe("CatalogueView", () => {
     ).toBe(true);
   });
 
+  it("shows the catalogue's placeholder in its box", () => {
+    // When
+    const { screen } = open(new FakeCatalogueApi([firstPage()]));
+
+    // Then
+    expect(screen.getByRole("searchbox").getAttribute("placeholder")).toBe(
+      "Titre, série, auteur, ISBN",
+    );
+  });
+
   it("shows five skeleton rows while the first page is coming", () => {
     // When
     const { wrapper } = open(
@@ -261,11 +271,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "gaston");
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à «\u00A0gaston\u00A0».", {
-        normalizer: (text) => text,
-      }),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
   });
 
   it("lists no row when no edition matches", async () => {
@@ -305,9 +311,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "asterik");
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à « asterik »."),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "asterik")).toBeDefined();
   });
 
   it("labels the nearest under the sentence", async () => {
@@ -331,12 +335,7 @@ describe("CatalogueView", () => {
     const label = screen.getByText("Les plus proches\u00A0:", {
       normalizer: (text) => text,
     });
-    expect(
-      under(
-        screen.getByText("Aucun ouvrage ne correspond à « asterik »."),
-        label,
-      ),
-    ).toBe(true);
+    expect(under(noMatchSentence(screen, "asterik"), label)).toBe(true);
   });
 
   it("lists the nearest in a list named after its label", async () => {
@@ -781,9 +780,7 @@ describe("CatalogueView", () => {
     await flushPromises();
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à « goscinny »."),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
     expect(
       screen.getByRole("list", { name: "Les plus proches\u00A0:" }),
     ).toBeDefined();
@@ -844,13 +841,9 @@ describe("CatalogueView", () => {
 
   it("writes the query asked in the address", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({ goscinny: [lastSearchPage()] }),
-      { router },
     );
-    await flushPromises();
 
     // When
     await searchFor(screen, " goscinny ");
@@ -861,16 +854,12 @@ describe("CatalogueView", () => {
 
   it("replaces the address's entry at each search", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({
         goscinny: [lastSearchPage()],
         oda: [{ editions: [romanceDawn], next: null, near: false }],
       }),
-      { router },
     );
-    await flushPromises();
     const entries = window.history.length;
 
     // When
@@ -884,13 +873,9 @@ describe("CatalogueView", () => {
 
   it("writes no query under two characters", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({ goscinny: [lastSearchPage()] }),
-      { router },
     );
-    await flushPromises();
 
     // When
     await searchFor(screen, "goscinny");
@@ -1223,10 +1208,7 @@ describe("CatalogueView", () => {
     await flushPromises();
 
     // Then
-    const sentence = screen.getByText(
-      "Aucun ouvrage ne correspond à «\u00A0pirates\u00A0».",
-      { normalizer: (text) => text },
-    );
+    const sentence = noMatchSentence(screen, "pirates");
     expect(
       under(
         screen.getByText("Tag\u00a0: pirates", { normalizer: (text) => text }),
@@ -1276,6 +1258,15 @@ describe("CatalogueView", () => {
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
   }
 
+  async function listedAtTheCatalogueAddress(searchApi: SearchApi) {
+    const router = await routerAt("/catalogue");
+    const opened = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      router,
+    });
+    await flushPromises();
+    return opened;
+  }
+
   async function routerAt(path: string) {
     const router = createLibrisRouter();
     await router.push(path);
@@ -1313,6 +1304,16 @@ describe("CatalogueView", () => {
       (above.compareDocumentPosition(below) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0
+    );
+  }
+
+  function noMatchSentence(
+    screen: BoundFunctions<typeof queries>,
+    words: string,
+  ) {
+    return screen.getByText(
+      `Aucun ouvrage ne correspond à «\u00A0${words}\u00A0».`,
+      { normalizer: (text) => text },
     );
   }
 

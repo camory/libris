@@ -199,6 +199,8 @@ if (tagName.value === null) void search(props.query);
       <SearchField
         v-if="state.status !== 'empty'"
         v-model="searchText"
+        :label="t('catalogue.search.label')"
+        :placeholder="t('catalogue.search.placeholder')"
         class="mb-5"
         @search="searchFor"
       />
