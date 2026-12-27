@@ -384,6 +384,14 @@ describe("SeriesView", () => {
     await flushPromises();
   }
 
+  function under(above: Element, below: Element) {
+    return (
+      (above.compareDocumentPosition(below) &
+        Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0
+    );
+  }
+
   async function routerAt(path: string) {
     const router = createLibrisRouter();
     await router.push(path);
@@ -393,14 +401,6 @@ describe("SeriesView", () => {
 
   function address() {
     return window.location.pathname + window.location.search;
-  }
-
-  function under(above: Element, below: Element) {
-    return (
-      (above.compareDocumentPosition(below) &
-        Node.DOCUMENT_POSITION_FOLLOWING) !==
-      0
-    );
   }
 });
 
