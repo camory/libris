@@ -55,6 +55,12 @@ describe("seriesFoundBy", () => {
   it("cuts the text as it cuts the name", () => {
     expect(seriesFoundBy("spider-man", [spiderMan], "fr")).toEqual([spiderMan]);
   });
+
+  it("cuts the text after an apostrophe", () => {
+    expect(seriesFoundBy("l'arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
 });
 
 const onePiece: Series = {
