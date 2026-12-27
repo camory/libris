@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
-import { computed, inject, ref } from "vue";
+import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
 import { seriesFoundBy, seriesInOrder } from "../../../domain/Series";
@@ -13,7 +14,12 @@ import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
+const router = useRouter();
 const searchText = ref("");
+
+watch(searchText, (text) => {
+  void router.replace({ path: "/catalogue/series", query: { q: text } });
+});
 
 const seriesFound = computed(() =>
   state.value.status === "listed"

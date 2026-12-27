@@ -1,7 +1,8 @@
 import { BookOpen, CircleAlert } from "@lucide/vue";
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import type { Router } from "vue-router";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
@@ -11,6 +12,10 @@ import { createLibrisRouter } from "../../router";
 import SeriesView from "./SeriesView.vue";
 
 describe("SeriesView", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
   it("shows the catalogue's title and hint", () => {
     // When
     const { screen } = open(new FakeSeriesApi([]));
@@ -229,6 +234,22 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes the words typed in the address", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(address()).toBe("/catalogue/series?q=one");
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -265,10 +286,13 @@ describe("SeriesView", () => {
     ).toBeNull();
   });
 
-  function open(seriesApi: SeriesApi) {
+  function open(
+    seriesApi: SeriesApi,
+    { router = createLibrisRouter() }: OpenOptions = {},
+  ) {
     const wrapper = mount(SeriesView, {
       global: {
-        plugins: [createLibrisI18n(), createLibrisRouter()],
+        plugins: [createLibrisI18n(), router],
         provide: { [seriesApiKey]: seriesApi },
       },
     });
@@ -283,6 +307,17 @@ describe("SeriesView", () => {
     await flushPromises();
   }
 
+  async function routerAt(path: string) {
+    const router = createLibrisRouter();
+    await router.push(path);
+    await router.isReady();
+    return router;
+  }
+
+  function address() {
+    return window.location.pathname + window.location.search;
+  }
+
   function under(above: Element, below: Element) {
     return (
       (above.compareDocumentPosition(below) &
@@ -291,6 +326,10 @@ describe("SeriesView", () => {
     );
   }
 });
+
+interface OpenOptions {
+  router?: Router;
+}
 
 const onePiece: Series = {
   id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
