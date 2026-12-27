@@ -37,6 +37,10 @@ describe("seriesFoundBy", () => {
       twentiethCenturyBoys,
     ]);
   });
+
+  it("finds no word inside a word", () => {
+    expect(seriesFoundBy("iece", [onePiece], "fr")).toEqual([]);
+  });
 });
 
 const onePiece: Series = {
