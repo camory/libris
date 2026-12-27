@@ -140,6 +140,19 @@ describe("PhotoBlock", () => {
     ).toBeNull();
   });
 
+  it("hands up no read while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(1), true);
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("read")).toBeUndefined();
+  });
+
   it("says the photos go to an external service", () => {
     // When
     const { screen } = show();

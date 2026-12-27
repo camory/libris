@@ -51,7 +51,7 @@ const { t } = useI18n();
       type="button"
       :disabled="photos.length === 0 || busy"
       class="flex h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
-      @click="emit('read')"
+      @click="!busy && emit('read')"
     >
       <BusySpinner v-if="busy" class="size-4" />
       {{ t(busy ? "isbn.photos.scanning" : "isbn.photos.read") }}
