@@ -17,6 +17,62 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
+## Series search — specs/series-search.md
+
+Contract: none. `GET /api/v1/series` already answers every series of the
+reader's catalogue with its name, so the frontend keeps its pin on
+`v1.0.0` and no task touches the contract (D04). The spec is the
+frontend's alone, so there is no backend task. The first task is the
+walking skeleton with no pin bump: the box and the matching rule, through
+the thinnest scenario. Each task after it adds one scenario. *S6 … no
+series* has run green since #632 and stays green. No task realises it.
+
+- [ ] T288 Frontend: a word typed narrows the series listed.
+      At each keystroke the box under the switch narrows the listed series,
+      asking Libris nothing, to those whose name has a word beginning with
+      each word typed, ignoring case and accents, in the list's order
+      (D11). Text with no word narrows nothing: the domain's rule has a
+      unit test per case of S1 (D05, D07). The box is the ouvrages'
+      field, *Rechercher dans les séries*, *Nom de la série*, U04 written as
+      the spec proposes, and shows over the listed series only until T291.
+      Realises S1, S2, S5; un-skips their six frontend tests.
+
+- [ ] T289 Frontend: words that find no series say so.
+      When the words find no series, *Aucune série ne correspond à
+      « gaston ».* stands in the list's place, with nothing listed under
+      it. The text between the guillemets is as typed, without the spaces
+      at its ends. U05's *No match* gains the series' sentence, as the
+      spec's *Screen* proposes. Realises S3; un-skips its frontend test.
+
+- [ ] T290 Frontend: the words survive a visit to a series page.
+      The address carries the words of the list shown from the first
+      character, `/catalogue/series?q=one`, and none when the box is empty
+      or blank. Each keystroke replaces the history entry instead of
+      adding one. An address with words opens narrowed, with the box
+      holding them, and the words narrow the answer asked anew on each
+      arrival (series-list). *Séries* of the switch opens with no words
+      (S5). Realises S4; un-skips its three frontend tests.
+
+- [ ] T291 Frontend: the box over the loading rows and the failure.
+      The search box stands from the arrival over the five loading rows,
+      holding the address's words when it has some. When Libris does not
+      answer (series-list S6), the box stays over the sentence, as the
+      ouvrages' does (search S9, S10). It leaves only when Libris answers
+      no series (series-list S5) (U04, U05). Realises S6 over the loading
+      rows and Libris does not answer; un-skips those two frontend tests.
+
+*Done (Tophe, on the Pixel, from the installed app on staging): in
+*Catalogue*, choose *Séries* and read the box under the switch, *Nom de
+la série*. Type *o*: the list narrows at once to the series with a word
+beginning with it. Go on to *one*: *One Piece* among the rows. Open it
+and come back with the phone's button: the box and the rows as left. Go
+back again: the ouvrages, not the text typed one character less. In
+*Séries*, type the second word of a name with an apostrophe or a hyphen:
+its series is found. Type *gaston*: the sentence alone. Tap the cross:
+the whole list, the keyboard open. Type a word, choose *Ouvrages* then
+*Séries*: the box empty. On the second account of the family, choose
+*Séries*: the empty sentence and no box.*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
