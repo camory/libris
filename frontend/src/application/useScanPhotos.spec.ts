@@ -57,6 +57,19 @@ describe("useScanPhotos", () => {
     // Then
     expect(state.value).toEqual({ status: "ready" });
   });
+
+  it("is ready again when the scan fails", async () => {
+    // Given
+    const failure = new Error("Libris does not answer");
+    const { state, scan } = useScanPhotos(new FakePhotoScanApi(failure));
+
+    // When
+    const scanning = scan([photo("cover")]);
+
+    // Then
+    await expect(scanning).rejects.toBe(failure);
+    expect(state.value).toEqual({ status: "ready" });
+  });
 });
 
 function photo(name: string): Photo {

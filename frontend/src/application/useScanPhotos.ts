@@ -12,9 +12,11 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
 
   async function scan(photos: Photo[]) {
     state.value = { status: "scanning" };
-    const answer = await photoScanApi.scan(photos.map((photo) => photo.jpeg));
-    state.value = { status: "ready" };
-    return answer;
+    try {
+      return await photoScanApi.scan(photos.map((photo) => photo.jpeg));
+    } finally {
+      state.value = { status: "ready" };
+    }
   }
 
   return { state, scan };
