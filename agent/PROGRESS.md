@@ -361,3 +361,14 @@ Format:
   which no run can write.
 - Deviations from the brief: none.
 - Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
+
+## 2026-12-27 — T293 The form's suggestions read ø, ł, œ and æ — done
+- Did: `domain/foldOf.ts` holds the one fold of a character, case and
+  accents, then *ø*, *ł*, *œ*, *æ* read as *o*, *l*, *oe*, *ae*;
+  `suggestionsFor` and `seriesFoundBy` both fold through it.
+- Decided: the green of step 1 and the move of `Series.ts` onto `foldOf`
+  are two commits, a `feat` then a `refactor`, so the fold reached both
+  rules within the cycle. `foldOf` folds the case before it reads the
+  letters, as `Series.ts` did.
+- Deviations from the brief: none.
+- Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
