@@ -9,6 +9,7 @@ import {
   ref,
   shallowRef,
   useTemplateRef,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import {
@@ -90,6 +91,11 @@ const photoScanRunning = computed(() => scanState.value.status === "scanning");
 const photoScanFailure = computed(() =>
   scanState.value.status === "failed" ? scanState.value.failure : null,
 );
+
+watch(photos, () => {
+  if (scanState.value.status === "failed")
+    scanPhotos.value = useScanPhotos(photoScanApi);
+});
 
 const typed = ref("");
 const message = ref<string>();

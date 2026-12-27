@@ -1613,6 +1613,70 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("takes the sentence of a failed photo scan away when a photo is added", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            outcome: "problem",
+            type: "/problems/validation",
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+
+    // When
+    await press(screen, "Ajouter une photo");
+
+    // Then
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(2);
+    expect(
+      screen.queryByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeNull();
+  });
+
+  it("takes the sentence of a failed photo scan away when a photo is removed", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            outcome: "problem",
+            type: "/problems/validation",
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+
+    // When
+    await press(screen, "Retirer la photo");
+
+    // Then
+    expect(
+      screen.queryAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(0);
+    expect(
+      screen.queryByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeNull();
+  });
+
   it("opens the block without the sentence after an add", async () => {
     // Given
     const screen = within(

@@ -193,6 +193,8 @@ Three cases, three sentences: Libris or the photo scan service late or
 failing, *Erreur lors de la lecture, veuillez réessayer plus tard.*; the
 photos refused, *Photos refusées. Reprenez-les et réessayez.*; a photo scan
 that answers no field and no ISBN, *Rien n'a pu être lu sur ces photos.*
+The sentence goes when a photo is added or removed: it spoke of the photos
+as they were.
 The screen gives up on a photo scan after 25 s, above the 15 s Libris
 gives the photo scan service and the time it gives inventaire.io after
 it (S12), the photos' way up included. Proof: frontend scenario
