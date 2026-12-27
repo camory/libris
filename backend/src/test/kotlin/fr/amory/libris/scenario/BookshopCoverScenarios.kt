@@ -28,7 +28,6 @@ class BookshopCoverScenarios @Autowired constructor(
   private val leslibraires: LeslibrairesStubs) {
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S1 The bookshop gives the cover the first source lacks`() {
     // Given
     val tom = libris.reader("tom", "Tom")
