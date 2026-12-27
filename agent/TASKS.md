@@ -229,6 +229,25 @@
   series view's tests read the no-match sentence and open on the series'
   address through one helper each; the refactor left behaviour as it was.
 
+## Tidy — agent/PROPOSED.md
+
+The entry of *Promoted*, prefixed with the ID of the task that takes it;
+the run that ticks the task removes its entry. A refactor of the
+frontend's tests, one spec file of the catalogue's view. It touches no
+contract (D04), no production code and no scenario test: every scenario
+test running today stays green and guards it.
+
+- [ ] T295 Frontend tests: the catalogue view's no-match sentence and address, one helper each.
+      Refactor, its entry T295: the five cases of the catalogue view's
+      tests that read the sentence of words finding no edition check it
+      through one helper given the words quoted, and the three that open
+      the view on the catalogue's address take that Given from one
+      helper, as the series view's tests do (D07). Behaviour stays as it
+      is: each case asserts what it asserted, no case added or removed,
+      and the catalogue view's tests and the catalogue, search and tags
+      scenario tests green unchanged; `cd frontend && npm test` stays
+      green.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
