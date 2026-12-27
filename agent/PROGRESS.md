@@ -619,3 +619,17 @@ Format:
   squash title fits. A held edition with no copy, opened by its pencil,
   keeps its ISBN in a form that adds after a scan with none: named in the
   PR's follow-ups, for T285. T284 an edition without ISBN is added.
+
+## 2026-12-27 — T284 An edition without ISBN is added — done
+- Did: `EditionPreview` takes an ISBN type parameter defaulting to
+  `string`; `editionOf` and `EditionForm`'s `send` give a preview whose ISBN
+  may be null, and the add carries it to the card; S15 is un-skipped.
+- Decided: the form's guard case is named *sends no ISBN when it has
+  none*, the adapter's *answers the copy of an edition without ISBN* (its
+  cover source `null`), the view's *shows the card just added from photos
+  read with no ISBN without an ISBN row and with the stand-in*. Steps 3
+  and 4 were guards, their mutations in the PR; steps 1 and 2 were red
+  first, S15 green at step 2.
+- Deviations from the brief: none.
+- Left over: an edition without ISBN cannot be corrected from its page,
+  in `agent/PROPOSED.md` under *Bugs*. T285 a held answer.

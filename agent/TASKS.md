@@ -156,7 +156,7 @@ scenario test.
       line in the form; over a form with an ISBN, the new form keeping
       that ISBN. Realises S7; un-skips its two frontend tests.
 
-- [ ] T284 Frontend: an edition without ISBN is added.
+- [x] T284 Frontend: an edition without ISBN is added.
       *Ajouter à ma bibliothèque* on a form with no ISBN asks the add of
       edition-form S5 with none; the screen then shows the card of what
       the add answered, its copy, its reading and its tags, the field

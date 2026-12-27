@@ -21,6 +21,9 @@
 - Frontend: `IsbnView` leaves a failed lookup's sentence under the camera:
   Libris not answering a lookup, a tap on *Scanner le code-barres* opens
   the camera with *Erreur lors de la recherche…* still under it (T278, 2026-12-26).
+- Frontend: an edition without ISBN cannot be corrected from its page:
+  `EditionPageView.vue` draws the pencil and opens the form only while
+  `state.edition.isbn13` is set (lines 142, 180) (T284, 2026-12-27).
 
 ## Tidy
 
