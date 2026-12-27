@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
 import type { Photo } from "../domain/Photo";
+import { saysNothing } from "../domain/ScannedEdition";
 import type { PhotoScanAnswer, PhotoScanApi } from "./PhotoScanApi";
 
 export type ScanState =
@@ -17,23 +18,26 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
 
   async function scan(photos: Photo[]) {
     state.value = { status: "scanning" };
-    try {
-      const answer = await photoScanApi.scan(photos.map((photo) => photo.jpeg));
-      if (answer.outcome === "problem") {
-        state.value = { status: "failed", failure: failureOf(answer.type) };
-        return null;
-      }
-      state.value = { status: "ready" };
-      return answer;
-    } catch {
-      state.value = { status: "failed", failure: "unavailable" };
+    const answer = await photoScanApi
+      .scan(photos.map((photo) => photo.jpeg))
+      .catch(() => null);
+    const failure = failureOf(answer);
+    if (failure !== null) {
+      state.value = { status: "failed", failure };
       return null;
     }
+    state.value = { status: "ready" };
+    return answer;
   }
 
   return { state, scan };
 }
 
-function failureOf(type: string): ScanFailure {
-  return type === "/problems/validation" ? "refused" : "unavailable";
+function failureOf(answer: PhotoScanAnswer | null): ScanFailure | null {
+  if (answer === null) return "unavailable";
+  if (answer.outcome === "problem")
+    return answer.type === "/problems/validation" ? "refused" : "unavailable";
+  if (answer.outcome === "scanned" && saysNothing(answer.scan))
+    return "nothingRead";
+  return null;
 }

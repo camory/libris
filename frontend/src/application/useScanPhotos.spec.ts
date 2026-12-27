@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Photo } from "../domain/Photo";
 import { FakePhotoScanApi } from "../fixture/FakePhotoScanApi";
 import { later } from "../fixture/later";
-import type { PhotoScanAnswer } from "./PhotoScanApi";
+import type { PhotoScanAnswer, ScannedEdition } from "./PhotoScanApi";
 import { useScanPhotos } from "./useScanPhotos";
 
 describe("useScanPhotos", () => {
@@ -119,6 +119,20 @@ describe("useScanPhotos", () => {
     expect(answer).toBeNull();
     expect(state.value).toEqual({ status: "failed", failure: "unavailable" });
   });
+
+  it("is failed and has read nothing when the scan says nothing", async () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi({ outcome: "scanned", scan: nothing, covers: [] }),
+    );
+
+    // When
+    const answer = await scan([photo("cover")]);
+
+    // Then
+    expect(answer).toBeNull();
+    expect(state.value).toEqual({ status: "failed", failure: "nothingRead" });
+  });
 });
 
 function photo(name: string): Photo {
@@ -144,4 +158,18 @@ const scanned: PhotoScanAnswer = {
     summary: null,
   },
   covers: [],
+};
+
+const nothing: ScannedEdition = {
+  isbn13: null,
+  kind: null,
+  title: null,
+  subtitle: null,
+  contributions: [],
+  series: null,
+  collection: null,
+  publisher: null,
+  publicationYear: null,
+  language: null,
+  summary: null,
 };
