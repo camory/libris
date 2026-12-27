@@ -22,6 +22,10 @@
 
 ## Promoted
 
+- Frontend tests: `ui/views/series/SeriesView.spec.ts` repeats the check
+  of the no-match sentence in three cases and the Given of the series'
+  address in three more; one helper each (T289, T290, 2026-12-27).
+
 ## With Tophe
 
 - Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
