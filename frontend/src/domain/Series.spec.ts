@@ -72,6 +72,10 @@ describe("seriesFoundBy", () => {
     expect(seriesFoundBy("lodz", [lodz], "fr")).toEqual([lodz]);
   });
 
+  it("reads œ as oe", () => {
+    expect(seriesFoundBy("oedipe", [oedipe], "fr")).toEqual([oedipe]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -157,6 +161,14 @@ const lodz: Series = {
   id: "9c0d1e2f-3a4b-4c5d-8e6f-8091a2b3c4d5",
   name: "Łódź",
   editionCount: 2,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const oedipe: Series = {
+  id: "0d1e2f3a-4b5c-4d6e-9f70-91a2b3c4d5e6",
+  name: "Œdipe",
+  editionCount: 1,
   coverUrl: null,
   kind: "BD",
 };
