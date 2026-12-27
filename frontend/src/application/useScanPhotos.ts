@@ -18,11 +18,9 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
   async function scan(photos: Photo[]) {
     state.value = { status: "scanning" };
     try {
-      const answer = await photoScanApi.scan(
-        photos.map((photo) => photo.jpeg),
-      );
+      const answer = await photoScanApi.scan(photos.map((photo) => photo.jpeg));
       if (answer.outcome === "problem") {
-        state.value = { status: "failed", failure: "unavailable" };
+        state.value = { status: "failed", failure: failureOf(answer.type) };
         return null;
       }
       state.value = { status: "ready" };
@@ -34,4 +32,8 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
   }
 
   return { state, scan };
+}
+
+function failureOf(type: string): ScanFailure {
+  return type === "/problems/validation" ? "refused" : "unavailable";
 }

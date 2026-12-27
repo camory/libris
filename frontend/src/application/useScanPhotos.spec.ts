@@ -88,6 +88,23 @@ describe("useScanPhotos", () => {
     expect(answer).toBeNull();
     expect(state.value).toEqual({ status: "failed", failure: "unavailable" });
   });
+
+  it("is failed and refused when Libris refuses the photos", async () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi({
+        outcome: "problem",
+        type: "/problems/validation",
+      }),
+    );
+
+    // When
+    const answer = await scan([photo("cover")]);
+
+    // Then
+    expect(answer).toBeNull();
+    expect(state.value).toEqual({ status: "failed", failure: "refused" });
+  });
 });
 
 function photo(name: string): Photo {
