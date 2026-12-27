@@ -1253,6 +1253,168 @@ describe("IsbnView", () => {
     ).toHaveLength(2);
   });
 
+  it("reads Lecture en cours… while the photo scan runs", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Lecture en cours…",
+      }).disabled,
+    ).toBe(true);
+  });
+
+  it("accepts nothing on the photo square while the lookup runs", async () => {
+    // Given
+    const screen = openReadingPhotos(
+      new FakeIsbnApi(new Promise<IsbnAnswer>(() => {})),
+    );
+    const square = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Photographier l'ouvrage",
+    });
+    await ask(screen, "9782723488525");
+
+    // When
+    await fireEvent.click(square);
+    await flushPromises();
+
+    // Then
+    expect(square.disabled).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+  });
+
+  it("accepts nothing on the photo square while the add runs", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+      ).element as HTMLElement,
+    );
+    const square = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Photographier l'ouvrage",
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await fireEvent.click(square);
+    await flushPromises();
+
+    // Then
+    expect(square.disabled).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
+  it("accepts nothing on the magnifier while the photo scan runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = await openScanningPhotos(api);
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723488525" },
+    });
+
+    // When
+    await press(screen, "Chercher");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Chercher" })
+        .disabled,
+    ).toBe(true);
+    expect(api.asked).toEqual([]);
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+  });
+
+  it("asks nothing on the go key while the photo scan runs", async () => {
+    // Given
+    const api = new FakeIsbnApi(found);
+    const screen = await openScanningPhotos(api);
+    await fireEvent.input(field(screen), {
+      target: { value: "9782723488525" },
+    });
+
+    // When
+    await pressTheGoKey(screen);
+
+    // Then
+    expect(api.asked).toEqual([]);
+  });
+
+  it("opens no camera on the square while the photo scan runs", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = await openScanningPhotos(
+      new FakeIsbnApi(unknownIsbn),
+      scanner,
+    );
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Scanner le code-barres",
+      }).disabled,
+    ).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+    expect(scanner.readsInto).toHaveLength(1);
+  });
+
+  it("keeps the photo block on the photo square while the photo scan runs", async () => {
+    // Given
+    const screen = await openScanningPhotos(new FakeIsbnApi(unknownIsbn));
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Fermer les photos",
+      }).disabled,
+    ).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Retirer la photo" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -2753,6 +2915,22 @@ describe("IsbnView", () => {
       undefined,
       { reader: { ...lea, photoScanEnabled: true }, phoneCamera, photoScanApi },
     );
+  }
+
+  async function openScanningPhotos(
+    api: IsbnApi,
+    scanner?: FakeBarcodeScanner,
+  ) {
+    const screen = within(
+      mountReadingPhotos(api, scanner, undefined, undefined, {
+        photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+      }).element as HTMLElement,
+    );
+    await flushPromises();
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+    return screen;
   }
 
   function openCard(

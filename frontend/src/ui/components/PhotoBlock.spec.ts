@@ -4,6 +4,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../../domain/Photo";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import PhotoBlock from "./PhotoBlock.vue";
 
 describe("PhotoBlock", () => {
@@ -40,6 +41,21 @@ describe("PhotoBlock", () => {
 
     // Then
     expect(wrapper.emitted("add")).toEqual([[]]);
+  });
+
+  it("accepts no tap on the tile that adds a photo while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(1), true);
+    const tile = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter une photo",
+    });
+
+    // When
+    await fireEvent.click(tile);
+
+    // Then
+    expect(tile.disabled).toBe(true);
+    expect(wrapper.emitted("add")).toBeUndefined();
   });
 
   it("offers no tile that adds a photo at four photos", () => {
@@ -85,6 +101,21 @@ describe("PhotoBlock", () => {
     expect(wrapper.emitted("remove")).toEqual([[taken[1]]]);
   });
 
+  it("accepts no tap on a cross while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(2), true);
+    const crosses = screen.getAllByRole<HTMLButtonElement>("button", {
+      name: "Retirer la photo",
+    });
+
+    // When
+    await fireEvent.click(crosses[1]);
+
+    // Then
+    expect(crosses.map((cross) => cross.disabled)).toEqual([true, true]);
+    expect(wrapper.emitted("remove")).toBeUndefined();
+  });
+
   it("accepts no read while it holds no photo", () => {
     // When
     const { screen } = show();
@@ -122,6 +153,36 @@ describe("PhotoBlock", () => {
     expect(wrapper.emitted("read")).toEqual([[]]);
   });
 
+  it("is busy while the photo scan runs", () => {
+    // When
+    const { wrapper, screen } = show(photos(1), true);
+
+    // Then
+    const button = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Lecture en cours…",
+    });
+    expect(button.disabled).toBe(true);
+    expect(button.contains(wrapper.findComponent(BusySpinner).element)).toBe(
+      true,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+  });
+
+  it("hands up no read while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(1), true);
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("read")).toBeUndefined();
+  });
+
   it("says the photos go to an external service", () => {
     // When
     const { screen } = show();
@@ -135,9 +196,9 @@ describe("PhotoBlock", () => {
   });
 });
 
-function show(photos: Photo[] = []) {
+function show(photos: Photo[] = [], busy = false) {
   const wrapper = mount(PhotoBlock, {
-    props: { photos },
+    props: { photos, busy },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };

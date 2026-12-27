@@ -85,6 +85,9 @@ const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
 const photoScanApi = inject(photoScanApiKey)!;
 const scanPhotos = useScanPhotos(photoScanApi);
+const photoScanRunning = computed(
+  () => scanPhotos.state.value.status === "scanning",
+);
 
 const typed = ref("");
 const message = ref<string>();
@@ -112,7 +115,9 @@ const addCopyToBookshelf = shallowRef(
 const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
-const busy = computed(() => searching.value || adding.value);
+const busy = computed(
+  () => searching.value || adding.value || photoScanRunning.value,
+);
 const shownCopies = computed(() =>
   addState.value.status === "added"
     ? [...copies.value, addState.value.copy]
@@ -209,6 +214,7 @@ async function toggleCamera() {
 }
 
 function togglePhotos() {
+  if (busy.value) return;
   if (scanning.value) {
     barcodeScanner.stop();
     scanning.value = false;
@@ -413,6 +419,7 @@ interface EditionOfCard {
           :aria-label="
             photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')
           "
+          :disabled="busy"
           class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
           :class="
             photosOpen
@@ -463,6 +470,7 @@ interface EditionOfCard {
       v-if="photosOpen"
       class="mt-5"
       :photos="photos"
+      :busy="photoScanRunning"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
       @read="readPhotos"

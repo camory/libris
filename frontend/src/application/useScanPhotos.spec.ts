@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Photo } from "../domain/Photo";
 import { FakePhotoScanApi } from "../fixture/FakePhotoScanApi";
+import { later } from "../fixture/later";
 import type { PhotoScanAnswer } from "./PhotoScanApi";
 import { useScanPhotos } from "./useScanPhotos";
 
@@ -20,6 +21,54 @@ describe("useScanPhotos", () => {
     expect(sentCover).toBe(cover.jpeg);
     expect(sentTitlePage).toBe(titlePage.jpeg);
     expect(answer).toEqual(scanned);
+  });
+
+  it("is ready before any scan", () => {
+    // When
+    const { state } = useScanPhotos(new FakePhotoScanApi(scanned));
+
+    // Then
+    expect(state.value).toEqual({ status: "ready" });
+  });
+
+  it("is scanning while Libris has not answered", () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
+    );
+
+    // When
+    void scan([photo("cover")]);
+
+    // Then
+    expect(state.value).toEqual({ status: "scanning" });
+  });
+
+  it("is ready again once Libris answers", async () => {
+    // Given
+    const libris = later<PhotoScanAnswer>();
+    const { state, scan } = useScanPhotos(new FakePhotoScanApi(libris.answer));
+    const scanning = scan([photo("cover")]);
+
+    // When
+    libris.arrives(scanned);
+    await scanning;
+
+    // Then
+    expect(state.value).toEqual({ status: "ready" });
+  });
+
+  it("is ready again when the scan fails", async () => {
+    // Given
+    const failure = new Error("Libris does not answer");
+    const { state, scan } = useScanPhotos(new FakePhotoScanApi(failure));
+
+    // When
+    const scanning = scan([photo("cover")]);
+
+    // Then
+    await expect(scanning).rejects.toBe(failure);
+    expect(state.value).toEqual({ status: "ready" });
   });
 });
 

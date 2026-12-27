@@ -77,6 +77,7 @@ const fr = {
       add: "Ajouter une photo",
       remove: "Retirer la photo",
       read: "Lire les photos",
+      scanning: "Lecture en cours…",
       external:
         "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
     },

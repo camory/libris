@@ -380,7 +380,7 @@ describe("Photo scan", () => {
     expect(tiles(screen)).toBe(0);
   });
 
-  it.skip.each([
+  it.each([
     ["the magnifier", "Chercher"],
     ["the scan square", "Scanner le code-barres"],
     ["the photo square", "Fermer les photos"],
@@ -416,7 +416,7 @@ describe("Photo scan", () => {
     ).not.toBeNull();
   });
 
-  it.skip("S4 Nothing else starts while a photo scan runs, the photo square during a lookup", async () => {
+  it("S4 Nothing else starts while a photo scan runs, the photo square during a lookup", async () => {
     // Given
     const screen = open({
       me: canReadPhotos,
@@ -433,7 +433,7 @@ describe("Photo scan", () => {
     expect(blockOpen(screen)).toBe(false);
   });
 
-  it.skip("S4 Nothing else starts while a photo scan runs, the photo square during an add", async () => {
+  it("S4 Nothing else starts while a photo scan runs, the photo square during an add", async () => {
     // Given
     const screen = open({
       me: canReadPhotos,
