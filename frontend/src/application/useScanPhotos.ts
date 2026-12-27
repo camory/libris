@@ -21,6 +21,10 @@ export function useScanPhotos(photoScanApi: PhotoScanApi): {
       const answer = await photoScanApi.scan(
         photos.map((photo) => photo.jpeg),
       );
+      if (answer.outcome === "problem") {
+        state.value = { status: "failed", failure: "unavailable" };
+        return null;
+      }
       state.value = { status: "ready" };
       return answer;
     } catch {

@@ -71,6 +71,23 @@ describe("useScanPhotos", () => {
     expect(answer).toBeNull();
     expect(state.value).toEqual({ status: "failed", failure: "unavailable" });
   });
+
+  it("is failed and unavailable when the photo scan is unavailable", async () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi({
+        outcome: "problem",
+        type: "/problems/photo-scan-unavailable",
+      }),
+    );
+
+    // When
+    const answer = await scan([photo("cover")]);
+
+    // Then
+    expect(answer).toBeNull();
+    expect(state.value).toEqual({ status: "failed", failure: "unavailable" });
+  });
 });
 
 function photo(name: string): Photo {
