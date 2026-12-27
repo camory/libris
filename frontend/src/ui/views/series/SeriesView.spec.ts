@@ -324,6 +324,16 @@ describe("SeriesView", () => {
     ).toEqual([expect.stringContaining("One piece")]);
   });
 
+  it("holds the words of its address while the series are coming", () => {
+    // When
+    const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one");
+  });
+
   it("empties the box and lists every series when the address loses its words", async () => {
     // Given
     const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
