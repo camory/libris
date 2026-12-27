@@ -263,6 +263,7 @@ function startOver() {
   photosOpen.value = false;
   edition.value = undefined;
   scanned.value = undefined;
+  heldFromPhotos.value = false;
   unknownIsbn13.value = undefined;
   copies.value = [];
   covers.value = [];

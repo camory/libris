@@ -1373,6 +1373,18 @@ describe("IsbnView", () => {
     ).toBeTruthy();
   });
 
+  it("shows no sentence on the card of a lookup after the held card of the photos read", async () => {
+    // Given
+    const screen = await heldCardFromPhotos(new FakeIsbnApi(held));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    await screen.findByRole("heading", { name: "Romance dawn" });
+    expect(screen.queryByText(heldSentence)).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
@@ -3214,15 +3226,13 @@ describe("IsbnView", () => {
     );
   }
 
-  async function heldCardFromPhotos() {
+  async function heldCardFromPhotos(
+    isbnApi: IsbnApi = new FakeIsbnApi(unknownIsbn),
+  ) {
     const screen = within(
-      mountReadingPhotos(
-        new FakeIsbnApi(unknownIsbn),
-        undefined,
-        undefined,
-        undefined,
-        { photoScanApi: new FakePhotoScanApi(heldWithNoCopy) },
-      ).element as HTMLElement,
+      mountReadingPhotos(isbnApi, undefined, undefined, undefined, {
+        photoScanApi: new FakePhotoScanApi(heldWithNoCopy),
+      }).element as HTMLElement,
     );
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
