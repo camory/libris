@@ -296,6 +296,7 @@ async function readPhotos() {
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
+  takePhotos.value = useTakePhotos(phoneCamera);
   void listSeriesNames();
   void listAuthorNames();
 }

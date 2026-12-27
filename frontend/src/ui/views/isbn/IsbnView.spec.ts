@@ -1611,6 +1611,34 @@ describe("IsbnView", () => {
     ).toHaveLength(2);
   });
 
+  it("empties the photo block once photos are read into a form", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "Retirer la photo" }),
+    ).toBeNull();
+  });
+
   it("reads Lecture en cours… while the photo scan runs", async () => {
     // Given
     const screen = within(
