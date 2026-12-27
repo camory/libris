@@ -22,13 +22,13 @@ describe("SearchField", () => {
     ).toHaveLength(1);
   });
 
-  it("shows an example of the words", () => {
+  it("shows the placeholder it is given", () => {
     // When
     const screen = within(field().element);
 
     // Then
     expect(screen.getByRole("searchbox").getAttribute("placeholder")).toBe(
-      "Titre, série, auteur, ISBN",
+      "Nom de la série",
     );
   });
 

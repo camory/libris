@@ -4,7 +4,7 @@ import { useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import IconButton from "./IconButton.vue";
 
-defineProps<{ label: string }>();
+defineProps<{ label: string; placeholder: string }>();
 const text = defineModel<string>({ required: true });
 const emit = defineEmits<{ search: [text: string] }>();
 const box = useTemplateRef("box");
@@ -43,7 +43,7 @@ const { t } = useI18n();
       v-model="text"
       type="search"
       :aria-label="label"
-      :placeholder="t('catalogue.search.placeholder')"
+      :placeholder="placeholder"
       class="h-[50px] w-full rounded-xl border-[1.5px] border-border bg-surface pr-13 pl-11 text-field outline-none placeholder:text-muted focus:border-accent [&::-webkit-search-cancel-button]:appearance-none"
       @input="pause"
     />
