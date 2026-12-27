@@ -318,3 +318,14 @@ Format:
   under *Done*.
 - Decided: its entry moved to `agent/archive/progress-tidy-2026-12-27.md`.
 - Left over: nothing.
+
+## 2026-12-27 — T295 Catalogue view tests, one helper each — done
+- Did: `CatalogueView.spec.ts` reads the no-match sentence through
+  `noMatchSentence(screen, words)` and opens its three *writes …* cases
+  through `listedAtTheCatalogueAddress(searchApi)`; no case added, removed or renamed.
+- Decided: the helper's normaliser stays the bare `(text) => text`: its
+  `screen` is typed `BoundFunctions<typeof queries>`, under which
+  `vue-tsc` infers the parameter, unlike T294's `ReturnType<typeof within>`.
+  `listedAtTheCatalogueAddress` answers `open`'s result whole, as T294's.
+- Deviations from the brief: none.
+- Left over: nothing.

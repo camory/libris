@@ -237,7 +237,7 @@ frontend's tests, one spec file of the catalogue's view. It touches no
 contract (D04), no production code and no scenario test: every scenario
 test running today stays green and guards it.
 
-- [ ] T295 Frontend tests: the catalogue view's no-match sentence and address, one helper each.
+- [x] T295 Frontend tests: the catalogue view's no-match sentence and address, one helper each.
       Refactor, its entry T295: the five cases of the catalogue view's
       tests that read the sentence of words finding no edition check it
       through one helper given the words quoted, and the three that open

@@ -22,10 +22,6 @@
 
 ## Promoted
 
-- T295 Frontend tests: `ui/views/catalogue/CatalogueView.spec.ts` repeats the
-  no-match sentence's check in five cases and the opening on the
-  catalogue's address in three, as `SeriesView.spec.ts` did (T294, 2026-12-27).
-
 ## With Tophe
 
 - Backend: `library.application`'s `ReadersView.kt` and `ReadersViewOf.kt`
