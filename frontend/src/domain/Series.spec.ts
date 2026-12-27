@@ -31,6 +31,12 @@ describe("seriesFoundBy", () => {
   it("finds a word after a hyphen", () => {
     expect(seriesFoundBy("man", [spiderMan], "fr")).toEqual([spiderMan]);
   });
+
+  it("keeps the digits in a word", () => {
+    expect(seriesFoundBy("20", [twentiethCenturyBoys], "fr")).toEqual([
+      twentiethCenturyBoys,
+    ]);
+  });
 });
 
 const onePiece: Series = {
@@ -79,4 +85,12 @@ const spiderMan: Series = {
   editionCount: 4,
   coverUrl: null,
   kind: "BD",
+};
+
+const twentiethCenturyBoys: Series = {
+  id: "7a8b9c0d-1e2f-4a3b-8c4d-6e7f8091a2b3",
+  name: "20th Century Boys",
+  editionCount: 22,
+  coverUrl: null,
+  kind: "MANGA",
 };
