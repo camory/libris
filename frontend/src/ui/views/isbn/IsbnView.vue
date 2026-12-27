@@ -97,6 +97,7 @@ const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
+const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
@@ -285,6 +286,7 @@ async function readPhotos() {
     typed.value = answer.edition.isbn13;
     edition.value = answer.edition;
     held.value = true;
+    heldFromPhotos.value = true;
     copies.value = answer.copies;
     covers.value = answer.covers;
     if (answer.copies.length > 0) showOn(card, answer.id, answer);
@@ -499,6 +501,12 @@ interface EditionOfCard {
       class="flex flex-col"
       :class="{ 'mt-5': !answerAway }"
     >
+      <p
+        v-if="heldFromPhotos && answerShown === 'card'"
+        class="mb-2 text-body text-muted"
+      >
+        {{ t("isbn.alreadyHeld") }}
+      </p>
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"

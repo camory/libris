@@ -226,6 +226,16 @@ const heldWithACopy: PhotoScanAnswer = {
   tags: [],
 };
 
+const heldWithNoCopy: PhotoScanAnswer = {
+  outcome: "held",
+  id: held.id!,
+  edition: onePiece1,
+  copies: [],
+  covers: [],
+  readings: { mine: null, others: [] },
+  tags: [],
+};
+
 describe("IsbnView", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
@@ -1268,6 +1278,27 @@ describe("IsbnView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.queryByLabelText("Titre")).toBeNull();
     expect(isbnApi.asked).toEqual(["9782723488525"]);
+  });
+
+  it("says above the held card of the photos read that Libris holds it", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(heldWithNoCopy) },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByText(heldSentence)).toBeDefined();
   });
 
   it("names the photo square the way back while the block is open", async () => {
@@ -3352,6 +3383,8 @@ class AuthorNamesInTurn extends FakeAuthorsApi {
     return Promise.resolve(this.turns.shift() ?? []);
   }
 }
+
+const heldSentence = "Cet ouvrage existe déjà dans Libris.";
 
 class ScannerAvailableOnDemand extends FakeBarcodeScanner {
   constructor(private readonly availability: Promise<boolean>) {
