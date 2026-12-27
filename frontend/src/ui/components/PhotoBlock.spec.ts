@@ -216,6 +216,16 @@ describe("PhotoBlock", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("says the photos were refused", () => {
+    // When
+    const { screen } = show(photos(1), false, "refused");
+
+    // Then
+    expect(
+      screen.getByText("Photos refusées. Reprenez-les et réessayez."),
+    ).toBeDefined();
+  });
 });
 
 function show(

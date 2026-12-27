@@ -80,6 +80,7 @@ const fr = {
       scanning: "Lecture en cours…",
       failure: {
         unavailable: "Erreur lors de la lecture, veuillez réessayer plus tard.",
+        refused: "Photos refusées. Reprenez-les et réessayez.",
       },
       external:
         "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
