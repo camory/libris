@@ -730,7 +730,7 @@ describe("Photo scan", () => {
     await screen.findByText("Romance dawn");
   });
 
-  it.skip("S15 An edition without ISBN is added", async () => {
+  it("S15 An edition without ISBN is added", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const [copy] = romanceDawn.copies;
