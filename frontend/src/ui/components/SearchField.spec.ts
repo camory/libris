@@ -10,14 +10,14 @@ describe("SearchField", () => {
     vi.useRealTimers();
   });
 
-  it("is a search box named for the catalogue", () => {
+  it("is a search box named after its label", () => {
     // When
     const screen = within(field().element);
 
     // Then
     expect(
       screen.getAllByRole("searchbox", {
-        name: "Rechercher dans le catalogue",
+        name: "Rechercher dans les séries",
       }),
     ).toHaveLength(1);
   });
@@ -213,7 +213,11 @@ describe("SearchField", () => {
 
 function field(options: { attachTo?: HTMLElement } = {}) {
   return mount(SearchField, {
-    props: { modelValue: "" },
+    props: {
+      modelValue: "",
+      label: "Rechercher dans les séries",
+      placeholder: "Nom de la série",
+    },
     global: { plugins: [createLibrisI18n()] },
     ...options,
   });
