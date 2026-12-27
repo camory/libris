@@ -61,6 +61,14 @@ describe("seriesFoundBy", () => {
       lArabeDuFutur,
     ]);
   });
+
+  it("narrows nothing for a blank text", () => {
+    expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
+      asterix,
+      onePiece,
+      spiderMan,
+    ]);
+  });
 });
 
 const onePiece: Series = {
