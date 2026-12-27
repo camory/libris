@@ -21,6 +21,12 @@ describe("seriesFoundBy", () => {
   it("ignores case", () => {
     expect(seriesFoundBy("ASTÉRIX", [asterix], "fr")).toEqual([asterix]);
   });
+
+  it("finds a word after an apostrophe", () => {
+    expect(seriesFoundBy("arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
 });
 
 const onePiece: Series = {
@@ -50,6 +56,14 @@ const dragonQuest: Series = {
 const asterix: Series = {
   id: "4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80",
   name: "Astérix",
+  editionCount: 6,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const lArabeDuFutur: Series = {
+  id: "5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8091",
+  name: "L'Arabe du futur",
   editionCount: 6,
   coverUrl: null,
   kind: "BD",

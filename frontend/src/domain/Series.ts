@@ -25,7 +25,15 @@ export function seriesFoundBy(
   locale: string,
 ): Series[] {
   const word = folded(text, locale);
-  return series.filter((one) => folded(one.name, locale).startsWith(word));
+  return series.filter((one) =>
+    wordsOf(folded(one.name, locale)).some((nameWord) =>
+      nameWord.startsWith(word),
+    ),
+  );
+}
+
+function wordsOf(text: string) {
+  return text.split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
 }
 
 function folded(text: string, locale: string) {
