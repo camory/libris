@@ -341,3 +341,18 @@ Format:
   held half of the lookup `ScanPhotos` repeats, the last two with their
   model decided with Tophe.
 - Left over: nothing.
+
+## 2026-12-27 — T296 The lookup's sentence gone under the camera — done
+- Did: `IsbnView` draws the lookup's message only while neither the camera
+  nor the photo block holds the answer's place (`answerAway`), so a failed
+  lookup's sentence leaves when the camera opens and comes back when it
+  closes; two cases in `IsbnView.spec.ts`, beside the photo block's pair.
+- Decided: nothing beyond the brief; the message hides under the open
+  camera and is never cleared, one condition for the camera and the photo
+  block, as the brief settled.
+- Deviations from the brief: none in the approach. Step 2's mutation
+  (`message` cleared in `toggleCamera`) reds two cases of the file, not one:
+  the guard and *keeps the message of a refused ISBN under the sentence*,
+  whose camera is refused and never opens, so the message must stay.
+- Left over: nothing. The field's `danger` outline under the open camera
+  after *ISBN invalide* stays out of scope, a Follow-up of the PR.

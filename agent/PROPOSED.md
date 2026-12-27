@@ -24,9 +24,6 @@
 
 ## Promoted
 
-- T296 Frontend: `IsbnView` leaves a lookup's sentence under the camera: after
-  a failed lookup, a tap on the scan square opens the camera with *Erreur
-  lors de la recherche…* still under it; a component test (T278, 2026-12-26).
 - T298 Backend: `Language`, a value in `bibliography.domain` beside `Isbn`:
   two lower-case letters, `Language.of(text)` answering it or nothing. The
   regex leaves `EditionDetailsRequest` (still `not-a-language`) and
