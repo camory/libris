@@ -226,6 +226,16 @@ describe("PhotoBlock", () => {
       screen.getByText("Photos refusées. Reprenez-les et réessayez."),
     ).toBeDefined();
   });
+
+  it("says nothing could be read on the photos", () => {
+    // When
+    const { screen } = show(photos(1), false, "nothingRead");
+
+    // Then
+    expect(
+      screen.getByText("Rien n'a pu être lu sur ces photos."),
+    ).toBeDefined();
+  });
 });
 
 function show(

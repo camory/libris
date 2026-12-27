@@ -81,6 +81,7 @@ const fr = {
       failure: {
         unavailable: "Erreur lors de la lecture, veuillez réessayer plus tard.",
         refused: "Photos refusées. Reprenez-les et réessayez.",
+        nothingRead: "Rien n'a pu être lu sur ces photos.",
       },
       external:
         "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
