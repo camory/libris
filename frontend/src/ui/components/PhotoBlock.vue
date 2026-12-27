@@ -41,8 +41,9 @@ const { t } = useI18n();
         v-if="hasRoomForAPhoto(photos)"
         type="button"
         :aria-label="t('isbn.photos.add')"
+        :disabled="busy"
         class="flex aspect-square items-center justify-center rounded-xl border-[1.5px] border-border bg-surface text-accent"
-        @click="emit('add')"
+        @click="!busy && emit('add')"
       >
         <Plus :size="22" class="shrink-0" />
       </button>

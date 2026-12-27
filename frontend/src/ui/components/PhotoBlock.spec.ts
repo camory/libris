@@ -43,6 +43,21 @@ describe("PhotoBlock", () => {
     expect(wrapper.emitted("add")).toEqual([[]]);
   });
 
+  it("accepts no tap on the tile that adds a photo while busy", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(1), true);
+    const tile = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter une photo",
+    });
+
+    // When
+    await fireEvent.click(tile);
+
+    // Then
+    expect(tile.disabled).toBe(true);
+    expect(wrapper.emitted("add")).toBeUndefined();
+  });
+
   it("offers no tile that adds a photo at four photos", () => {
     // When
     const { screen } = show(photos(4));
