@@ -246,12 +246,7 @@ async function search() {
     return;
   }
   if (answer.outcome === "found") {
-    edition.value = answer.edition;
-    held.value = answer.id !== null;
-    copies.value = answer.copies;
-    covers.value = answer.covers;
-    if (answer.id !== null && answer.copies.length > 0)
-      showOn(card, answer.id, answer);
+    showCard(card, answer);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -285,13 +280,9 @@ async function readPhotos() {
     startOver();
     const card = cardHolders();
     typed.value = answer.edition.isbn13;
-    edition.value = answer.edition;
-    held.value = true;
     heldFromPhotos.value = true;
     scans.value += 1;
-    copies.value = answer.copies;
-    covers.value = answer.covers;
-    if (answer.copies.length > 0) showOn(card, answer.id, answer);
+    showCard(card, answer);
     return;
   }
   if (answer?.outcome !== "scanned") return;
@@ -319,6 +310,15 @@ function cardHolders() {
     tagging: setTags.value,
     edition: editionOfCard.value.edition,
   };
+}
+
+function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
+  edition.value = answer.edition;
+  held.value = answer.id !== null;
+  copies.value = answer.copies;
+  covers.value = answer.covers;
+  if (answer.id !== null && answer.copies.length > 0)
+    showOn(card, answer.id, answer);
 }
 
 function showOn(
@@ -380,6 +380,15 @@ async function send(edition: EditionPreview<string | null>) {
 interface EditionOfCard {
   id: string;
   others: ReaderReading[];
+}
+
+interface CardAnswer {
+  id: string | null;
+  edition: EditionPreview;
+  copies: Copy[];
+  covers: CoverCandidate[];
+  readings: EditionReadings;
+  tags: Tag[];
 }
 </script>
 
