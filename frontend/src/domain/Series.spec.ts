@@ -69,6 +69,14 @@ describe("seriesFoundBy", () => {
       spiderMan,
     ]);
   });
+
+  it("narrows nothing for punctuation alone", () => {
+    expect(seriesFoundBy("-", [asterix, onePiece, spiderMan], "fr")).toEqual([
+      asterix,
+      onePiece,
+      spiderMan,
+    ]);
+  });
 });
 
 const onePiece: Series = {
