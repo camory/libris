@@ -597,4 +597,5 @@ Format:
   13, not 16: `busy` holding the scan reached every guard at once; steps
   14 to 16 stayed guards. Step 15 also asserts one read only, the one of
   the camera's arrival.
-- Left over: nothing beyond T287, a failed or late scan's sentences.
+- Left over: four commit subjects over 72 characters, not rewritten; the
+  squash title fits. T287 a failed or late scan's sentences.
