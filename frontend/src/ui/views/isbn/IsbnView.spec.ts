@@ -1180,6 +1180,33 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("keeps no ISBN of the card just added in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782000000006");
+    await fireEvent.input(screen.getByLabelText("Titre"), {
+      target: { value: "Mon titre" },
+    });
+    await press(screen, "Ajouter à ma bibliothèque");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(field(screen).value).toBe("");
+    expect(screen.getAllByText("ISBN")).toHaveLength(1);
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
