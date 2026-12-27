@@ -1,7 +1,8 @@
 # Continuous integration. Changed by humans only (the agent token has no
 # workflow permission). Jobs skip themselves until their module exists, and
 # on a pull request while their side is unchanged. On main and on a pull
-# request to main, a skipped test fails its side's job.
+# request to main, a skipped test fails its side's job; the images are built
+# there and nowhere else.
 name: ci
 on:
   pull_request:
@@ -149,7 +150,7 @@ jobs:
 
   images:
     needs: [changes, backend, frontend]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
+    if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || github.base_ref == 'main') && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
