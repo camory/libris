@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { BookOpen } from "@lucide/vue";
-import { computed, inject, ref } from "vue";
+import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
 import { seriesFoundBy, seriesInOrder } from "../../../domain/Series";
@@ -11,9 +12,28 @@ import SearchField from "../../components/SearchField.vue";
 import SeriesRow from "../../components/SeriesRow.vue";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
+const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
-const searchText = ref("");
+const router = useRouter();
+const searchText = ref(props.query);
+
+watch(
+  () => props.query,
+  (query) => {
+    if (query === searchText.value.trim()) return;
+    searchText.value = query;
+  },
+);
+
+watch(searchText, (text) => {
+  const words = text.trim();
+  void router.replace({
+    path: "/catalogue/series",
+    query: words === "" ? {} : { q: words },
+  });
+});
 
 const seriesFound = computed(() =>
   state.value.status === "listed"

@@ -153,7 +153,7 @@ describe("Series search", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S4 The words survive a visit to a series page", async () => {
+  it("S4 The words survive a visit to a series page", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -175,7 +175,7 @@ describe("Series search", () => {
     expect(box(screen).value).toBe("one");
   });
 
-  it.skip("S4 The words survive a visit to a series page, two characters typed", async () => {
+  it("S4 The words survive a visit to a series page, two characters typed", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -191,7 +191,7 @@ describe("Series search", () => {
     expect(window.history.length).toBe(entries);
   });
 
-  it.skip("S4 The words survive a visit to a series page, an address with words", async () => {
+  it("S4 The words survive a visit to a series page, an address with words", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
 

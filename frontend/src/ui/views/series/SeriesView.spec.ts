@@ -1,7 +1,8 @@
 import { BookOpen, CircleAlert } from "@lucide/vue";
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import type { Router } from "vue-router";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
@@ -11,6 +12,10 @@ import { createLibrisRouter } from "../../router";
 import SeriesView from "./SeriesView.vue";
 
 describe("SeriesView", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
   it("shows the catalogue's title and hint", () => {
     // When
     const { screen } = open(new FakeSeriesApi([]));
@@ -229,6 +234,98 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes the words typed in the address", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(address()).toBe("/catalogue/series?q=one");
+    wrapper.unmount();
+  });
+
+  it("writes the words without the spaces at their ends", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, " one ");
+
+    // Then
+    expect(address()).toBe("/catalogue/series?q=one");
+    wrapper.unmount();
+  });
+
+  it("writes no words for a blank box", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+    await type(screen, "  ");
+
+    // Then
+    expect(address()).toBe("/catalogue/series");
+    wrapper.unmount();
+  });
+
+  it("opens with the words of its address", async () => {
+    // When
+    const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+    await flushPromises();
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+  });
+
+  it("empties the box and lists every series when the address loses its words", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ query: "" });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("keeps the box as typed when the address takes its words", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+    await type(screen, "one ");
+
+    // When
+    await wrapper.setProps({ query: "one" });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one ");
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -265,10 +362,14 @@ describe("SeriesView", () => {
     ).toBeNull();
   });
 
-  function open(seriesApi: SeriesApi) {
+  function open(
+    seriesApi: SeriesApi,
+    { router = createLibrisRouter(), query }: OpenOptions = {},
+  ) {
     const wrapper = mount(SeriesView, {
+      props: { query },
       global: {
-        plugins: [createLibrisI18n(), createLibrisRouter()],
+        plugins: [createLibrisI18n(), router],
         provide: { [seriesApiKey]: seriesApi },
       },
     });
@@ -290,7 +391,23 @@ describe("SeriesView", () => {
       0
     );
   }
+
+  async function routerAt(path: string) {
+    const router = createLibrisRouter();
+    await router.push(path);
+    await router.isReady();
+    return router;
+  }
+
+  function address() {
+    return window.location.pathname + window.location.search;
+  }
 });
+
+interface OpenOptions {
+  router?: Router;
+  query?: string;
+}
 
 const onePiece: Series = {
   id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",

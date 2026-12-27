@@ -326,3 +326,15 @@ Format:
 - Deviations from the brief: none.
 - Left over: `?q=` (T290), the box over the loading rows and the failure
   (T291).
+
+## 2026-12-27 — T290 The words survive a visit to a series page — done
+- Did: `SeriesView` takes the `query` prop `router.ts` reads from `?q=` on
+  `series`, starts its box from it, and replaces the address with the
+  box's words, trimmed, at each change of its text, no `q` for a blank box.
+- Decided: the view writes the address from a `watch` on `searchText`, so
+  the field's cross, which empties the model, writes it too. The box
+  follows a new `query` unless it is the box's text trimmed, the words the
+  view itself just wrote. The view spec's `routerAt` and `address` sit
+  below `under`, the order the file reaches them.
+- Deviations from the brief: none.
+- Left over: the box over the loading rows and over the failure (T291).

@@ -128,14 +128,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
 - The series search: `seriesFoundBy` in `domain/Series.ts`, over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
-  and listens to no `search`, so the field's pause emits to nobody there.
+  and listens to no `search`, so the field's pause emits to nobody there;
+  it takes the `query` prop `router.ts` reads from `?q=` (since T290).
   `SearchField` takes `label` and `placeholder` (since T288).
 - A `<button>` inside `SearchField`'s form submits it unless it says
   `type="button"`.
 - The browser's own clear button of a `type="search"` input is hidden by
   a CSS rule, which jsdom never draws: its proof is the rule in
   `dist/assets/*.css` after `npm run build`.
-- `CatalogueView.spec.ts` mounts the view alone, not under a `RouterView`,
+- `CatalogueView.spec.ts` and `SeriesView.spec.ts` mount the view alone,
+  not under a `RouterView`,
   so the view's own `replace` never changes its `query` prop: a
   navigation is `wrapper.setProps({ query })`, and the file's `afterEach`
   puts jsdom's history back on `/`.
