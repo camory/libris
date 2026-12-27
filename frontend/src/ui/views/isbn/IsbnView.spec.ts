@@ -2219,6 +2219,24 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("shows the sentence of a failed lookup again when the camera closes", async () => {
+    // Given
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(new TypeError("Failed to fetch")),
+    );
+    await press(screen, "Scanner le code-barres");
+
+    // When
+    await press(screen, "Fermer la caméra");
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+  });
+
   it("replaces the form by the answer of the code the camera reads", async () => {
     // Given
     const screen = open(
