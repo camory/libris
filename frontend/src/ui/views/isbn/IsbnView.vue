@@ -58,6 +58,7 @@ import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkele
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import PhotoBlock from "../../components/PhotoBlock.vue";
+import WayInSquare from "../../components/WayInSquare.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -103,7 +104,7 @@ const refused = computed(() => message.value === "isbn.invalid");
 const edition = ref<EditionPreview<string | null>>();
 const scanned = ref<ScannedEdition>();
 const scans = ref(0);
-const unknownIsbn13 = ref<string>();
+const formIsbn13 = ref<string>();
 const held = ref(false);
 const heldFromPhotos = ref(false);
 const editing = ref(false);
@@ -116,7 +117,7 @@ const sentCovers = computed(() =>
   covers.value.filter(({ source }) => source === sentCoverSource.value),
 );
 const shownIsbn13 = computed(
-  () => edition.value?.isbn13 ?? unknownIsbn13.value,
+  () => edition.value?.isbn13 ?? formIsbn13.value,
 );
 const searching = ref(false);
 const addCopyToBookshelf = shallowRef(
@@ -247,8 +248,7 @@ async function search() {
     message.value = "isbn.invalid";
     return;
   }
-  void listSeriesNames();
-  void listAuthorNames();
+  listNames();
   searching.value = true;
   const answer = await isbnApi.lookUp(isbn13).catch(() => null);
   searching.value = false;
@@ -259,7 +259,7 @@ async function search() {
   if (answer.outcome === "found") {
     showCard(card, answer);
   } else if (answer.type === "/problems/not-found") {
-    unknownIsbn13.value = isbn13;
+    formIsbn13.value = isbn13;
   } else {
     message.value = "isbn.error";
   }
@@ -270,7 +270,7 @@ function startOver() {
   edition.value = undefined;
   scanned.value = undefined;
   heldFromPhotos.value = false;
-  unknownIsbn13.value = undefined;
+  formIsbn13.value = undefined;
   copies.value = [];
   covers.value = [];
   coverSource.value = null;
@@ -306,11 +306,15 @@ async function readPhotos() {
   scans.value += 1;
   if (answer.scan.isbn13 !== null || kept === undefined)
     typed.value = answer.scan.isbn13 ?? "";
-  unknownIsbn13.value = answer.scan.isbn13 ?? kept;
+  formIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
   startPhotosAfresh();
+  listNames();
+}
+
+function listNames() {
   void listSeriesNames();
   void listAuthorNames();
 }
@@ -449,38 +453,24 @@ interface CardAnswer {
             <Search v-else :size="22" class="shrink-0" />
           </IconButton>
         </div>
-        <button
+        <WayInSquare
           v-if="canScan"
-          type="button"
-          :aria-label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          :label="scanning ? t('isbn.closeCamera') : t('isbn.scan')"
+          :on="scanning"
           :disabled="busy"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
-          :class="
-            scanning
-              ? 'bg-accent text-white'
-              : 'border-[1.5px] border-border bg-surface text-accent'
-          "
           @click="toggleCamera"
         >
           <ScanBarcode :size="22" class="shrink-0" />
-        </button>
-        <button
+        </WayInSquare>
+        <WayInSquare
           v-if="reader?.photoScanEnabled"
-          type="button"
-          :aria-label="
-            photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')
-          "
+          :label="photosOpen ? t('isbn.closePhotos') : t('isbn.photograph')"
+          :on="photosOpen"
           :disabled="busy"
-          class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
-          :class="
-            photosOpen
-              ? 'bg-accent text-white'
-              : 'border-[1.5px] border-border bg-surface text-accent'
-          "
           @click="togglePhotos"
         >
           <Camera :size="22" class="shrink-0" />
-        </button>
+        </WayInSquare>
       </form>
     </div>
 
