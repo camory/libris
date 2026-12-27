@@ -5,7 +5,8 @@ describe poorly, or an old book with no ISBN, photographs it and gets its
 form filled, then adds it as any other edition. Now, because the lookup
 page has the place for a third way in, and the photo scan was measured on
 six real books.
-**Status:** planned
+**Status:** done 2026-12-27
+Checked by Tophe on staging, a key set, recorded on 2026-12-27.
 
 ## Scenarios
 
