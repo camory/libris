@@ -290,7 +290,9 @@ async function readPhotos() {
   }
   if (answer?.outcome !== "scanned") return;
   const kept =
-    answerUnderField.value === "form" ? shownIsbn13.value : undefined;
+    answerUnderField.value === "form" && !held.value
+      ? shownIsbn13.value
+      : undefined;
   startOver();
   scans.value += 1;
   if (answer.scan.isbn13 !== null || kept === undefined)
