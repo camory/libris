@@ -10,11 +10,14 @@ cat >"$tmp/bin/gh" <<'FAKE'
 # Fake gh: answers `gh pr list ... --jq <expr>` from $GH_PRS (a JSON array),
 # `gh pr view <n> ... --jq <expr>` from the entry of $GH_PRS numbered <n>, and
 # `gh run list ... --jq <expr>` from $GH_RUNS, most recent first, kept to --event when given.
+# `gh pr merge` exits with $GH_MERGE_RC, 0 by default.
 if [[ "$1" == api || "$1 $2" == "pr create" ]]; then
   for arg in "$@"; do
     file="${arg#body=@}"
     if [[ -f "$file" ]]; then cat "$file"; else echo "$arg"; fi
   done >>"$GH_CALLS"
+elif [[ "$1 $2" == "pr merge" ]]; then
+  exit "${GH_MERGE_RC:-0}"
 elif [[ "$1 $2" == "run list" ]]; then
   event=; for ((i = 1; i <= $#; i++)); do [[ "${!i}" == --event ]] && { i=$((i + 1)); event="${!i}"; }; done
   printf '%s' "${GH_RUNS:-[]}" | jq -r --arg event "$event" '[.[] | select($event == "" or .event == $event)]' | jq -r "${@: -1}"
@@ -57,6 +60,13 @@ check "open_plan_pr: a feature's plan PR is not main's" "" "$(open_plan_pr)"
 check "open_plan_pr: a feature's plan PR yields its number" "8" "$(use_base photo-scan; open_plan_pr)"
 export GH_PRS='[{"number":12,"baseRefName":"feature/photo-scan"}]'
 check "pr_base: the branch a PR targets" "feature/photo-scan" "$(pr_base 12)"
+
+check "merge_pr: a merge the command reports is done" "0" \
+  "$(GH_PRS='[{"number":12,"state":"MERGED"}]' merge_pr 12 2>/dev/null; echo $?)"
+check "merge_pr: a PR merged though the command failed is done" "0" \
+  "$(GH_MERGE_RC=1 GH_PRS='[{"number":12,"state":"MERGED"}]' merge_pr 12 2>/dev/null; echo $?)"
+check "merge_pr: a PR still open after the command failed is not" "1" \
+  "$(GH_MERGE_RC=1 GH_PRS='[{"number":12,"state":"OPEN"}]' merge_pr 12 2>/dev/null; echo $?)"
 
 BOTH='[{"event":"pull_request","status":"completed","conclusion":"failure"},{"event":"push","status":"completed","conclusion":"success"}]'
 check "ci_state: no run is none" "none" "$(GH_RUNS='[]' ci_state abc push)"
@@ -169,6 +179,28 @@ check "cmd_status: a task branch shows once" "done on task/T001-x" "$(status_lin
 check "cmd_status: a task PR shows once with its state" "PR #12 (CLOSED)" "$(status_line 'implement')"
 check "cmd_status: a review label shows" "review:approve" "$(status_line 'review')"
 check "cmd_status: the base shows" "main" "$(status_line 'base')"
+
+# the sandbox of a checkout: its own compose project on the one network, against a fake docker that records its calls
+check "project_of: a checkout's project carries its folder's name" "libris-agent-libris-series-search" "$(project_of /home/x/libris-series-search)"
+check "project_of: what a project name cannot hold becomes a dash" "libris-agent-libris-two" "$(project_of /home/x/Libris.Two)"
+check "COMPOSE: the loop speaks to its checkout's project" "yes" "$([[ " ${COMPOSE[*]} " == *" -p $(project_of "$ROOT") "* ]] && echo yes || echo no)"
+check "COMPOSE: the loop's database takes a free port of the host" "yes" "$([[ " ${COMPOSE[*]} " == *" LIBRIS_DB_HOST_PORT=0 "* ]] && echo yes || echo no)"
+cat >"$tmp/bin/docker" <<'FAKE'
+#!/usr/bin/env bash
+# Fake docker: records its arguments in $DOCKER_CALLS; `docker network inspect <name>` succeeds for a name listed in $DOCKER_NETWORKS.
+echo "$*" >>"$DOCKER_CALLS"
+if [[ "$1 $2" == "network inspect" ]]; then [[ " ${DOCKER_NETWORKS:-} " == *" $3 "* ]]; fi
+FAKE
+chmod +x "$tmp/bin/docker"
+export DOCKER_CALLS="$tmp/docker-calls"
+docker_called() {  # docker_called <words> → yes when a recorded call holds them
+  grep -q -- "$1" "$DOCKER_CALLS" && echo yes || echo no
+}
+: >"$DOCKER_CALLS"; DOCKER_NETWORKS="" sandbox_up
+check "sandbox_up: a missing network is created on the fenced subnet" "yes" "$(docker_called 'network create --subnet 172.30.0.0/24 libris-sandbox')"
+check "sandbox_up: the database of the checkout's project is started" "yes" "$(docker_called "compose -p $(project_of "$ROOT") .* up -d --wait postgres")"
+: >"$DOCKER_CALLS"; DOCKER_NETWORKS="libris-sandbox" sandbox_up
+check "sandbox_up: a network already there is left alone" "no" "$(docker_called 'network create')"
 
 # run_role: what the sandbox is launched with, against a fake compose that records its arguments
 cat >"$tmp/bin/compose" <<FAKE
@@ -351,5 +383,39 @@ export GH_PRS="${tasks_prs%]},
 : >"$GH_CALLS"
 ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
 check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
+
+# first_free_id: the first task number no backlog on origin holds, against a real repository and its origin
+ids_origin="$tmp/ids-origin.git"; ids="$tmp/ids"
+git init -q --bare "$ids_origin"; git init -q -b main "$ids"
+git -C "$ids" config user.email test@example.com; git -C "$ids" config user.name test
+git -C "$ids" remote add origin "$ids_origin"
+backlog() {  # backlog <branch> <from> <content> — the branch, cut from <from>, with that agent/TASKS.md, pushed
+  git -C "$ids" switch -q -C "$1" "$2"; mkdir -p "$ids/agent"; printf '%s\n' "$3" >"$ids/agent/TASKS.md"
+  git -C "$ids" add agent; git -C "$ids" commit -q -m "backlog on $1"; git -C "$ids" push -q origin "$1"
+}
+first_free() { ( cd "$ids" && first_free_id ); }
+git -C "$ids" commit -q --allow-empty -m init; git -C "$ids" push -q -u origin main
+check "first_free_id: no backlog anywhere starts at T001" "T001" "$(first_free)"
+backlog main main $'## Done\n- Phase 0, T001 to T012\n- Row title, T269'
+check "first_free_id: a number in the Done section counts" "T270" "$(first_free)"
+backlog feature/a main $'- [x] T270 one\n- [ ] T287 two'
+git -C "$ids" switch -q main
+check "first_free_id: another feature's backlog counts, seen from main" "T288" "$(first_free)"
+backlog plan/2026-12-27 main $'- [ ] T290 three'
+git -C "$ids" switch -q main; git -C "$ids" branch -q -D feature/a plan/2026-12-27; git -C "$ids" update-ref -d refs/remotes/origin/plan/2026-12-27
+check "first_free_id: an open plan's backlog counts, fetched when the checkout has not seen it" "T291" "$(first_free)"
+
+held() {  # held → the exit code of hold_checkout
+  local rc=0
+  ( hold_checkout ) >/dev/null 2>&1 || rc=$?
+  echo "$rc"
+}
+LOCK="$tmp/loop.lock"
+check "hold_checkout: a checkout no loop holds is taken" "0" "$(held)"
+exec 8>"$LOCK"; flock -n 8
+check "hold_checkout: a checkout another loop holds stops the loop" "1" "$(held)"
+check "hold_checkout: the loop that is refused says why" "another loop holds this checkout" "$( ( hold_checkout ) 2>&1 | cut -d' ' -f2- )"
+exec 8>&-
+check "hold_checkout: a checkout the other loop left is taken" "0" "$(held)"
 
 exit "$fail"

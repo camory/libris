@@ -12,7 +12,7 @@ services:
       POSTGRES_USER: libris
       POSTGRES_PASSWORD: libris
     ports:
-      - "127.0.0.1:5432:5432"   # also handy for a human running the backend on the host
+      - "127.0.0.1:${LIBRIS_DB_HOST_PORT:-5432}:5432"   # 5432 for a human running the backend on the host; a loop takes a free port
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U libris -d libris"]
       interval: 2s
@@ -44,7 +44,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       GH_TOKEN: ${GH_TOKEN:-}
       # --- database the tests use (D08) ---
-      LIBRIS_DB_URL: jdbc:postgresql://postgres:5432/libris
+      LIBRIS_DB_URL: jdbc:postgresql://${COMPOSE_PROJECT_NAME}-postgres-1:5432/libris
       LIBRIS_DB_USER: libris
       LIBRIS_DB_PASSWORD: libris
       # --- quieter, deterministic tooling ---
@@ -68,7 +68,5 @@ volumes:
 
 networks:
   default:
-    name: libris-sandbox
-    ipam:
-      config:
-        - subnet: 172.30.0.0/24       # fixed so agent/host/sandbox-firewall.sh can target it
+    name: libris-sandbox               # shared by every project of this file; 172.30.0.0/24, the subnet agent/host/sandbox-firewall.sh targets
+    external: true

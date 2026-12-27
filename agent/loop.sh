@@ -31,7 +31,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 ENV_FILE="agent/.env"
-COMPOSE=(docker compose --env-file "$ENV_FILE" -f agent/compose.yaml)
+project_of() {  # the compose project of the checkout at $1: one sandbox per checkout
+  local folder; folder=$(basename "$1" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_\n-' '-')
+  echo "libris-agent-$folder"
+}
+COMPOSE=(env LIBRIS_DB_HOST_PORT=0 docker compose -p "$(project_of "$ROOT")" --env-file "$ENV_FILE" -f agent/compose.yaml)
+NETWORK=libris-sandbox
+SUBNET=172.30.0.0/24
+LOCK="agent/logs/loop.lock"
 
 log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 notify() {  # one Telegram message to the human, when a bot and a chat are set; a message that cannot be sent is logged, never fatal
@@ -53,6 +60,11 @@ load_env() {
   [[ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]] || die "no Claude credential in $ENV_FILE" 1
   [[ -n "${GH_TOKEN:-}" ]] || die "no GH_TOKEN in $ENV_FILE" 1
   mkdir -p agent/logs
+}
+
+hold_checkout() {  # one loop per checkout, held until the loop ends: a second one stops at once, and tells no one but its terminal
+  exec 9>"$LOCK"
+  flock -n 9 || { log "another loop holds this checkout"; exit 1; }
 }
 
 have_remote() { git remote get-url origin >/dev/null 2>&1; }
@@ -117,6 +129,15 @@ base_ready() {
 
 next_task() {  # T### of the first unchecked task of the backlog ($1, the working tree's by default), or nothing
   grep -m1 -oE '^- \[ \] T[0-9]{3}' "${1:-agent/TASKS.md}" | grep -oE 'T[0-9]{3}' || true
+}
+
+first_free_id() {  # the first task number no backlog on origin holds, whatever its branch: two features never give one number twice
+  local highest
+  have_remote && git fetch -q origin
+  highest=$(git for-each-ref --format='%(refname)' refs/remotes/origin | while read -r ref; do git show "$ref:agent/TASKS.md" 2>/dev/null || true; done \
+    | grep -oE 'T[0-9]{3}' | sort | tail -n1 || true)
+  highest="${highest#T}"
+  printf 'T%03d\n' $(( 10#${highest:-0} + 1 ))
 }
 
 task_title() {  # the words after T### on its backlog line, done or not, or nothing
@@ -200,7 +221,9 @@ held_for() {
   [[ "$ci" == green ]] || echo "$label, CI $ci"
 }
 
-merge_pr() { gh pr merge "$1" --squash --delete-branch >/dev/null; }
+merge_pr() {  # merges PR $1: done when its state is MERGED, whatever the command answered
+  gh pr merge "$1" --squash --delete-branch >/dev/null || [[ "$(pr_state "$1")" == MERGED ]]
+}
 
 settle() {  # settle <task> <pr> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
   local why; why=$(held_for "$2")
@@ -274,7 +297,10 @@ run_role() {
 
 field() { jq -r ".structured_output.$1 // empty" "$LAST_LOG" 2>/dev/null || true; }
 
-sandbox_up()   { "${COMPOSE[@]}" up -d --wait postgres >/dev/null 2>&1; }
+sandbox_up() {  # the network every sandbox shares, created when missing, then this checkout's database
+  docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create --subnet "$SUBNET" "$NETWORK" >/dev/null
+  "${COMPOSE[@]}" up -d --wait postgres >/dev/null 2>&1
+}
 sandbox_down() { "${COMPOSE[@]}" down >/dev/null 2>&1 || true; }
 
 # ------------------------------------------------------------------- phases
@@ -320,7 +346,7 @@ do_task() {
   # Phase 1 — brief (planner)
   branch=$(task_branch "$task")
   if [[ -z "$branch" ]]; then
-    run_role planner-brief "$task" TASK_ID="$task"
+    run_role planner-brief "$task" TASK_ID="$task" FIRST_FREE_ID="$(first_free_id)"
     case "$STATUS" in
       brief_written) branch=$(field branch); [[ -n "$branch" ]] || branch=$(task_branch "$task")
                      [[ -n "$branch" ]] || die "brief_written but no task branch found" 3
@@ -383,12 +409,12 @@ do_task() {
 
 # ------------------------------------------------------------------ commands
 cmd_plan() {
-  load_env; sync_base
+  load_env; hold_checkout; sync_base
   local existing; existing=$(open_plan_pr)
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
   base_ready
   sandbox_up; trap sandbox_down EXIT
-  run_role planner-backlog plan
+  run_role planner-backlog plan FIRST_FREE_ID="$(first_free_id)"
   case "$STATUS" in
     pr_opened) log "plan PR: $(field pr_url) — review, edit, merge"; notify "the plan awaits you: $(field pr_url)" ;;
     no_change) log "backlog unchanged" ;;
@@ -398,13 +424,13 @@ cmd_plan() {
 }
 
 cmd_next() {
-  load_env; sandbox_up; trap sandbox_down EXIT
+  load_env; hold_checkout; sandbox_up; trap sandbox_down EXIT
   do_task 0 || { (( $? == 10 )) && log "backlog empty — nothing to do"; }
 }
 
 cmd_run() {
   local n="${1:-1}" i rc
-  load_env; sandbox_up; trap sandbox_down EXIT
+  load_env; hold_checkout; sandbox_up; trap sandbox_down EXIT
   for ((i = 1; i <= n; i++)); do
     log "── iteration $i/$n ──"
     rc=0; do_task $(( i < n )) || rc=$?
@@ -416,7 +442,7 @@ cmd_run() {
 
 cmd_review() {
   local pr="${1:?usage: agent/loop.sh review <pr-number>}"
-  load_env
+  load_env; hold_checkout
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
   BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1
@@ -446,7 +472,7 @@ rework_round() {  # rework_round <task> <pr> <branch> — the implementer applie
 
 cmd_rework() {
   local pr="${1:?usage: agent/loop.sh rework <pr-number>}"
-  load_env
+  load_env; hold_checkout
   local head task; head=$(gh pr view "$pr" --json headRefName --jq .headRefName) || die "cannot read PR #$pr" 1
   task=$(grep -oE 'T[0-9]{3}' <<<"$head" | head -n1); [[ -n "$task" ]] || die "PR #$pr head '$head' is not a task branch" 1
   BASE=$(pr_base "$pr"); [[ -n "$BASE" ]] || die "cannot read the base of PR #$pr" 1

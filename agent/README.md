@@ -67,8 +67,9 @@
 6. Build the sandbox: `docker compose -f agent/compose.yaml build agent`.
    The sandbox is capped at 3 CPUs and 6 GB (see `compose.yaml`) so the other
    services on bestheda keep running during builds.
-7. **Fence the sandbox off the LAN** (once, needs sudo). The sandbox network is
-   pinned to `172.30.0.0/24`; the script drops its traffic to private ranges
+7. **Fence the sandbox off the LAN** (once, needs sudo). Every sandbox is on
+   the one network `libris-sandbox`, pinned to `172.30.0.0/24`, which the loop
+   creates when it is missing; the script drops its traffic to private ranges
    and to this host while leaving the internet open:
    ```
    agent/host/sandbox-firewall.sh --dry-run          # see the rules
@@ -107,8 +108,13 @@ While a run is in progress:
 
 ```
 tail -f agent/logs/*.stderr          # the agent's progress messages
-docker compose -f agent/compose.yaml ps
+docker compose -p libris-agent-<folder of the checkout> -f agent/compose.yaml ps
 ```
+
+Each checkout has its own sandbox: a compose project named after its folder
+(`libris-agent-libris` for `~/dev/libris`), with its own database, on a free
+port of the host, and its own cache volumes. Two loops run at once from two
+clones; one ending leaves the other's database running.
 
 Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 
@@ -117,7 +123,7 @@ Ctrl-C removes the sandbox container; a branch already pushed stays on GitHub.
 | Code | Meaning | What to do |
 |------|---------|------------|
 | 0 | done for now: PR awaiting you, or backlog empty | review and merge |
-| 1 | setup problem (env file, dirty tree, credentials, bad argument) | fix and rerun |
+| 1 | setup problem (env file, dirty tree, credentials, bad argument), or another loop holds this checkout | fix and rerun; wait for the other loop, or run from another clone |
 | 2 | a PR was closed without merge, or a stale branch/PR blocks the task | follow the message, usually delete the task branch or fix `TASKS.md` |
 | 3 | a run reported success but the branch or PR it claims does not exist | inspect the log |
 | 4 | the planner or implementer reported `blocked`, or the implementer handed off `IMPLEMENTER_SEGMENTS` times without finishing | answer the blocker in docs, tasks or env; after handoffs, split the task or rerun to continue from its branch |
