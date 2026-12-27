@@ -557,3 +557,24 @@ Format:
 - Left over: revoking the previews' object URLs, named in the PR's
   follow-ups as T279's did. T281 photos of an ISBN Libris does not
   hold give the form filled.
+
+## 2026-12-27 — T281 Photos of an ISBN Libris does not hold give the form filled — done
+- Did: `FetchPhotoScanApi` sends each photo as a part `photos` and reads
+  the five responses; `useScanPhotos` sends the block's JPEGs; *Lire les
+  photos* shows the form of an unknown ISBN filled from a `scanned` answer
+  with an ISBN, the field holding it; the two S6 scenarios are un-skipped.
+- Decided: `IsbnView`'s resets of `search` became `startOver()`, which
+  `readPhotos` calls once a scanned answer with an ISBN lands, and which
+  also drops the scan; a `held`, an ISBN-less, a failed or a rejected scan
+  changes nothing on screen. `FetchPhotoScanApi` maps a `200` with an `id`
+  through `!` on `isbn13`, `kind` and `title`, which the contract says are
+  never null then. `mountReadingPhotos` takes one options object fifth,
+  `{ seriesApi, photoScanApi }`, since step 11 needs both.
+- Deviations from the brief: step 8 asserts the JPEGs sent by identity,
+  `toBe`, since `toEqual` holds any two `Blob`s equal; step 11's red was
+  the missing form, *Série* not found, since the form arrives in that
+  step's green, not the names alone. No holder is read after the scan's
+  await, so none is taken into a local. Step 10 was the guard, its
+  mutation in the PR; every other step was red first.
+- Left over: two commit subjects over 72 characters, not rewritten; the
+  squash title fits. T282 nothing else accepted while a scan runs.
