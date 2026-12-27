@@ -278,10 +278,10 @@ function startOver() {
 
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
-  if (answer?.outcome !== "scanned" || answer.scan.isbn13 === null) return;
+  if (answer?.outcome !== "scanned") return;
   startOver();
-  typed.value = answer.scan.isbn13;
-  unknownIsbn13.value = answer.scan.isbn13;
+  typed.value = answer.scan.isbn13 ?? "";
+  unknownIsbn13.value = answer.scan.isbn13 ?? undefined;
   scanned.value = answer.scan;
   held.value = false;
   covers.value = answer.covers;
@@ -479,14 +479,14 @@ interface EditionOfCard {
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
 
     <div
-      v-else-if="shownIsbn13"
+      v-else-if="shownIsbn13 || scanned"
       class="flex flex-col"
       :class="{ 'mt-5': !answerAway }"
     >
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"
-          :isbn13="shownIsbn13"
+          :isbn13="shownIsbn13 ?? null"
           :edition="edition ?? scanned"
           :copies="shownCopies"
           :covers="covers"
