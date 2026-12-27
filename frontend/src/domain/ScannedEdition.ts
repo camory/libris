@@ -13,3 +13,7 @@ export interface ScannedEdition {
   language: string | null;
   summary: string | null;
 }
+
+export function saysNothing(scan: ScannedEdition): boolean {
+  return true;
+}
