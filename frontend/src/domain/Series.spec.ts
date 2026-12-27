@@ -41,6 +41,12 @@ describe("seriesFoundBy", () => {
   it("finds no word inside a word", () => {
     expect(seriesFoundBy("iece", [onePiece], "fr")).toEqual([]);
   });
+
+  it("finds the words in any order", () => {
+    expect(seriesFoundBy("futur arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
 });
 
 const onePiece: Series = {

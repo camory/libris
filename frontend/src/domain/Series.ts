@@ -24,12 +24,15 @@ export function seriesFoundBy(
   series: Series[],
   locale: string,
 ): Series[] {
-  const word = folded(text, locale);
-  return series.filter((one) =>
-    wordsOf(folded(one.name, locale)).some((nameWord) =>
-      nameWord.startsWith(word),
-    ),
-  );
+  const words = folded(text, locale)
+    .split(/\s+/u)
+    .filter((word) => word !== "");
+  return series.filter((one) => {
+    const nameWords = wordsOf(folded(one.name, locale));
+    return words.every((word) =>
+      nameWords.some((nameWord) => nameWord.startsWith(word)),
+    );
+  });
 }
 
 function wordsOf(text: string) {
