@@ -1,7 +1,8 @@
 FROM node:24.20.0-trixie-slim AS build
 WORKDIR /workspace
-COPY . .
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
+COPY . .
 ARG VERSION=dev
 ENV VITE_APP_VERSION=$VERSION
 RUN npm run build

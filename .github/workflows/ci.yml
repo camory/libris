@@ -1,7 +1,9 @@
 # Continuous integration. Changed by humans only (the agent token has no
 # workflow permission). Jobs skip themselves until their module exists, and
 # on a pull request while their side is unchanged. On main and on a pull
-# request to main, a skipped test fails its side's job.
+# request to main, a skipped test fails its side's job. The images are built
+# on a pull request to main, beside the tests, and built and pushed on main,
+# after them.
 name: ci
 on:
   pull_request:
@@ -157,18 +159,18 @@ jobs:
         run: bash agent/hooks/test-context-signal.sh
 
   images:
-    needs: [changes, backend, frontend]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
+    needs: changes
+    if: github.base_ref == 'main'
     runs-on: ubuntu-latest
-    permissions:
+    permissions: &images-permissions
       contents: read
       packages: write
-    env:
+    env: &images-env
       REGISTRY: ghcr.io/camory
       PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       BUILD_BACKEND: ${{ needs.changes.outputs.backend }}
       BUILD_FRONTEND: ${{ needs.changes.outputs.frontend }}
-    steps:
+    steps: &images-steps
       - uses: actions/checkout@v4
       - if: env.PUSH == 'true'
         name: Log in to GHCR
@@ -191,3 +193,11 @@ jobs:
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
             if [ "$PUSH" = true ]; then docker push "$image"; fi
           done
+
+  publish:
+    needs: [changes, backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: *images-permissions
+    env: *images-env
+    steps: *images-steps
