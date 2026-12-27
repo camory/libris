@@ -254,8 +254,8 @@ Then Libris answers what the photos say
 Three cases: inventaire.io has a picture; it has none, no cover on offer;
 it fails or is late, no cover on offer and the photo scan answered all
 the same. No other source is asked: an edition added with no cover gets
-the cascade of covers S7 from the worker, Open Library and the BnF
-included. Photos with no ISBN ask nothing. Proof: backend scenario test
+the cascade of covers S7 from the worker, leslibraires.fr, Open Library
+and the BnF included. Photos with no ISBN ask nothing. Proof: backend scenario test
 over HTTP, the photo scan service and inventaire.io stubbed, one per case.
 
 **S13 What was read is put right by rule** · backend

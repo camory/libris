@@ -192,7 +192,9 @@ _Avoid_: edition preview (for what was read on photos), reading, result.
 
 **Source**:
 A public catalogue Libris asks: the BnF and Open Library about an edition,
-those two and Inventaire for its cover.
+those two and Inventaire for its cover. And leslibraires.fr, a bookshop's
+site, whose page of an edition is read for its cover alone, when the
+edition was added without one.
 _Avoid_: provider, origin; source as a prefix of what came from one.
 
 **Cover**:
