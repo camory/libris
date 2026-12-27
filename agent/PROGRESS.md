@@ -372,3 +372,16 @@ Format:
   letters, as `Series.ts` did.
 - Deviations from the brief: none.
 - Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
+
+## 2026-12-27 — T293 The form's suggestions read ø, ł, œ and æ — reworked
+- Did: `suggestionOf` ends the matched part at the first non-empty fold
+  that starts at or after the end of the text, so a letter read as two
+  that the text ends inside is matched whole (*co* over *Cœur*, `Cœ`);
+  `Suggestion.spec.ts` gains that case after the one of the beginning.
+- Decided: the reviewer's verdict on #664 (2026-12-27) amended nothing; it
+  found S7's "matched whole" unmet at the end of the text, which the
+  brief's risks claimed and its plan never tested. With the start of a
+  fold as the test, `index > first` can never fail, and it went in a
+  refactor of its own.
+- Deviations from the brief: none.
+- Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
