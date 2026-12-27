@@ -312,6 +312,20 @@ describe("SeriesView", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("keeps the box as typed when the address takes its words", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+    await type(screen, "one ");
+
+    // When
+    await wrapper.setProps({ query: "one" });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one ");
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(

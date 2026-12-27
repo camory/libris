@@ -22,6 +22,7 @@ const searchText = ref(props.query);
 watch(
   () => props.query,
   (query) => {
+    if (query === searchText.value.trim()) return;
     searchText.value = query;
   },
 );
