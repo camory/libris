@@ -171,7 +171,7 @@ scenario test.
       card in the tone of a hint, and goes when what is under the field
       changes (U05). Realises S5; un-skips its two frontend tests.
 
-- [ ] T286 Frontend: a photo scan replaces what the form held.
+- [x] T286 Frontend: a photo scan replaces what the form held.
       Over a form the reader edited, a photo scan's form holds what the
       photos say alone, a field they say nothing of empty whatever was
       typed; a photo scan that succeeds empties the block, which opens

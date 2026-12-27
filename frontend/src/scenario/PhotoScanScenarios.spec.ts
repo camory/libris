@@ -649,7 +649,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual(["9782000000006"]);
   });
 
-  it.skip("S8 A photo scan replaces what the form held", async () => {
+  it("S8 A photo scan replaces what the form held", async () => {
     // Given
     const screen = open({
       me: canReadPhotos,
