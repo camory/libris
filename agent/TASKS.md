@@ -150,7 +150,7 @@ scenario test.
       extended to the third way in (U04). Realises S4; un-skips its seven
       frontend tests.
 
-- [ ] T283 Frontend: photos with no ISBN give the form filled.
+- [x] T283 Frontend: photos with no ISBN give the form filled.
       An answer with no ISBN shows the form with what the photos say and
       no lookup: over nothing or a card, the field emptied and no ISBN
       line in the form; over a form with an ISBN, the new form keeping
