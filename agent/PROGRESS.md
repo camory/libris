@@ -319,13 +319,10 @@ Format:
 - Decided: its entry moved to `agent/archive/progress-tidy-2026-12-27.md`.
 - Left over: nothing.
 
-## 2026-12-27 — T295 Catalogue view tests, one helper each — done
-- Did: `CatalogueView.spec.ts` reads the no-match sentence through
-  `noMatchSentence(screen, words)` and opens its three *writes …* cases
-  through `listedAtTheCatalogueAddress(searchApi)`; no case added, removed or renamed.
-- Decided: the helper's normaliser stays the bare `(text) => text`: its
-  `screen` is typed `BoundFunctions<typeof queries>`, under which
-  `vue-tsc` infers the parameter, unlike T294's `ReturnType<typeof within>`.
-  `listedAtTheCatalogueAddress` answers `open`'s result whole, as T294's.
-- Deviations from the brief: none.
+## 2026-12-27 — Tidy done a second time, with Tophe
+- Did: T295 is ticked; the phase *Tidy* of `agent/TASKS.md` is one line
+  under *Done*.
+- Decided: its entry moved to `agent/archive/progress-tidy-2026-12-27.md`,
+  with T294's. What its reviewer asked of the gotcha on a spec helper's
+  `screen` is in `agent/gotchas/frontend.md`.
 - Left over: nothing.
