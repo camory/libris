@@ -60,6 +60,31 @@ describe("EditionForm", () => {
     expect(text).toMatch(/ISBN.*9782000000006/);
   });
 
+  it("draws no ISBN line when the photos read none", () => {
+    // When
+    const fields = screen(
+      {
+        isbn13: null,
+        kind: "BD",
+        title: "Le Cadeau de César",
+        subtitle: null,
+        contributions: [],
+        series: null,
+        collection: null,
+        publisher: null,
+        publicationYear: null,
+        language: null,
+        summary: null,
+      },
+      [],
+      [],
+      { isbn13: null },
+    );
+
+    // Then
+    expect(fields.queryByText("ISBN")).toBeNull();
+  });
+
   it("says no bookshelf of the reader holds a copy", () => {
     // When
     const text = show();
@@ -1448,6 +1473,7 @@ describe("EditionForm", () => {
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     {
+      isbn13 = edition?.isbn13 ?? "9782000000006",
       busy = false,
       failed = false,
       corner,
@@ -1458,6 +1484,7 @@ describe("EditionForm", () => {
       held = false,
       action = "add",
     }: {
+      isbn13?: string | null;
       busy?: boolean;
       failed?: boolean;
       corner?: string;
@@ -1471,7 +1498,7 @@ describe("EditionForm", () => {
   ) {
     return mount(EditionForm, {
       props: {
-        isbn13: edition?.isbn13 ?? "9782000000006",
+        isbn13,
         edition,
         copies,
         covers,
