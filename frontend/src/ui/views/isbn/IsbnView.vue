@@ -92,7 +92,7 @@ const photoScanRunning = computed(
 const typed = ref("");
 const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
-const edition = ref<EditionPreview>();
+const edition = ref<EditionPreview<string | null>>();
 const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const unknownIsbn13 = ref<string>();
@@ -101,7 +101,7 @@ const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
 const coverSource = ref<string | null>(null);
-const sent = ref<EditionPreview>();
+const sent = ref<EditionPreview<string | null>>();
 const sentCoverSource = ref<string | null>(null);
 const sentCovers = computed(() =>
   covers.value.filter(({ source }) => source === sentCoverSource.value),
@@ -348,7 +348,7 @@ function dropRemovedCopy(copyId: string) {
   }
 }
 
-async function send(edition: EditionPreview) {
+async function send(edition: EditionPreview<string | null>) {
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   sent.value = edition;

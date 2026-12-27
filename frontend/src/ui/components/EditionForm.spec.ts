@@ -746,6 +746,40 @@ describe("EditionForm", () => {
     ]);
   });
 
+  it("sends no ISBN when it has none", async () => {
+    // Given
+    const wrapper = form(undefined, [], [], { isbn13: null });
+    const screen = within(wrapper.element as HTMLElement);
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: "Le Cadeau de César" },
+    });
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("send")).toEqual([
+      [
+        {
+          isbn13: null,
+          kind: "BOOK",
+          title: "Le Cadeau de César",
+          subtitle: null,
+          contributions: [],
+          series: null,
+          collection: null,
+          publisher: null,
+          publicationYear: null,
+          language: null,
+          pageCount: null,
+          summary: null,
+        },
+      ],
+    ]);
+  });
+
   it("accepts nothing while the add runs", () => {
     // When
     const fields = within(

@@ -11,7 +11,7 @@ import BookshelvesHolding from "./BookshelvesHolding.vue";
 import CoverChoice from "./CoverChoice.vue";
 
 const props = defineProps<{
-  edition: EditionPreview | Edition;
+  edition: EditionPreview<string | null> | Edition;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;

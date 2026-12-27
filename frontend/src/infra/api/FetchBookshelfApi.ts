@@ -13,7 +13,7 @@ export class FetchBookshelfApi implements BookshelfApi {
 
   async add(
     bookshelfId: string,
-    edition: EditionPreview,
+    edition: EditionPreview<string | null>,
     coverSource?: string | null,
   ): Promise<AddAnswer> {
     const response = await fetch(

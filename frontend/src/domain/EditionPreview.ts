@@ -1,7 +1,7 @@
 import { nameOrder } from "./nameOrder";
 
-export interface EditionPreview {
-  isbn13: string;
+export interface EditionPreview<Isbn13 extends string | null = string> {
+  isbn13: Isbn13;
   kind: Kind;
   title: string;
   subtitle: string | null;

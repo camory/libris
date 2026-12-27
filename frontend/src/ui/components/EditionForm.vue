@@ -47,7 +47,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   coverSource: [source: string | null];
-  send: [edition: EditionPreview];
+  send: [edition: EditionPreview<string | null>];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();
@@ -189,7 +189,7 @@ function send() {
   authorRefusals.value = new Map(
     authors.value.map(({ key }, index) => [key, refused[index] ?? null]),
   );
-  if (focusFirstRefused(refused) || props.isbn13 === null) return;
+  if (focusFirstRefused(refused)) return;
   emit("send", editionOf(props.isbn13, draft, locale.value));
 }
 

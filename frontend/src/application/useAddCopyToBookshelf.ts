@@ -23,11 +23,17 @@ export function useAddCopyToBookshelf(
   bookshelfApi: BookshelfApi,
 ): {
   state: Ref<AddState>;
-  add: (edition: EditionPreview, coverSource: string | null) => Promise<void>;
+  add: (
+    edition: EditionPreview<string | null>,
+    coverSource: string | null,
+  ) => Promise<void>;
 } {
   const state = ref<AddState>({ status: "ready" });
 
-  async function add(edition: EditionPreview, coverSource: string | null) {
+  async function add(
+    edition: EditionPreview<string | null>,
+    coverSource: string | null,
+  ) {
     state.value = { status: "adding" };
     try {
       const reader = await meApi.currentReader();
