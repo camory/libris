@@ -104,8 +104,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The photo scan's photos: port `PhoneCamera` (`phoneCameraKey`,
   `FileInputPhoneCamera` in `infra/camera`, `FakePhoneCamera`), domain
   `domain/Photo.ts` (`Photo`, `hasRoomForAPhoto`), use case
-  `useTakePhotos` (`take`, `remove`), held by `IsbnView`; drawn by
-  `PhotoBlock`. `phoneCamera` is optional in `LibrisPorts`, provided only
+  `useTakePhotos` (`take`, `remove`, `empty`), held by `IsbnView`; drawn by
+  `PhotoBlock`. A photo let go is released through the port (`release`
+  frees its preview): `remove`, `empty`, and `IsbnView`'s
+  `startPhotosAfresh` and unmount. `phoneCamera` is optional in `LibrisPorts`, provided only
   when given. The scan: port `PhotoScanApi` (`photoScanApiKey`, optional
   and provided only when given too, `FetchPhotoScanApi`, its `FormData`
   of parts `photos` keyed in the mock by each part's text, `FakePhotoScanApi`),
@@ -117,8 +119,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })`, and its
   spec's stub rejects with `init.signal.reason` on abort (T287).
 - jsdom has no `createImageBitmap` and no canvas context:
-  `FileInputPhoneCamera` is handed the document, the decoding and
-  `URL.createObjectURL` behind functions, and its spec runs over stand-ins
+  `FileInputPhoneCamera` is handed the document, the decoding,
+  `URL.createObjectURL` and `URL.revokeObjectURL` behind functions, and its spec runs over stand-ins
   of the input, the canvas and the page; `createImageBitmap` handed itself
   in `bootstrap` reds the smoke case on `ReferenceError` (T279).
 - The removal of a copy: port `CopiesApi` (`copiesApiKey`), use case

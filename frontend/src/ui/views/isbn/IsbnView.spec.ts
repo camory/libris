@@ -3439,6 +3439,69 @@ describe("IsbnView", () => {
     expect(scanner.stops).toBe(1);
   });
 
+  it("releases the photos read once the form of the photos shows", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        phoneCamera,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(phoneCamera.released).toEqual(["blob:photo-1"]);
+  });
+
+  it("releases the photos an add empties", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        phoneCamera,
+        new FakeBookshelfApi(added),
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(phoneCamera.released).toEqual(["blob:photo-1"]);
+  });
+
+  it("releases the photos when the screen is left", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const view = mountReadingPhotos(
+      new FakeIsbnApi(unknownIsbn),
+      undefined,
+      phoneCamera,
+    );
+    const screen = within(view.element as HTMLElement);
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    view.unmount();
+
+    // Then
+    expect(phoneCamera.released).toEqual(["blob:photo-1"]);
+  });
+
   it("holds no photo when the screen is opened again", async () => {
     // Given
     const phoneCamera = new FakePhoneCamera();

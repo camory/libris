@@ -49,6 +49,7 @@ export function bootstrap(origin: string, revision: string): App {
         () => document,
         (file) => createImageBitmap(file),
         (blob) => URL.createObjectURL(blob),
+        (preview) => URL.revokeObjectURL(preview),
       ),
       photoScanApi: new FetchPhotoScanApi(origin),
     },

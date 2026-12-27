@@ -93,6 +93,48 @@ describe("FileInputPhoneCamera", () => {
     // Then
     await expect(taking).resolves.toBeNull();
   });
+  it("releases the picture once it is drawn", async () => {
+    // Given
+    const browser = browserPhotos();
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.fileOf({ width: 4000, height: 3000 }));
+    await taking;
+
+    // Then
+    expect(browser.pictures.map((picture) => picture.closed)).toEqual([true]);
+  });
+
+  it("answers no photo when the browser gives no drawing surface", async () => {
+    // Given
+    const browser = browserPhotos();
+    browser.canvas.surface = false;
+    const taking = browser.phoneCamera().takePhoto();
+
+    // When
+    browser.input.choose(browser.fileOf({ width: 4000, height: 3000 }));
+    const photo = await taking;
+
+    // Then
+    expect(photo).toBeNull();
+    expect(browser.pictures.map((picture) => picture.closed)).toEqual([true]);
+  });
+
+  it("frees the preview of a photo it releases", async () => {
+    // Given
+    const browser = browserPhotos();
+    const phoneCamera = browser.phoneCamera();
+    const taking = phoneCamera.takePhoto();
+    browser.input.choose(browser.fileOf({ width: 4000, height: 3000 }));
+    const photo = await taking;
+
+    // When
+    phoneCamera.release(photo!);
+
+    // Then
+    expect(browser.freed).toEqual(["blob:libris/jpeg"]);
+  });
 });
 
 function browserPhotos() {
@@ -100,11 +142,13 @@ function browserPhotos() {
   const canvas = new StandInCanvas();
   const page = new StandInPage(input, canvas);
   const sizes = new Map<Blob, { width: number; height: number }>();
-  const pictures: { width: number; height: number }[] = [];
+  const pictures: StandInPicture[] = [];
+  const freed: string[] = [];
   return {
     input,
     canvas,
     pictures,
+    freed,
     fileOf(size: { width: number; height: number }) {
       const file = new Blob(["camera"], { type: "image/jpeg" });
       sizes.set(file, size);
@@ -121,15 +165,29 @@ function browserPhotos() {
           if (size === undefined) {
             return Promise.reject(new DOMException("unreadable"));
           }
-          const picture = { ...size };
+          const picture = new StandInPicture(size.width, size.height);
           pictures.push(picture);
           return Promise.resolve(picture);
         },
         (blob) =>
           blob === canvas.jpeg ? "blob:libris/jpeg" : "blob:libris/other",
+        (preview) => freed.push(preview),
       );
     },
   };
+}
+
+class StandInPicture {
+  closed = false;
+
+  constructor(
+    readonly width: number,
+    readonly height: number,
+  ) {}
+
+  close() {
+    this.closed = true;
+  }
 }
 
 class StandInInput extends EventTarget {
@@ -154,9 +212,11 @@ class StandInCanvas {
   height = 0;
   drawn: unknown[] = [];
   askedType: string | null = null;
+  surface = true;
   readonly jpeg = new Blob(["jpeg"], { type: "image/jpeg" });
 
   getContext() {
+    if (!this.surface) return null;
     return {
       drawImage: (
         picture: object,

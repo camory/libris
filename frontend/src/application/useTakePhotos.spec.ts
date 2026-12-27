@@ -59,6 +59,35 @@ describe("useTakePhotos", () => {
       "blob:photo-2",
     ]);
   });
+
+  it("releases the photo let go", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const { photos, take, remove } = useTakePhotos(phoneCamera);
+    await take();
+    await take();
+
+    // When
+    remove(photos.value[0]);
+
+    // Then
+    expect(phoneCamera.released).toEqual(["blob:photo-1"]);
+  });
+
+  it("lets every photo go and releases each", async () => {
+    // Given
+    const phoneCamera = new FakePhoneCamera();
+    const { photos, take, empty } = useTakePhotos(phoneCamera);
+    await take();
+    await take();
+
+    // When
+    empty();
+
+    // Then
+    expect(photos.value).toEqual([]);
+    expect(phoneCamera.released).toEqual(["blob:photo-1", "blob:photo-2"]);
+  });
 });
 
 class CameraTakingNothing extends FakePhoneCamera {
