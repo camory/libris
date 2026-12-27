@@ -217,6 +217,13 @@
   title when it has no subtitle; every other row reads as before; checked
   from the phone on staging.
 
+- Series search, T288 to T293, done 2026-12-27, `specs/series-search.md`:
+  a box over the series of the catalogue narrows them by the words of
+  their names as the reader types, says when none is found and keeps its
+  words in the address; the series search and the form's suggestions read
+  *ø*, *ł*, *œ* and *æ* through one fold; checked from the phone on
+  staging.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*

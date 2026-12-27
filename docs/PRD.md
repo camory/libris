@@ -166,8 +166,6 @@ Still to spec:
 - A camera that finds nothing usable for a while says so.
 - An ouvrage without ISBN is added by hand from the lookup screen, with
   no photo read.
-- The suggestions of the form match *œ* and *oe*, *æ* and *ae* alike, as
-  the stored names do.
 - The lookup's time when Libris does not hold the edition, 0.55–0.9 s on
   staging, set by Open Library (measured 2026-10-07).
 

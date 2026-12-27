@@ -126,6 +126,16 @@ describe("CatalogueView", () => {
     ).toBe(true);
   });
 
+  it("shows the catalogue's placeholder in its box", () => {
+    // When
+    const { screen } = open(new FakeCatalogueApi([firstPage()]));
+
+    // Then
+    expect(screen.getByRole("searchbox").getAttribute("placeholder")).toBe(
+      "Titre, série, auteur, ISBN",
+    );
+  });
+
   it("shows five skeleton rows while the first page is coming", () => {
     // When
     const { wrapper } = open(

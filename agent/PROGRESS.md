@@ -300,3 +300,15 @@ Format:
   with a subtitle, and *La gardienne des concubines* 2 and *Les Carnets de
   l'apothicaire* 7, with none. `agent/PROPOSED.md` had no entry to triage.
 - Left over: nothing.
+
+## 2026-12-27 — Series search done, with Tophe
+- Did: Tophe walked the feature from the phone, on staging
+  (`local-429b5bb`, the head of `feature/series-search` built on the
+  staging box). The spec is done; the Series search section (T288 to
+  T293) of `agent/TASKS.md` is one line under *Done*.
+- Decided: its entries moved to `agent/archive/progress-series-search.md`,
+  as the phases before it did. Two of the reviewers' suggestions, both in
+  `SeriesView.spec.ts`, are one entry of `agent/PROPOSED.md`, promoted by
+  Tophe; the fold shared by `Series.ts` and `Suggestion.ts`, suggested on
+  T288, was done by T293.
+- Left over: nothing.

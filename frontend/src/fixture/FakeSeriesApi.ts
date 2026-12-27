@@ -4,8 +4,10 @@ import type { Series } from "../domain/Series";
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
 export class FakeSeriesApi implements SeriesApi {
+  ownedAsked = 0;
+
   constructor(
-    private readonly series: Series[] | Error,
+    private readonly series: Series[] | Error | Promise<Series[]>,
     private readonly found: FindSeriesAnswer | Error = new Error(
       "no find in this scenario",
     ),
@@ -13,9 +15,10 @@ export class FakeSeriesApi implements SeriesApi {
   ) {}
 
   owned(): Promise<Series[]> {
-    return this.series instanceof Error
-      ? Promise.reject(this.series)
-      : Promise.resolve([...this.series]);
+    this.ownedAsked++;
+    if (this.series instanceof Error) return Promise.reject(this.series);
+    if (this.series instanceof Promise) return this.series;
+    return Promise.resolve([...this.series]);
   }
 
   find(id: string): Promise<FindSeriesAnswer> {

@@ -156,7 +156,8 @@ the field takes the line.
 types: the box of a field with no label above it, its `aria-label`
 naming what it searches, *Rechercher dans le catalogue*, its placeholder
 in `muted` naming the fields searched in place of an example value,
-*Titre, série, auteur, ISBN*. The glyph `Search` sits inside the box at
+*Titre, série, auteur, ISBN*; over the series, *Rechercher dans les
+séries* and *Nom de la série*. The glyph `Search` sits inside the box at
 its left, in `muted`, 8 before the text, as decoration; once the box
 holds text, the cross *Effacer la recherche* sits at its right, an icon
 button, and the browser's own clear button never shows. After a tap on
@@ -343,6 +344,7 @@ the field is simply empty.
 **No match.** A search that finds nothing says so in one sentence where
 its answer would stand: the `lead` step, `muted`, left-aligned, with no
 icon, the words searched between guillemets, *Aucun ouvrage ne
+correspond à « gaston ».*, and in the series' box *Aucune série ne
 correspond à « gaston ».* It is not an empty state: it says that nothing
 matches, not what will fill the space.
 

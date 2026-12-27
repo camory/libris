@@ -1,3 +1,4 @@
+import { foldOf } from "./foldOf";
 import { nameOrder } from "./nameOrder";
 
 export interface Suggestion {
@@ -27,15 +28,7 @@ export function suggestionsFor(
 }
 
 function foldsOf(text: string, locale: string) {
-  return Array.from(text).map((character) => folded(character, locale));
-}
-
-function folded(character: string, locale: string) {
-  return character
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLocaleUpperCase(locale)
-    .toLocaleLowerCase(locale);
+  return Array.from(text).map((character) => foldOf(character, locale));
 }
 
 function suggestionOf(
@@ -53,7 +46,7 @@ function suggestionOf(
   const first = ends.findIndex((end) => end > start);
   const next = ends.findIndex(
     (end, index) =>
-      index > first && folds[index] !== "" && end > start + text.length,
+      folds[index] !== "" && end - folds[index].length >= start + text.length,
   );
   const last = next < 0 ? characters.length : next;
   return {
