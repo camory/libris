@@ -15,10 +15,8 @@ import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverName
-import fr.amory.libris.bibliography.domain.cover.CoverSource.INVENTAIRE
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
 import fr.amory.libris.bibliography.domain.series.Series
@@ -26,6 +24,7 @@ import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.fixture.CoverLookupAnswering
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
+import fr.amory.libris.bibliography.fixture.MURENA_14_COVER_ON_OFFER
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.PhotoScanServiceAnswering
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
@@ -290,9 +289,6 @@ private val MURENA_14 = Edition(
 )
 
 private val MURENA_14_COVER = CoverName("9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab")
-
-private val MURENA_14_COVER_ON_OFFER =
-  CoverCandidate(INVENTAIRE, "https://inventaire.io/img/entities/100x600/34d6e7d9")
 
 private val NO_ISBN_SCANNED = ScannedPreview.of(
   isbn = null,

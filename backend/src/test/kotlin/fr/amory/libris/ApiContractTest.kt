@@ -35,6 +35,7 @@ import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
+import fr.amory.libris.bibliography.fixture.MURENA_14_COVER_ON_OFFER
 import fr.amory.libris.bibliography.fixture.MURENA_14_SCANNED
 import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
@@ -557,9 +558,6 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
-
-private val MURENA_14_COVER_ON_OFFER =
-  CoverCandidate(INVENTAIRE, "https://inventaire.io/img/entities/100x600/34d6e7d9")
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
