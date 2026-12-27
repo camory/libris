@@ -221,3 +221,9 @@ empty. On the second account of the family, choose *Séries*: the empty
 sentence and no box.
 
 ## Tasks
+
+- T288 — S1, S2, S5 — frontend
+- T289 — S3 — frontend
+- T290 — S4 — frontend
+- T291 — S6 over the loading rows, Libris does not answer — frontend
+- S6 no series — frontend, green since #632, no task
