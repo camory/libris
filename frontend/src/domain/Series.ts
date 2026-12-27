@@ -1,5 +1,6 @@
 import type { Edition } from "./Edition";
 import type { Kind } from "./EditionPreview";
+import { foldOf } from "./foldOf";
 import { nameOrder } from "./nameOrder";
 
 export interface Series {
@@ -41,20 +42,6 @@ function wordsOf(text: string, locale: string) {
 
 function folded(text: string, locale: string) {
   return Array.from(text)
-    .map((character) =>
-      character
-        .normalize("NFD")
-        .replace(/\p{M}/gu, "")
-        .toLocaleUpperCase(locale)
-        .toLocaleLowerCase(locale),
-    )
-    .map((character) => plainSpellingOf[character] ?? character)
+    .map((character) => foldOf(character, locale))
     .join("");
 }
-
-const plainSpellingOf: Record<string, string> = {
-  ø: "o",
-  ł: "l",
-  œ: "oe",
-  æ: "ae",
-};

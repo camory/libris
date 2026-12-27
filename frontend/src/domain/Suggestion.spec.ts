@@ -76,4 +76,46 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Οδός", after: "" },
     ]);
   });
+
+  it("reads œ as oe in the name", () => {
+    expect(suggestionsFor("oed", ["Œdipe"], "fr")).toEqual([
+      { before: "", matched: "Œd", after: "ipe" },
+    ]);
+  });
+
+  it("reads œ as oe in the text typed", () => {
+    expect(suggestionsFor("cœur", ["Coeur de pirate"], "fr")).toEqual([
+      { before: "", matched: "Coeur", after: " de pirate" },
+    ]);
+  });
+
+  it("reads ø as o", () => {
+    expect(suggestionsFor("bjor", ["Bjørn le Morphir"], "fr")).toEqual([
+      { before: "", matched: "Bjør", after: "n le Morphir" },
+    ]);
+  });
+
+  it("reads ł as l", () => {
+    expect(suggestionsFor("lodz", ["Łódź"], "fr")).toEqual([
+      { before: "", matched: "Łódź", after: "" },
+    ]);
+  });
+
+  it("reads æ as ae", () => {
+    expect(suggestionsFor("aequo", ["Ex æquo"], "fr")).toEqual([
+      { before: "Ex ", matched: "æquo", after: "" },
+    ]);
+  });
+
+  it("matches whole a letter read as two that the text begins inside", () => {
+    expect(suggestionsFor("edipe", ["Œdipe"], "fr")).toEqual([
+      { before: "", matched: "Œdipe", after: "" },
+    ]);
+  });
+
+  it("matches whole a letter read as two that the text ends inside", () => {
+    expect(suggestionsFor("co", ["Cœur"], "fr")).toEqual([
+      { before: "", matched: "Cœ", after: "ur" },
+    ]);
+  });
 });

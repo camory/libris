@@ -126,7 +126,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `FakeSearchApi` (answers by query, in order), `later<T>()` of
   `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
   in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
-- The series search: `seriesFoundBy` in `domain/Series.ts`, over
+- The series search: `seriesFoundBy` in `domain/Series.ts`, folding
+  through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
   and listens to no `search`, so the field's pause emits to nobody there;
   it takes the `query` prop `router.ts` reads from `?q=` (since T290).
@@ -599,10 +600,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `toLocaleLowerCase` reads a capital sigma by its context: at the end of
   a word in a string it gives `ς`, alone it gives `σ`, so *ΟΔΟΣ* folded
   whole differs from *ΟΔΟΣ* folded letter by letter. Lower-casing alone
-  also keeps a written `ς` apart from `σ`. `suggestionsFor` folds the text
-  and the names alike, one character at a time (`foldsOf`), each through
-  `toLocaleUpperCase` then `toLocaleLowerCase`, which joins `ς` and `σ`; a
-  new rule that ignores case folds both sides that way.
+  also keeps a written `ς` apart from `σ`. `suggestionsFor` and
+  `seriesFoundBy` fold the text and the names alike, one character at a
+  time, through `foldOf` (`domain/foldOf.ts`): `toLocaleUpperCase` then
+  `toLocaleLowerCase`, which joins `ς` and `σ`, then *ø*, *ł*, *œ* and *æ*
+  read as *o*, *l*, *oe* and *ae*; a new rule that ignores case folds
+  through it.
 - jsdom has no `IntersectionObserver`: every spec that mounts
   `CatalogueView`, directly or through the router on `/catalogue`, stubs it
   with `vi.stubGlobal` or fails on `ReferenceError: IntersectionObserver is

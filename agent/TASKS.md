@@ -74,7 +74,7 @@ them to the form's suggestions, S7, which the spec gained after T292
       S1's scenario test is green since T288 and the spec proves the
       letters by the unit test alone, which is where the task starts red.
 
-- [ ] T293 Frontend: the form's suggestions read ø, ł, œ and æ as the series search.
+- [x] T293 Frontend: the form's suggestions read ø, ł, œ and æ as the series search.
       The suggestions of the series, language, author and tag fields read
       *ø* as *o*, *ł* as *l*, *œ* as *oe*, *æ* as *ae*, in name and text
       alike, by the series search's one reading of the letters (D05); a
