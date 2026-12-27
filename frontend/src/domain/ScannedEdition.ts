@@ -15,5 +15,9 @@ export interface ScannedEdition {
 }
 
 export function saysNothing(scan: ScannedEdition): boolean {
-  return true;
+  const { contributions, ...fields } = scan;
+  return (
+    contributions.length === 0 &&
+    Object.values(fields).every((value) => value === null)
+  );
 }
