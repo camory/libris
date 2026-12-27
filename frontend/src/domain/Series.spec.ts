@@ -76,6 +76,10 @@ describe("seriesFoundBy", () => {
     expect(seriesFoundBy("oedipe", [oedipe], "fr")).toEqual([oedipe]);
   });
 
+  it("reads æ as ae", () => {
+    expect(seriesFoundBy("aequo", [exAequo], "fr")).toEqual([exAequo]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -169,6 +173,14 @@ const oedipe: Series = {
   id: "0d1e2f3a-4b5c-4d6e-9f70-91a2b3c4d5e6",
   name: "Œdipe",
   editionCount: 1,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const exAequo: Series = {
+  id: "1e2f3a4b-5c6d-4e7f-8a81-a2b3c4d5e6f7",
+  name: "Ex æquo",
+  editionCount: 2,
   coverUrl: null,
   kind: "BD",
 };

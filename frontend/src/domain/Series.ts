@@ -56,4 +56,5 @@ const plainSpellingOf: Record<string, string> = {
   ø: "o",
   ł: "l",
   œ: "oe",
+  æ: "ae",
 };
