@@ -1333,6 +1333,18 @@ describe("IsbnView", () => {
     expect(screen.getByRole("button", { name: "Lire la suite" })).toBeDefined();
   });
 
+  it("takes the sentence away with the form of the held card's pencil", async () => {
+    // Given
+    const screen = await heldCardFromPhotos();
+
+    // When
+    await press(screen, "Modifier");
+
+    // Then
+    expect(screen.getByLabelText("Titre")).toBeDefined();
+    expect(screen.queryByText(heldSentence)).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
@@ -3172,6 +3184,22 @@ describe("IsbnView", () => {
       undefined,
       { reader: { ...lea, photoScanEnabled: true }, phoneCamera, photoScanApi },
     );
+  }
+
+  async function heldCardFromPhotos() {
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(heldWithNoCopy) },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+    return screen;
   }
 
   async function openScanningPhotos(
