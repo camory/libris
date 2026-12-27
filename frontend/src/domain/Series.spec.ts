@@ -1,11 +1,81 @@
 import { describe, expect, it } from "vitest";
-import { seriesInOrder, type Series } from "./Series";
+import { seriesFoundBy, seriesInOrder, type Series } from "./Series";
 
 describe("seriesInOrder", () => {
   it("sorts the series by name, ignoring case and accents", () => {
     expect(
       seriesInOrder([onePiece, emileEtMargot, dragonQuest, asterix], "fr"),
     ).toEqual([asterix, dragonQuest, emileEtMargot, onePiece]);
+  });
+});
+
+describe("seriesFoundBy", () => {
+  it("finds the series whose name begins with the word", () => {
+    expect(seriesFoundBy("ast", [asterix], "fr")).toEqual([asterix]);
+  });
+
+  it("ignores accents", () => {
+    expect(seriesFoundBy("asterix", [asterix], "fr")).toEqual([asterix]);
+  });
+
+  it("ignores case", () => {
+    expect(seriesFoundBy("ASTÉRIX", [asterix], "fr")).toEqual([asterix]);
+  });
+
+  it("finds a word after an apostrophe", () => {
+    expect(seriesFoundBy("arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
+
+  it("finds a word after a hyphen", () => {
+    expect(seriesFoundBy("man", [spiderMan], "fr")).toEqual([spiderMan]);
+  });
+
+  it("keeps the digits in a word", () => {
+    expect(seriesFoundBy("20", [twentiethCenturyBoys], "fr")).toEqual([
+      twentiethCenturyBoys,
+    ]);
+  });
+
+  it("finds no word inside a word", () => {
+    expect(seriesFoundBy("iece", [onePiece], "fr")).toEqual([]);
+  });
+
+  it("finds the words in any order", () => {
+    expect(seriesFoundBy("futur arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
+
+  it("requires every word", () => {
+    expect(seriesFoundBy("one naruto", [onePiece], "fr")).toEqual([]);
+  });
+
+  it("cuts the text as it cuts the name", () => {
+    expect(seriesFoundBy("spider-man", [spiderMan], "fr")).toEqual([spiderMan]);
+  });
+
+  it("cuts the text after an apostrophe", () => {
+    expect(seriesFoundBy("l'arabe", [lArabeDuFutur], "fr")).toEqual([
+      lArabeDuFutur,
+    ]);
+  });
+
+  it("narrows nothing for a blank text", () => {
+    expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
+      asterix,
+      onePiece,
+      spiderMan,
+    ]);
+  });
+
+  it("narrows nothing for punctuation alone", () => {
+    expect(seriesFoundBy("-", [asterix, onePiece, spiderMan], "fr")).toEqual([
+      asterix,
+      onePiece,
+      spiderMan,
+    ]);
   });
 });
 
@@ -39,4 +109,28 @@ const asterix: Series = {
   editionCount: 6,
   coverUrl: null,
   kind: "BD",
+};
+
+const lArabeDuFutur: Series = {
+  id: "5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8091",
+  name: "L'Arabe du futur",
+  editionCount: 6,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const spiderMan: Series = {
+  id: "6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8091a2",
+  name: "Spider-Man",
+  editionCount: 4,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const twentiethCenturyBoys: Series = {
+  id: "7a8b9c0d-1e2f-4a3b-8c4d-6e7f8091a2b3",
+  name: "20th Century Boys",
+  editionCount: 22,
+  coverUrl: null,
+  kind: "MANGA",
 };

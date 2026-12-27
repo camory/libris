@@ -72,7 +72,7 @@ describe("Series search", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 Words find the series whose name holds them", async () => {
+  it("S1 Words find the series whose name holds them", async () => {
     // Given
     const libris = librisAnswers([onePunchMan, asterix, onePiece]);
     const screen = await theSeriesListed(libris);
@@ -87,7 +87,7 @@ describe("Series search", () => {
     ]);
   });
 
-  it.skip("S2 The list narrows at each keystroke", async () => {
+  it("S2 The list narrows at each keystroke", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -105,7 +105,7 @@ describe("Series search", () => {
     expect(libris.ownedAsked).toBe(1);
   });
 
-  it.skip("S2 The list narrows at each keystroke, the cross", async () => {
+  it("S2 The list narrows at each keystroke, the cross", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -122,7 +122,7 @@ describe("Series search", () => {
     expect(document.activeElement).toBe(box(screen));
   });
 
-  it.skip("S2 The list narrows at each keystroke, the search key", async () => {
+  it("S2 The list narrows at each keystroke, the search key", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -208,7 +208,7 @@ describe("Series search", () => {
     expect(box(screen).value).toBe("one");
   });
 
-  it.skip("S5 Each side of the switch opens empty, words on the series", async () => {
+  it("S5 Each side of the switch opens empty, words on the series", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = await theSeriesListed(libris);
@@ -228,7 +228,7 @@ describe("Series search", () => {
     expect(box(screen).value).toBe("");
   });
 
-  it.skip("S5 Each side of the switch opens empty, words on the ouvrages", async () => {
+  it("S5 Each side of the switch opens empty, words on the ouvrages", async () => {
     // Given
     const libris = librisAnswers([asterix, onePiece, onePunchMan]);
     const screen = open("/catalogue", libris);

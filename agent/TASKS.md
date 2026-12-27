@@ -27,7 +27,7 @@ walking skeleton with no pin bump: the box and the matching rule, through
 the thinnest scenario. Each task after it adds one scenario. *S6 … no
 series* has run green since #632 and stays green. No task realises it.
 
-- [ ] T288 Frontend: a word typed narrows the series listed.
+- [x] T288 Frontend: a word typed narrows the series listed.
       At each keystroke the box under the switch narrows the listed series,
       asking Libris nothing, to those whose name has a word beginning with
       each word typed, ignoring case and accents, in the list's order
