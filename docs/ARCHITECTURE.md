@@ -42,8 +42,10 @@ frontend of a feature. Each app has its own build, tests and Dockerfile. There
 is no root build: the whole interface is `cd backend && ./gradlew check` and
 `cd frontend && npm test`. CI runs every job on each push to `main`; on a
 pull request the backend and frontend jobs run only when their directory or
-the workflow changed, and the images job builds the sides that ran. A job
-skips itself while its application does not exist.
+the workflow changed. The images are built nowhere but for `main`: on a
+pull request to it the images job builds the changed sides beside the tests,
+and on a push to it the publish job builds and pushes both once the tests
+are green. A job skips itself while its application does not exist.
 
 ### D02 — Backend: Kotlin + Spring Boot, a hexagon per bounded context, one web adapter
 Spring Boot, Kotlin, JDK 25, one Gradle module. Persistence with
