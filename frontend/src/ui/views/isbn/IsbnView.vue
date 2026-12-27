@@ -23,6 +23,7 @@ import { copiesApiKey } from "../../../application/CopiesApi";
 import { isbnApiKey } from "../../../application/IsbnApi";
 import { meApiKey } from "../../../application/MeApi";
 import { phoneCameraKey } from "../../../application/PhoneCamera";
+import { photoScanApiKey } from "../../../application/PhotoScanApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
@@ -30,6 +31,7 @@ import { useAddCopyToBookshelf } from "../../../application/useAddCopyToBookshel
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
+import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import { useTakePhotos } from "../../../application/useTakePhotos";
@@ -43,6 +45,7 @@ import type {
   ReaderReading,
   ReadingChange,
 } from "../../../domain/Reading";
+import type { ScannedEdition } from "../../../domain/ScannedEdition";
 import type { Tag } from "../../../domain/Tag";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
@@ -80,11 +83,14 @@ const { names: authorNames, list: listAuthorNames } = useListNames(() =>
 const phoneCamera = inject(phoneCameraKey)!;
 const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
+const photoScanApi = inject(photoScanApiKey)!;
+const scanPhotos = useScanPhotos(photoScanApi);
 
 const typed = ref("");
 const message = ref<string>();
 const refused = computed(() => message.value === "isbn.invalid");
 const edition = ref<EditionPreview>();
+const scanned = ref<ScannedEdition>();
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
 const editing = ref(false);
@@ -257,6 +263,19 @@ async function search() {
   } else {
     message.value = "isbn.error";
   }
+}
+
+async function readPhotos() {
+  const answer = await scanPhotos.scan(photos.value).catch(() => null);
+  if (answer?.outcome !== "scanned" || answer.scan.isbn13 === null) return;
+  photosOpen.value = false;
+  typed.value = answer.scan.isbn13;
+  unknownIsbn13.value = answer.scan.isbn13;
+  scanned.value = answer.scan;
+  held.value = false;
+  covers.value = answer.covers;
+  void listSeriesNames();
+  void listAuthorNames();
 }
 
 function editionHolder() {
@@ -441,6 +460,7 @@ interface EditionOfCard {
       :photos="photos"
       @add="takePhotos.take"
       @remove="takePhotos.remove"
+      @read="readPhotos"
     />
 
     <EditionPreviewCardSkeleton v-if="searching" class="mt-5" />
@@ -454,7 +474,7 @@ interface EditionOfCard {
         <EditionForm
           v-if="answerShown === 'form'"
           :isbn13="shownIsbn13"
-          :edition="edition"
+          :edition="edition ?? scanned"
           :copies="shownCopies"
           :covers="covers"
           :held="held"

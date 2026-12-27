@@ -34,6 +34,11 @@ import {
 } from "../../../application/PhoneCamera";
 import { meApiKey } from "../../../application/MeApi";
 import {
+  photoScanApiKey,
+  type PhotoScanAnswer,
+  type PhotoScanApi,
+} from "../../../application/PhotoScanApi";
+import {
   readingsApiKey,
   type ReadingsApi,
 } from "../../../application/ReadingsApi";
@@ -50,6 +55,7 @@ import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeIsbnApi } from "../../../fixture/FakeIsbnApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakePhoneCamera } from "../../../fixture/FakePhoneCamera";
+import { FakePhotoScanApi } from "../../../fixture/FakePhotoScanApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
@@ -173,6 +179,24 @@ const tom: Reader = {
 };
 
 const neverRead = new Promise<string | null>(() => {});
+
+const scannedWithAnIsbn: PhotoScanAnswer = {
+  outcome: "scanned",
+  scan: {
+    isbn13: "9782505145516",
+    kind: "BD",
+    title: "À l'ombre de Mithra",
+    subtitle: null,
+    contributions: [{ name: "Jean Dufaux", role: "WRITER" }],
+    series: { name: "Murena", volumeNumber: 14 },
+    collection: null,
+    publisher: null,
+    publicationYear: null,
+    language: null,
+    summary: null,
+  },
+  covers: [],
+};
 
 describe("IsbnView", () => {
   afterEach(() => {
@@ -999,6 +1023,31 @@ describe("IsbnView", () => {
     expect(
       screen.queryByRole("button", { name: "Retirer la photo" }),
     ).toBeNull();
+  });
+
+  it("suggests the series Libris answers in the form of the photos read", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          seriesApi: new FakeSeriesApi([], undefined, ["One piece"]),
+          photoScanApi: new FakePhotoScanApi(scannedWithAnIsbn),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+
+    // When
+    await typeInSeries(screen, "one pi");
+
+    // Then
+    expect(screen.getByRole("button", { name: "One piece" })).toBeDefined();
   });
 
   it("names the photo square the way back while the block is open", async () => {
@@ -2663,16 +2712,20 @@ describe("IsbnView", () => {
     scanner?: FakeBarcodeScanner,
     phoneCamera?: PhoneCamera,
     bookshelfApi?: FakeBookshelfApi,
+    {
+      seriesApi,
+      photoScanApi,
+    }: { seriesApi?: SeriesApi; photoScanApi?: PhotoScanApi } = {},
   ) {
     return mountView(
       api,
       scanner,
       bookshelfApi,
+      seriesApi,
       undefined,
       undefined,
       undefined,
-      undefined,
-      { reader: { ...lea, photoScanEnabled: true }, phoneCamera },
+      { reader: { ...lea, photoScanEnabled: true }, phoneCamera, photoScanApi },
     );
   }
 
@@ -2733,11 +2786,15 @@ describe("IsbnView", () => {
       tagsApi = new FakeTagsApi(),
       reader = lea,
       phoneCamera = new FakePhoneCamera(),
+      photoScanApi = new FakePhotoScanApi(
+        new Error("no photo scan in this case"),
+      ),
     }: {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
       phoneCamera?: PhoneCamera;
+      photoScanApi?: PhotoScanApi;
     } = {},
   ) {
     return mount(IsbnView, {
@@ -2756,6 +2813,7 @@ describe("IsbnView", () => {
           [readingsApiKey]: readingsApi,
           [tagsApiKey]: tagsApi,
           [phoneCameraKey]: phoneCamera,
+          [photoScanApiKey]: photoScanApi,
         },
       },
     });
