@@ -59,6 +59,19 @@ describe("SeriesView", () => {
     expect(under(box, screen.getByRole("list"))).toBe(true);
   });
 
+  it("shows the series' placeholder in its box", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]));
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.getByRole("searchbox").getAttribute("placeholder")).toBe(
+      "Nom de la série",
+    );
+  });
+
   it("shows five skeleton rows while the series are coming", () => {
     // When
     const { wrapper } = open(new FakeSeriesApi([]));
