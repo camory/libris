@@ -105,6 +105,20 @@ describe("useScanPhotos", () => {
     expect(answer).toBeNull();
     expect(state.value).toEqual({ status: "failed", failure: "refused" });
   });
+
+  it("is failed and unavailable on a problem it does not know", async () => {
+    // Given
+    const { state, scan } = useScanPhotos(
+      new FakePhotoScanApi({ outcome: "problem", type: "/problems/not-found" }),
+    );
+
+    // When
+    const answer = await scan([photo("cover")]);
+
+    // Then
+    expect(answer).toBeNull();
+    expect(state.value).toEqual({ status: "failed", failure: "unavailable" });
+  });
 });
 
 function photo(name: string): Photo {
