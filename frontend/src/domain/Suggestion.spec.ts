@@ -112,4 +112,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Œdipe", after: "" },
     ]);
   });
+
+  it("matches whole a letter read as two that the text ends inside", () => {
+    expect(suggestionsFor("co", ["Cœur"], "fr")).toEqual([
+      { before: "", matched: "Cœ", after: "ur" },
+    ]);
+  });
 });
