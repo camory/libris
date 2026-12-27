@@ -1301,6 +1301,36 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("accepts nothing on the photo square while the add runs", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+      ).element as HTMLElement,
+    );
+    const square = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Photographier l'ouvrage",
+    });
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await fireEvent.click(square);
+    await flushPromises();
+
+    // Then
+    expect(square.disabled).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Lire les photos" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
