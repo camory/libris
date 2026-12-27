@@ -271,11 +271,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "gaston");
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à «\u00A0gaston\u00A0».", {
-        normalizer: (text) => text,
-      }),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
   });
 
   it("lists no row when no edition matches", async () => {
@@ -315,9 +311,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "asterik");
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à « asterik »."),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "asterik")).toBeDefined();
   });
 
   it("labels the nearest under the sentence", async () => {
@@ -341,12 +335,7 @@ describe("CatalogueView", () => {
     const label = screen.getByText("Les plus proches\u00A0:", {
       normalizer: (text) => text,
     });
-    expect(
-      under(
-        screen.getByText("Aucun ouvrage ne correspond à « asterik »."),
-        label,
-      ),
-    ).toBe(true);
+    expect(under(noMatchSentence(screen, "asterik"), label)).toBe(true);
   });
 
   it("lists the nearest in a list named after its label", async () => {
@@ -791,9 +780,7 @@ describe("CatalogueView", () => {
     await flushPromises();
 
     // Then
-    expect(
-      screen.getByText("Aucun ouvrage ne correspond à « goscinny »."),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
     expect(
       screen.getByRole("list", { name: "Les plus proches\u00A0:" }),
     ).toBeDefined();
@@ -1233,10 +1220,7 @@ describe("CatalogueView", () => {
     await flushPromises();
 
     // Then
-    const sentence = screen.getByText(
-      "Aucun ouvrage ne correspond à «\u00A0pirates\u00A0».",
-      { normalizer: (text) => text },
-    );
+    const sentence = noMatchSentence(screen, "pirates");
     expect(
       under(
         screen.getByText("Tag\u00a0: pirates", { normalizer: (text) => text }),
@@ -1323,6 +1307,16 @@ describe("CatalogueView", () => {
       (above.compareDocumentPosition(below) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0
+    );
+  }
+
+  function noMatchSentence(
+    screen: BoundFunctions<typeof queries>,
+    words: string,
+  ) {
+    return screen.getByText(
+      `Aucun ouvrage ne correspond à «\u00A0${words}\u00A0».`,
+      { normalizer: (text) => text },
     );
   }
 
