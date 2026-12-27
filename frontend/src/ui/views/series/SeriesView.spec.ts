@@ -266,6 +266,23 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes no words for a blank box", async () => {
+    // Given
+    const router = await routerAt("/catalogue/series");
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      router,
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+    await type(screen, "  ");
+
+    // Then
+    expect(address()).toBe("/catalogue/series");
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(

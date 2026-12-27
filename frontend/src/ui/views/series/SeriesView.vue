@@ -18,7 +18,11 @@ const router = useRouter();
 const searchText = ref("");
 
 watch(searchText, (text) => {
-  void router.replace({ path: "/catalogue/series", query: { q: text.trim() } });
+  const words = text.trim();
+  void router.replace({
+    path: "/catalogue/series",
+    query: words === "" ? {} : { q: words },
+  });
 });
 
 const seriesFound = computed(() =>
