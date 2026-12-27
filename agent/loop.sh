@@ -212,7 +212,9 @@ held_for() {
   [[ "$ci" == green ]] || echo "$label, CI $ci"
 }
 
-merge_pr() { gh pr merge "$1" --squash --delete-branch >/dev/null; }
+merge_pr() {  # merges PR $1: done when its state is MERGED, whatever the command answered
+  gh pr merge "$1" --squash --delete-branch >/dev/null || [[ "$(pr_state "$1")" == MERGED ]]
+}
 
 settle() {  # settle <task> <pr> — merges the PR nothing holds and says where the backlog stands (returns 0), or leaves it to the human (returns 1)
   local why; why=$(held_for "$2")
