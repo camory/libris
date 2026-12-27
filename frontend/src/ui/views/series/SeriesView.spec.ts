@@ -6,6 +6,7 @@ import type { Router } from "vue-router";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
+import { later } from "../../../fixture/later";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -332,6 +333,23 @@ describe("SeriesView", () => {
 
     // Then
     expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one");
+  });
+
+  it("narrows the series that come by the words typed while they were coming", async () => {
+    // Given
+    const series = later<Series[]>();
+    const { wrapper, screen } = open(new FakeSeriesApi(series.answer));
+    await type(screen, "one");
+
+    // When
+    series.arrives([onePiece, asterix]);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+    wrapper.unmount();
   });
 
   it("empties the box and lists every series when the address loses its words", async () => {
