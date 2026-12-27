@@ -73,7 +73,12 @@ data class IsbnLookupResponse(
   val tags: List<TagResponse>) {
   companion object {
     fun from(held: Held, lookup: IsbnLookup): IsbnLookupResponse =
-      from(held.id, held.preview, listOfNotNull(held.coverName?.let { CoverCandidateResponse.from(it) }), lookup)
+      from(
+        held.heldPreview.id,
+        held.heldPreview.preview,
+        listOfNotNull(held.heldPreview.coverName?.let { CoverCandidateResponse.from(it) }),
+        lookup,
+      )
 
     fun from(found: Found, lookup: IsbnLookup): IsbnLookupResponse =
       from(null, found.preview, found.covers.map { CoverCandidateResponse.from(it) }, lookup)
