@@ -349,7 +349,7 @@ class ApiContractTest @Autowired constructor(
     given(scanPhotosForReader(contracteerId(), photosReading("held")))
       .willReturn(
         PhotoScan(
-          PhotoScanResult.Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          PhotoScanResult.Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
