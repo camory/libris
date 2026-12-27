@@ -1677,6 +1677,31 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("takes a photo into the block emptied by an add", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Ajouter une photo");
+
+    // Then
+    expect(
+      screen.getAllByRole("button", { name: "Retirer la photo" }),
+    ).toHaveLength(1);
+  });
+
   it("opens the block without the sentence after an add", async () => {
     // Given
     const screen = within(
@@ -1705,6 +1730,9 @@ describe("IsbnView", () => {
 
     // Then
     await tapPhotoSquare(screen);
+    expect(
+      screen.getByRole("button", { name: "Lire les photos" }),
+    ).toBeDefined();
     expect(
       screen.queryByText("Photos refusées. Reprenez-les et réessayez."),
     ).toBeNull();
@@ -1853,19 +1881,7 @@ describe("IsbnView", () => {
 
   it("reads Lecture en cours… while the photo scan runs", async () => {
     // Given
-    const screen = within(
-      mountReadingPhotos(
-        new FakeIsbnApi(unknownIsbn),
-        undefined,
-        undefined,
-        undefined,
-        {
-          photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
-        },
-      ).element as HTMLElement,
-    );
-    await tapPhotoSquare(screen);
-    await press(screen, "Ajouter une photo");
+    const screen = await openPhotosOfALateScan(new FakeIsbnApi(unknownIsbn));
 
     // When
     await press(screen, "Lire les photos");
@@ -3601,6 +3617,15 @@ describe("IsbnView", () => {
     api: IsbnApi,
     scanner?: FakeBarcodeScanner,
   ) {
+    const screen = await openPhotosOfALateScan(api, scanner);
+    await press(screen, "Lire les photos");
+    return screen;
+  }
+
+  async function openPhotosOfALateScan(
+    api: IsbnApi,
+    scanner?: FakeBarcodeScanner,
+  ) {
     const screen = within(
       mountReadingPhotos(api, scanner, undefined, undefined, {
         photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
@@ -3609,7 +3634,6 @@ describe("IsbnView", () => {
     await flushPromises();
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
-    await press(screen, "Lire les photos");
     return screen;
   }
 
