@@ -75,6 +75,22 @@ describe("FetchPhotoScanApi", () => {
     });
     expect(answer.tags).toEqual(someTags);
   });
+
+  it("answers a problem when the API refuses the photos", async () => {
+    // Given
+    const api = new FetchPhotoScanApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.scan(
+      ["one", "two", "three", "four", "five"].map(photo),
+    );
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  });
 });
 
 function photo(content: string) {

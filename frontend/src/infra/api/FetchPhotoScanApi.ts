@@ -4,6 +4,7 @@ import type {
 } from "../../application/PhotoScanApi";
 import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
+import { problemOf } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
 interface PhotoScanResponse extends ReadersViewResponse {
@@ -24,6 +25,8 @@ interface PhotoScanResponse extends ReadersViewResponse {
   covers: { source: string; url: string }[];
 }
 
+const problems = new Map([[400, "/problems/validation"]]);
+
 export class FetchPhotoScanApi implements PhotoScanApi {
   constructor(private readonly baseUrl: string) {}
 
@@ -35,6 +38,7 @@ export class FetchPhotoScanApi implements PhotoScanApi {
       headers: { Accept: "application/json, application/problem+json" },
       body,
     });
+    if (response.status !== 200) return problemOf(response, problems);
     const scanned = (await response.json()) as PhotoScanResponse;
     return scanned.id === null
       ? scannedOf(scanned)
