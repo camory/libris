@@ -116,8 +116,58 @@ describe("FetchPhotoScanApi", () => {
       type: "/problems/photo-scan-unavailable",
     });
   });
+
+  it("sends each photo as a part, from the application", async () => {
+    // Given
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+    const sent: { url: string; init: RequestInit }[] = [];
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+      sent.push({ url, init });
+      return Promise.resolve(
+        new Response(JSON.stringify(murena14Scanned), { status: 200 }),
+      );
+    });
+
+    // When
+    await api.scan([photo("cover"), photo("title page")]);
+
+    // Then
+    const [{ url, init }] = sent;
+    expect(url).toBe("http://libris.invalid/api/v1/photo-scans");
+    expect(init.method).toBe("POST");
+    expect(init.headers).toMatchObject({
+      "X-Requested-With": "XMLHttpRequest",
+    });
+    expect(init.headers).not.toHaveProperty("Content-Type");
+    const parts = (init.body as FormData).getAll("photos") as File[];
+    expect(await Promise.all(parts.map((part) => part.text()))).toEqual([
+      "cover",
+      "title page",
+    ]);
+  });
 });
 
 function photo(content: string) {
   return new Blob([content], { type: "image/jpeg" });
 }
+
+const murena14Scanned = {
+  id: null,
+  isbn13: "9782505145516",
+  kind: "BD",
+  title: "À l'ombre de Mithra",
+  subtitle: null,
+  contributions: [{ name: "Jean Dufaux", role: "WRITER" }],
+  series: { name: "Murena", volumeNumber: 14 },
+  collection: null,
+  publisher: null,
+  publicationYear: 2026,
+  language: "fr",
+  pageCount: null,
+  summary: null,
+  copies: [],
+  covers: [],
+  myReading: null,
+  readings: [],
+  tags: [],
+};

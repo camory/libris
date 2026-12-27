@@ -39,7 +39,10 @@ export class FetchPhotoScanApi implements PhotoScanApi {
     for (const photo of photos) body.append("photos", photo);
     const response = await fetch(`${this.baseUrl}/api/v1/photo-scans`, {
       method: "POST",
-      headers: { Accept: "application/json, application/problem+json" },
+      headers: {
+        Accept: "application/json, application/problem+json",
+        "X-Requested-With": "XMLHttpRequest",
+      },
       body,
     });
     if (response.status !== 200) return problemOf(response, problems);
