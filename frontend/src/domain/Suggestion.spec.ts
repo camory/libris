@@ -88,4 +88,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Coeur", after: " de pirate" },
     ]);
   });
+
+  it("reads ø as o", () => {
+    expect(suggestionsFor("bjor", ["Bjørn le Morphir"], "fr")).toEqual([
+      { before: "", matched: "Bjør", after: "n le Morphir" },
+    ]);
+  });
 });
