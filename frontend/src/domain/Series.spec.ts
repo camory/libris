@@ -17,6 +17,10 @@ describe("seriesFoundBy", () => {
   it("ignores accents", () => {
     expect(seriesFoundBy("asterix", [asterix], "fr")).toEqual([asterix]);
   });
+
+  it("ignores case", () => {
+    expect(seriesFoundBy("ASTÉRIX", [asterix], "fr")).toEqual([asterix]);
+  });
 });
 
 const onePiece: Series = {

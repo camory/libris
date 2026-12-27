@@ -24,11 +24,18 @@ export function seriesFoundBy(
   series: Series[],
   locale: string,
 ): Series[] {
-  return series.filter((one) =>
-    one.name
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .startsWith(text),
-  );
+  const word = folded(text, locale);
+  return series.filter((one) => folded(one.name, locale).startsWith(word));
+}
+
+function folded(text: string, locale: string) {
+  return Array.from(text)
+    .map((character) =>
+      character
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .toLocaleUpperCase(locale)
+        .toLocaleLowerCase(locale),
+    )
+    .join("");
 }
