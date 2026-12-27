@@ -595,7 +595,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual([]);
   });
 
-  it.skip("S7 Photos with no ISBN give the form filled, nothing under the field", async () => {
+  it("S7 Photos with no ISBN give the form filled, nothing under the field", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = await theBlockOpen({
@@ -619,7 +619,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual([]);
   });
 
-  it.skip("S7 Photos with no ISBN give the form filled, a form with an ISBN under the field", async () => {
+  it("S7 Photos with no ISBN give the form filled, a form with an ISBN under the field", async () => {
     // Given
     const isbn = new FakeIsbnApi({
       outcome: "problem",
