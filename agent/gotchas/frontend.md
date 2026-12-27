@@ -210,6 +210,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   another lookup's: `search` replaces them all, `dropRemovedCopy` the
   add's alone. Take the holders into locals before the await
   (`cardHolders()`, since T253), as `send` does before the add.
+- `IsbnView`'s `dropRemovedCopy` puts the card back in place of the card
+  just added, once its copy is removed, without `startOver`: a state of the card
+  that `startOver` alone clears comes back with it, so what an add takes
+  away is cleared by `send` on `added` (`heldFromPhotos`, T285's rework).
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ edition: ref(null) })` (`IsbnView`'s `editionHolder`, T253).

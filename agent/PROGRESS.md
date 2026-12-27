@@ -654,3 +654,22 @@ Format:
   sentence, since `dropRemovedCopy` does not start over; named in the PR's
   follow-ups with T283's edge of the pencil's form. T286 a photo scan
   replaces what the form held.
+
+## 2026-12-27 — T285 Photos of an ISBN Libris holds give its card — reworked
+- Did: `send` clears `heldFromPhotos` once the add answers `added`, so a
+  copy added over the held card of photos and then removed brings the card
+  back without *Cet ouvrage existe déjà dans Libris.*; `search` and the
+  held branch of `readPhotos` show their card through one `showCard`.
+- Decided: the reviewer's verdict of 2026-12-27 settled the first run's
+  question on the add: S5's sentence goes when what is under the field
+  changes, and an add changes it. Its proof is the view case *shows no
+  sentence on the held card of the photos read once the copy added there
+  is removed*, red first on the sentence; `mountReadingPhotos` takes a
+  `copiesApi` for it. The suggested `showHeld` is named `showCard`, since
+  a lookup's card from a source is not held.
+- Deviations from the brief: none.
+- Left over: the reviewer's question to Tophe, *Annuler les
+  modifications* on the pencil's form of the held card of photos bringing
+  the sentence back, left as the first run built it and named in the PR.
+  The 75-character subject of `bd9d9c4e`, not rewritten. T286 a photo scan
+  replaces what the form held.
