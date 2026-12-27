@@ -16,7 +16,10 @@ nor by the titles of its editions.
 
 The word rule is the ouvrages' (`specs/search.md`): the text typed is
 made of words, every one required, in any order; a word is found in a
-series when it begins a word of its name, ignoring case and accents. A
+series when it begins a word of its name, ignoring case and accents.
+Four letters that no accent makes are read as the ouvrages' search reads
+them, in the name and in the text typed alike: *ø* as *o*, *ł* as *l*,
+*œ* as *oe*, *æ* as *ae*. A
 word of a name begins at its start and after anything that is neither a
 letter nor a digit: *L'Arabe du futur* holds *l*, *arabe*, *du* and
 *futur*, *Spider-Man* holds *spider* and *man*, *20th Century Boys*
@@ -50,7 +53,9 @@ futur*; *asterix* and *ASTÉRIX* found in *Astérix*; *arabe* found in
 *L'Arabe du futur*; *man* found in *Spider-Man*; *20* found in *20th
 Century Boys*; *iece* not found in *One Piece*; *one naruto* not found in
 *One Piece*; *spider-man* found in *Spider-Man*; *l'arabe* found in
-*L'Arabe du futur*; blank text and *-* found in every name. Frontend scenario test over
+*L'Arabe du futur*; *bjorn* found in *Bjørn le Morphir*; *lodz* found in
+*Łódź*; *oedipe* found in *Œdipe*; *aequo* found in *Ex æquo*; *cœur*
+found in *Coeur de pirate*; blank text and *-* found in every name. Frontend scenario test over
 the series' fake: three series listed, a word typed, the rows of the two
 it finds, in the list's order.
 
