@@ -129,8 +129,9 @@ Given an edition with an ISBN and no chosen source
 
 When the worker runs
 
-Then it asks inventaire.io, then Open Library, then the BnF, stopping at
-     the first picture
+Then it asks inventaire.io, then leslibraires.fr, then Open Library, then
+     the BnF, stopping at the first picture, as `specs/bookshop-cover.md`
+     amends it
 	And stores it as S4 does
 	And an edition no source has a picture for stays without
 ```

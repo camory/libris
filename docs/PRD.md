@@ -39,7 +39,10 @@ the rules they obey.
   year, language, page count, summary).
 - An edition's cover is a picture Libris keeps: the reader picks one among
   the sources' pictures when adding the ouvrage, and Libris fetches it and
-  serves it from then on.
+  serves it from then on. An edition added without a cover gets one later,
+  when a source has it: inventaire.io, leslibraires.fr, Open Library, then
+  the BnF. Of leslibraires.fr only the cover is read, one page every five
+  seconds at most.
 - An Edition may have one ISBN, stored as the thirteen digits of its ISBN-13,
   which is what the EAN-13 barcode on the book carries. An ISBN-10 typed by
   hand is converted on entry. Old or self-published books have none.
@@ -98,7 +101,7 @@ and removing.
 Specs: `specs/catalogue.md`, `specs/edition-page.md`, `specs/bookshelf.md`,
 `specs/edition-form.md`, `specs/held-edition-edit.md`,
 `specs/authors-edit.md`, `specs/remove-copy.md`, `specs/covers.md`,
-`specs/summary.md`, `specs/tags.md`.
+`specs/summary.md`, `specs/tags.md`, `specs/bookshop-cover.md`.
 
 Still to spec:
 - Add an ouvrage to a bookshelf the reader owns other than their default,
@@ -157,7 +160,8 @@ added in one step.
 Specs: `specs/fast-entry.md`, `specs/bookshelf.md`, `specs/kind.md`,
 `specs/covers.md`, `specs/edition-form.md`, `specs/authors-edit.md`,
 `specs/summary.md`, `specs/scan-beep.md`, `specs/lookup-page.md`,
-`specs/photo-scan.md`, `specs/card-answers.md`.
+`specs/photo-scan.md`, `specs/card-answers.md`,
+`specs/bookshop-cover.md`.
 
 Still to spec:
 - A book whose BnF record comes back empty in UNIMARC but whole in
