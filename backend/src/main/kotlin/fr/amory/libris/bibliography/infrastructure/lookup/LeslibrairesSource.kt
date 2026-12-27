@@ -13,9 +13,11 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration) : Cover
   private val http = sourceRestClient(baseUrl, timeout)
 
   override fun coverFor(isbn: Isbn): Cover? =
-    pageOf(isbn)
-      ?.let { pictureAddressIn(it) }
-      ?.let { http.pictureAt(it) }
+    nullOnFailure {
+      pageOf(isbn)
+        ?.let { pictureAddressIn(it) }
+        ?.let { http.pictureAt(it) }
+    }
 
   private fun pageOf(isbn: Isbn): String? =
     http

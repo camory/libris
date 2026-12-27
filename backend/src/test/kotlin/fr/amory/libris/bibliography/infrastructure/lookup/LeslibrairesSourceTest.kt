@@ -5,6 +5,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import fr.amory.libris.bibliography.fixture.LeslibrairesStubs
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.AfterAll
@@ -50,6 +51,18 @@ class LeslibrairesSourceTest {
       "/livre/9782505125990",
       "/_z8ysr8Kotioyro4trJStHJncg30b-brvfjDyn_JBpk/s:800:800/MTUxMzEyOTg.webp",
     )
+  }
+
+  @Test
+  fun `an ISBN leslibraires fr does not know gives no cover`() {
+    // Given
+    leslibraires.doesNotKnow(LES_NERONIA)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
   }
 
   private companion object {
