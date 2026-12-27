@@ -21,6 +21,7 @@ import {
 } from "../../domain/EditionPreview";
 import { languageWord, languageWords } from "../../domain/Language";
 import { nameStatus } from "../../domain/NameStatus";
+import type { ScannedEdition } from "../../domain/ScannedEdition";
 import { suggestionsFor } from "../../domain/Suggestion";
 import AuthorBox from "./AuthorBox.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
@@ -32,7 +33,7 @@ import SuggestionList from "./SuggestionList.vue";
 
 const props = defineProps<{
   isbn13: string;
-  edition?: EditionPreview | Edition;
+  edition?: EditionPreview | Edition | ScannedEdition;
   copies: Copy[];
   covers: CoverCandidate[];
   held: boolean;
@@ -85,7 +86,9 @@ const values = reactive<Record<Field, string>>({
   publisher: text(answered?.publisher),
   publicationYear: text(answered?.publicationYear),
   language: language === null ? "" : languageWord(language, locale.value),
-  pageCount: text(answered?.pageCount),
+  pageCount: text(
+    answered && "pageCount" in answered ? answered.pageCount : null,
+  ),
 });
 const summary = ref(text(answered?.summary));
 let lastKey = 0;

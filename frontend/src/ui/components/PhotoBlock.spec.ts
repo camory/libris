@@ -107,6 +107,21 @@ describe("PhotoBlock", () => {
     ).toBe(false);
   });
 
+  it("hands up a tap on Lire les photos", async () => {
+    // Given
+    const { wrapper, screen } = show(photos(1));
+    const read = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Lire les photos",
+    });
+
+    // When
+    await fireEvent.click(read);
+
+    // Then
+    expect(read.disabled).toBe(false);
+    expect(wrapper.emitted("read")).toEqual([[]]);
+  });
+
   it("says the photos go to an external service", () => {
     // When
     const { screen } = show();

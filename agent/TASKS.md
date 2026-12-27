@@ -132,7 +132,7 @@ scenario test.
       Realises S3 the block closed in its four ways then opened again,
       an add; un-skips those five frontend tests.
 
-- [ ] T281 Frontend: photos of an ISBN Libris does not hold give the form filled.
+- [x] T281 Frontend: photos of an ISBN Libris does not hold give the form filled.
       The photo scan's client sends each photo as a part `photos`, every
       mock response read, built with the real ports (D05, D07). *Lire
       les photos* sends them; what the photos say with an ISBN puts it in

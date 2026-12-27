@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { EditionPreview } from "../../domain/EditionPreview";
+import type { ScannedEdition } from "../../domain/ScannedEdition";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { bibliothequeDeLea } from "../../fixture/Editions";
 import { createLibrisI18n } from "../i18n";
@@ -207,6 +208,32 @@ describe("EditionForm", () => {
         .filter((radio) => radio.checked)
         .map((radio) => radio.labels?.[0]?.textContent?.trim()),
     ).toEqual(["Manga"]);
+  });
+
+  it("chooses Livre and leaves Éditeur empty when the photos read neither", () => {
+    // When
+    const fields = screen({
+      isbn13: "9782505145516",
+      kind: null,
+      title: "À l'ombre de Mithra",
+      subtitle: null,
+      contributions: [],
+      series: null,
+      collection: null,
+      publisher: null,
+      publicationYear: null,
+      language: null,
+      summary: null,
+    });
+
+    // Then
+    expect(
+      fields
+        .getAllByRole<HTMLInputElement>("radio")
+        .filter((radio) => radio.checked)
+        .map((radio) => radio.labels?.[0]?.textContent?.trim()),
+    ).toEqual(["Livre"]);
+    expect(fields.getByLabelText<HTMLInputElement>("Éditeur").value).toBe("");
   });
 
   it("names the volume field Album for a BD", async () => {
@@ -1406,7 +1433,7 @@ describe("EditionForm", () => {
   }
 
   function screen(
-    edition?: EditionPreview,
+    edition?: EditionPreview | ScannedEdition,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     options: Parameters<typeof form>[3] = {},
@@ -1417,7 +1444,7 @@ describe("EditionForm", () => {
   }
 
   function form(
-    edition?: EditionPreview,
+    edition?: EditionPreview | ScannedEdition,
     copies: Copy[] = [],
     covers: CoverCandidate[] = [],
     {

@@ -5,7 +5,7 @@ import { hasRoomForAPhoto, type Photo } from "../../domain/Photo";
 import IconButton from "./IconButton.vue";
 
 defineProps<{ photos: Photo[] }>();
-const emit = defineEmits<{ add: []; remove: [photo: Photo] }>();
+const emit = defineEmits<{ add: []; remove: [photo: Photo]; read: [] }>();
 
 const { t } = useI18n();
 </script>
@@ -50,6 +50,7 @@ const { t } = useI18n();
       type="button"
       :disabled="photos.length === 0"
       class="flex h-[50px] w-full items-center justify-center rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
+      @click="emit('read')"
     >
       {{ t("isbn.photos.read") }}
     </button>

@@ -106,7 +106,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `domain/Photo.ts` (`Photo`, `hasRoomForAPhoto`), use case
   `useTakePhotos` (`take`, `remove`), held by `IsbnView`; drawn by
   `PhotoBlock`. `phoneCamera` is optional in `LibrisPorts`, provided only
-  when given.
+  when given. The scan: port `PhotoScanApi` (`photoScanApiKey`, optional
+  and provided only when given too, `FetchPhotoScanApi`, its `FormData`
+  of parts `photos` keyed in the mock by each part's text, `FakePhotoScanApi`),
+  domain `domain/ScannedEdition.ts`, use case `useScanPhotos` (since T281).
 - jsdom has no `createImageBitmap` and no canvas context:
   `FileInputPhoneCamera` is handed the document, the decoding and
   `URL.createObjectURL` behind functions, and its spec runs over stand-ins
@@ -222,6 +225,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   is always uncalled and proves nothing. *S3 Not an ISBN* proves the
   sources are not asked through the screen: its fake knows One Piece 1 and
   answers any ISBN, and the card must not show "Romance dawn".
+- `toEqual` holds any two `Blob`s equal, whatever their content or type,
+  since a `Blob` has no own enumerable property: a case about which photo
+  was sent compares each with `toBe`, or reads `await blob.text()`
+  (`useScanPhotos.spec.ts`, T281).
 - `expect.toSatisfy(predicate, message)` is an asymmetric matcher in
   Vitest 5: it is how one `toEqual` over a whole object asserts a nullable
   field (`value === null || typeof value === "string"`) against the values

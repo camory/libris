@@ -26,7 +26,7 @@ import { revisionKey } from "./application/Revision";
 import { searchApiKey, type SearchApi } from "./application/SearchApi";
 import { seriesApiKey, type SeriesApi } from "./application/SeriesApi";
 import { phoneCameraKey, type PhoneCamera } from "./application/PhoneCamera";
-import type { PhotoScanApi } from "./application/PhotoScanApi";
+import { photoScanApiKey, type PhotoScanApi } from "./application/PhotoScanApi";
 import { tagsApiKey, type TagsApi } from "./application/TagsApi";
 import AppRoot from "./ui/App.vue";
 import { createLibrisI18n } from "./ui/i18n";
@@ -79,6 +79,7 @@ export function createLibrisApp(ports: LibrisPorts, revision: string): App {
   app.provide(readingsApiKey, ports.readingsApi);
   app.provide(tagsApiKey, ports.tagsApi);
   if (ports.phoneCamera) app.provide(phoneCameraKey, ports.phoneCamera);
+  if (ports.photoScanApi) app.provide(photoScanApiKey, ports.photoScanApi);
   app.provide(revisionKey, revision);
   app.provide(LUCIDE_CONTEXT, { strokeWidth: 1.8 });
   return app;

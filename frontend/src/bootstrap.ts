@@ -8,6 +8,7 @@ import { FetchCopiesApi } from "./infra/api/FetchCopiesApi";
 import { FetchEditionsApi } from "./infra/api/FetchEditionsApi";
 import { FetchIsbnApi } from "./infra/api/FetchIsbnApi";
 import { FetchMeApi } from "./infra/api/FetchMeApi";
+import { FetchPhotoScanApi } from "./infra/api/FetchPhotoScanApi";
 import { FetchReadersApi } from "./infra/api/FetchReadersApi";
 import { FetchReadingsApi } from "./infra/api/FetchReadingsApi";
 import { FetchSeriesApi } from "./infra/api/FetchSeriesApi";
@@ -49,6 +50,7 @@ export function bootstrap(origin: string, revision: string): App {
         (file) => createImageBitmap(file),
         (blob) => URL.createObjectURL(blob),
       ),
+      photoScanApi: new FetchPhotoScanApi(origin),
     },
     revision,
   );

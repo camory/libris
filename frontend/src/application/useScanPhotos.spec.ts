@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import type { Photo } from "../domain/Photo";
+import { FakePhotoScanApi } from "../fixture/FakePhotoScanApi";
+import type { PhotoScanAnswer } from "./PhotoScanApi";
+import { useScanPhotos } from "./useScanPhotos";
+
+describe("useScanPhotos", () => {
+  it("sends the photos' JPEGs in their order and answers what Libris answers", async () => {
+    // Given
+    const [cover, titlePage] = [photo("cover"), photo("title page")];
+    const photoScanApi = new FakePhotoScanApi(scanned);
+    const { scan } = useScanPhotos(photoScanApi);
+
+    // When
+    const answer = await scan([cover, titlePage]);
+
+    // Then
+    expect(photoScanApi.asked).toHaveLength(1);
+    const [sentCover, sentTitlePage] = photoScanApi.asked[0]!;
+    expect(sentCover).toBe(cover.jpeg);
+    expect(sentTitlePage).toBe(titlePage.jpeg);
+    expect(answer).toEqual(scanned);
+  });
+});
+
+function photo(name: string): Photo {
+  return {
+    jpeg: new Blob([name], { type: "image/jpeg" }),
+    preview: `blob:${name}`,
+  };
+}
+
+const scanned: PhotoScanAnswer = {
+  outcome: "scanned",
+  scan: {
+    isbn13: "9782505145516",
+    kind: null,
+    title: "À l'ombre de Mithra",
+    subtitle: null,
+    contributions: [],
+    series: null,
+    collection: null,
+    publisher: null,
+    publicationYear: null,
+    language: null,
+    summary: null,
+  },
+  covers: [],
+};

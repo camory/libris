@@ -15,6 +15,12 @@ export const aKind = expect.toSatisfy(
   "one of the kinds the API answers",
 );
 
+export const aKindOrNull = expect.toSatisfy(
+  (value: unknown) =>
+    value === null || ["BOOK", "BD", "MANGA"].includes(value as string),
+  "one of the kinds the API answers or null",
+);
+
 export const contributionsWithNameAndRole = expect.toSatisfy(
   (value: unknown) =>
     Array.isArray(value) &&

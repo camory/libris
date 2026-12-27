@@ -521,7 +521,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual([]);
   });
 
-  it.skip("S6 Photos of an ISBN Libris does not hold give the form filled, a cover on offer", async () => {
+  it("S6 Photos of an ISBN Libris does not hold give the form filled, a cover on offer", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const add = new FakeBookshelfApi(later<AddAnswer>().answer);
@@ -561,7 +561,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual([]);
   });
 
-  it.skip("S6 Photos of an ISBN Libris does not hold give the form filled, no cover on offer", async () => {
+  it("S6 Photos of an ISBN Libris does not hold give the form filled, no cover on offer", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const add = new FakeBookshelfApi(later<AddAnswer>().answer);
