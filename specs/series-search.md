@@ -4,7 +4,7 @@
 series by a word of its name, as they type, without scrolling to it. Now,
 because the ouvrages have their search box and the series view, which
 lists every series of the reader's bookshelves in one go, has none.
-**Status:** planned
+**Status:** done 2026-12-27
 
 ## Scenarios
 
@@ -251,6 +251,10 @@ found. Type *gaston*: the sentence alone. Tap the cross: the whole list,
 the keyboard open. Type a word, choose *Ouvrages* then *Séries*: the box
 empty. On the second account of the family, choose *Séries*: the empty
 sentence and no box.
+
+Checked by Tophe on staging, recorded on 2026-12-27: the head of the
+feature branch built on the staging box, `local-429b5bb`, with the
+letters of S1 and of S7 in it.
 
 ## Tasks
 
