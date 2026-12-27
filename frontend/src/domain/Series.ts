@@ -24,5 +24,11 @@ export function seriesFoundBy(
   series: Series[],
   locale: string,
 ): Series[] {
-  return series.filter((one) => one.name.toLowerCase().startsWith(text));
+  return series.filter((one) =>
+    one.name
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .startsWith(text),
+  );
 }

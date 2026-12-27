@@ -13,6 +13,10 @@ describe("seriesFoundBy", () => {
   it("finds the series whose name begins with the word", () => {
     expect(seriesFoundBy("ast", [asterix], "fr")).toEqual([asterix]);
   });
+
+  it("ignores accents", () => {
+    expect(seriesFoundBy("asterix", [asterix], "fr")).toEqual([asterix]);
+  });
 });
 
 const onePiece: Series = {
