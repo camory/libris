@@ -5,8 +5,6 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.SourcesUnavailable
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.UnknownIsbn
 import fr.amory.libris.bibliography.domain.Isbn
-import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidate
 import fr.amory.libris.bibliography.domain.lookup.CoverCandidates
@@ -30,13 +28,7 @@ class LookupEditionByIsbn(
   private val editionLookups = editionLookups.sortedBy { it.source.precedence }
 
   operator fun invoke(isbn: Isbn): EditionLookupResult =
-    editions.findByIsbn(isbn)?.let(::held) ?: askTheSources(isbn)
-
-  private fun held(edition: Edition): Held? =
-    EditionPreview.of(edition, seriesEntryOf(edition))?.let { Held(edition.id, it, edition.coverName) }
-
-  private fun seriesEntryOf(edition: Edition): SeriesEntry? =
-    edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }
+    heldPreviewOf(editions, seriesRepository, isbn)?.let(::Held) ?: askTheSources(isbn)
 
   private fun askTheSources(isbn: Isbn): EditionLookupResult =
     newVirtualThreadPerTaskExecutor().use { executor ->

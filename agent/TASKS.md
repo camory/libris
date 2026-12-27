@@ -260,7 +260,7 @@ running today stays green and guards them.
       draws, and a tap closing it gives the sentence back as left, as the
       photo block does (D05, D07, U05). The lookup page scenario tests
       stay green unchanged.
-- [ ] T297 Backend: the held edition under an ISBN, read once.
+- [x] T297 Backend: the held edition under an ISBN, read once.
       Refactor, its entry T297: the bibliography's lookup of an ISBN and
       its photo scan each find the held edition under an ISBN and build
       its preview, its series entry included, in a copy of their own; one

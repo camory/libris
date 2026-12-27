@@ -11,6 +11,7 @@ import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Found
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.SourcesUnavailable
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.UnknownIsbn
+import fr.amory.libris.bibliography.application.lookup.HeldPreview
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
@@ -196,7 +197,7 @@ class ApiContractTest @Autowired constructor(
     given(lookupIsbnForReader(CONTRACTEER.id, isbnOf("9782723489898")))
       .willReturn(
         IsbnLookup(
-          Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),
@@ -348,7 +349,7 @@ class ApiContractTest @Autowired constructor(
     given(scanPhotosForReader(contracteerId(), photosReading("held")))
       .willReturn(
         PhotoScan(
-          PhotoScanResult.Held(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER),
+          PhotoScanResult.Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
           ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
         ),

@@ -19,6 +19,9 @@
 ## Bugs
 
 ## Tidy
+- Backend: `seriesEntryOf(seriesRepository, edition)` is written twice,
+  private in `bibliography/application/lookup/HeldPreviewReads.kt` and
+  `internal` in `library/application/catalogue/HeldEditionReads.kt` (T297).
 
 ## Loop, CI and gate
 
@@ -32,13 +35,6 @@
   the web answers and `JdbcEditionRepository`. A migration empties a stored
   `language` of another shape, with its test, and the read is strict
   (T273; the model decided with Tophe, 2026-12-27).
-- T297 Backend: `ScanPhotos` repeats the held half of `LookupEditionByIsbn`:
-  the private `held` and `seriesEntryOf`, and `Held(id, preview,
-  coverName)` in both results. One read in `bibliography.application.lookup`,
-  the held edition under an ISBN, answers a `HeldPreview` (id, preview,
-  cover name) or nothing; both use cases call it and both `Held` carry it.
-  `LookupIsbnForReader` and `ScanPhotosForReader` stay as they are
-  (T275; the model decided with Tophe, 2026-12-27).
 
 ## With Tophe
 

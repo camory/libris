@@ -123,7 +123,7 @@ class ScanPhotosForReaderTest {
     val result = scanPhotosForReader(lea, listOf(A_PHOTO))
 
     // Then
-    result.answer.shouldBeInstanceOf<Held>().id shouldBe MURENA_14.id
+    result.answer.shouldBeInstanceOf<Held>().heldPreview.id shouldBe MURENA_14.id
     result.copies shouldBe emptyList()
     result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
   }

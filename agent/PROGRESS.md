@@ -356,3 +356,18 @@ Format:
   whose camera is refused and never opens, so the message must stay.
 - Left over: nothing. The field's `danger` outline under the open camera
   after *ISBN invalide* stays out of scope, a Follow-up of the PR.
+
+## 2026-12-27 — T297 The held edition under an ISBN, read once — done
+- Did: `heldPreviewOf`, in `bibliography/application/lookup/HeldPreviewReads.kt`,
+  answers the held edition under an ISBN as a `HeldPreview` (id, preview
+  with its series entry, cover name) or nothing; `LookupEditionByIsbn` and
+  `ScanPhotos` call it, and both `Held` carry the `HeldPreview`.
+- Decided: `IsbnLookupResponse.from(held, …)` passes the three fields of
+  `held.heldPreview` to its private `from`, one argument a line, and
+  `PhotoScanResponse.from(held, …)` reads each field through
+  `held.heldPreview`, no local and no helper added, the shape of each
+  mapping kept. `seriesEntryOf` stays private to the read, below it.
+- Deviations from the brief: none. The mutation of step 2 red exactly the
+  two *… name of its series* cases, as the brief measured on `main`.
+- Left over: the library's `seriesEntryOf` in `HeldEditionReads.kt` repeats
+  the read's private one, an entry under *Tidy* of `agent/PROPOSED.md`.

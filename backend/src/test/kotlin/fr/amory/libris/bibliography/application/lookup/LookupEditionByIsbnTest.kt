@@ -52,7 +52,7 @@ class LookupEditionByIsbnTest {
     val result = lookupEditionByIsbn(isbnOf("9782723488525"))
 
     // Then
-    result shouldBe Held(ROMANCE_DAWN.id, checkNotNull(EditionPreview.of(ROMANCE_DAWN, null)), null)
+    result shouldBe Held(HeldPreview(ROMANCE_DAWN.id, checkNotNull(EditionPreview.of(ROMANCE_DAWN, null)), null))
     source.asked shouldBe emptyList()
     coverLookup.asked shouldBe emptyList()
   }
@@ -74,7 +74,9 @@ class LookupEditionByIsbnTest {
     val result = lookupEditionByIsbn(isbnOf("9782723488525"))
 
     // Then
-    result shouldBe Held(ROMANCE_DAWN.id, checkNotNull(EditionPreview.of(romanceDawn, null)), ROMANCE_DAWN_COVER)
+    result shouldBe Held(
+      HeldPreview(ROMANCE_DAWN.id, checkNotNull(EditionPreview.of(romanceDawn, null)), ROMANCE_DAWN_COVER),
+    )
     source.asked shouldBe emptyList()
     coverLookup.asked shouldBe emptyList()
   }
@@ -95,7 +97,7 @@ class LookupEditionByIsbnTest {
     val result = lookupEditionByIsbn(isbnOf("9782723488525"))
 
     // Then
-    result.shouldBeInstanceOf<Held>().preview.series shouldBe SeriesEntry("One piece", 1)
+    result.shouldBeInstanceOf<Held>().heldPreview.preview.series shouldBe SeriesEntry("One piece", 1)
   }
 
   @Test

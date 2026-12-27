@@ -688,7 +688,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   constructor parameter, since `PhotoScanConfig`'s bean answers null
   without a key and Spring injects that null. `ScanPhotos` also takes
   `EditionRepository`, `SeriesRepository` and `CoverLookup`, answers `Held`
-  for an ISBN read that Libris holds and otherwise `Scanned` with the
+  for an ISBN read that Libris holds, its `HeldPreview` from `heldPreviewOf`,
+  in `bibliography.application.lookup.HeldPreviewReads.kt`, the read
+  `LookupEditionByIsbn` shares, and otherwise `Scanned` with the
   `coverCandidate` `CoverLookup` offers for the ISBN read (none asked
   without one; `CoverLookupAnswering(null)` in the tests that need none); `ScanPhotosForReader`, in
   `library.application.photoscan`, adds the reader's copies and the readers'

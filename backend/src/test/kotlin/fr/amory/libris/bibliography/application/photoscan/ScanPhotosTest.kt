@@ -1,5 +1,6 @@
 package fr.amory.libris.bibliography.application.photoscan
 
+import fr.amory.libris.bibliography.application.lookup.HeldPreview
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Held
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhoto
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhotoScan
@@ -182,7 +183,7 @@ class ScanPhotosTest {
     val result = scanPhotos(listOf(A_PHOTO))
 
     // Then
-    result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null)
+    result shouldBe Held(HeldPreview(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null))
   }
 
   @Test
@@ -197,7 +198,7 @@ class ScanPhotosTest {
     val result = scanPhotos(listOf(A_PHOTO))
 
     // Then
-    result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(murena14, null)), MURENA_14_COVER)
+    result shouldBe Held(HeldPreview(MURENA_14.id, checkNotNull(EditionPreview.of(murena14, null)), MURENA_14_COVER))
   }
 
   @Test
@@ -212,7 +213,7 @@ class ScanPhotosTest {
     val result = scanPhotos(listOf(A_PHOTO))
 
     // Then
-    result.shouldBeInstanceOf<Held>().preview.series shouldBe SeriesEntry("Murena", 14)
+    result.shouldBeInstanceOf<Held>().heldPreview.preview.series shouldBe SeriesEntry("Murena", 14)
   }
 
   @Test
@@ -254,7 +255,7 @@ class ScanPhotosTest {
     val result = scanPhotos(listOf(A_PHOTO))
 
     // Then
-    result shouldBe Held(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null)
+    result shouldBe Held(HeldPreview(MURENA_14.id, checkNotNull(EditionPreview.of(MURENA_14, null)), null))
     coverLookup.asked shouldBe emptyList()
   }
 }

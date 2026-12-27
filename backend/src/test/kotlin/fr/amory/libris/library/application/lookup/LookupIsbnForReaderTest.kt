@@ -138,7 +138,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.answer.shouldBeInstanceOf<Held>().id shouldBe ROMANCE_DAWN.id
+    result.answer.shouldBeInstanceOf<Held>().heldPreview.id shouldBe ROMANCE_DAWN.id
     result.copies shouldBe emptyList()
   }
 
