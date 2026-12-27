@@ -62,6 +62,12 @@ describe("seriesFoundBy", () => {
     ]);
   });
 
+  it("reads ø as o", () => {
+    expect(seriesFoundBy("bjorn", [bjornLeMorphir], "fr")).toEqual([
+      bjornLeMorphir,
+    ]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -133,4 +139,12 @@ const twentiethCenturyBoys: Series = {
   editionCount: 22,
   coverUrl: null,
   kind: "MANGA",
+};
+
+const bjornLeMorphir: Series = {
+  id: "8b9c0d1e-2f3a-4b4c-9d5e-7f8091a2b3c4",
+  name: "Bjørn le Morphir",
+  editionCount: 3,
+  coverUrl: null,
+  kind: "BD",
 };
