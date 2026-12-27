@@ -1330,9 +1330,7 @@ describe("IsbnView", () => {
     await press(screen, "Lire les photos");
 
     // Then
-    expect(
-      screen.getByRole("button", { name: "Lire la suite" }),
-    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Lire la suite" })).toBeDefined();
   });
 
   it("names the photo square the way back while the block is open", async () => {
