@@ -279,6 +279,17 @@ function startOver() {
 
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
+  if (answer?.outcome === "held") {
+    startOver();
+    const card = cardHolders();
+    typed.value = answer.edition.isbn13;
+    edition.value = answer.edition;
+    held.value = true;
+    copies.value = answer.copies;
+    covers.value = answer.covers;
+    if (answer.copies.length > 0) showOn(card, answer.id, answer);
+    return;
+  }
   if (answer?.outcome !== "scanned") return;
   const kept =
     answerUnderField.value === "form" ? shownIsbn13.value : undefined;

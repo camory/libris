@@ -44,7 +44,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
-import { onePiece1 } from "../../../fixture/EditionPreviews";
+import { onePiece1, onePiece2 } from "../../../fixture/EditionPreviews";
 import { romanceDawn } from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
 import { FakeBarcodeScanner } from "../../../fixture/FakeBarcodeScanner";
@@ -214,6 +214,16 @@ const scannedWithoutAnIsbn: PhotoScanAnswer = {
     summary: null,
   },
   covers: [],
+};
+
+const heldWithACopy: PhotoScanAnswer = {
+  outcome: "held",
+  id: held.id!,
+  edition: onePiece2,
+  copies: onLeasBookshelf.copies,
+  covers: [],
+  readings: { mine: null, others: [] },
+  tags: [],
 };
 
 describe("IsbnView", () => {
@@ -1233,6 +1243,31 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(field(screen).value).toBe("");
     expect(isbnApi.asked).toEqual([]);
+  });
+
+  it("shows the card of the held edition of the photos read in place of a source's card", async () => {
+    // Given
+    const isbnApi = new FakeIsbnApi(found);
+    const screen = within(
+      mountReadingPhotos(isbnApi, undefined, undefined, undefined, {
+        photoScanApi: new FakePhotoScanApi(heldWithACopy),
+      }).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(
+      screen.getByText("Aux prises avec Baggy et ses hommes"),
+    ).toBeDefined();
+    expect(field(screen).value).toBe("9782723489898");
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.queryByLabelText("Titre")).toBeNull();
+    expect(isbnApi.asked).toEqual(["9782723488525"]);
   });
 
   it("names the photo square the way back while the block is open", async () => {
