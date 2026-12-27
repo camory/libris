@@ -9,4 +9,14 @@ class LanguageTest {
     // Given / When / Then
     Language.of("fr")?.value shouldBe "fr"
   }
+
+  @Test
+  fun `what is not two lower-case letters is no language`() {
+    // Given / When / Then
+    Language.of("fre") shouldBe null
+    Language.of("FR") shouldBe null
+    Language.of("f") shouldBe null
+    Language.of("fé") shouldBe null
+    Language.of("") shouldBe null
+  }
 }
