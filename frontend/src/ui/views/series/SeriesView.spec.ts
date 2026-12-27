@@ -215,6 +215,20 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("says nothing of a match when the words find a series", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(screen.queryByText(/Aucune série ne correspond/)).toBeNull();
+    expect(screen.getByText("One piece")).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
