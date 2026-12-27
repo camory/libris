@@ -712,7 +712,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - A spec helper whose parameter is typed `ReturnType<typeof within>`
   gets untyped elements back from its queries, so a `.map((button) => …)`
   over them fails `vue-tsc` with TS7006 while Vitest stays green: annotate
-  `(button: HTMLElement)` or pass the wrapper (T199).
+  `(button: HTMLElement)` or pass the wrapper (T199). A query's options
+  lose their types too: `{ normalizer: (text) => text }` is TS7006 there,
+  `(text: string) => text` passes (T294).
 - jsdom 30 has no `scrollIntoView`: `vitest.setup.ts` (the `setupFiles`
   of `vite.config.ts`, in the `include` of `tsconfig.app.json`) defines
   `Element.prototype.scrollIntoView` as a no-op before every spec file, so
