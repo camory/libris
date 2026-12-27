@@ -94,4 +94,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Bjør", after: "n le Morphir" },
     ]);
   });
+
+  it("reads ł as l", () => {
+    expect(suggestionsFor("lodz", ["Łódź"], "fr")).toEqual([
+      { before: "", matched: "Łódź", after: "" },
+    ]);
+  });
 });
