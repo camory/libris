@@ -1356,6 +1356,23 @@ describe("IsbnView", () => {
     expect(screen.queryByText(heldSentence)).toBeNull();
   });
 
+  it("shows the sentence again above the held card as the photo block closes", async () => {
+    // Given
+    const screen = await heldCardFromPhotos();
+    await tapPhotoSquare(screen);
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    const sentence = screen.getByText(heldSentence);
+    const title = screen.getByRole("heading", { name: "Romance dawn" });
+    expect(
+      sentence.compareDocumentPosition(title) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
