@@ -4,6 +4,7 @@ import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import fr.amory.libris.bibliography.fixture.BnfStubs
 import fr.amory.libris.bibliography.fixture.InventaireStubs
+import fr.amory.libris.bibliography.fixture.LeslibrairesStubs
 import fr.amory.libris.bibliography.fixture.OpenLibraryStubs
 import fr.amory.libris.bibliography.fixture.PhotoScanStubs
 import fr.amory.libris.fixture.CleanSchema
@@ -61,6 +62,10 @@ class StubbedSources {
     WireMockServer(options().dynamicPort())
 
   @Bean(initMethod = "start", destroyMethod = "stop")
+  fun leslibraires(): WireMockServer =
+    WireMockServer(options().dynamicPort())
+
+  @Bean(initMethod = "start", destroyMethod = "stop")
   fun photoScanService(): WireMockServer =
     WireMockServer(options().dynamicPort())
 
@@ -75,6 +80,10 @@ class StubbedSources {
   @Bean
   fun inventaireStubs(inventaire: WireMockServer): InventaireStubs =
     InventaireStubs(inventaire)
+
+  @Bean
+  fun leslibrairesStubs(leslibraires: WireMockServer): LeslibrairesStubs =
+    LeslibrairesStubs(leslibraires)
 
   @Bean
   fun photoScanStubs(photoScanService: WireMockServer): PhotoScanStubs =
