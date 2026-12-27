@@ -224,6 +224,24 @@
   *ø*, *ł*, *œ* and *æ* through one fold; checked from the phone on
   staging.
 
+## Tidy — agent/PROPOSED.md
+
+The entry of *Promoted*, prefixed with the ID of the task that takes it;
+the run that ticks the task removes its entry. A refactor of the
+frontend's tests, one spec file of the series' view. It touches no
+contract (D04), no production code and no scenario test: every scenario
+test running today stays green and guards it.
+
+- [ ] T294 Frontend tests: the series view's no-match sentence and address, one helper each.
+      Refactor, its entry T294: the three cases of the series view's
+      tests that read the sentence of words finding no series check it
+      through one helper given the words quoted, and the three that open
+      the view on the series' address take that Given from one helper
+      (D07). Behaviour stays as it is: each case asserts what it asserted,
+      no case added or removed, and the series view's tests and the
+      series search scenario tests green unchanged;
+      `cd frontend && npm test` stays green.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
