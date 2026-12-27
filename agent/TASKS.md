@@ -268,7 +268,7 @@ running today stays green and guards them.
       preview and cover name, or nothing, and both call it (D02, D12).
       Behaviour stays as it is: the fast entry, card answers and photo
       scan scenario tests and `cd backend && ./gradlew check` green.
-- [ ] T298 Backend: an edition's language, a value of its own.
+- [x] T298 Backend: an edition's language, a value of its own.
       Refactor, its entry T298: an edition's language is a value of the
       bibliography's domain, two lower-case letters, answered by its `of`
       or refused (D12), held by the edition, its details and both

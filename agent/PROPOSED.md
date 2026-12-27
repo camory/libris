@@ -27,15 +27,6 @@
 
 ## Promoted
 
-- T298 Backend: `Language`, a value in `bibliography.domain` beside `Isbn`:
-  two lower-case letters, `Language.of(text)` answering it or nothing. The
-  regex leaves `EditionDetailsRequest` (still `not-a-language`) and
-  `ScannedPreview` (still no language). `Edition`, `EditionDetails`,
-  `EditionPreview` and `ScannedPreview` hold a `Language?`, text only in
-  the web answers and `JdbcEditionRepository`. A migration empties a stored
-  `language` of another shape, with its test, and the read is strict
-  (T273; the model decided with Tophe, 2026-12-27).
-
 ## With Tophe
 
 - Frontend: `LibrisPorts` declares `phoneCamera` and `photoScanApi`
