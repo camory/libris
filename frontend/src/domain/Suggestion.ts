@@ -46,9 +46,7 @@ function suggestionOf(
   const first = ends.findIndex((end) => end > start);
   const next = ends.findIndex(
     (end, index) =>
-      index > first &&
-      folds[index] !== "" &&
-      end - folds[index].length >= start + text.length,
+      folds[index] !== "" && end - folds[index].length >= start + text.length,
   );
   const last = next < 0 ? characters.length : next;
   return {
