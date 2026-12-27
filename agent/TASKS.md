@@ -53,7 +53,7 @@ series* has run green since #632 and stays green. No task realises it.
       arrival (series-list). *Séries* of the switch opens with no words
       (S5). Realises S4; un-skips its three frontend tests.
 
-- [ ] T291 Frontend: the box over the loading rows and the failure.
+- [x] T291 Frontend: the box over the loading rows and the failure.
       The search box stands from the arrival over the five loading rows,
       holding the address's words when it has some. When Libris does not
       answer (series-list S6), the box stays over the sentence, as the

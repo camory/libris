@@ -338,3 +338,14 @@ Format:
   below `under`, the order the file reaches them.
 - Deviations from the brief: none.
 - Left over: the box over the loading rows and over the failure (T291).
+
+## 2026-12-27 — T291 The box over the loading rows and the failure — done
+- Did: `SeriesView` draws the series' box in every state but `empty`: over
+  the five skeleton rows from the arrival, over the list and the no-match
+  sentence, and over the failure's sentence; the empty state alone has none.
+- Decided: nothing beyond the brief; the condition is `state.status !==
+  'empty'`, as `CatalogueView`'s box. The new view cases sit beside the
+  cases of their state: the skeleton's, the empty state's, the address's
+  words and the failure's.
+- Deviations from the brief: none.
+- Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
