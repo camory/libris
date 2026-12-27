@@ -299,8 +299,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   with Tophe on 2026-09-13).
 - A bean of `bibliography.infrastructure.lookup` may not be named `bnf`,
   `openLibrary`, `inventaire`, `leslibraires` or `photoScanService`: the
-  scenario harness owns those names for its WireMock servers, and a production bean of one
-  fails every scenario class with `BeanDefinitionOverrideException`; hence
+  scenario harness owns those names for its WireMock servers, and a
+  production bean of one fails every scenario class with
+  `BeanDefinitionOverrideException`; hence
   `anthropicPhotoScanService` (measured with `photoScanService`, T270).
 - A marcxchange `controlfield` is not a `datafield`: it has a `tag` and text,
   no subfield, and `getElementsByTagNameNS(MARCXCHANGE, "datafield")` never
@@ -662,8 +663,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `CleanSchema`, which cleans before the start migration: without it the run
   at start asks the real sources for whatever a scenario left awaiting. With
   no chosen source the run asks inventaire.io, leslibraires.fr, Open
-  Library, then the BnF's SRU and covers address, so a scenario counting a source's requests resets
-  them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
+  Library, then the BnF's SRU and covers address, so a scenario counting a
+  source's requests resets them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
   `CoverWorkerObserving`, in `bibliography.fixture`, observes each waking.
 - The BnF's fetch asks `libris.sources.bnf-covers-url`
   (`LIBRIS_BNF_COVERS_URL`, the stub's `/couverture` in the scenarios) with
