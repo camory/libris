@@ -1368,6 +1368,32 @@ describe("IsbnView", () => {
     expect(api.asked).toEqual([]);
   });
 
+  it("opens no camera on the square while the photo scan runs", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, neverRead);
+    const screen = await openScanningPhotos(
+      new FakeIsbnApi(unknownIsbn),
+      scanner,
+    );
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Scanner le code-barres",
+      }).disabled,
+    ).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Fermer la caméra" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Lecture en cours…" }),
+    ).toBeDefined();
+    expect(scanner.readsInto).toHaveLength(1);
+  });
+
   it("readies the beep when the camera opens", async () => {
     // Given
     const beeper = new FakeBeeper();
@@ -2870,12 +2896,16 @@ describe("IsbnView", () => {
     );
   }
 
-  async function openScanningPhotos(api: IsbnApi) {
+  async function openScanningPhotos(
+    api: IsbnApi,
+    scanner?: FakeBarcodeScanner,
+  ) {
     const screen = within(
-      mountReadingPhotos(api, undefined, undefined, undefined, {
+      mountReadingPhotos(api, scanner, undefined, undefined, {
         photoScanApi: new FakePhotoScanApi(later<PhotoScanAnswer>().answer),
       }).element as HTMLElement,
     );
+    await flushPromises();
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
     await press(screen, "Lire les photos");
