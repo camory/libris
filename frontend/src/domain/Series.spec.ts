@@ -62,6 +62,30 @@ describe("seriesFoundBy", () => {
     ]);
   });
 
+  it("reads ø as o", () => {
+    expect(seriesFoundBy("bjorn", [bjornLeMorphir], "fr")).toEqual([
+      bjornLeMorphir,
+    ]);
+  });
+
+  it("reads ł as l", () => {
+    expect(seriesFoundBy("lodz", [lodz], "fr")).toEqual([lodz]);
+  });
+
+  it("reads œ as oe", () => {
+    expect(seriesFoundBy("oedipe", [oedipe], "fr")).toEqual([oedipe]);
+  });
+
+  it("reads æ as ae", () => {
+    expect(seriesFoundBy("aequo", [exAequo], "fr")).toEqual([exAequo]);
+  });
+
+  it("reads the four letters in the text typed too", () => {
+    expect(seriesFoundBy("cœur", [coeurDePirate], "fr")).toEqual([
+      coeurDePirate,
+    ]);
+  });
+
   it("narrows nothing for a blank text", () => {
     expect(seriesFoundBy("  ", [asterix, onePiece, spiderMan], "fr")).toEqual([
       asterix,
@@ -133,4 +157,44 @@ const twentiethCenturyBoys: Series = {
   editionCount: 22,
   coverUrl: null,
   kind: "MANGA",
+};
+
+const bjornLeMorphir: Series = {
+  id: "8b9c0d1e-2f3a-4b4c-9d5e-7f8091a2b3c4",
+  name: "Bjørn le Morphir",
+  editionCount: 3,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const lodz: Series = {
+  id: "9c0d1e2f-3a4b-4c5d-8e6f-8091a2b3c4d5",
+  name: "Łódź",
+  editionCount: 2,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const oedipe: Series = {
+  id: "0d1e2f3a-4b5c-4d6e-9f70-91a2b3c4d5e6",
+  name: "Œdipe",
+  editionCount: 1,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const exAequo: Series = {
+  id: "1e2f3a4b-5c6d-4e7f-8a81-a2b3c4d5e6f7",
+  name: "Ex æquo",
+  editionCount: 2,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const coeurDePirate: Series = {
+  id: "2f3a4b5c-6d7e-4f80-9b92-b3c4d5e6f708",
+  name: "Coeur de pirate",
+  editionCount: 3,
+  coverUrl: null,
+  kind: "BD",
 };

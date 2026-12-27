@@ -48,5 +48,13 @@ function folded(text: string, locale: string) {
         .toLocaleUpperCase(locale)
         .toLocaleLowerCase(locale),
     )
+    .map((character) => plainSpellingOf[character] ?? character)
     .join("");
 }
+
+const plainSpellingOf: Record<string, string> = {
+  ø: "o",
+  ł: "l",
+  œ: "oe",
+  æ: "ae",
+};

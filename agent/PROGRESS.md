@@ -349,3 +349,15 @@ Format:
   words and the failure's.
 - Deviations from the brief: none.
 - Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
+
+## 2026-12-27 — T292 The series search reads ø, ł, œ and æ — done
+- Did: the fold of `seriesFoundBy` in `domain/Series.ts` reads *ø* as
+  *o*, *ł* as *l*, *œ* as *oe* and *æ* as *ae*, in the series' name and
+  in the text typed alike, before the cut into words.
+- Decided: the four are read after the case is folded, so one small
+  letter each serves the capitals (*Łódź*, *Œdipe*); they sit in a map,
+  `plainSpellingOf`, below `folded`, its one user. The shared fold with
+  `Suggestion.ts` is not proposed: it waits on the suggestions' spec,
+  which no run can write.
+- Deviations from the brief: none.
+- Left over: nothing; the spec's *Done* is Tophe's, on the Pixel.
