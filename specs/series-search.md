@@ -231,4 +231,5 @@ sentence and no box.
 - T289 — S3 — frontend
 - T290 — S4 — frontend
 - T291 — S6 over the loading rows, Libris does not answer — frontend
+- T292 — S1, ø, ł, œ and æ — frontend
 - S6 no series — frontend, green since #632, no task
