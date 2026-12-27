@@ -297,6 +297,21 @@ describe("SeriesView", () => {
     ).toEqual([expect.stringContaining("One piece")]);
   });
 
+  it("empties the box and lists every series when the address loses its words", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ query: "" });
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(

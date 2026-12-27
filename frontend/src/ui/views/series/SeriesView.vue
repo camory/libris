@@ -19,6 +19,13 @@ const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
 const router = useRouter();
 const searchText = ref(props.query);
 
+watch(
+  () => props.query,
+  (query) => {
+    searchText.value = query;
+  },
+);
+
 watch(searchText, (text) => {
   const words = text.trim();
   void router.replace({
