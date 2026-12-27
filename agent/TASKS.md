@@ -251,14 +251,15 @@ value so that the value's task changes one held read, not two. None
 touches the contract (D04) or a scenario test: every scenario test
 running today stays green and guards them.
 
-- [ ] T296 Frontend: the lookup's sentence gone under the camera.
+- [x] T296 Frontend: the lookup's sentence gone under the camera.
       Bug, its entry T296: after a lookup Libris does not answer, a tap
       on the scan square opens the camera with *Erreur lors de la
       recherche, veuillez réessayer plus tard.* still under it. Red first
       in the lookup screen's tests: once the camera opens, its view alone
-      is under the field's line, and a tap closing it leaves nothing
-      there, as the lookup page's *Camera open* and *Ready* draw (D05,
-      D07). The lookup page scenario tests stay green unchanged.
+      is under the field's line, as the lookup page's *Camera open*
+      draws, and a tap closing it gives the sentence back as left, as the
+      photo block does (D05, D07, U05). The lookup page scenario tests
+      stay green unchanged.
 - [ ] T297 Backend: the held edition under an ISBN, read once.
       Refactor, its entry T297: the bibliography's lookup of an ISBN and
       its photo scan each find the held edition under an ISBN and build

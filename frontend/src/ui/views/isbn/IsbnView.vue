@@ -617,7 +617,7 @@ interface CardAnswer {
     </div>
 
     <FailureMessage
-      v-if="message && !photosOpen"
+      v-if="message && !answerAway"
       class="mt-5"
       :sentence="t(message)"
     />
