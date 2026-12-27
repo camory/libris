@@ -176,23 +176,41 @@ jobs:
         name: Log in to GHCR
         env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
-      - name: Build backend and frontend images (push on main)
+      - id: stamp
         run: |
-          tag="sha-${GITHUB_SHA::7}"
-          created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          for side in backend frontend; do
-            case $side in backend) wanted=$BUILD_BACKEND ;; frontend) wanted=$BUILD_FRONTEND ;; esac
-            if [ "$wanted" != true ]; then echo "$side unchanged"; continue; fi
-            if [ ! -f "$side/Dockerfile" ]; then echo "$side/Dockerfile not present yet"; continue; fi
-            image="$REGISTRY/libris-$side:$tag"
-            docker build "$side" -t "$image" \
-              --build-arg "VERSION=$tag" \
-              --label "org.opencontainers.image.version=$tag" \
-              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --label "org.opencontainers.image.created=$created" \
-              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
-            if [ "$PUSH" = true ]; then docker push "$image"; fi
-          done
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - if: env.BUILD_BACKEND == 'true'
+        name: Build the backend image (push on main)
+        uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ env.REGISTRY }}/libris-backend:${{ steps.stamp.outputs.tag }}
+          build-args: VERSION=${{ steps.stamp.outputs.tag }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.stamp.outputs.tag }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ steps.stamp.outputs.created }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - if: env.BUILD_FRONTEND == 'true'
+        name: Build the frontend image (push on main)
+        uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: ${{ env.PUSH == 'true' }}
+          tags: ${{ env.REGISTRY }}/libris-frontend:${{ steps.stamp.outputs.tag }}
+          build-args: VERSION=${{ steps.stamp.outputs.tag }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.stamp.outputs.tag }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ steps.stamp.outputs.created }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
   publish:
     needs: [changes, backend, frontend]
