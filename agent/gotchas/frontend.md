@@ -714,7 +714,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   over them fails `vue-tsc` with TS7006 while Vitest stays green: annotate
   `(button: HTMLElement)` or pass the wrapper (T199). A query's options
   lose their types too: `{ normalizer: (text) => text }` is TS7006 there,
-  `(text: string) => text` passes (T294).
+  `(text: string) => text` passes (T294). Typed
+  `BoundFunctions<typeof queries>`, the parameter keeps both typed: the
+  bare `(text) => text` passes (T295).
 - jsdom 30 has no `scrollIntoView`: `vitest.setup.ts` (the `setupFiles`
   of `vite.config.ts`, in the `include` of `tsconfig.app.json`) defines
   `Element.prototype.scrollIntoView` as a no-op before every spec file, so
