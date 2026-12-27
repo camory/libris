@@ -360,6 +360,26 @@ describe("SeriesView", () => {
     expect(wrapper.findAllComponents(CircleAlert)).toHaveLength(1);
   });
 
+  it("shows the search box over the sentence when the series do not come", async () => {
+    // Given
+    const { screen } = open(
+      new FakeSeriesApi(new TypeError("Failed to fetch")),
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      under(
+        screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+        screen.getByText(
+          "Erreur lors du chargement, veuillez réessayer plus tard.",
+        ),
+      ),
+    ).toBe(true);
+  });
+
   it("lists nothing when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(

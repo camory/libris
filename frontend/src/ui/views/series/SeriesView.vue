@@ -56,7 +56,7 @@ void list();
     </header>
     <CatalogueSwitch class="mb-5" />
     <SearchField
-      v-if="state.status === 'loading' || state.status === 'listed'"
+      v-if="state.status !== 'empty'"
       v-model="searchText"
       :label="t('series.search.label')"
       :placeholder="t('series.search.placeholder')"
