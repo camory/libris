@@ -126,6 +126,17 @@ describe("SeriesView", () => {
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
   });
 
+  it("shows no search box when the reader has no series", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([]));
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("asks the series on each arrival", async () => {
     // Given
     let asks = 0;
