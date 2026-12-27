@@ -841,13 +841,9 @@ describe("CatalogueView", () => {
 
   it("writes the query asked in the address", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({ goscinny: [lastSearchPage()] }),
-      { router },
     );
-    await flushPromises();
 
     // When
     await searchFor(screen, " goscinny ");
@@ -858,16 +854,12 @@ describe("CatalogueView", () => {
 
   it("replaces the address's entry at each search", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({
         goscinny: [lastSearchPage()],
         oda: [{ editions: [romanceDawn], next: null, near: false }],
       }),
-      { router },
     );
-    await flushPromises();
     const entries = window.history.length;
 
     // When
@@ -881,13 +873,9 @@ describe("CatalogueView", () => {
 
   it("writes no query under two characters", async () => {
     // Given
-    const router = await routerAt("/catalogue");
-    const { screen } = open(
-      new FakeCatalogueApi([firstPage()]),
+    const { screen } = await listedAtTheCatalogueAddress(
       new FakeSearchApi({ goscinny: [lastSearchPage()] }),
-      { router },
     );
-    await flushPromises();
 
     // When
     await searchFor(screen, "goscinny");
@@ -1268,6 +1256,15 @@ describe("CatalogueView", () => {
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  async function listedAtTheCatalogueAddress(searchApi: SearchApi) {
+    const router = await routerAt("/catalogue");
+    const opened = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      router,
+    });
+    await flushPromises();
+    return opened;
   }
 
   async function routerAt(path: string) {
