@@ -62,7 +62,7 @@ describe("EditionForm", () => {
 
   it("draws no ISBN line when the photos read none", () => {
     // When
-    const fields = screen(
+    const wrapper = form(
       {
         isbn13: null,
         kind: "BD",
@@ -82,7 +82,12 @@ describe("EditionForm", () => {
     );
 
     // Then
-    expect(fields.queryByText("ISBN")).toBeNull();
+    expect(
+      within(wrapper.element as HTMLElement).queryByText("ISBN"),
+    ).toBeNull();
+    expect(
+      wrapper.findAll("p").filter((line) => line.text() === ""),
+    ).toEqual([]);
   });
 
   it("says no bookshelf of the reader holds a copy", () => {

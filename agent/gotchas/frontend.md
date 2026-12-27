@@ -242,10 +242,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   is always uncalled and proves nothing. *S3 Not an ISBN* proves the
   sources are not asked through the screen: its fake knows One Piece 1 and
   answers any ISBN, and the card must not show "Romance dawn".
-- `toEqual` holds any two `Blob`s equal, whatever their content or type,
-  since a `Blob` has no own enumerable property: a case about which photo
-  was sent compares each with `toBe`, or reads `await blob.text()`
-  (`useScanPhotos.spec.ts`, T281).
+- `toEqual` does not read a `Blob`'s content. In jsdom it holds any two
+  `Blob`s equal, whatever their content, length or type. Without a DOM
+  (`withoutDom`, where `useScanPhotos.spec.ts` runs) it tells them apart
+  by length and by type only: `"cover"` and `"titre"` of one type are
+  equal. A case about which photo was sent compares each with `toBe`, or
+  reads `await blob.text()` (measured 2026-12-27).
 - `expect.toSatisfy(predicate, message)` is an asymmetric matcher in
   Vitest 5: it is how one `toEqual` over a whole object asserts a nullable
   field (`value === null || typeof value === "string"`) against the values
