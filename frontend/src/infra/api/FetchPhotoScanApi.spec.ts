@@ -160,6 +160,21 @@ describe("FetchPhotoScanApi", () => {
     // Then
     await scanning;
   });
+
+  it("still waits at 24 999 ms", async () => {
+    // Given
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const signals: AbortSignal[] = [];
+    vi.stubGlobal("fetch", neverAnswering(signals));
+    const api = new FetchPhotoScanApi("http://libris.invalid");
+    void api.scan([photo("cover")]);
+
+    // When
+    await vi.advanceTimersByTimeAsync(24_999);
+
+    // Then
+    expect(signals.map((signal) => signal.aborted)).toEqual([false]);
+  });
 });
 
 function neverAnswering(signals: AbortSignal[]) {
