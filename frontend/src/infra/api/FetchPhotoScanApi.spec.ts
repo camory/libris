@@ -102,6 +102,20 @@ describe("FetchPhotoScanApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
   });
+
+  it("answers a problem when the photo scan did not answer in time", async () => {
+    // Given
+    const api = new FetchPhotoScanApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.scan([photo("late")]);
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/photo-scan-unavailable",
+    });
+  });
 });
 
 function photo(content: string) {
