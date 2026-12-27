@@ -206,11 +206,7 @@ describe("SeriesView", () => {
     await type(screen, "gaston");
 
     // Then
-    expect(
-      screen.getByText("Aucune série ne correspond à «\u00A0gaston\u00A0».", {
-        normalizer: (text) => text,
-      }),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
     wrapper.unmount();
   });
 
@@ -223,11 +219,7 @@ describe("SeriesView", () => {
     await type(screen, "  gaston ");
 
     // Then
-    expect(
-      screen.getByText("Aucune série ne correspond à «\u00A0gaston\u00A0».", {
-        normalizer: (text) => text,
-      }),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
     wrapper.unmount();
   });
 
@@ -240,11 +232,7 @@ describe("SeriesView", () => {
     await type(screen, "Gaston");
 
     // Then
-    expect(
-      screen.getByText("Aucune série ne correspond à «\u00A0Gaston\u00A0».", {
-        normalizer: (text) => text,
-      }),
-    ).toBeDefined();
+    expect(noMatchSentence(screen, "Gaston")).toBeDefined();
     wrapper.unmount();
   });
 
@@ -464,6 +452,13 @@ describe("SeriesView", () => {
       (above.compareDocumentPosition(below) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0
+    );
+  }
+
+  function noMatchSentence(screen: ReturnType<typeof within>, words: string) {
+    return screen.getByText(
+      `Aucune série ne correspond à «\u00A0${words}\u00A0».`,
+      { normalizer: (text: string) => text },
     );
   }
 
