@@ -62,7 +62,7 @@ T292 adds the four letters S1 gained after T291 (#655).
       no series (series-list S5) (U04, U05). Realises S6 over the loading
       rows and Libris does not answer; un-skips those two frontend tests.
 
-- [ ] T292 Frontend: the series search reads ø, ł, œ and æ as the ouvrages'.
+- [x] T292 Frontend: the series search reads ø, ł, œ and æ as the ouvrages'.
       The matching rule reads *ø* as *o*, *ł* as *l*, *œ* as *oe* and *æ*
       as *ae*, in the series' name and in the text typed alike, before it
       cuts either into words. The domain's rule has a unit test per new case
