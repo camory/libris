@@ -54,6 +54,21 @@ describe("FetchBookshelfApi", () => {
     expect(answer.tags).toEqual(someTags);
   });
 
+  it("answers the copy of an edition without ISBN", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.add(
+      lea.defaultBookshelf.id,
+      { ...onePiece1, isbn13: null },
+      null,
+    );
+
+    // Then
+    expect(answer.outcome).toBe("added");
+  });
+
   it("answers a problem when the API refuses a field", async () => {
     // Given
     const api = new FetchBookshelfApi(inject("mockBaseUrl"));

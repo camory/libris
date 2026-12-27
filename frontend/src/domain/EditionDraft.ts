@@ -23,10 +23,10 @@ export interface EditionDraft {
 }
 
 export function editionOf(
-  isbn13: string,
+  isbn13: string | null,
   draft: EditionDraft,
   locale: string,
-): EditionPreview {
+): EditionPreview<string | null> {
   const language = text(draft.language);
   const series = text(draft.series);
   return {

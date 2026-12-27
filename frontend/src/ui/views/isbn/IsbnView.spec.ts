@@ -1207,6 +1207,34 @@ describe("IsbnView", () => {
     expect(screen.getAllByText("ISBN")).toHaveLength(1);
   });
 
+  it("shows the card just added from photos read with no ISBN without an ISBN row and with the stand-in", async () => {
+    // Given
+    const isbnApi = new FakeIsbnApi(unknownIsbn);
+    const screen = within(
+      mountReadingPhotos(
+        isbnApi,
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    await screen.findByText("Dans Bibliothèque de Léa");
+    expect(screen.getByText("Le Cadeau de César")).toBeDefined();
+    expect(screen.getAllByText("ISBN")).toHaveLength(1);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(field(screen).value).toBe("");
+    expect(isbnApi.asked).toEqual([]);
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));

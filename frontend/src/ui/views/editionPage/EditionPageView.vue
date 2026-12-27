@@ -101,7 +101,7 @@ function edit() {
   void listAuthorNames();
 }
 
-async function saveEdits(edition: EditionPreview) {
+async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
   show(saveState.value.edition);

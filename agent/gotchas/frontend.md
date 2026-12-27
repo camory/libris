@@ -167,6 +167,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - While a bookshelf's row asks its removal, its *Dans …* text is gone, so
   "no *Dans Chambre*" holds before the removal answers: count the trashes
   too.
+- The add's preview is `EditionPreview<string | null>`, from `editionOf`
+  and `EditionForm`'s `send` through `BookshelfApi.add`, `IsbnView` and
+  `EditionPreviewCard`; `EditionPreview` with no argument keeps
+  `isbn13: string`, since `AuthorsEditScenarios` and `ScanBeepScenarios`
+  read it as a string (T284).
 - The save of a held edition: port `EditionsApi` (`editionsApiKey`), use
   case `useSaveEdition`, fake `FakeEditionsApi` (its answer or an `Error`,
   `asked`); drawn by `EditionPageView`.
