@@ -142,10 +142,10 @@ const scanning = ref(false);
 const cameraRefused = ref(false);
 const photosOpen = ref(false);
 const answerAway = computed(() => scanning.value || photosOpen.value);
-const answerShown = computed(() => {
-  if (answerAway.value) {
-    return null;
-  }
+const answerShown = computed(() =>
+  answerAway.value ? null : answerUnderField.value,
+);
+const answerUnderField = computed(() => {
   if (addState.value.status === "added" && sent.value) {
     return "added";
   }
@@ -280,7 +280,8 @@ function startOver() {
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
   if (answer?.outcome !== "scanned") return;
-  const kept = unknownIsbn13.value;
+  const kept =
+    answerUnderField.value === "form" ? shownIsbn13.value : undefined;
   startOver();
   scans.value += 1;
   if (answer.scan.isbn13 !== null || kept === undefined)
