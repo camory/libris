@@ -252,11 +252,7 @@ describe("SeriesView", () => {
 
   it("writes the words typed in the address", async () => {
     // Given
-    const router = await routerAt("/catalogue/series");
-    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
-      router,
-    });
-    await flushPromises();
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
 
     // When
     await type(screen, "one");
@@ -268,11 +264,7 @@ describe("SeriesView", () => {
 
   it("writes the words without the spaces at their ends", async () => {
     // Given
-    const router = await routerAt("/catalogue/series");
-    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
-      router,
-    });
-    await flushPromises();
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
 
     // When
     await type(screen, " one ");
@@ -284,11 +276,7 @@ describe("SeriesView", () => {
 
   it("writes no words for a blank box", async () => {
     // Given
-    const router = await routerAt("/catalogue/series");
-    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]), {
-      router,
-    });
-    await flushPromises();
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
 
     // When
     await type(screen, "one");
@@ -460,6 +448,13 @@ describe("SeriesView", () => {
       `Aucune série ne correspond à «\u00A0${words}\u00A0».`,
       { normalizer: (text: string) => text },
     );
+  }
+
+  async function listedAtTheSeriesAddress() {
+    const router = await routerAt("/catalogue/series");
+    const opened = open(new FakeSeriesApi([onePiece, asterix]), { router });
+    await flushPromises();
+    return opened;
   }
 
   async function routerAt(path: string) {
