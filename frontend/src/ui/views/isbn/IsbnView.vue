@@ -371,6 +371,7 @@ async function send(edition: EditionPreview<string | null>) {
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
   if (answer.status === "added") {
+    heldFromPhotos.value = false;
     showOn(card, answer.editionId, answer);
     takePhotos.value = useTakePhotos(phoneCamera);
   }

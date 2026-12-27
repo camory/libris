@@ -1407,6 +1407,33 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
   });
 
+  it("shows no sentence on the held card of the photos read once the copy added there is removed", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        new FakeBookshelfApi(added),
+        {
+          photoScanApi: new FakePhotoScanApi(heldWithNoCopy),
+          copiesApi: new FakeCopiesApi({ outcome: "removed" }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+    await press(screen, "Lire les photos");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+    expect(screen.queryByText(heldSentence)).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));
@@ -3234,14 +3261,19 @@ describe("IsbnView", () => {
     {
       seriesApi,
       photoScanApi,
-    }: { seriesApi?: SeriesApi; photoScanApi?: PhotoScanApi } = {},
+      copiesApi,
+    }: {
+      seriesApi?: SeriesApi;
+      photoScanApi?: PhotoScanApi;
+      copiesApi?: CopiesApi;
+    } = {},
   ) {
     return mountView(
       api,
       scanner,
       bookshelfApi,
       seriesApi,
-      undefined,
+      copiesApi,
       undefined,
       undefined,
       { reader: { ...lea, photoScanEnabled: true }, phoneCamera, photoScanApi },
