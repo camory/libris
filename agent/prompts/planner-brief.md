@@ -26,7 +26,8 @@ much of the code base the implementer must understand first.
 - Create the branch `plan/<today>-{{TASK_ID}}` from `{{BASE_BRANCH}}` (`date +%F`).
 - In `agent/TASKS.md`, replace the {{TASK_ID}} line with two or more smaller
   tasks in dependency order. {{TASK_ID}} keeps the first part; the others take
-  the next free numbers in the phase. Never touch ticked tasks.
+  the numbers from `{{FIRST_FREE_ID}}` on, in order: it is the first number no
+  backlog holds, on this branch or any other. Never touch ticked tasks.
 - Commit `chore(plan): split {{TASK_ID}}`, push, open a pull request
   against `{{BASE_BRANCH}}` titled `plan: split {{TASK_ID}}` explaining why. Write no brief.
 - Report `status: split`.

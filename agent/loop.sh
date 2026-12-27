@@ -131,6 +131,15 @@ next_task() {  # T### of the first unchecked task of the backlog ($1, the workin
   grep -m1 -oE '^- \[ \] T[0-9]{3}' "${1:-agent/TASKS.md}" | grep -oE 'T[0-9]{3}' || true
 }
 
+first_free_id() {  # the first task number no backlog on origin holds, whatever its branch: two features never give one number twice
+  local highest
+  have_remote && git fetch -q origin
+  highest=$(git for-each-ref --format='%(refname)' refs/remotes/origin | while read -r ref; do git show "$ref:agent/TASKS.md" 2>/dev/null || true; done \
+    | grep -oE 'T[0-9]{3}' | sort | tail -n1 || true)
+  highest="${highest#T}"
+  printf 'T%03d\n' $(( 10#${highest:-0} + 1 ))
+}
+
 task_title() {  # the words after T### on its backlog line, done or not, or nothing
   sed -nE "s/^- \\[[ x]\\] $1 //p" "${2:-agent/TASKS.md}" 2>/dev/null | head -n1
 }
@@ -337,7 +346,7 @@ do_task() {
   # Phase 1 — brief (planner)
   branch=$(task_branch "$task")
   if [[ -z "$branch" ]]; then
-    run_role planner-brief "$task" TASK_ID="$task"
+    run_role planner-brief "$task" TASK_ID="$task" FIRST_FREE_ID="$(first_free_id)"
     case "$STATUS" in
       brief_written) branch=$(field branch); [[ -n "$branch" ]] || branch=$(task_branch "$task")
                      [[ -n "$branch" ]] || die "brief_written but no task branch found" 3
@@ -405,7 +414,7 @@ cmd_plan() {
   [[ -z "$existing" ]] || die "a plan PR is already open: $(pr_url "$existing") — merge or close it first" 2
   base_ready
   sandbox_up; trap sandbox_down EXIT
-  run_role planner-backlog plan
+  run_role planner-backlog plan FIRST_FREE_ID="$(first_free_id)"
   case "$STATUS" in
     pr_opened) log "plan PR: $(field pr_url) — review, edit, merge"; notify "the plan awaits you: $(field pr_url)" ;;
     no_change) log "backlog unchanged" ;;

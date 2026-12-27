@@ -384,6 +384,27 @@ export GH_PRS="${tasks_prs%]},
 ( source "$here/loop.sh" && have_remote() { return 0; } && cd "$repo" && BASE=feature/x && ci_state() { echo green; } && merge_pr() { :; } && settle T009 30 ) >/dev/null 2>&1
 check "settle: after a merge the read is written on the feature's PR" "yes" "$(grep -q 'pulls/20' "$GH_CALLS" && echo yes || echo no)"
 
+# first_free_id: the first task number no backlog on origin holds, against a real repository and its origin
+ids_origin="$tmp/ids-origin.git"; ids="$tmp/ids"
+git init -q --bare "$ids_origin"; git init -q -b main "$ids"
+git -C "$ids" config user.email test@example.com; git -C "$ids" config user.name test
+git -C "$ids" remote add origin "$ids_origin"
+backlog() {  # backlog <branch> <from> <content> — the branch, cut from <from>, with that agent/TASKS.md, pushed
+  git -C "$ids" switch -q -C "$1" "$2"; mkdir -p "$ids/agent"; printf '%s\n' "$3" >"$ids/agent/TASKS.md"
+  git -C "$ids" add agent; git -C "$ids" commit -q -m "backlog on $1"; git -C "$ids" push -q origin "$1"
+}
+first_free() { ( cd "$ids" && first_free_id ); }
+git -C "$ids" commit -q --allow-empty -m init; git -C "$ids" push -q -u origin main
+check "first_free_id: no backlog anywhere starts at T001" "T001" "$(first_free)"
+backlog main main $'## Done\n- Phase 0, T001 to T012\n- Row title, T269'
+check "first_free_id: a number in the Done section counts" "T270" "$(first_free)"
+backlog feature/a main $'- [x] T270 one\n- [ ] T287 two'
+git -C "$ids" switch -q main
+check "first_free_id: another feature's backlog counts, seen from main" "T288" "$(first_free)"
+backlog plan/2026-12-27 main $'- [ ] T290 three'
+git -C "$ids" switch -q main; git -C "$ids" branch -q -D feature/a plan/2026-12-27; git -C "$ids" update-ref -d refs/remotes/origin/plan/2026-12-27
+check "first_free_id: an open plan's backlog counts, fetched when the checkout has not seen it" "T291" "$(first_free)"
+
 held() {  # held → the exit code of hold_checkout
   local rc=0
   ( hold_checkout ) >/dev/null 2>&1 || rc=$?
