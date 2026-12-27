@@ -157,6 +157,33 @@ series' fake, one per case: the box over the loading rows; no box over
 the empty sentence; the box over the sentence of a Libris that does not
 answer.
 
+**S7 The suggestions of the form read the same letters** · frontend
+
+```gherkin
+Given names Libris holds, of series, of authors, of tags or of languages
+
+When the reader types in a field that suggests them
+
+Then a name is suggested when it contains the text, ø read as o, ł as l,
+     œ as oe and æ as ae, in the name and in the text typed alike
+	And the part of the name the text matched shows as matched, a letter
+	    read as two matched whole
+```
+
+The letters are S1's, given to the suggestions the fields of the form
+share: the series' and the language's (`specs/edition-form.md`), the
+authors' (`specs/authors-edit.md`) and the tags' (`specs/tags.md`), which
+ignored case and accents alone. The rest of their rule stands: a name is
+suggested when it contains the text, anywhere, up to five, sorted by
+name. *Existante* and *Nouvelle* already read these letters, as the
+stored names do. One reading of the letters serves the series search and
+the suggestions. Proof: unit test of the suggestion rule, one per case:
+*oed* suggests *Œdipe*, *Œd* matched; *cœur* suggests *Coeur de pirate*,
+*Coeur* matched; *bjor* suggests *Bjørn le Morphir*, *Bjør* matched;
+*lodz* suggests *Łódź*, the whole name matched; *aequo* suggests *Ex
+æquo*, *æquo* matched; *edipe*, which begins inside a letter read as
+two, suggests *Œdipe*, the whole name matched.
+
 ## Screen
 
 Mockups: <https://claude.ai/artifact/8S38ecnFJVuBHBkLMcFJff>, one
