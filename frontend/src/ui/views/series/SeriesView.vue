@@ -58,6 +58,9 @@ void list();
           <SeriesRow :series="series" />
         </li>
       </ul>
+      <p v-else class="text-lead text-muted">
+        {{ t("series.search.nothing", { query: searchText }) }}
+      </p>
     </template>
     <FailureMessage
       v-else-if="state.status === 'unavailable'"
