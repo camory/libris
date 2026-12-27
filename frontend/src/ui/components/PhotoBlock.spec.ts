@@ -194,11 +194,37 @@ describe("PhotoBlock", () => {
       ),
     ).toBeDefined();
   });
+
+  it("says the photo scan is unavailable between its button and the external line", () => {
+    // When
+    const { screen } = show(photos(1), false, "unavailable");
+
+    // Then
+    const sentence = screen.getByText(
+      "Erreur lors de la lecture, veuillez réessayer plus tard.",
+    );
+    const button = screen.getByRole("button", { name: "Lire les photos" });
+    const external = screen.getByText(
+      "Les photos sont envoyées à un service extérieur pour être lues, puis effacées.",
+    );
+    expect(
+      button.compareDocumentPosition(sentence) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      sentence.compareDocumentPosition(external) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });
 
-function show(photos: Photo[] = [], busy = false) {
+function show(
+  photos: Photo[] = [],
+  busy = false,
+  failure: "unavailable" | "refused" | "nothingRead" | null = null,
+) {
   const wrapper = mount(PhotoBlock, {
-    props: { photos, busy },
+    props: { photos, busy, failure },
     global: { plugins: [createLibrisI18n()] },
   });
   return { wrapper, screen: within(wrapper.element as HTMLElement) };
