@@ -106,4 +106,10 @@ describe("suggestionsFor", () => {
       { before: "Ex ", matched: "æquo", after: "" },
     ]);
   });
+
+  it("matches whole a letter read as two that the text begins inside", () => {
+    expect(suggestionsFor("edipe", ["Œdipe"], "fr")).toEqual([
+      { before: "", matched: "Œdipe", after: "" },
+    ]);
+  });
 });
