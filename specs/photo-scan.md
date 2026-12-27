@@ -157,7 +157,9 @@ Then the form shows with what the photos say
 Two cases: nothing or a card under the field, the form then carrying no
 ISBN, the field emptied and no ISBN line in the form; a form with an ISBN
 under the field, the new form keeping that ISBN, so that a barcode already
-scanned is never lost. Proof: frontend scenario test over the fakes, one
+scanned is never lost. Over the form of an edition Libris holds, opened by
+its pencil, the ISBN is not kept: the edition's ISBN is not the
+photographed book's. Proof: frontend scenario test over the fakes, one
 per case.
 
 **S8 A photo scan replaces what the form held** · frontend

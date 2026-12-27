@@ -1200,6 +1200,33 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("keeps no ISBN of a held edition's form in the form of photos read with none", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(held),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithoutAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "Le Cadeau de César",
+    );
+    expect(field(screen).value).toBe("");
+    expect(screen.queryByText("9782723488525")).toBeNull();
+  });
+
   it("keeps no ISBN of the card just added in the form of photos read with none", async () => {
     // Given
     const screen = within(
