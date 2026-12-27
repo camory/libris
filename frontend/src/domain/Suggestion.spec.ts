@@ -76,4 +76,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Οδός", after: "" },
     ]);
   });
+
+  it("reads œ as oe in the name", () => {
+    expect(suggestionsFor("oed", ["Œdipe"], "fr")).toEqual([
+      { before: "", matched: "Œd", after: "ipe" },
+    ]);
+  });
 });

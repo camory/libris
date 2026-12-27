@@ -1,3 +1,4 @@
+import { foldOf } from "./foldOf";
 import { nameOrder } from "./nameOrder";
 
 export interface Suggestion {
@@ -27,15 +28,7 @@ export function suggestionsFor(
 }
 
 function foldsOf(text: string, locale: string) {
-  return Array.from(text).map((character) => folded(character, locale));
-}
-
-function folded(character: string, locale: string) {
-  return character
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLocaleUpperCase(locale)
-    .toLocaleLowerCase(locale);
+  return Array.from(text).map((character) => foldOf(character, locale));
 }
 
 function suggestionOf(
