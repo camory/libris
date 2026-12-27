@@ -24,6 +24,18 @@ class V024__edition_language_two_lettersTest @Autowired constructor(private val 
     languageOf(edition) shouldBe null
   }
 
+  @Test
+  fun `a stored language of two lower-case letters is kept`() {
+    // Given
+    val edition = editionStored(language = "fr")
+
+    // When
+    migration()
+
+    // Then
+    languageOf(edition) shouldBe "fr"
+  }
+
   private fun editionStored(language: String): UUID =
     UUID.randomUUID().also { id ->
       jdbcClient
