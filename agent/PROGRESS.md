@@ -633,3 +633,43 @@ Format:
 - Deviations from the brief: none.
 - Left over: an edition without ISBN cannot be corrected from its page,
   in `agent/PROPOSED.md` under *Bugs*. T285 a held answer.
+
+## 2026-12-27 — T285 Photos of an ISBN Libris holds give its card — done
+- Did: `readPhotos` answers a `held` answer with the lookup's card of a
+  held edition, the ISBN read in the field; *Cet ouvrage existe déjà dans
+  Libris.* stands above that card alone; the two S5 scenarios are un-skipped.
+- Decided: the ref is `heldFromPhotos`, set by the held branch, cleared by
+  `startOver`, the sentence shown while it is set and `answerShown` is the
+  card. The held branch bumps `scans` and the card is keyed
+  `` `${answerShown}${scans}` ``. The view spec's held answers are the
+  constants `heldWithACopy` (One piece 2 on Léa's bookshelf) and
+  `heldWithNoCopy` (One piece 1), the guards' card built by
+  `heldCardFromPhotos(isbnApi?)`. Steps 5, 6, 7 and 9 were guards, their
+  mutations in the PR; steps 2, 3, 4 and 8 were red first, the S5
+  scenarios green at step 3.
+- Deviations from the brief: none.
+- Left over: one commit subject of 75 characters, not rewritten; the
+  squash title fits. Read from the code, not tested: a copy added over the
+  held card of photos and then removed brings the card back with the
+  sentence, since `dropRemovedCopy` does not start over; named in the PR's
+  follow-ups with T283's edge of the pencil's form. T286 a photo scan
+  replaces what the form held.
+
+## 2026-12-27 — T285 Photos of an ISBN Libris holds give its card — reworked
+- Did: `send` clears `heldFromPhotos` once the add answers `added`, so a
+  copy added over the held card of photos and then removed brings the card
+  back without *Cet ouvrage existe déjà dans Libris.*; `search` and the
+  held branch of `readPhotos` show their card through one `showCard`.
+- Decided: the reviewer's verdict of 2026-12-27 settled the first run's
+  question on the add: S5's sentence goes when what is under the field
+  changes, and an add changes it. Its proof is the view case *shows no
+  sentence on the held card of the photos read once the copy added there
+  is removed*, red first on the sentence; `mountReadingPhotos` takes a
+  `copiesApi` for it. The suggested `showHeld` is named `showCard`, since
+  a lookup's card from a source is not held.
+- Deviations from the brief: none.
+- Left over: the reviewer's question to Tophe, *Annuler les
+  modifications* on the pencil's form of the held card of photos bringing
+  the sentence back, left as the first run built it and named in the PR.
+  The 75-character subject of `bd9d9c4e`, not rewritten. T286 a photo scan
+  replaces what the form held.

@@ -97,6 +97,7 @@ const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const unknownIsbn13 = ref<string>();
 const held = ref(false);
+const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
@@ -245,12 +246,7 @@ async function search() {
     return;
   }
   if (answer.outcome === "found") {
-    edition.value = answer.edition;
-    held.value = answer.id !== null;
-    copies.value = answer.copies;
-    covers.value = answer.covers;
-    if (answer.id !== null && answer.copies.length > 0)
-      showOn(card, answer.id, answer);
+    showCard(card, answer);
   } else if (answer.type === "/problems/not-found") {
     unknownIsbn13.value = isbn13;
   } else {
@@ -262,6 +258,7 @@ function startOver() {
   photosOpen.value = false;
   edition.value = undefined;
   scanned.value = undefined;
+  heldFromPhotos.value = false;
   unknownIsbn13.value = undefined;
   copies.value = [];
   covers.value = [];
@@ -279,6 +276,15 @@ function startOver() {
 
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
+  if (answer?.outcome === "held") {
+    startOver();
+    const card = cardHolders();
+    typed.value = answer.edition.isbn13;
+    heldFromPhotos.value = true;
+    scans.value += 1;
+    showCard(card, answer);
+    return;
+  }
   if (answer?.outcome !== "scanned") return;
   const kept =
     answerUnderField.value === "form" ? shownIsbn13.value : undefined;
@@ -304,6 +310,15 @@ function cardHolders() {
     tagging: setTags.value,
     edition: editionOfCard.value.edition,
   };
+}
+
+function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
+  edition.value = answer.edition;
+  held.value = answer.id !== null;
+  copies.value = answer.copies;
+  covers.value = answer.covers;
+  if (answer.id !== null && answer.copies.length > 0)
+    showOn(card, answer.id, answer);
 }
 
 function showOn(
@@ -356,6 +371,7 @@ async function send(edition: EditionPreview<string | null>) {
   await addition.add(edition, sentCoverSource.value);
   const answer = addition.state.value;
   if (answer.status === "added") {
+    heldFromPhotos.value = false;
     showOn(card, answer.editionId, answer);
     takePhotos.value = useTakePhotos(phoneCamera);
   }
@@ -364,6 +380,15 @@ async function send(edition: EditionPreview<string | null>) {
 interface EditionOfCard {
   id: string;
   others: ReaderReading[];
+}
+
+interface CardAnswer {
+  id: string | null;
+  edition: EditionPreview;
+  copies: Copy[];
+  covers: CoverCandidate[];
+  readings: EditionReadings;
+  tags: Tag[];
 }
 </script>
 
@@ -488,6 +513,12 @@ interface EditionOfCard {
       class="flex flex-col"
       :class="{ 'mt-5': !answerAway }"
     >
+      <p
+        v-if="heldFromPhotos && answerShown === 'card'"
+        class="mb-2 text-body text-muted"
+      >
+        {{ t("isbn.alreadyHeld") }}
+      </p>
       <KeepAlive :max="1">
         <EditionForm
           v-if="answerShown === 'form'"
@@ -518,7 +549,7 @@ interface EditionOfCard {
         </EditionForm>
         <EditionPreviewCard
           v-else-if="cardShown"
-          :key="answerShown!"
+          :key="`${answerShown}${scans}`"
           v-bind="cardShown"
           :held="held"
           :copies="shownCopies"

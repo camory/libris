@@ -458,7 +458,7 @@ describe("Photo scan", () => {
     ).not.toBeNull();
   });
 
-  it.skip("S5 Photos of an ISBN Libris holds give its card, a copy on the reader's bookshelves", async () => {
+  it("S5 Photos of an ISBN Libris holds give its card, a copy on the reader's bookshelves", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = await theBlockOpen({
@@ -490,7 +490,7 @@ describe("Photo scan", () => {
     expect(isbn.asked).toEqual([]);
   });
 
-  it.skip("S5 Photos of an ISBN Libris holds give its card, no copy on the reader's bookshelves", async () => {
+  it("S5 Photos of an ISBN Libris holds give its card, no copy on the reader's bookshelves", async () => {
     // Given
     const isbn = aSourceKnowsOnePiece1();
     const screen = await theBlockOpen({

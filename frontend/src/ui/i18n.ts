@@ -83,6 +83,7 @@ const fr = {
     },
     cameraRefused:
       "Caméra refusée. Autorisez-la dans les réglages du navigateur.",
+    alreadyHeld: "Cet ouvrage existe déjà dans Libris.",
     edit: "Modifier",
     cancelEdit: "Annuler les modifications",
     searching: "Recherche en cours…",
