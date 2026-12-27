@@ -51,6 +51,10 @@ describe("seriesFoundBy", () => {
   it("requires every word", () => {
     expect(seriesFoundBy("one naruto", [onePiece], "fr")).toEqual([]);
   });
+
+  it("cuts the text as it cuts the name", () => {
+    expect(seriesFoundBy("spider-man", [spiderMan], "fr")).toEqual([spiderMan]);
+  });
 });
 
 const onePiece: Series = {

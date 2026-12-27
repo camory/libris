@@ -24,9 +24,7 @@ export function seriesFoundBy(
   series: Series[],
   locale: string,
 ): Series[] {
-  const words = folded(text, locale)
-    .split(/\s+/u)
-    .filter((word) => word !== "");
+  const words = wordsOf(folded(text, locale));
   return series.filter((one) => {
     const nameWords = wordsOf(folded(one.name, locale));
     return words.every((word) =>
