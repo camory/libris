@@ -21,6 +21,14 @@ describe("useScanPhotos", () => {
     expect(sentTitlePage).toBe(titlePage.jpeg);
     expect(answer).toEqual(scanned);
   });
+
+  it("is ready before any scan", () => {
+    // When
+    const { state } = useScanPhotos(new FakePhotoScanApi(scanned));
+
+    // Then
+    expect(state.value).toEqual({ status: "ready" });
+  });
 });
 
 function photo(name: string): Photo {
