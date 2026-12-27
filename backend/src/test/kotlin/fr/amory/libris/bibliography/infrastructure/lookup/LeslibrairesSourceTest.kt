@@ -36,12 +36,28 @@ class LeslibrairesSourceTest {
     cover.bytes shouldBe SMALL_WEBP
   }
 
+  @Test
+  fun `the page is asked by its ISBN, its redirect followed, then the picture at the address it gives`() {
+    // Given
+    leslibraires.hasPage(LES_NERONIA, SMALL_WEBP)
+
+    // When
+    source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    server.allServeEvents.reversed().map { it.request.url } shouldBe listOf(
+      "/article/9782505125990",
+      "/livre/9782505125990",
+      "/_z8ysr8Kotioyro4trJStHJncg30b-brvfjDyn_JBpk/s:800:800/MTUxMzEyOTg.webp",
+    )
+  }
+
   private companion object {
+    val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofSeconds(5)
+    val leslibraires = LeslibrairesStubs(server)
     const val LES_NERONIA = "9782505125990"
     val SMALL_WEBP = recordedBytes("covers/small.webp")
-    val server = WireMockServer(options().dynamicPort())
-    val leslibraires = LeslibrairesStubs(server)
 
     @BeforeAll
     @JvmStatic
