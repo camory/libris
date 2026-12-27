@@ -2199,6 +2199,26 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("hides the sentence of a failed lookup while the camera is open", async () => {
+    // Given
+    const screen = await answeredUnderClosedCamera(
+      new FakeIsbnApi(new TypeError("Failed to fetch")),
+    );
+
+    // When
+    await press(screen, "Scanner le code-barres");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Fermer la caméra" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeNull();
+  });
+
   it("replaces the form by the answer of the code the camera reads", async () => {
     // Given
     const screen = open(
