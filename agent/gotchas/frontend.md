@@ -482,7 +482,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   deactivates the one shown, which comes back as left, and any switch
   between answers builds the new one afresh; without the card's `:key`
   the card just added reuses the card's `CoverChoice` and Covers S3 reds
-  (T232). A `:max` above 1, or an `include`/`exclude` keeping the card
+  (T232). The form is keyed by `scans`, a counter each `scanned` answer
+  bumps and nothing else, so a scan over a form builds it afresh while the
+  camera and the block bring it back as left (T283). A `:max` above 1, or an `include`/`exclude` keeping the card
   out of the cache, reds S13; one keeping the form out reds S14.
 - The backend denies every non-GET without `X-Requested-With`, and the
   contract does not state the header, so `contracteer mock` answers the same
