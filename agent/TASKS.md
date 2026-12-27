@@ -163,7 +163,7 @@ scenario test.
       empty and the stand-in cover, no lookup asked (card-answers S3,
       U06). Realises S15; un-skips its frontend test.
 
-- [ ] T285 Frontend: photos of an ISBN Libris holds give its card.
+- [x] T285 Frontend: photos of an ISBN Libris holds give its card.
       An answer of a held edition puts the ISBN read in the field and
       shows the lookup's card of a held edition, pencil, copies, readings
       and tags included, and nothing of what the photos say; *Cet ouvrage
