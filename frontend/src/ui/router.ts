@@ -30,7 +30,13 @@ export function createLibrisRouter() {
               tag: typeof route.query.tag === "string" ? route.query.tag : "",
             }),
           },
-          { path: "series", component: SeriesView },
+          {
+            path: "series",
+            component: SeriesView,
+            props: (route) => ({
+              query: typeof route.query.q === "string" ? route.query.q : "",
+            }),
+          },
           { path: "series/:id", component: SeriesPageView, props: true },
           { path: "editions/:id", component: EditionPageView, props: true },
         ],

@@ -283,6 +283,20 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("opens with the words of its address", async () => {
+    // When
+    const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
+      query: "one",
+    });
+    await flushPromises();
+
+    // Then
+    expect(screen.getByRole<HTMLInputElement>("searchbox").value).toBe("one");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -321,9 +335,10 @@ describe("SeriesView", () => {
 
   function open(
     seriesApi: SeriesApi,
-    { router = createLibrisRouter() }: OpenOptions = {},
+    { router = createLibrisRouter(), query }: OpenOptions = {},
   ) {
     const wrapper = mount(SeriesView, {
+      props: { query },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: { [seriesApiKey]: seriesApi },
@@ -362,6 +377,7 @@ describe("SeriesView", () => {
 
 interface OpenOptions {
   router?: Router;
+  query?: string;
 }
 
 const onePiece: Series = {

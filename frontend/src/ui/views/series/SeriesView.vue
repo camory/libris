@@ -12,10 +12,12 @@ import SearchField from "../../components/SearchField.vue";
 import SeriesRow from "../../components/SeriesRow.vue";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
+const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
 const router = useRouter();
-const searchText = ref("");
+const searchText = ref(props.query);
 
 watch(searchText, (text) => {
   const words = text.trim();
