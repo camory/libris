@@ -82,4 +82,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Œd", after: "ipe" },
     ]);
   });
+
+  it("reads œ as oe in the text typed", () => {
+    expect(suggestionsFor("cœur", ["Coeur de pirate"], "fr")).toEqual([
+      { before: "", matched: "Coeur", after: " de pirate" },
+    ]);
+  });
 });
