@@ -615,7 +615,7 @@ describe("Photo scan", () => {
     // Then
     expect(await formField(screen, "Titre")).toBe("Le Cadeau de César");
     expect(field(screen).value).toBe("");
-    expect(screen.queryByText("ISBN")).toBeNull();
+    expect(screen.getAllByText("ISBN")).toHaveLength(1);
     expect(isbn.asked).toEqual([]);
   });
 
