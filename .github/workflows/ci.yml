@@ -167,35 +167,23 @@ jobs:
         name: Log in to GHCR
         env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
         run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
-      - name: Build backend and frontend images at the same time (push on main)
+      - name: Build backend and frontend images (push on main)
         run: |
           tag="sha-${GITHUB_SHA::7}"
           created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          build() {
-            local side=$1 image="$REGISTRY/libris-$1:$tag"
+          for side in backend frontend; do
+            case $side in backend) wanted=$BUILD_BACKEND ;; frontend) wanted=$BUILD_FRONTEND ;; esac
+            if [ "$wanted" != true ]; then echo "$side unchanged"; continue; fi
+            if [ ! -f "$side/Dockerfile" ]; then echo "$side/Dockerfile not present yet"; continue; fi
+            image="$REGISTRY/libris-$side:$tag"
             docker build "$side" -t "$image" \
               --build-arg "VERSION=$tag" \
               --label "org.opencontainers.image.version=$tag" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
               --label "org.opencontainers.image.created=$created" \
-              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" || return 1
-            if [ "$PUSH" = true ]; then docker push "$image" || return 1; fi
-          }
-          started=()
-          for side in backend frontend; do
-            case $side in backend) wanted=$BUILD_BACKEND ;; frontend) wanted=$BUILD_FRONTEND ;; esac
-            if [ "$wanted" != true ]; then echo "$side unchanged"; continue; fi
-            if [ ! -f "$side/Dockerfile" ]; then echo "$side/Dockerfile not present yet"; continue; fi
-            build "$side" > "$RUNNER_TEMP/$side.log" 2>&1 &
-            started+=("$side:$!")
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+            if [ "$PUSH" = true ]; then docker push "$image"; fi
           done
-          failed=0
-          for entry in "${started[@]}"; do
-            side=${entry%%:*}
-            if wait "${entry##*:}"; then outcome=built; else outcome=FAILED; failed=1; fi
-            echo "::group::$side $outcome"; cat "$RUNNER_TEMP/$side.log"; echo "::endgroup::"
-          done
-          exit $failed
 
   publish:
     needs: [changes, backend, frontend]
