@@ -344,6 +344,7 @@ the field is simply empty.
 **No match.** A search that finds nothing says so in one sentence where
 its answer would stand: the `lead` step, `muted`, left-aligned, with no
 icon, the words searched between guillemets, *Aucun ouvrage ne
+correspond à « gaston ».*, and in the series' box *Aucune série ne
 correspond à « gaston ».* It is not an empty state: it says that nothing
 matches, not what will fill the space.
 

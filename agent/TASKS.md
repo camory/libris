@@ -37,7 +37,7 @@ series* has run green since #632 and stays green. No task realises it.
       the spec proposes, and shows over the listed series only until T291.
       Realises S1, S2, S5; un-skips their six frontend tests.
 
-- [ ] T289 Frontend: words that find no series say so.
+- [x] T289 Frontend: words that find no series say so.
       When the words find no series, *Aucune série ne correspond à
       « gaston ».* stands in the list's place, with nothing listed under
       it. The text between the guillemets is as typed, without the spaces

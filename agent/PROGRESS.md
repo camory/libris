@@ -314,3 +314,15 @@ Format:
 - Left over: the no-match sentence (T289), `?q=` (T290), the box over the
   loading rows and the failure (T291). The two folds, `Series.ts` and
   `Suggestion.ts`, are alike: the reviewer's to judge.
+
+## 2026-12-27 — T289 Words that find no series say so — done
+- Did: `SeriesView` draws `series.search.nothing` in the list's place when
+  the words find no series, and no list; U05's *No match* quotes the
+  series' sentence beside the ouvrages'.
+- Decided: the listed branch of the view is a `<template>` holding the
+  `ul` while `seriesFound` holds a series and the sentence otherwise, so
+  the chain's last `v-else`, the empty state, stays as it was. The view
+  spec types through one helper, `type(screen, text)`, below `open`.
+- Deviations from the brief: none.
+- Left over: `?q=` (T290), the box over the loading rows and the failure
+  (T291).

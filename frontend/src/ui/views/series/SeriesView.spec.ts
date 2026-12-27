@@ -1,5 +1,5 @@
 import { BookOpen, CircleAlert } from "@lucide/vue";
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
@@ -151,6 +151,84 @@ describe("SeriesView", () => {
     expect(within(second!).getByText("One piece")).toBeDefined();
   });
 
+  it("draws no list when the words find no series", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "gaston");
+
+    // Then
+    expect(screen.queryByRole("list")).toBeNull();
+    wrapper.unmount();
+  });
+
+  it("says no series matches the words typed", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "gaston");
+
+    // Then
+    expect(
+      screen.getByText("Aucune série ne correspond à «\u00A0gaston\u00A0».", {
+        normalizer: (text) => text,
+      }),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("quotes the words without the spaces at their ends", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "  gaston ");
+
+    // Then
+    expect(
+      screen.getByText("Aucune série ne correspond à «\u00A0gaston\u00A0».", {
+        normalizer: (text) => text,
+      }),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("quotes the words in the case typed", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "Gaston");
+
+    // Then
+    expect(
+      screen.getByText("Aucune série ne correspond à «\u00A0Gaston\u00A0».", {
+        normalizer: (text) => text,
+      }),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("says nothing of a match when the words find a series", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(screen.queryByText(/Aucune série ne correspond/)).toBeNull();
+    expect(screen.getByText("One piece")).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -195,6 +273,14 @@ describe("SeriesView", () => {
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  async function type(screen: ReturnType<typeof within>, text: string) {
+    await fireEvent.input(
+      screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+      { target: { value: text } },
+    );
+    await flushPromises();
   }
 
   function under(above: Element, below: Element) {
