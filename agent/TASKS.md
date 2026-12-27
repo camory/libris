@@ -44,7 +44,7 @@ series* has run green since #632 and stays green. No task realises it.
       at its ends. U05's *No match* gains the series' sentence, as the
       spec's *Screen* proposes. Realises S3; un-skips its frontend test.
 
-- [ ] T290 Frontend: the words survive a visit to a series page.
+- [x] T290 Frontend: the words survive a visit to a series page.
       The address carries the words of the list shown from the first
       character, `/catalogue/series?q=one`, and none when the box is empty
       or blank. Each keystroke replaces the history entry instead of
