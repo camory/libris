@@ -24,6 +24,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.cover.CoverSource.INVENTAIRE
@@ -422,7 +423,7 @@ private val ASTERIX_1 = EditionPreview(
   collection = "Les aventures d'Astérix",
   publisher = "Hachette",
   publicationYear = 1961,
-  language = "fr",
+  language = Language("fr"),
   pageCount = 48,
   summary = "Un village d'irréductibles Gaulois résiste encore à l'envahisseur.",
 )
@@ -454,7 +455,7 @@ private val NEW_ONE_PIECE_1 = NewEdition(
     collection = "Shonen manga",
     publisher = "Glénat",
     publicationYear = 2013,
-    language = "fr",
+    language = Language("fr"),
     pageCount = 203,
     summary = null,
   ),
@@ -533,7 +534,7 @@ private val EDIT_ONE_PIECE_2 = EditionDetails(
   collection = "Shonen manga",
   publisher = "Glénat",
   publicationYear = 2013,
-  language = "fr",
+  language = Language("fr"),
   pageCount = 208,
   summary = "Luffy et Zoro affrontent le pirate Baggy le clown.",
 )

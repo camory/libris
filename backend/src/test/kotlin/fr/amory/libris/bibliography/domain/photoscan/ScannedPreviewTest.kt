@@ -5,6 +5,7 @@ import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -55,14 +56,13 @@ class ScannedPreviewTest {
   @Test
   fun `an empty text is not read`() {
     // When
-    val preview = scanned(title = "", subtitle = "", collection = "", publisher = "", language = "", summary = "\n")
+    val preview = scanned(title = "", subtitle = "", collection = "", publisher = "", summary = "\n")
 
     // Then
     preview.title shouldBe null
     preview.subtitle shouldBe null
     preview.collection shouldBe null
     preview.publisher shouldBe null
-    preview.language shouldBe null
     preview.summary shouldBe null
   }
 
@@ -94,16 +94,6 @@ class ScannedPreviewTest {
     // Then
     preview.publicationYear shouldBe null
     preview.series shouldBe SeriesEntry("Murena", null)
-  }
-
-  @Test
-  fun `a language that is no two-letter code is not read`() {
-    scanned(language = "French").language shouldBe null
-  }
-
-  @Test
-  fun `a language in capitals is not read`() {
-    scanned(language = "FR").language shouldBe null
   }
 
   @Test
@@ -196,7 +186,7 @@ class ScannedPreviewTest {
     collection: String? = null,
     publisher: String? = "Dargaud",
     publicationYear: Int? = 2026,
-    language: String? = "fr",
+    language: Language? = Language("fr"),
     summary: String? = null) =
     ScannedPreview.of(
       isbn = null,

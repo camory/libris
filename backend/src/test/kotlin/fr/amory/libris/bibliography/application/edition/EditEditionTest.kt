@@ -8,6 +8,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
@@ -66,7 +67,7 @@ class EditEditionTest {
       collection = "Les aventures d'Astérix",
       publisher = "Dargaud",
       publicationYear = 1961,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 48,
       summary = "Nous sommes en 50 avant Jésus-Christ.",
       coverName = ASTERIX_COVER,
@@ -172,7 +173,7 @@ class EditEditionTest {
       collection = "Les aventures d'Astérix",
       publisher = "Dargaud",
       publicationYear = 1961,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 48,
       summary = "Nous sommes en 50 avant Jésus-Christ.",
     )

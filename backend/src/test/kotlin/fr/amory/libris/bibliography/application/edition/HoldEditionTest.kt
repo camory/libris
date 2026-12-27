@@ -6,6 +6,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.AwaitedCover
 import fr.amory.libris.bibliography.domain.cover.CoverName
@@ -55,7 +56,7 @@ class HoldEditionTest {
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 208,
       summary = "Luffy prend la mer pour devenir le roi des pirates.",
       coverName = null,
@@ -114,7 +115,7 @@ class HoldEditionTest {
       collection = "Shonen",
       publisher = "Glenat",
       publicationYear = 2000,
-      language = "ja",
+      language = Language("ja"),
       pageCount = 200,
       summary = "Luffy.",
       coverName = ONE_PIECE_COVER,
@@ -136,7 +137,7 @@ class HoldEditionTest {
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 208,
       summary = "Luffy prend la mer pour devenir le roi des pirates.",
       coverName = ONE_PIECE_COVER,
@@ -246,7 +247,7 @@ class HoldEditionTest {
         collection = "Shonen manga",
         publisher = "Glénat",
         publicationYear = 2013,
-        language = "fr",
+        language = Language("fr"),
         pageCount = 208,
         summary = "Luffy prend la mer pour devenir le roi des pirates.",
       ),

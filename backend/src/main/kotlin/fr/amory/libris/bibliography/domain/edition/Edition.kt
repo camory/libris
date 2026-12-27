@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.domain.edition
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 
@@ -17,7 +18,7 @@ data class Edition(
   val collection: String?,
   val publisher: String?,
   val publicationYear: Int?,
-  val language: String?,
+  val language: Language?,
   val pageCount: Int?,
   val summary: String?,
   val coverName: CoverName?) {

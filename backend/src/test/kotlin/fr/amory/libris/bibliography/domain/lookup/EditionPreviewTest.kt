@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
@@ -30,7 +31,7 @@ class EditionPreviewTest {
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 203,
       summary = "Luffy prend la mer",
     )
@@ -42,7 +43,7 @@ class EditionPreviewTest {
       collection = "Shōnen",
       publisher = "Glénat Manga",
       publicationYear = 2003,
-      language = "ja",
+      language = Language("ja"),
       pageCount = 207,
       summary = "un autre résumé",
     )
@@ -66,7 +67,7 @@ class EditionPreviewTest {
       collection = "Shonen manga",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 203,
       summary = "Luffy prend la mer",
     )
@@ -139,7 +140,7 @@ class EditionPreviewTest {
       collection = "Shōnen",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 207,
       summary = "Luffy rêve de devenir le roi des pirates.",
       coverName = null,
@@ -159,7 +160,7 @@ class EditionPreviewTest {
       collection = "Shōnen",
       publisher = "Glénat",
       publicationYear = 2013,
-      language = "fr",
+      language = Language("fr"),
       pageCount = 207,
       summary = "Luffy rêve de devenir le roi des pirates.",
     )

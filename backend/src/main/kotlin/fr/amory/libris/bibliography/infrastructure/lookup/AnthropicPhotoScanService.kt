@@ -5,6 +5,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.photoscan.PhotoScanService
 import fr.amory.libris.bibliography.domain.photoscan.ScannedPreview
 import org.springframework.http.MediaType.APPLICATION_JSON
@@ -67,7 +68,7 @@ class AnthropicPhotoScanService(
       collection = textOf(report, "collection"),
       publisher = textOf(report, "publisher"),
       publicationYear = numberOf(report, "publication_year"),
-      language = textOf(report, "language"),
+      language = textOf(report, "language")?.let { Language.of(it) },
       summary = textOf(report, "summary"),
     )
 

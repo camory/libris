@@ -6,6 +6,7 @@ import fr.amory.libris.bibliography.domain.ContributionRole
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.Kind
+import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
@@ -137,7 +138,7 @@ class JdbcEditionRepository(private val jdbcClient: JdbcClient) : EditionReposit
       .param("collection", edition.collection)
       .param("publisher", edition.publisher)
       .param("publicationYear", edition.publicationYear)
-      .param("language", edition.language)
+      .param("language", edition.language?.value)
       .param("pageCount", edition.pageCount)
       .param("summary", edition.summary)
       .param("coverName", edition.coverName?.value)
@@ -182,7 +183,7 @@ class JdbcEditionRepository(private val jdbcClient: JdbcClient) : EditionReposit
         collection = rs.getString("collection"),
         publisher = rs.getString("publisher"),
         publicationYear = rs.getObject("publication_year", Int::class.javaObjectType),
-        language = rs.getString("language"),
+        language = rs.getString("language")?.let { Language(it) },
         pageCount = rs.getObject("page_count", Int::class.javaObjectType),
         summary = rs.getString("summary"),
         coverName = rs.getString("cover_name")?.let { CoverName(it) },
