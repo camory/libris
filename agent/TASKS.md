@@ -141,7 +141,7 @@ scenario test.
       cover on offer shows and the add sends its source, as from a card;
       none, the stand-in. Realises S6; un-skips its two frontend tests.
 
-- [ ] T282 Frontend: nothing else starts while a photo scan runs.
+- [x] T282 Frontend: nothing else starts while a photo scan runs.
       While a photo scan runs, *Lire les photos* reads *Lecture en
       cours…* and accepts nothing, nor do the magnifier, the scan square,
       the photo square, a tile and its cross: no lookup, no camera, the

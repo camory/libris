@@ -578,3 +578,23 @@ Format:
   mutation in the PR; every other step was red first.
 - Left over: two commit subjects over 72 characters, not rewritten; the
   squash title fits. T282 nothing else accepted while a scan runs.
+
+## 2026-12-27 — T282 Nothing else starts while a photo scan runs — done
+- Did: `useScanPhotos` exposes `state`, `ready` or `scanning`; `PhotoBlock`
+  takes `busy`, its read button reading *Lecture en cours…* with the
+  spinner, its tile and crosses disabled; `IsbnView`'s one `busy` holds the
+  lookup, the add and the photo scan, and the photo square reads it; the
+  seven S4 scenarios are un-skipped.
+- Decided: the view reads the scan through a `photoScanRunning` computed
+  over `scanPhotos.state`, which `busy` and `PhotoBlock`'s `busy` read. The
+  block's controls drop their emit when busy (`!busy && emit(...)`) beside
+  `disabled`; the tile and the crosses take no dimmed style, as the scan
+  square and `IconButton` take none. `openScanningPhotos` in the view spec
+  opens a running scan, flushing first so the camera's arrival opens and
+  closes before the photo square is tapped. Steps 12, 14, 15 and 16 were
+  guards, their mutations in the PR; every other step was red first.
+- Deviations from the brief: the seven S4 scenarios turned green at step
+  13, not 16: `busy` holding the scan reached every guard at once; steps
+  14 to 16 stayed guards. Step 15 also asserts one read only, the one of
+  the camera's arrival.
+- Left over: nothing beyond T287, a failed or late scan's sentences.
