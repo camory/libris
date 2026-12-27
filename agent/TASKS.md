@@ -26,7 +26,9 @@ frontend's alone, so there is no backend task. The first task is the
 walking skeleton with no pin bump: the box and the matching rule, through
 the thinnest scenario. Each task after it adds one scenario. *S6 … no
 series* has run green since #632 and stays green. No task realises it.
-T292 adds the four letters S1 gained after T291 (#655).
+T292 adds the four letters S1 gained after T291 (#655). T293 gives
+them to the form's suggestions, S7, which the spec gained after T292
+(#660).
 
 - [x] T288 Frontend: a word typed narrows the series listed.
       At each keystroke the box under the switch narrows the listed series,
@@ -71,6 +73,15 @@ T292 adds the four letters S1 gained after T291 (#655).
       stay green (D05, D07). Realises S1's four letters. Un-skips nothing:
       S1's scenario test is green since T288 and the spec proves the
       letters by the unit test alone, which is where the task starts red.
+
+- [ ] T293 Frontend: the form's suggestions read ø, ł, œ and æ as the series search.
+      The suggestions of the series, language, author and tag fields read
+      *ø* as *o*, *ł* as *l*, *œ* as *oe*, *æ* as *ae*, in name and text
+      alike, by the series search's one reading of the letters (D05); a
+      letter read as two shows matched whole. The rest of the rule stands.
+      The suggestion rule has a unit test per case of S7, from *oed* to
+      *edipe*; its older cases and T292's stay green (D07). Realises S7.
+      Un-skips nothing: S7's proof is the unit test alone, where it starts red.
 
 *Done (Tophe, on the Pixel, from the installed app on staging): in
 *Catalogue*, choose *Séries* and read the box under the switch, *Nom de
