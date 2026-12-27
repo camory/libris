@@ -49,14 +49,16 @@ void list();
     >
       <SeriesRowSkeleton v-for="row in 5" :key="row" />
     </div>
-    <ul
-      v-else-if="state.status === 'listed'"
-      class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
-    >
-      <li v-for="series in seriesFound" :key="series.name">
-        <SeriesRow :series="series" />
-      </li>
-    </ul>
+    <template v-else-if="state.status === 'listed'">
+      <ul
+        v-if="seriesFound.length > 0"
+        class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
+      >
+        <li v-for="series in seriesFound" :key="series.name">
+          <SeriesRow :series="series" />
+        </li>
+      </ul>
+    </template>
     <FailureMessage
       v-else-if="state.status === 'unavailable'"
       :sentence="t('series.error')"

@@ -1,5 +1,5 @@
 import { BookOpen, CircleAlert } from "@lucide/vue";
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
@@ -151,6 +151,19 @@ describe("SeriesView", () => {
     expect(within(second!).getByText("One piece")).toBeDefined();
   });
 
+  it("draws no list when the words find no series", async () => {
+    // Given
+    const { wrapper, screen } = open(new FakeSeriesApi([onePiece, asterix]));
+    await flushPromises();
+
+    // When
+    await type(screen, "gaston");
+
+    // Then
+    expect(screen.queryByRole("list")).toBeNull();
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -195,6 +208,14 @@ describe("SeriesView", () => {
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  async function type(screen: ReturnType<typeof within>, text: string) {
+    await fireEvent.input(
+      screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+      { target: { value: text } },
+    );
+    await flushPromises();
   }
 
   function under(above: Element, below: Element) {
