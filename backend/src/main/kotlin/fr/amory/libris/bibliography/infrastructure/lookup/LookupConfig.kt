@@ -18,4 +18,8 @@ class LookupConfig {
   @Bean
   fun inventaireSource(sources: SourcesProperties) =
     InventaireSource(sources.inventaireUrl, sources.timeout)
+
+  @Bean
+  fun leslibrairesSource(sources: SourcesProperties) =
+    LeslibrairesSource(sources.leslibrairesUrl, sources.timeout)
 }

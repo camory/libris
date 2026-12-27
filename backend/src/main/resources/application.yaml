@@ -21,6 +21,7 @@ libris:
     open-library-url: ${LIBRIS_OPEN_LIBRARY_URL:https://openlibrary.org}
     open-library-covers-url: ${LIBRIS_OPEN_LIBRARY_COVERS_URL:https://covers.openlibrary.org/b/isbn}
     inventaire-url: ${LIBRIS_INVENTAIRE_URL:https://inventaire.io}
+    leslibraires-url: ${LIBRIS_LESLIBRAIRES_URL:https://www.leslibraires.fr}
     timeout: ${LIBRIS_SOURCE_TIMEOUT:5s}
   worker:
     every: ${LIBRIS_WORKER_PERIOD:P1D}
