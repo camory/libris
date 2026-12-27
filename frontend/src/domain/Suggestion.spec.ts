@@ -100,4 +100,10 @@ describe("suggestionsFor", () => {
       { before: "", matched: "Łódź", after: "" },
     ]);
   });
+
+  it("reads æ as ae", () => {
+    expect(suggestionsFor("aequo", ["Ex æquo"], "fr")).toEqual([
+      { before: "Ex ", matched: "æquo", after: "" },
+    ]);
+  });
 });
