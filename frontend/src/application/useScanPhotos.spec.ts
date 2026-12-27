@@ -44,6 +44,22 @@ describe("useScanPhotos", () => {
     expect(state.value).toEqual({ status: "scanning" });
   });
 
+  it("is scanning again after a failure", async () => {
+    // Given
+    const answers: Promise<PhotoScanAnswer>[] = [
+      Promise.resolve({ outcome: "problem", type: "/problems/validation" }),
+      later<PhotoScanAnswer>().answer,
+    ];
+    const { state, scan } = useScanPhotos({ scan: () => answers.shift()! });
+    await scan([photo("cover")]);
+
+    // When
+    void scan([photo("cover")]);
+
+    // Then
+    expect(state.value).toEqual({ status: "scanning" });
+  });
+
   it("is ready again once Libris answers", async () => {
     // Given
     const libris = later<PhotoScanAnswer>();
