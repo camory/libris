@@ -256,7 +256,7 @@ Backend only: no screen, no contract release, so no pin moves (D04). The
 source comes first, then the pages that give no cover, then the pace. The
 branch is deployed whole, so the site is never asked without its pace.
 
-- [ ] T299 Backend: the bookshop gives the cover the first source lacks.
+- [x] T299 Backend: the bookshop gives the cover the first source lacks.
       The bibliography's cover worker asks leslibraires.fr second, after
       inventaire.io and before Open Library: the page of the ISBN, its
       redirect followed, then the picture the page names, at the address it

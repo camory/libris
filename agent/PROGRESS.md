@@ -354,3 +354,14 @@ Format:
   an entry under *Tidy* of `agent/PROPOSED.md`; the field's `danger`
   outline under the open camera after *ISBN invalide*, the follow-up of
   T296's pull request (#681).
+
+## 2026-12-27 — T299 the bookshop gives the cover the first source lacks — done
+- Did: the cover worker asks leslibraires.fr second, through
+  `LeslibrairesSource`, a `CoverFetch` alone; its address is
+  `libris.sources.leslibraires-url`. S1 of `specs/bookshop-cover.md` is live.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: the page's ISBN is not checked, nor its size bounded, T300; two
+  pages are asked with no pace between them, T301, so the branch is not
+  deployed before both. D02's list of the sources' clients does not name
+  leslibraires.fr: the wording is proposed in the pull request.
