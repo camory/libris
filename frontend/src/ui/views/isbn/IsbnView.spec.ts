@@ -1050,6 +1050,32 @@ describe("IsbnView", () => {
     expect(screen.getByRole("button", { name: "One piece" })).toBeDefined();
   });
 
+  it("shows the form of the photos read in place of the card", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        { photoScanApi: new FakePhotoScanApi(scannedWithAnIsbn) },
+      ).element as HTMLElement,
+    );
+    await ask(screen, "9782723488525");
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByLabelText<HTMLInputElement>("Titre").value).toBe(
+      "À l'ombre de Mithra",
+    );
+    expect(field(screen).value).toBe("9782505145516");
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+  });
+
   it("names the photo square the way back while the block is open", async () => {
     // Given
     const screen = openReadingPhotos(new FakeIsbnApi(unknownIsbn));

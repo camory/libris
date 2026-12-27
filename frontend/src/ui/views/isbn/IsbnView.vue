@@ -221,22 +221,8 @@ async function search() {
   if (scanning.value) {
     barcodeScanner.stop();
   }
-  photosOpen.value = false;
-  edition.value = undefined;
-  unknownIsbn13.value = undefined;
-  copies.value = [];
-  covers.value = [];
-  coverSource.value = null;
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  removeCopyFromCard.value = copyRemoval();
-  setReading.value = useSetReading(readingsApi);
-  setTags.value = useSetTags(tagsApi);
-  editionOfCard.value = editionHolder();
+  startOver();
   const card = cardHolders();
-  sent.value = undefined;
-  editing.value = false;
-  message.value = undefined;
-  cameraRefused.value = false;
   const isbn13 = Isbn.of(typed.value)?.digits ?? null;
   if (isbn13 === null) {
     message.value = "isbn.invalid";
@@ -265,10 +251,29 @@ async function search() {
   }
 }
 
+function startOver() {
+  photosOpen.value = false;
+  edition.value = undefined;
+  scanned.value = undefined;
+  unknownIsbn13.value = undefined;
+  copies.value = [];
+  covers.value = [];
+  coverSource.value = null;
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  removeCopyFromCard.value = copyRemoval();
+  setReading.value = useSetReading(readingsApi);
+  setTags.value = useSetTags(tagsApi);
+  editionOfCard.value = editionHolder();
+  sent.value = undefined;
+  editing.value = false;
+  message.value = undefined;
+  cameraRefused.value = false;
+}
+
 async function readPhotos() {
   const answer = await scanPhotos.scan(photos.value).catch(() => null);
   if (answer?.outcome !== "scanned" || answer.scan.isbn13 === null) return;
-  photosOpen.value = false;
+  startOver();
   typed.value = answer.scan.isbn13;
   unknownIsbn13.value = answer.scan.isbn13;
   scanned.value = answer.scan;
