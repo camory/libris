@@ -232,7 +232,7 @@ frontend's tests, one spec file of the series' view. It touches no
 contract (D04), no production code and no scenario test: every scenario
 test running today stays green and guards it.
 
-- [ ] T294 Frontend tests: the series view's no-match sentence and address, one helper each.
+- [x] T294 Frontend tests: the series view's no-match sentence and address, one helper each.
       Refactor, its entry T294: the three cases of the series view's
       tests that read the sentence of words finding no series check it
       through one helper given the words quoted, and the three that open
