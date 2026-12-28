@@ -123,8 +123,8 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     "/livre/$isbn"
 
   private companion object {
-    const val PICTURE_PATH = "/[^/]+/s:800:800/.+"
     const val PICTURES_HOST = "//leslibraires.b-cdn.net"
+    const val PICTURE_PATH = "/[^/]+/s:800:800/.+"
     const val ANOTHER_ISBN = "9782723488525"
     const val DRIBBLE_CHUNKS = 10
     val PICTURE_LINE = Regex("""\s*<img[^>]*itemprop="image"[^>]*>""")

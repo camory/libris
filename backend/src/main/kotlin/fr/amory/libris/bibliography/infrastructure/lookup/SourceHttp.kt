@@ -57,10 +57,10 @@ internal fun RestClient.pageAt(address: String): PageAnswer =
     .uri(address)
     .exchange { _, response -> pageAnswerOf(response) }
 
+internal data class PageAnswer(val page: String?, val refused: Boolean)
+
 private fun pageAnswerOf(response: ClientHttpResponse): PageAnswer =
   PageAnswer(
     page = bodyWithinLimit(response)?.decodeToString(),
     refused = response.statusCode.isSameCodeAs(SERVICE_UNAVAILABLE),
   )
-
-internal data class PageAnswer(val page: String?, val refused: Boolean)
