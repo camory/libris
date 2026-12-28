@@ -125,6 +125,53 @@ class LeslibrairesSourceTest {
     pagesAskedAtEachWait shouldBe listOf(1)
   }
 
+  @Test
+  fun `each new ask of a page the site refuses waits for the pace`() {
+    // Given
+    leslibraires.refuses()
+    val waits = mutableListOf<Duration>()
+    val pagesAskedAtEachWait = mutableListOf<Int>()
+    val pace =
+      PagePace(MutableClock()) {
+        waits += it
+        pagesAskedAtEachWait += leslibraires.pageRequests(LES_NERONIA)
+      }
+    val source = LeslibrairesSource(server.baseUrl(), TIMEOUT, pace)
+
+    // When
+    source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    waits shouldBe List(4) { ofSeconds(5) }
+    pagesAskedAtEachWait shouldBe listOf(1, 2, 3, 4)
+  }
+
+  @Test
+  fun `a picture refused gives no cover, and neither it nor its page is asked again`() {
+    // Given
+    leslibraires.hasPageButThePictureIsRefused(LES_NERONIA)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 1
+    leslibraires.pictureRequests() shouldBe 1
+  }
+
+  @Test
+  fun `a page still coming past the timeout is asked once`() {
+    // Given
+    leslibraires.hasPageDribbledOver(LES_NERONIA, SMALL_WEBP, A_SECOND)
+
+    // When
+    source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 1
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)

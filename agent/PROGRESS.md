@@ -384,3 +384,14 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing. The three tasks of the feature are done: the branch no
   longer waits for the pace to be deployed. The *Done* walk is Tophe's.
+
+## 2026-12-28 — T302 a page the site refuses is asked again — done
+- Did: `LeslibrairesSource` asks a page answered 503 again by the ISBN, five
+  times in all at most, each ask through `PagePace`; after five refusals the
+  worker goes on. S4 of `specs/bookshop-cover.md` is live.
+- Decided: `pageAt` answers a `PageAnswer`, the page and whether the site
+  refused it, rather than throwing on the 503: no exception carries a flow
+  the source expects.
+- Deviations from the brief: none.
+- Left over: nothing. The four tasks of the feature are done; the *Done*
+  walk is Tophe's.

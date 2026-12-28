@@ -44,6 +44,11 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     pageAnswers(isbn, pageOf(isbn).replace(PICTURE_LINE, ""))
   }
 
+  fun hasPageButThePictureIsRefused(isbn: String) {
+    pageAnswers(isbn, pageOf(isbn))
+    pictureAnswersWith(serviceUnavailable())
+  }
+
   fun doesNotKnow(isbn: String) {
     server.stubFor(get(urlPathEqualTo(articlePath(isbn))).willReturn(notFound()))
   }
@@ -79,6 +84,9 @@ class LeslibrairesStubs(private val server: WireMockServer) {
   fun pageRequests(isbn: String): Int =
     server.findAll(getRequestedFor(urlPathEqualTo(articlePath(isbn)))).size
 
+  fun pictureRequests(): Int =
+    server.findAll(getRequestedFor(urlPathMatching(PICTURE_PATH))).size
+
   private fun pageAnswers(isbn: String, page: String) {
     pageAnswersWith(isbn, html(page))
   }
@@ -92,10 +100,11 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     ok().withHeader("Content-Type", "text/html; charset=utf-8").withBody(page)
 
   private fun pictureAnswers(picture: ByteArray) {
-    server.stubFor(
-      get(urlPathMatching("/[^/]+/s:800:800/.+"))
-        .willReturn(ok().withHeader("Content-Type", "image/webp").withBody(picture)),
-    )
+    pictureAnswersWith(ok().withHeader("Content-Type", "image/webp").withBody(picture))
+  }
+
+  private fun pictureAnswersWith(answer: ResponseDefinitionBuilder) {
+    server.stubFor(get(urlPathMatching(PICTURE_PATH)).willReturn(answer))
   }
 
   private fun pageOf(isbn: String): String =
@@ -115,6 +124,7 @@ class LeslibrairesStubs(private val server: WireMockServer) {
 
   private companion object {
     const val PICTURES_HOST = "//leslibraires.b-cdn.net"
+    const val PICTURE_PATH = "/[^/]+/s:800:800/.+"
     const val ANOTHER_ISBN = "9782723488525"
     const val DRIBBLE_CHUNKS = 10
     val PICTURE_LINE = Regex("""\s*<img[^>]*itemprop="image"[^>]*>""")
