@@ -1,0 +1,38 @@
+package fr.amory.libris.bibliography.infrastructure.lookup
+
+import fr.amory.libris.bibliography.domain.Isbn
+import fr.amory.libris.bibliography.domain.cover.Cover
+import fr.amory.libris.bibliography.domain.cover.CoverFetch
+import fr.amory.libris.bibliography.domain.cover.CoverSource.LESLIBRAIRES
+import java.net.URI
+import java.time.Duration
+
+class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private val pace: PagePace) : CoverFetch {
+  override val coverSource = LESLIBRAIRES
+  private val http = sourceRestClient(baseUrl, timeout)
+
+  override fun coverFor(isbn: Isbn): Cover? =
+    nullOnFailure {
+      pace.waitForNextPage()
+      http
+        .pageAt("/article/${isbn.digits}")
+        ?.takeIf { isbnIn(it) == isbn.digits }
+        ?.let { pictureAddressIn(it) }
+        ?.let { http.pictureAt(it) }
+    }
+
+  private fun isbnIn(page: String): String? =
+    ISBN
+      .find(page)
+      ?.let { it.groupValues[1] }
+
+  private fun pictureAddressIn(page: String): String? =
+    PICTURE
+      .find(page)
+      ?.let { URI(baseUrl).resolve(it.groupValues[1]).toString() }
+
+  private companion object {
+    val ISBN = Regex("""<meta(?=[^>]*\sitemprop="gtin13")[^>]*\scontent="([^"]+)"""")
+    val PICTURE = Regex("""<img(?=[^>]*\sitemprop="image")[^>]*\ssrc="([^"]+)"""")
+  }
+}

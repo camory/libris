@@ -120,3 +120,7 @@ installed app, open *Catalogue* and read their rows: each shows a cover
 where it showed the stand-in.
 
 ## Tasks
+
+- T299 — S1 — backend
+- T300 — S2 — backend
+- T301 — S3 — backend

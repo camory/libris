@@ -10,4 +10,5 @@ data class SourcesProperties(
   val openLibraryUrl: String,
   val openLibraryCoversUrl: String,
   val inventaireUrl: String,
+  val leslibrairesUrl: String,
   val timeout: Duration)

@@ -104,7 +104,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the split in the same cycle, since detekt fails that green.
 - `UnusedPrivateMember` fails two private overloads of one name that are
   called only from lambdas (`map { responseOf(it) }`), though both are used;
-  give them distinct names (`editionOf`, `copyOf`).
+  give them distinct names (`editionOf`, `copyOf`). It failed the same way
+  two overloads of a WireMock stub class called plainly, one taking a
+  `ResponseDefinitionBuilder` (`LeslibrairesStubs`, 2026-12-28).
 - `LongParameterList` counts a test class's `@Autowired` constructor too
   (`ApiContractTest` at seven); `@Suppress("LongParameterList")` goes on its
   own line above the class, since an annotation inside
@@ -298,9 +300,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `.and().resideOutsideOfPackage("..domain..")`, and nothing else (decided
   with Tophe on 2026-09-13).
 - A bean of `bibliography.infrastructure.lookup` may not be named `bnf`,
-  `openLibrary`, `inventaire` or `photoScanService`: the scenario harness
-  owns those names for its WireMock servers, and a production bean of one
-  fails every scenario class with `BeanDefinitionOverrideException`; hence
+  `openLibrary`, `inventaire`, `leslibraires` or `photoScanService`: the
+  scenario harness owns those names for its WireMock servers, and a
+  production bean of one fails every scenario class with
+  `BeanDefinitionOverrideException`; hence
   `anthropicPhotoScanService` (measured with `photoScanService`, T270).
 - A marcxchange `controlfield` is not a `datafield`: it has a `tag` and text,
   no subfield, and `getElementsByTagNameNS(MARCXCHANGE, "datafield")` never
@@ -342,6 +345,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   through `exchange`, up to five megabytes (5 × 1024 × 1024 bytes): a longer
   picture, an empty body or a non-2xx status is no cover. The source's
   timeout closes a body still coming, so no code of its own bounds the time.
+  A page of leslibraires.fr is read within the same limit, through
+  `RestClient.pageAt(address)` beside `pictureAt`: a longer page, an empty
+  body or a non-2xx status is no page, `null` and never an exception.
 - WireMock serves the most recently added matching stub, so
   `OpenLibraryStubs.answers("/search.json", body)` called after `knows(isbn)`
   replaces the recorded search of that lookup.
@@ -567,6 +573,14 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `clock` of `StubbedSources`) is `@Primary` over it. A use case takes
   `Clock`, never `MutableClock`; its plain tests pass a `MutableClock` from
   the root `fixture`.
+- The pace of leslibraires.fr, `PagePace` (bean `leslibrairesPace` of
+  `LookupConfig`), waits through `Thread::sleep`; the scenario harness's
+  `paceWithoutWaiting` (`StubbedSources`) is `@Primary` over it, its wait
+  doing nothing. Without that stand-in the harness's clock stands still, so
+  every page but the first sleeps five real seconds, and
+  `BookshopCoverScenarios` and the *S7 …, none has it* of `CoversScenarios`
+  go red, most on `still not true after 5s`, which cases by their order
+  (T301, 2026-12-28).
 - A `Bookshelf` takes `createdBy` and `createdAt`, a `Copy` `addedBy` and
   `addedAt`. A test that does not look at them builds through the
   `library.fixture` helpers: `bookshelfOf(id, name, memberships)` (the
@@ -661,9 +675,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the next case's run by up to that second. `LibrisApplicationTest` imports
   `CleanSchema`, which cleans before the start migration: without it the run
   at start asks the real sources for whatever a scenario left awaiting. With
-  no chosen source the run asks inventaire.io, Open Library, then the BnF's
-  SRU and covers address, so a scenario counting a source's requests resets
-  them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
+  no chosen source the run asks inventaire.io, leslibraires.fr, Open
+  Library, then the BnF's SRU and covers address, so a scenario counting a
+  source's requests resets them after its Given (`BookshelfScenarios`' S4, `aStoredCover`).
   `CoverWorkerObserving`, in `bibliography.fixture`, observes each waking.
 - The BnF's fetch asks `libris.sources.bnf-covers-url`
   (`LIBRIS_BNF_COVERS_URL`, the stub's `/couverture` in the scenarios) with
