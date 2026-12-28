@@ -573,6 +573,14 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `clock` of `StubbedSources`) is `@Primary` over it. A use case takes
   `Clock`, never `MutableClock`; its plain tests pass a `MutableClock` from
   the root `fixture`.
+- The pace of leslibraires.fr, `PagePace` (bean `leslibrairesPace` of
+  `LookupConfig`), waits through `Thread::sleep`; the scenario harness's
+  `paceWithoutWaiting` (`StubbedSources`) is `@Primary` over it, its wait
+  doing nothing. Without that stand-in the harness's clock stands still, so
+  every page but the first sleeps five real seconds, and
+  `BookshopCoverScenarios` and the *S7 …, none has it* of `CoversScenarios`
+  go red, most on `still not true after 5s`, which cases by their order
+  (T301, 2026-12-28).
 - A `Bookshelf` takes `createdBy` and `createdAt`, a `Copy` `addedBy` and
   `addedAt`. A test that does not look at them builds through the
   `library.fixture` helpers: `bookshelfOf(id, name, memberships)` (the

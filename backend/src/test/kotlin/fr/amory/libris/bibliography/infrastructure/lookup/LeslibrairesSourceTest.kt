@@ -105,7 +105,7 @@ class LeslibrairesSourceTest {
   }
 
   @Test
-  fun `a second page waits for five seconds since the first, the pictures for nothing`() {
+  fun `the second page waits for the pace, no picture does`() {
     // Given
     leslibraires.hasPage(LES_NERONIA, SMALL_WEBP)
     val waits = mutableListOf<Duration>()
