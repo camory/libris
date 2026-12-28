@@ -7,9 +7,11 @@ import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.notFound
 import com.github.tomakehurst.wiremock.client.WireMock.ok
 import com.github.tomakehurst.wiremock.client.WireMock.permanentRedirect
+import com.github.tomakehurst.wiremock.client.WireMock.serverError
 import com.github.tomakehurst.wiremock.client.WireMock.serviceUnavailable
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
+import com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED
 
 class LeslibrairesStubs(private val server: WireMockServer) {
   fun hasPage(isbn: String, picture: ByteArray) {
@@ -47,7 +49,31 @@ class LeslibrairesStubs(private val server: WireMockServer) {
   }
 
   fun fails() {
+    server.stubFor(get(urlPathMatching("/article/.+")).willReturn(serverError()))
+  }
+
+  fun refuses() {
     server.stubFor(get(urlPathMatching("/article/.+")).willReturn(serviceUnavailable()))
+  }
+
+  fun refusesThenHasPage(isbn: String, times: Int, picture: ByteArray) {
+    (0 until times).forEach { refusals ->
+      server.stubFor(
+        get(urlPathEqualTo(articlePath(isbn)))
+          .inScenario(isbn)
+          .whenScenarioStateIs(stateAfter(refusals))
+          .willSetStateTo(stateAfter(refusals + 1))
+          .willReturn(serviceUnavailable()),
+      )
+    }
+    server.stubFor(
+      get(urlPathEqualTo(articlePath(isbn)))
+        .inScenario(isbn)
+        .whenScenarioStateIs(stateAfter(times))
+        .willReturn(permanentRedirect(pagePath(isbn))),
+    )
+    server.stubFor(get(urlPathEqualTo(pagePath(isbn))).willReturn(html(pageOf(isbn))))
+    pictureAnswers(picture)
   }
 
   fun pageRequests(isbn: String): Int =
@@ -77,6 +103,9 @@ class LeslibrairesStubs(private val server: WireMockServer) {
 
   private fun pageOfAnotherIsbnThan(isbn: String): String =
     pageOf(isbn).replace(isbn, ANOTHER_ISBN)
+
+  private fun stateAfter(refusals: Int) =
+    if (refusals == 0) STARTED else "refused $refusals"
 
   private fun articlePath(isbn: String) =
     "/article/$isbn"

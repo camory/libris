@@ -12,6 +12,7 @@ import fr.amory.libris.scenario.dsl.awaitsCoverOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.views
 import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -127,6 +128,50 @@ class BookshopCoverScenarios @Autowired constructor(
     // Then
     hugo.views(cover).value.format shouldBe IMAGE_JPEG
     leslibraires.pageRequests(LES_NERONIA) shouldBe 1
+    openLibrary.coverRequests(LES_NERONIA) shouldBe 1
+    bnf.coverRequests() shouldBe 0
+  }
+
+  @Test
+  @Disabled("bookshop-cover")
+  fun `S4 A page the site refuses is asked again, refused once`() {
+    // Given
+    val nina = libris.reader("nina", "Nina")
+    inventaire.doesNotKnow(LES_NERONIA)
+    leslibraires.refusesThenHasPage(LES_NERONIA, times = 1, SMALL_WEBP)
+    openLibrary.hasCover(LES_NERONIA, TALL_JPEG)
+    bnf.knows(LES_NERONIA)
+    bnf.hasCover(TALL_JPEG)
+    nina.hasAdded(lesNeronia(), to = nina.defaultBookshelf)
+
+    // When
+    val cover = nina.awaitsCoverOf(LES_NERONIA)
+
+    // Then
+    nina.views(cover).value.format shouldBe WEBP
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 2
+    openLibrary.coverRequests(LES_NERONIA) shouldBe 0
+    bnf.coverRequests() shouldBe 0
+  }
+
+  @Test
+  @Disabled("bookshop-cover")
+  fun `S4 A page the site refuses is asked again, refused five times in a row`() {
+    // Given
+    val paul = libris.reader("paul", "Paul")
+    inventaire.doesNotKnow(LES_NERONIA)
+    leslibraires.refuses()
+    openLibrary.hasCover(LES_NERONIA, TALL_JPEG)
+    bnf.knows(LES_NERONIA)
+    bnf.hasCover(TALL_JPEG)
+    paul.hasAdded(lesNeronia(), to = paul.defaultBookshelf)
+
+    // When
+    val cover = paul.awaitsCoverOf(LES_NERONIA)
+
+    // Then
+    paul.views(cover).value.format shouldBe IMAGE_JPEG
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 5
     openLibrary.coverRequests(LES_NERONIA) shouldBe 1
     bnf.coverRequests() shouldBe 0
   }
