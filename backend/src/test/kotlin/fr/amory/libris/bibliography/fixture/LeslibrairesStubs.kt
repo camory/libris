@@ -1,6 +1,7 @@
 package fr.amory.libris.bibliography.fixture
 
 import com.github.tomakehurst.wiremock.WireMockServer
+import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder
 import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.notFound
@@ -32,6 +33,11 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     pictureAnswers(picture)
   }
 
+  fun hasPageDribbledOver(isbn: String, picture: ByteArray, durationMillis: Int) {
+    pageAnswersWith(isbn, html(pageOf(isbn)).withChunkedDribbleDelay(DRIBBLE_CHUNKS, durationMillis))
+    pictureAnswers(picture)
+  }
+
   fun hasPageWithoutPicture(isbn: String) {
     pageAnswers(isbn, pageOf(isbn).replace(PICTURE_LINE, ""))
   }
@@ -48,12 +54,16 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     server.findAll(getRequestedFor(urlPathEqualTo(articlePath(isbn)))).size
 
   private fun pageAnswers(isbn: String, page: String) {
-    server.stubFor(get(urlPathEqualTo(articlePath(isbn))).willReturn(permanentRedirect(pagePath(isbn))))
-    server.stubFor(
-      get(urlPathEqualTo(pagePath(isbn)))
-        .willReturn(ok().withHeader("Content-Type", "text/html; charset=utf-8").withBody(page)),
-    )
+    pageAnswersWith(isbn, html(page))
   }
+
+  private fun pageAnswersWith(isbn: String, answer: ResponseDefinitionBuilder) {
+    server.stubFor(get(urlPathEqualTo(articlePath(isbn))).willReturn(permanentRedirect(pagePath(isbn))))
+    server.stubFor(get(urlPathEqualTo(pagePath(isbn))).willReturn(answer))
+  }
+
+  private fun html(page: String): ResponseDefinitionBuilder =
+    ok().withHeader("Content-Type", "text/html; charset=utf-8").withBody(page)
 
   private fun pictureAnswers(picture: ByteArray) {
     server.stubFor(
@@ -77,6 +87,7 @@ class LeslibrairesStubs(private val server: WireMockServer) {
   private companion object {
     const val PICTURES_HOST = "//leslibraires.b-cdn.net"
     const val ANOTHER_ISBN = "9782723488525"
+    const val DRIBBLE_CHUNKS = 10
     val PICTURE_LINE = Regex("""\s*<img[^>]*itemprop="image"[^>]*>""")
   }
 }

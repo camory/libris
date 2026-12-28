@@ -91,6 +91,18 @@ class LeslibrairesSourceTest {
     cover.shouldBeNull()
   }
 
+  @Test
+  fun `a page whose body is still coming past the timeout gives no cover`() {
+    // Given
+    leslibraires.hasPageDribbledOver(LES_NERONIA, SMALL_WEBP, A_SECOND)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)
@@ -99,6 +111,7 @@ class LeslibrairesSourceTest {
     val SMALL_WEBP = recordedBytes("covers/small.webp")
     const val FIVE_MEGABYTES = 5 * 1024 * 1024
     val WARM_UP_TIMEOUT: Duration = ofSeconds(20)
+    const val A_SECOND = 1_000
 
     @BeforeAll
     @JvmStatic
