@@ -12,7 +12,6 @@ import fr.amory.libris.scenario.dsl.awaitsCoverOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.views
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -133,7 +132,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S4 A page the site refuses is asked again, refused once`() {
     // Given
     val nina = libris.reader("nina", "Nina")
@@ -155,7 +153,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S4 A page the site refuses is asked again, refused five times in a row`() {
     // Given
     val paul = libris.reader("paul", "Paul")
