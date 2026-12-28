@@ -160,6 +160,18 @@ class LeslibrairesSourceTest {
     leslibraires.pictureRequests() shouldBe 1
   }
 
+  @Test
+  fun `a page still coming past the timeout is asked once`() {
+    // Given
+    leslibraires.hasPageDribbledOver(LES_NERONIA, SMALL_WEBP, A_SECOND)
+
+    // When
+    source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 1
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)
