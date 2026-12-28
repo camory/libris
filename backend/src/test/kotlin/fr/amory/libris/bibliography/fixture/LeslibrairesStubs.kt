@@ -27,6 +27,11 @@ class LeslibrairesStubs(private val server: WireMockServer) {
     pictureAnswers(picture)
   }
 
+  fun hasPagePaddedTo(isbn: String, picture: ByteArray, size: Int) {
+    pageAnswers(isbn, pageOf(isbn).padEnd(size))
+    pictureAnswers(picture)
+  }
+
   fun hasPageWithoutPicture(isbn: String) {
     pageAnswers(isbn, pageOf(isbn).replace(PICTURE_LINE, ""))
   }

@@ -10,7 +10,7 @@ import java.net.http.HttpClient.Version
 import java.net.http.HttpClient.Version.HTTP_2
 import java.time.Duration
 
-private const val PICTURE_LIMIT = 5 * 1024 * 1024
+private const val BODY_LIMIT = 5 * 1024 * 1024
 
 internal fun sourceRestClient(baseUrl: String, timeout: Duration, version: Version = HTTP_2): RestClient {
   val client = HttpClient
@@ -39,10 +39,19 @@ internal fun RestClient.pictureAt(address: String): Cover? =
     .uri(address)
     .exchange { _, response -> pictureOf(response) }
 
-private fun pictureOf(response: ClientHttpResponse): Cover? {
-  if (!response.statusCode.is2xxSuccessful) return null
-  val bytes = response.body.readNBytes(PICTURE_LIMIT + 1)
-  return bytes
-    .takeIf { it.isNotEmpty() && it.size <= PICTURE_LIMIT }
+private fun pictureOf(response: ClientHttpResponse): Cover? =
+  bodyWithinLimit(response)
     ?.let { picture -> response.headers.contentType?.let { Cover.of(it.toString(), picture) } }
+
+private fun bodyWithinLimit(response: ClientHttpResponse): ByteArray? {
+  if (!response.statusCode.is2xxSuccessful) return null
+  return response.body
+    .readNBytes(BODY_LIMIT + 1)
+    .takeIf { it.isNotEmpty() && it.size <= BODY_LIMIT }
 }
+
+internal fun RestClient.pageAt(address: String): String? =
+  this
+    .get()
+    .uri(address)
+    .exchange { _, response -> bodyWithinLimit(response)?.decodeToString() }
