@@ -58,9 +58,9 @@ Then it stores the picture of Open Library
 ```
 
 Four cases: the page of another ISBN; a page with no picture; an unknown
-ISBN, which the site answers as not found; an error of the site. When no
-later source has a picture either, the edition keeps awaiting and is tried
-again a day later, as covers S7 and S8 say.
+ISBN, which the site answers as not found; an error of the site other than
+the refusal of S4. When no later source has a picture either, the edition
+keeps awaiting and is tried again a day later, as covers S7 and S8 say.
 
 The page is asked within the limits of a picture's fetch: its request gives
 up after five seconds or five megabytes, as covers S8 says, and a page given
@@ -90,6 +90,34 @@ for.
 
 Proof: unit test of the pace rule, the clock and the wait in the test's
 hands, one per case.
+
+**S4 A page the site refuses is asked again** · backend
+
+```gherkin
+Given the edition of S1
+	And leslibraires.fr refuses the page of its ISBN, then gives it
+
+When the worker runs
+
+Then it asks leslibraires.fr for the page again
+	And stores the picture the page names
+```
+
+Two cases: the page refused once, then given; the page refused five times
+in a row, after which the worker asks it no more and goes on to Open
+Library, as S2 says.
+
+The site refuses a request with the status 503, at random and whoever
+asks: about three requests in ten on 2026-12-28, from two addresses at
+once. Only that answer is asked again, five times in all at most; any
+other answer that gives no cover sends the worker on at once, as S2 says.
+The page is asked again by the ISBN, and each time five seconds after the
+time before, as S3 says. A picture the other host refuses is not asked
+again.
+
+Proof: backend scenario test over the same stubs, one per case, each
+counting the pages asked of leslibraires.fr; the five seconds are S3's
+proof.
 
 ## Out of this spec
 
