@@ -14,12 +14,17 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
   override fun coverFor(isbn: Isbn): Cover? =
     nullOnFailure {
       pace.waitForNextPage()
-      http
-        .pageAt("/article/${isbn.digits}")
+      pageOf(isbn)
         ?.takeIf { isbnIn(it) == isbn.digits }
         ?.let { pictureAddressIn(it) }
         ?.let { http.pictureAt(it) }
     }
+
+  private fun pageOf(isbn: Isbn): String? =
+    generateSequence { http.pageAt("/article/${isbn.digits}") }
+      .take(ASKS_AT_MOST)
+      .firstOrNull { !it.refused }
+      ?.page
 
   private fun isbnIn(page: String): String? =
     ISBN
@@ -32,6 +37,7 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
       ?.let { URI(baseUrl).resolve(it.groupValues[1]).toString() }
 
   private companion object {
+    const val ASKS_AT_MOST = 5
     val ISBN = Regex("""<meta(?=[^>]*\sitemprop="gtin13")[^>]*\scontent="([^"]+)"""")
     val PICTURE = Regex("""<img(?=[^>]*\sitemprop="image")[^>]*\ssrc="([^"]+)"""")
   }
