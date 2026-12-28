@@ -125,6 +125,27 @@ class LeslibrairesSourceTest {
     pagesAskedAtEachWait shouldBe listOf(1)
   }
 
+  @Test
+  fun `each new ask of a page the site refuses waits for the pace`() {
+    // Given
+    leslibraires.refuses()
+    val waits = mutableListOf<Duration>()
+    val pagesAskedAtEachWait = mutableListOf<Int>()
+    val pace =
+      PagePace(MutableClock()) {
+        waits += it
+        pagesAskedAtEachWait += leslibraires.pageRequests(LES_NERONIA)
+      }
+    val source = LeslibrairesSource(server.baseUrl(), TIMEOUT, pace)
+
+    // When
+    source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    waits shouldBe List(4) { ofSeconds(5) }
+    pagesAskedAtEachWait shouldBe listOf(1, 2, 3, 4)
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)

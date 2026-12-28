@@ -13,7 +13,6 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
 
   override fun coverFor(isbn: Isbn): Cover? =
     nullOnFailure {
-      pace.waitForNextPage()
       pageOf(isbn)
         ?.takeIf { isbnIn(it) == isbn.digits }
         ?.let { pictureAddressIn(it) }
@@ -21,10 +20,15 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
     }
 
   private fun pageOf(isbn: Isbn): String? =
-    generateSequence { http.pageAt("/article/${isbn.digits}") }
+    generateSequence { askPageOf(isbn) }
       .take(ASKS_AT_MOST)
       .firstOrNull { !it.refused }
       ?.page
+
+  private fun askPageOf(isbn: Isbn): PageAnswer {
+    pace.waitForNextPage()
+    return http.pageAt("/article/${isbn.digits}")
+  }
 
   private fun isbnIn(page: String): String? =
     ISBN
