@@ -17,7 +17,13 @@ class LeslibrairesStubs(private val server: WireMockServer) {
   }
 
   fun hasThePageOfAnotherIsbn(isbn: String, picture: ByteArray) {
-    pageAnswers(isbn, pageOf(isbn).replace(isbn, ANOTHER_ISBN))
+    pageAnswers(isbn, pageOfAnotherIsbnThan(isbn))
+    pictureAnswers(picture)
+  }
+
+  fun hasThePageOfAnotherIsbnLinkingTo(isbn: String, picture: ByteArray) {
+    val link = """<a href="${pagePath(isbn)}">$isbn</a>"""
+    pageAnswers(isbn, pageOfAnotherIsbnThan(isbn).replace("</section>", "$link</section>"))
     pictureAnswers(picture)
   }
 
@@ -53,6 +59,9 @@ class LeslibrairesStubs(private val server: WireMockServer) {
 
   private fun pageOf(isbn: String): String =
     recorded("leslibraires/$isbn.html").replace(PICTURES_HOST, "//localhost:${server.port()}")
+
+  private fun pageOfAnotherIsbnThan(isbn: String): String =
+    pageOf(isbn).replace(isbn, ANOTHER_ISBN)
 
   private fun articlePath(isbn: String) =
     "/article/$isbn"

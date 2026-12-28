@@ -15,6 +15,7 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration) : Cover
   override fun coverFor(isbn: Isbn): Cover? =
     nullOnFailure {
       pageOf(isbn)
+        ?.takeIf { isbnIn(it) == isbn.digits }
         ?.let { pictureAddressIn(it) }
         ?.let { http.pictureAt(it) }
     }
@@ -26,12 +27,18 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration) : Cover
       .retrieve()
       .body<String>()
 
+  private fun isbnIn(page: String): String? =
+    ISBN
+      .find(page)
+      ?.let { it.groupValues[1] }
+
   private fun pictureAddressIn(page: String): String? =
     PICTURE
       .find(page)
       ?.let { URI(baseUrl).resolve(it.groupValues[1]).toString() }
 
   private companion object {
+    val ISBN = Regex("""<meta(?=[^>]*\sitemprop="gtin13")[^>]*\scontent="([^"]+)"""")
     val PICTURE = Regex("""<img(?=[^>]*\sitemprop="image")[^>]*\ssrc="([^"]+)"""")
   }
 }

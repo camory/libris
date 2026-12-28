@@ -65,6 +65,18 @@ class LeslibrairesSourceTest {
     cover.shouldBeNull()
   }
 
+  @Test
+  fun `the page of another ISBN that links to the one asked gives no cover`() {
+    // Given
+    leslibraires.hasThePageOfAnotherIsbnLinkingTo(LES_NERONIA, SMALL_WEBP)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofSeconds(5)
