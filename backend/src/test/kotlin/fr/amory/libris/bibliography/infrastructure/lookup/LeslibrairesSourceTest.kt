@@ -5,6 +5,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import fr.amory.libris.bibliography.fixture.LeslibrairesStubs
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
+import fr.amory.libris.fixture.MutableClock
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -17,7 +18,7 @@ import java.time.Duration.ofMillis
 import java.time.Duration.ofSeconds
 
 class LeslibrairesSourceTest {
-  private val source = LeslibrairesSource(server.baseUrl(), TIMEOUT)
+  private val source = LeslibrairesSource(server.baseUrl(), TIMEOUT, WITHOUT_WAITING)
 
   @AfterEach
   fun forgetTheStubs() {
@@ -82,7 +83,7 @@ class LeslibrairesSourceTest {
   fun `a page over five megabytes gives no cover`() {
     // Given
     leslibraires.hasPagePaddedTo(LES_NERONIA, SMALL_WEBP, FIVE_MEGABYTES + 1)
-    val source = LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT)
+    val source = LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT, WITHOUT_WAITING)
 
     // When
     val cover = source.coverFor(isbnOf(LES_NERONIA))
@@ -103,9 +104,31 @@ class LeslibrairesSourceTest {
     cover.shouldBeNull()
   }
 
+  @Test
+  fun `a second page waits for five seconds since the first, the pictures for nothing`() {
+    // Given
+    leslibraires.hasPage(LES_NERONIA, SMALL_WEBP)
+    val waits = mutableListOf<Duration>()
+    val pagesAskedAtEachWait = mutableListOf<Int>()
+    val pace =
+      PagePace(MutableClock()) {
+        waits += it
+        pagesAskedAtEachWait += leslibraires.pageRequests(LES_NERONIA)
+      }
+    val source = LeslibrairesSource(server.baseUrl(), TIMEOUT, pace)
+
+    // When
+    repeat(2) { source.coverFor(isbnOf(LES_NERONIA)) }
+
+    // Then
+    waits shouldBe listOf(ofSeconds(5))
+    pagesAskedAtEachWait shouldBe listOf(1)
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)
+    val WITHOUT_WAITING = PagePace(MutableClock()) {}
     val leslibraires = LeslibrairesStubs(server)
     const val LES_NERONIA = "9782505125990"
     val SMALL_WEBP = recordedBytes("covers/small.webp")
@@ -118,7 +141,7 @@ class LeslibrairesSourceTest {
     fun startWireMock() {
       server.start()
       leslibraires.hasPage(LES_NERONIA, SMALL_WEBP)
-      LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT).coverFor(isbnOf(LES_NERONIA))
+      LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT, WITHOUT_WAITING).coverFor(isbnOf(LES_NERONIA))
       server.resetAll()
     }
 
