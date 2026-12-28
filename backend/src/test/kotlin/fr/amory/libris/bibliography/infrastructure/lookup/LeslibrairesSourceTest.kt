@@ -13,6 +13,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import java.time.Duration
+import java.time.Duration.ofMillis
 import java.time.Duration.ofSeconds
 
 class LeslibrairesSourceTest {
@@ -65,17 +66,60 @@ class LeslibrairesSourceTest {
     cover.shouldBeNull()
   }
 
+  @Test
+  fun `the page of another ISBN that links to the one asked gives no cover`() {
+    // Given
+    leslibraires.hasThePageOfAnotherIsbnLinkingTo(LES_NERONIA, SMALL_WEBP)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+  }
+
+  @Test
+  fun `a page over five megabytes gives no cover`() {
+    // Given
+    leslibraires.hasPagePaddedTo(LES_NERONIA, SMALL_WEBP, FIVE_MEGABYTES + 1)
+    val source = LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+  }
+
+  @Test
+  fun `a page whose body is still coming past the timeout gives no cover`() {
+    // Given
+    leslibraires.hasPageDribbledOver(LES_NERONIA, SMALL_WEBP, A_SECOND)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
-    val TIMEOUT: Duration = ofSeconds(5)
+    val TIMEOUT: Duration = ofMillis(200)
     val leslibraires = LeslibrairesStubs(server)
     const val LES_NERONIA = "9782505125990"
     val SMALL_WEBP = recordedBytes("covers/small.webp")
+    const val FIVE_MEGABYTES = 5 * 1024 * 1024
+    val WARM_UP_TIMEOUT: Duration = ofSeconds(20)
+    const val A_SECOND = 1_000
 
     @BeforeAll
     @JvmStatic
     fun startWireMock() {
       server.start()
+      leslibraires.hasPage(LES_NERONIA, SMALL_WEBP)
+      LeslibrairesSource(server.baseUrl(), WARM_UP_TIMEOUT).coverFor(isbnOf(LES_NERONIA))
+      server.resetAll()
     }
 
     @AfterAll

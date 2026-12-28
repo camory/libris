@@ -104,7 +104,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the split in the same cycle, since detekt fails that green.
 - `UnusedPrivateMember` fails two private overloads of one name that are
   called only from lambdas (`map { responseOf(it) }`), though both are used;
-  give them distinct names (`editionOf`, `copyOf`).
+  give them distinct names (`editionOf`, `copyOf`). It failed the same way
+  two overloads of a WireMock stub class called plainly, one taking a
+  `ResponseDefinitionBuilder` (`LeslibrairesStubs`, 2026-12-28).
 - `LongParameterList` counts a test class's `@Autowired` constructor too
   (`ApiContractTest` at seven); `@Suppress("LongParameterList")` goes on its
   own line above the class, since an annotation inside
@@ -343,6 +345,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   through `exchange`, up to five megabytes (5 × 1024 × 1024 bytes): a longer
   picture, an empty body or a non-2xx status is no cover. The source's
   timeout closes a body still coming, so no code of its own bounds the time.
+  A page of leslibraires.fr is read within the same limit, through
+  `RestClient.pageAt(address)` beside `pictureAt`: a longer page, an empty
+  body or a non-2xx status is no page, `null` and never an exception.
 - WireMock serves the most recently added matching stub, so
   `OpenLibraryStubs.answers("/search.json", body)` called after `knows(isbn)`
   replaces the recorded search of that lookup.

@@ -265,7 +265,7 @@ branch is deployed whole, so the site is never asked without its pace.
       of it. The site's address is a setting, the scenario tests' at the stub.
       Realises S1 and un-skips its test; the covers S7 tests stay green
       unchanged. The page's ISBN is not checked yet: T300 (D02, D07, D12).
-- [ ] T300 Backend: a page that gives no cover sends the worker on.
+- [x] T300 Backend: a page that gives no cover sends the worker on.
       A page counts when it bears the ISBN asked; a page of another ISBN, a
       page with no picture, an unknown ISBN and an error of the site each
       give no cover, and the worker asks Open Library. Realises S2 and

@@ -365,3 +365,13 @@ Format:
   pages are asked with no pace between them, T301, so the branch is not
   deployed before both. D02's list of the sources' clients does not name
   leslibraires.fr: the wording is proposed in the pull request.
+
+## 2026-12-28 — T300 a page that gives no cover sends the worker on — done
+- Did: `LeslibrairesSource` takes a picture only from the page whose
+  `gtin13` is the ISBN asked, and reads the page within a picture's five
+  megabytes, through `pageAt` in `SourceHttp.kt`. S2 of
+  `specs/bookshop-cover.md` is live.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: two pages are asked with no pace between them, T301, so the
+  branch is not deployed before it.
