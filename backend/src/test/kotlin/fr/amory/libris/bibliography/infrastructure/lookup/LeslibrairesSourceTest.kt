@@ -146,6 +146,20 @@ class LeslibrairesSourceTest {
     pagesAskedAtEachWait shouldBe listOf(1, 2, 3, 4)
   }
 
+  @Test
+  fun `a picture refused gives no cover, and neither it nor its page is asked again`() {
+    // Given
+    leslibraires.hasPageButThePictureIsRefused(LES_NERONIA)
+
+    // When
+    val cover = source.coverFor(isbnOf(LES_NERONIA))
+
+    // Then
+    cover.shouldBeNull()
+    leslibraires.pageRequests(LES_NERONIA) shouldBe 1
+    leslibraires.pictureRequests() shouldBe 1
+  }
+
   private companion object {
     val server = WireMockServer(options().dynamicPort())
     val TIMEOUT: Duration = ofMillis(200)
