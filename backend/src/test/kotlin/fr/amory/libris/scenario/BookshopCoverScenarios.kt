@@ -12,7 +12,6 @@ import fr.amory.libris.scenario.dsl.awaitsCoverOf
 import fr.amory.libris.scenario.dsl.hasAdded
 import fr.amory.libris.scenario.dsl.views
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
@@ -49,7 +48,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S2 A page that gives no cover sends the worker on, the page of another ISBN`() {
     // Given
     val zoe = libris.reader("zoe", "Zoé")
@@ -71,7 +69,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S2 A page that gives no cover sends the worker on, a page with no picture`() {
     // Given
     val eve = libris.reader("eve", "Ève")
@@ -93,7 +90,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S2 A page that gives no cover sends the worker on, an unknown ISBN`() {
     // Given
     val lea = libris.reader("lea", "Léa")
@@ -115,7 +111,6 @@ class BookshopCoverScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshop-cover")
   fun `S2 A page that gives no cover sends the worker on, an error of the site`() {
     // Given
     val hugo = libris.reader("hugo", "Hugo")
