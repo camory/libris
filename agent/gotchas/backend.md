@@ -346,8 +346,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   picture, an empty body or a non-2xx status is no cover. The source's
   timeout closes a body still coming, so no code of its own bounds the time.
   A page of leslibraires.fr is read within the same limit, through
-  `RestClient.pageAt(address)` beside `pictureAt`: a longer page, an empty
-  body or a non-2xx status is no page, `null` and never an exception.
+  `RestClient.pageAt(address)` beside `pictureAt`, which answers a
+  `PageAnswer`: a longer page, an empty body or a non-2xx status is no
+  page, its `page` `null` and never an exception, and a 503 alone is also
+  `refused`, which `LeslibrairesSource` asks again.
 - WireMock serves the most recently added matching stub, so
   `OpenLibraryStubs.answers("/search.json", body)` called after `knows(isbn)`
   replaces the recorded search of that lookup.

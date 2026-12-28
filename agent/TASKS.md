@@ -283,7 +283,7 @@ deployed whole, so the site is never asked without its pace.
       three; five seconds or more after, none. The scenario tests share one
       Libris and a clock that stands still: a stand-in takes the wait there,
       none waits for real, and all stay green unchanged (D07).
-- [ ] T302 Backend: a page the site refuses is asked again.
+- [x] T302 Backend: a page the site refuses is asked again.
       A page leslibraires.fr answers with the status 503 is asked again by
       the ISBN, five times in all at most; once given, its picture is stored,
       and after five refusals in a row the worker goes on to Open Library.
