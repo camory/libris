@@ -10,7 +10,10 @@ class PagePace(private val clock: Clock, private val wait: (Duration) -> Unit) {
   private var lastPageAt: Instant? = null
 
   fun waitForNextPage() {
-    lastPageAt?.let { wait(leftToWaitSince(it)) }
+    lastPageAt
+      ?.let { leftToWaitSince(it) }
+      ?.takeIf { it.isPositive }
+      ?.let { wait(it) }
     lastPageAt = clock.instant()
   }
 

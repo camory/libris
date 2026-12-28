@@ -29,4 +29,17 @@ class PagePaceTest {
     // Then
     waits shouldBe listOf(ofSeconds(3))
   }
+
+  @Test
+  fun `a page asked five seconds after the last one does not wait`() {
+    // Given
+    pace.waitForNextPage()
+    clock.advance(5.seconds)
+
+    // When
+    pace.waitForNextPage()
+
+    // Then
+    waits shouldBe emptyList()
+  }
 }
