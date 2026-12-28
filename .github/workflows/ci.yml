@@ -1,17 +1,20 @@
 # Continuous integration. Changed by humans only (the agent token has no
 # workflow permission). Jobs skip themselves until their module exists, and
-# on a pull request while their side is unchanged. On main and on a pull
+# on a pull request while their side is unchanged. Nothing runs on a draft
+# pull request; it runs when the pull request is marked ready. On main and on a pull
 # request to main, a skipped test fails its side's job. The images are built
 # on a pull request to main, beside the tests, and built and pushed on main,
 # after them.
 name: ci
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, 'feature/**']
 
 jobs:
   changes:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     outputs:
       backend: ${{ steps.diff.outputs.backend }}
@@ -122,6 +125,7 @@ jobs:
           if [ "$skipped" != 0 ]; then echo "$skipped skipped tests"; exit 1; fi
 
   guardrails:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     env:
       GITLEAKS_VERSION: '8.30.1'
