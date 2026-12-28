@@ -253,8 +253,9 @@
 ## Bookshop cover — specs/bookshop-cover.md
 
 Backend only: no screen, no contract release, so no pin moves (D04). The
-source comes first, then the pages that give no cover, then the pace. The
-branch is deployed whole, so the site is never asked without its pace.
+source comes first, then the pages that give no cover, then the pace, then
+the page the site refuses, which is asked again at that pace. The branch is
+deployed whole, so the site is never asked without its pace.
 
 - [x] T299 Backend: the bookshop gives the cover the first source lacks.
       The bibliography's cover worker asks leslibraires.fr second, after
@@ -282,6 +283,15 @@ branch is deployed whole, so the site is never asked without its pace.
       three; five seconds or more after, none. The scenario tests share one
       Libris and a clock that stands still: a stand-in takes the wait there,
       none waits for real, and all stay green unchanged (D07).
+- [ ] T302 Backend: a page the site refuses is asked again.
+      A page leslibraires.fr answers with the status 503 is asked again by
+      the ISBN, five times in all at most; once given, its picture is stored,
+      and after five refusals in a row the worker goes on to Open Library.
+      Realises S4 and un-skips its two cases, both red. Then in the test of
+      the source: each new ask waits for the pace of T301, and a picture
+      answered 503 is not asked again. Any other answer that gives no cover,
+      a page given up included, is asked once: the tests of S2, S3 and covers
+      S7 stay green unchanged (D02, D07).
 
 ## Questions for the human
 
