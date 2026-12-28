@@ -55,4 +55,19 @@ class PagePaceTest {
     // Then
     waits shouldBe emptyList()
   }
+
+  @Test
+  fun `the five seconds count from the moment the last page was asked, its own wait over`() {
+    // Given
+    pace.waitForNextPage()
+    clock.advance(2.seconds)
+    pace.waitForNextPage()
+    clock.advance(2.seconds)
+
+    // When
+    pace.waitForNextPage()
+
+    // Then
+    waits shouldBe listOf(ofSeconds(3), ofSeconds(3))
+  }
 }
