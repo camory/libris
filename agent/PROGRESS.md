@@ -375,3 +375,12 @@ Format:
 - Deviations from the brief: none.
 - Left over: two pages are asked with no pace between them, T301, so the
   branch is not deployed before it.
+
+## 2026-12-28 — T301 two pages are asked five seconds apart — done
+- Did: `LeslibrairesSource` asks its pages through `PagePace`, which waits
+  for what is left of five seconds since the last page, within a run and
+  from one run to the next. S3 of `specs/bookshop-cover.md` is live.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: nothing. The three tasks of the feature are done: the branch no
+  longer waits for the pace to be deployed. The *Done* walk is Tophe's.

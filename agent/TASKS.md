@@ -273,7 +273,7 @@ branch is deployed whole, so the site is never asked without its pace.
       three others may be green at once and stay as guards. Then red in the
       test of the source: a page over five megabytes gives no cover, and one
       not whole within the sources' timeout neither (D02, D07).
-- [ ] T301 Backend: two pages are asked five seconds apart.
+- [x] T301 Backend: two pages are asked five seconds apart.
       A page asked less than five seconds after the last one waits for what
       is left of the five, within a run of the worker and from one run to the
       next; the picture never waits, and the pace is not a setting. Realises

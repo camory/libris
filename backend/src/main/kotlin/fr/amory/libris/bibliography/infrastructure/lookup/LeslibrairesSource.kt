@@ -7,12 +7,13 @@ import fr.amory.libris.bibliography.domain.cover.CoverSource.LESLIBRAIRES
 import java.net.URI
 import java.time.Duration
 
-class LeslibrairesSource(private val baseUrl: String, timeout: Duration) : CoverFetch {
+class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private val pace: PagePace) : CoverFetch {
   override val coverSource = LESLIBRAIRES
   private val http = sourceRestClient(baseUrl, timeout)
 
   override fun coverFor(isbn: Isbn): Cover? =
     nullOnFailure {
+      pace.waitForNextPage()
       http
         .pageAt("/article/${isbn.digits}")
         ?.takeIf { isbnIn(it) == isbn.digits }

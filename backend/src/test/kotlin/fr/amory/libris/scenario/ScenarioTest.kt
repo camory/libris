@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.fixture.InventaireStubs
 import fr.amory.libris.bibliography.fixture.LeslibrairesStubs
 import fr.amory.libris.bibliography.fixture.OpenLibraryStubs
 import fr.amory.libris.bibliography.fixture.PhotoScanStubs
+import fr.amory.libris.bibliography.infrastructure.lookup.PagePace
 import fr.amory.libris.fixture.CleanSchema
 import fr.amory.libris.fixture.FreshSchema
 import fr.amory.libris.fixture.MutableClock
@@ -101,6 +102,11 @@ class StubbedSources {
   @Primary
   fun clock(): MutableClock =
     MutableClock()
+
+  @Bean
+  @Primary
+  fun paceWithoutWaiting(clock: MutableClock): PagePace =
+    PagePace(clock) {}
 
   @Bean
   @Suppress("LongParameterList")
