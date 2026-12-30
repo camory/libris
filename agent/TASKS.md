@@ -17,6 +17,254 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
+## Wish list — specs/wish-list.md
+
+Contract: release `v1.2.0` of `camory/libris-api`, after `v1.1.0`: five
+operations are added, the readers' view gains `myWish` and `wishes`, and
+the ouvrage's page answers more often. Every change adds, so on this
+feature branch the two sides do not wait for each other and are deployed
+together (D04). The backend pin moves in T306 with the thinnest answer,
+then each task adds a wish, a view, a page or an add. The frontend pin
+moves in T316: the card's line, the square, the wishes' page, then the
+two buttons together. No other task touches the contract (D04). S18 and
+the words since when are proven by unit tests, as the spec says, so T321
+and T322 write them beside the scenario they un-skip. S9's sharing that
+ends has no test yet: Libris has no way to end one (PRD §4.3).
+
+- [ ] T306 Backend: a wish for a held edition on `v1.2.0`, the thinnest answer.
+      `ApiContractTest` pins `v1.2.0` (D04). The library keeps a wish, its
+      reader, its edition and the instant it was made, one per reader and
+      edition (D02, D11, D12): a held edition is wished by its id, not
+      found when Libris holds none, and the wishes' page answers the
+      reader's own. Every case of the contract is verified (D07); until
+      their tasks a take-back ends nothing, the add by the id finds no
+      edition, one sent whole is held with no wish, the view names nobody.
+      Walking skeleton; realises S1; un-skips its backend test.
+
+- [ ] T307 Backend: an edition sent whole is wished.
+      The bibliography holds the edition as the add writes it, its cover
+      the one chosen, and refuses it as the add does; it gets no copy,
+      and the library makes the wish (D02, D12). The lookup and the photo
+      scan answer `myWish`, with or without a copy, never with a null
+      `id`. Wishing again, by either way, keeps the first instant.
+      Realises S2 with an ISBN, S3; un-skips those two backend tests.
+
+- [ ] T308 Backend: the ouvrage's page opens through the reader's own wish.
+      An edition the reader wishes and has no copy of is answered with
+      `myWish`, no copy, no reading and no tag; with neither, not found
+      as today (D12). Setting a reading or a tag still asks for a copy.
+      Realises S10 the reader's wish, S2 without ISBN; un-skips those two
+      backend tests.
+
+- [ ] T309 Backend: a reader takes their wish back.
+      The reader's own wish goes, another reader's stays, and the edition
+      stays held; the answer is the same with no wish there (D11). The
+      wish is gone from the wishes' page and from the lookup. Realises
+      S4; un-skips its backend test.
+
+- [ ] T310 Backend: the readers' view names the others who wish.
+      `wishes` carries the wish, with its reader, of every other reader
+      who belongs to a bookshelf the reader belongs to, whatever their
+      membership role, and nobody else's (PRD §3, D12). It comes wherever
+      the view does: the lookup, the photo scan, the page and the add.
+      Realises S8 with a copy; un-skips that backend test.
+
+- [ ] T311 Backend: the ouvrage's page opens through the wish of a reader who shares.
+      With no copy and no wish of the reader's, the edition is answered,
+      with no copy, no reading and no tag, when a reader who shares with
+      them wishes it, and is not found when only others do (D12).
+      Realises S8 without a copy, S10 the wish of a reader who shares and
+      of one who does not; un-skips those three backend tests, the last a
+      guard, green from the start.
+
+- [ ] T312 Backend: the wishes' page answers the readers who share, and their wishes.
+      `readers` lists the other readers who share a bookshelf with the
+      reader, by name, one with no wish included, and `editions` holds
+      what they wish beside the reader's own; a reader who shares nothing
+      is named nowhere (D11, D12). Realises S9, S12; un-skips their two
+      backend tests.
+
+- [ ] T313 Backend: every wished edition once, the latest wish first.
+      An edition wished by several is answered once, with every wish the
+      reader may see, their own among them, the latest first; the
+      editions stand by their latest wish (D11). Each comes with its
+      copies on the reader's bookshelves alone, none when they have none.
+      Realises S11, S13; un-skips their two backend tests.
+
+- [ ] T314 Backend: an add ends its reader's wish.
+      Adding a copy, on the default bookshelf or on another the reader
+      owns, removes that reader's wish for the edition in the same
+      transaction (D12), and the add answers `myWish` null; the others'
+      wishes stay. Realises S6 the default bookshelf, another bookshelf,
+      a copy added by another reader; un-skips those three backend tests,
+      the last a guard, green from the start.
+
+- [ ] T315 Backend: a copy is added by the edition's id.
+      A held edition, with or without ISBN, gets a copy on a bookshelf
+      the reader owns, nothing of the edition sent and no second edition
+      held; the reader's wish goes with it, and the answer is the add's.
+      Not found for a bookshelf the reader does not own and for an
+      edition Libris does not hold (D11). Realises S7, S6 by the
+      edition's id; un-skips those two backend tests.
+
+- [ ] T316 Frontend: the card names who wishes, on `v1.2.0`.
+      `vitest.global-setup.ts` pins `v1.2.0` (D04). The lookup and the
+      photo scan give the reader's wish and the others', read over the
+      mock (D05). The card says it in one line under its bookshelf rows,
+      the gift before the words, in `accent` when the reader is among
+      them; the others by name, ignoring case and accents, the reader
+      last, and no line for nobody (U06, U07, U08). Walking skeleton;
+      realises S8; un-skips its six frontend tests.
+
+- [ ] T317 Frontend: a wish from the lookup's card.
+      The square stands at the right of the add, on its line, docked
+      above the tab bar (U03, U04), under the card of an ouvrage the
+      reader has no copy of; with a copy it comes with its question, in
+      T328. A tap sends the edition whole, as the add does; the card then
+      stands for the edition stored, the square as wished, its line
+      saying so, and asks nothing more. A spinner takes the glyph's place
+      meanwhile. Realises S1 from the card, S2 from the card; un-skips
+      those two frontend tests.
+
+- [ ] T318 Frontend: a wish taken back from the lookup's card.
+      A tap on the square as wished takes the wish back by the edition's
+      id, with no question; the square shows as before a wish and the
+      card names the others alone (U04, U06). Realises S4 from the card;
+      un-skips that frontend test.
+
+- [ ] T319 Frontend: a wish from the form.
+      The square stands beside the add under the form (U03, U04) and
+      sends the fields as corrected and the cover chosen, with or without
+      an ISBN. The form refuses them as it does for the add, each refused
+      field marked; once wished, the card of the edition takes the form's
+      place. Realises S2 from the form, S2 from a form with no ISBN;
+      un-skips those two frontend tests.
+
+- [ ] T320 Frontend: the wish on the page of an ouvrage with no copy.
+      `/wishes/editions/{id}` shows the same page as the catalogue's
+      address. With no copy of the reader's it shows the card, who wishes
+      it, and the square, docked (U03, U06), with no reading and no tag;
+      the square wishes by the edition's id and takes back. With a copy
+      the page stays as today. Realises S1 from the page, S4 from the
+      page; un-skips those two frontend tests.
+
+- [ ] T321 Frontend: four tabs, and the wishes' page.
+      The tab bar shows home, the scan, the catalogue and the wishes, no
+      circle, the one of the screen shown in `accent` (U03, U07);
+      unit-tested, one case per tab. `/wishes` shows its title and asks
+      Libris for the wishes; unanswered, it says to try again later and
+      shows no reader's line (U05). The running app is given the wishes'
+      client here, its four operations now read over the mock (D05).
+      Realises S18, S16 the wishes' page; un-skips the latter's frontend
+      test.
+
+- [ ] T322 Frontend: the wishes of everyone, newest first.
+      One row per ouvrage, a link to its page under `/wishes`, read as a
+      row of the catalogue is (row-title): the latest wish first, then
+      the line of the gift, who wishes, the reader last as *moi*, and
+      since when. The words since when are unit-tested, one case per line
+      of the spec's table and its edges, in calendar days of the phone's
+      clock (U08). Three skeletons while loading (U05). Realises S11;
+      un-skips its frontend test.
+
+- [ ] T323 Frontend: a row says the ouvrage is in the catalogue.
+      Under who wishes it, one line per bookshelf of the reader's holding
+      a copy, by name, the book and *Dans Bibliothèque de Léa*; nothing on
+      the other rows (U06). Realises S13; un-skips its frontend test.
+
+- [ ] T324 Frontend: the reader in the address chooses whose wishes show.
+      The reader's line, named *Lecteur*, reads the reader the address
+      names, *Moi* for the reader's own id, *Tous les lecteurs* for none
+      or for one who does not share with them. The rows are that reader's
+      wishes, each standing at their own wish and saying since when they
+      made it, still naming everyone. The tab opens on everyone each time.
+      Realises S12 the tab tapped again; un-skips that frontend test.
+
+- [ ] T325 Frontend: no wish to show.
+      The reader's line stays, and under it the gift and the sentence of
+      the case, for everyone, *Moi* or the reader chosen by name (U05).
+      Realises S15; un-skips its three frontend tests.
+
+- [ ] T326 Frontend: the reader chooses in the list.
+      The reader's line opens a list of one choice over the rows (U04):
+      *Tous les lecteurs*, *Moi*, then the readers who share by name, one
+      with no wish included, with no count, the check on the chosen one.
+      A tap chooses, closes the list and writes the address, which the
+      phone's back button from an ouvrage's page comes back to. Realises
+      S12 Camille, *Moi*, back to *Tous les lecteurs*; un-skips those
+      three frontend tests.
+
+- [ ] T327 Frontend: the add names the default bookshelf.
+      Precondition (human): the other specs' frontend scenario tests that
+      find the add by its old name, or expect it gone after an add,
+      rewritten and skipped until this task or T329 (D07; question below).
+      Under the card and the form, the add reads the default bookshelf's
+      name, the library and its plus before it, cut with an ellipsis, and
+      is named *Ajouter à* and that name (U04); busy, it reads as today.
+      Realises S19; un-skips its frontend test and the rewritten ones that
+      need the name alone.
+
+- [ ] T328 Frontend: wishing an ouvrage of the catalogue asks first.
+      The card of an ouvrage with a copy has the square too. Its tap puts
+      the question in the place of the two buttons (U04), nothing asked
+      of Libris: the check makes the wish, the cross makes none, and the
+      buttons come back. Taking a wish back asks nothing. Realises S5;
+      un-skips its two frontend tests.
+
+- [ ] T329 Frontend: the card after an add shows the wish gone.
+      The add's answer gives who wishes, read over the mock (D05): the
+      card shows the copy and names the others alone, and the two buttons
+      stay under it, the square as before a wish, with nothing more asked
+      of Libris. Realises S6; un-skips its frontend test and the
+      rewritten ones that read the add's button after an add (T327).
+
+- [ ] T330 Frontend: a wish Libris does not answer.
+      A wish or a wish taken back that fails, from the card, the form or
+      the page, says *Erreur lors de l'enregistrement, veuillez réessayer
+      plus tard.* over the line of buttons (U05); the square and the
+      card's line stay as they were. Realises S16 a wish, a wish taken
+      back; un-skips those two frontend tests.
+
+- [ ] T331 Frontend: nothing starts while a wish or an add is sent.
+      While a wish or a take-back is on its way, the add, the square, the
+      magnifier and the ways in start nothing, as while an add runs
+      (lookup-page S4); an add on its way holds the square too, its
+      question included (U04). Realises S17; un-skips its two frontend
+      tests.
+
+- [ ] T332 Frontend: a wish becomes a copy from the ouvrage's page.
+      With no copy of the reader's, the page shows the add beside the
+      square. The add is asked by the edition's id, nothing of the edition
+      sent, read over the mock (D05); the page then shows the copy's row
+      and who still wishes, with no button under the card. An add that
+      fails says so as on the lookup. Realises S7, S10 the page; un-skips
+      those two frontend tests.
+
+- [ ] T333 Frontend: the form of an ouvrage with no copy.
+      From the page of an ouvrage the reader has no copy of, the pencil
+      opens the form of held-edition-edit: *Enregistrer* stands alone in
+      the place of the two buttons (U03, U04), which come back once the
+      form is saved or closed. Realises S10 its form; un-skips that
+      frontend test.
+
+- [ ] T334 Frontend: a row opens the ouvrage's page.
+      From a row, the page shows with the wishes' tab in `accent` (U03):
+      the two buttons with no copy of the reader's, the square alone, at
+      the right of its line, with a copy and their wish (U04), nothing
+      with a copy and no wish. Taken back there, the line leaves. Coming
+      back to the wishes' page asks the wishes anew. Realises S14;
+      un-skips its three frontend tests.
+
+*Done (Tophe, on the Pixel, from the installed app on staging, with the
+second account, which shares a bookshelf): the walk of the spec's* Done:
+*the four tabs; an unknown ouvrage wished from its scan and first on the
+wishes' page; each account reading the other's wish; a reader chosen,
+kept on the way back and dropped by the tab; a reader with no wish; a
+wish taken back, then made a copy from the ouvrage's page; the question
+for an ouvrage of the catalogue; a book with no ISBN wished, then added,
+held once. And the add's name cut, with* Bibliothèque de Christophe *at
+360 (S19).*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
@@ -268,6 +516,21 @@
 
 ## Questions for the human
 
+- **Wish list, the add's button in the other specs' scenario tests**
+  (T327, T329). Twelve frontend scenario files find the add as *Ajouter à
+  ma bibliothèque*, which S19 renames, and D07 leaves a scenario test's
+  change to you. T327 carries it as its precondition and stands after
+  every frontend task that does not need the new name. Do you rewrite
+  them before T327, or may its run make the rename, declared in its pull
+  request?
+- **Wish list, the add after an add** (T329). `specs/bookshelf.md` says
+  the button is gone once the ouvrage is added, and two scenario tests
+  expect it: bookshelf S2 and edition-form's add of the fields as edited.
+  This spec shows the two buttons under the lookup's card *always*, and
+  S6 reads the square there after the add, but it does not name that
+  sentence among those that stop holding. T329 is planned with both
+  buttons staying. Is that right, or does the square stand alone on the
+  card just added?
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,
