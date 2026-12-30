@@ -5,7 +5,7 @@ ouvrages and the series to one of their bookshelves, and so reads what
 sits in the living room without the rest of the house. Now, because the
 catalogue lists the copies of every bookshelf at once, and a reader of
 several bookshelves has no way to read one alone.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
