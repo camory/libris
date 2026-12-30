@@ -258,39 +258,13 @@
   five times in all at most; backend only, no contract release; checked
   on staging.
 
-## Tidy — agent/PROPOSED.md
-
-The entries of *Promoted*, each prefixed with the ID of the task that
-takes it; the run that ticks a task removes its entry. All backend: one
-bug, then the sources' log lines, then a refactor, none relying on
-another. None touches the contract (D04) or a scenario test: every
-scenario test running today stays green unchanged and guards them.
-
-- [x] T303 Backend: the wait between two pages, five seconds at most.
-      Bug, its entry T303: a clock set back between two pages asked of
-      leslibraires.fr makes the wait longer than five seconds, by as much
-      as the clock went back. Red first in the unit test of the pace: a
-      page asked after the clock went back an hour waits five seconds, no
-      more (D07). The pace's other cases, the bookshop cover's S3, stay
-      green unchanged.
-- [x] T304 Backend: a source's failure and a stored cover, logged.
-      Its entry T304 says what logs a warning, a refused page's every ask
-      and an error status that throws nothing included, and what logs a
-      stored cover. No test asserts a log line,
-      Tophe's decision, so nothing goes red: the bookshop cover scenario
-      tests stay green, and the gate's output of the page refused five
-      times shows five warnings, numbered, then the cover stored with its
-      source; an unknown ISBN shows none. What the sources and the worker
-      answer stays as it is. The photo scan is no source: it logs nothing
-      new, never its photos nor its answer (D13).
-- [x] T305 Backend: an edition's series entry, read in one place.
-      Refactor, its entry T305: the library and the bibliography each
-      read the series entry of one edition in a copy of their own; the
-      bibliography's stays, and the library calls it for an edition's page
-      and for its correction, the bibliography still knowing nothing of
-      the library (D02, D12). Behaviour stays as it is: the edition page and
-      held edition edit scenario tests and
-      `cd backend && ./gradlew check` green.
+- Tidy, T303 to T305, done 2026-12-30, `agent/PROPOSED.md`: the three
+  entries Tophe promoted on 2026-12-27 and 2026-12-28; the wait between two
+  pages of leslibraires.fr never exceeds five seconds, a clock set back
+  included; a source's failure logs a warning, each refused ask of a page
+  and an error status that throws nothing included, and each cover stored
+  logs its source; an edition's series entry is read in one place, a
+  refactor that left behaviour as it was.
 
 ## Questions for the human
 
