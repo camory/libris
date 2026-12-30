@@ -107,7 +107,8 @@ and removing.
 Specs: `specs/catalogue.md`, `specs/edition-page.md`, `specs/bookshelf.md`,
 `specs/edition-form.md`, `specs/held-edition-edit.md`,
 `specs/authors-edit.md`, `specs/remove-copy.md`, `specs/covers.md`,
-`specs/summary.md`, `specs/tags.md`, `specs/bookshop-cover.md`.
+`specs/summary.md`, `specs/tags.md`, `specs/bookshop-cover.md`,
+`specs/bookshelf-filter.md`.
 
 Still to spec:
 - Add an ouvrage to a bookshelf the reader owns other than their default,
@@ -142,7 +143,7 @@ Still to spec:
 What the family has of a series, and what is missing.
 
 Specs: `specs/series-list.md`, `specs/series-page.md`,
-`specs/series-search.md`.
+`specs/series-search.md`, `specs/bookshelf-filter.md`.
 
 Still to spec:
 - Show the number of volumes published, the ones missing after the highest
