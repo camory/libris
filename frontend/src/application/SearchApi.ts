@@ -6,7 +6,11 @@ export interface SearchPage extends CataloguePage {
 }
 
 export interface SearchApi {
-  search(query: string, after: string | null): Promise<SearchPage>;
+  search(
+    query: string,
+    after: string | null,
+    bookshelfId?: string,
+  ): Promise<SearchPage>;
 }
 
 export const searchApiKey: InjectionKey<SearchApi> = Symbol("SearchApi");

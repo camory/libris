@@ -24,6 +24,14 @@ fun Reader.searches(words: String, after: String? = null): SearchPage =
     read<SearchPage>(it)
   }.value
 
+fun Reader.catalogueOf(bookshelf: Bookshelf, after: String? = null): CataloguePage =
+  libris.get(this, "/api/v1/editions?bookshelf=${bookshelf.id}" + after?.let { "&after=$it" }.orEmpty()) {
+    read<CataloguePage>(it)
+  }.value
+
+fun Reader.searches(words: String, on: Bookshelf): SearchPage =
+  libris.get(this, "/api/v1/editions?q={words}&bookshelf={bookshelf}", words, on.id) { read<SearchPage>(it) }.value
+
 fun Reader.editionOf(isbn: String): Edition =
   catalogue().editions.single { it.isbn13 == isbn }
 
