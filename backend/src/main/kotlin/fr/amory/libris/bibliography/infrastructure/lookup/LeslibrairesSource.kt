@@ -12,11 +12,11 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
   private val http = sourceRestClient(baseUrl, timeout)
 
   override fun coverFor(isbn: Isbn): Cover? =
-    nullOnFailure {
+    nullOnLoggedFailure(LESLIBRAIRES, isbn) {
       pageOf(isbn)
         ?.takeIf { isbnIn(it) == isbn.digits }
         ?.let { pictureAddressIn(it) }
-        ?.let { http.pictureAt(it) }
+        ?.let { http.pictureAt(it, LESLIBRAIRES, isbn) }
     }
 
   private fun pageOf(isbn: Isbn): String? =
@@ -27,7 +27,7 @@ class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private
 
   private fun askPageOf(isbn: Isbn): PageAnswer {
     pace.waitForNextPage()
-    return http.pageAt("/article/${isbn.digits}")
+    return http.pageAt("/article/${isbn.digits}", LESLIBRAIRES, isbn)
   }
 
   private fun isbnIn(page: String): String? =

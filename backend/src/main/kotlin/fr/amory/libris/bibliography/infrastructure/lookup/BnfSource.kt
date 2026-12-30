@@ -26,15 +26,15 @@ class BnfSource(baseUrl: String, private val coversUrl: String, timeout: Duratio
   override fun answerFor(isbn: Isbn): EditionSourceAnswer =
     try {
       recordFor(isbn)?.let { read(isbn, it) } ?: NothingKnown
-    } catch (_: RestClientException) {
-      Failed
-    } catch (_: SAXException) {
-      Failed
+    } catch (e: RestClientException) {
+      failedOn(isbn, e)
+    } catch (e: SAXException) {
+      failedOn(isbn, e)
     }
 
   override fun coverFor(isbn: Isbn): Cover? =
-    nullOnFailure {
-      recordFor(isbn)?.ark?.let { http.pictureAt(coverAddress(coversUrl, it)) }
+    nullOnLoggedFailure(coverSource, isbn) {
+      recordFor(isbn)?.ark?.let { http.pictureAt(coverAddress(coversUrl, it), coverSource, isbn) }
     }
 
   private fun read(isbn: Isbn, record: UnimarcRecord): EditionSourceAnswer =
@@ -58,6 +58,11 @@ class BnfSource(baseUrl: String, private val coversUrl: String, timeout: Duratio
       .retrieve()
       .body<String>()
       .orEmpty()
+
+  private fun failedOn(isbn: Isbn, cause: Exception): Failed {
+    logFailure(coverSource, isbn, cause)
+    return Failed
+  }
 
   private companion object {
     fun queryFor(isbn: Isbn): String =

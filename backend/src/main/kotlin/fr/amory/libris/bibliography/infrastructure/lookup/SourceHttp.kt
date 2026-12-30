@@ -1,6 +1,10 @@
 package fr.amory.libris.bibliography.infrastructure.lookup
 
+import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.cover.Cover
+import fr.amory.libris.bibliography.domain.cover.CoverSource
+import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
 import org.springframework.http.client.ClientHttpResponse
 import org.springframework.http.client.JdkClientHttpRequestFactory
@@ -34,11 +38,36 @@ internal fun <T> nullOnFailure(read: () -> T?): T? =
     null
   }
 
-internal fun RestClient.pictureAt(address: String): Cover? =
+@Suppress("TooGenericExceptionCaught")
+internal fun <T> nullOnLoggedFailure(source: CoverSource, isbn: Isbn, read: () -> T?): T? =
+  try {
+    read()
+  } catch (e: Exception) {
+    logFailure(source, isbn, e)
+    null
+  }
+
+internal fun logFailure(source: CoverSource, isbn: Isbn, cause: Exception) {
+  logger.warn(cause) { "${source.label} failed on ${isbn.digits}" }
+}
+
+private val logger = KotlinLogging.logger {}
+
+internal fun RestClient.pictureAt(address: String, source: CoverSource, isbn: Isbn): Cover? =
   this
     .get()
     .uri(address)
-    .exchange { _, response -> pictureOf(response) }
+    .exchange { _, response ->
+      logErrorStatus(response, "picture", source, isbn)
+      pictureOf(response)
+    }
+
+private fun logErrorStatus(response: ClientHttpResponse, asked: String, source: CoverSource, isbn: Isbn) {
+  val status = response.statusCode
+  if (status.isError && !status.isSameCodeAs(NOT_FOUND)) {
+    logger.warn { "${source.label} answered the $asked of ${isbn.digits} with the status ${status.value()}" }
+  }
+}
 
 private fun pictureOf(response: ClientHttpResponse): Cover? =
   bodyWithinLimit(response)
@@ -51,11 +80,13 @@ private fun bodyWithinLimit(response: ClientHttpResponse): ByteArray? {
     .takeIf { it.isNotEmpty() && it.size <= BODY_LIMIT }
 }
 
-internal fun RestClient.pageAt(address: String): PageAnswer =
+internal fun RestClient.pageAt(address: String, source: CoverSource, isbn: Isbn): PageAnswer =
   this
     .get()
     .uri(address)
-    .exchange { _, response -> pageAnswerOf(response) }
+    .exchange { _, response ->
+      pageAnswerOf(response).also { if (!it.refused) logErrorStatus(response, "page", source, isbn) }
+    }
 
 internal data class PageAnswer(val page: String?, val refused: Boolean)
 

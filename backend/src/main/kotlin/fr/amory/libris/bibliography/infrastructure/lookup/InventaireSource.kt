@@ -16,12 +16,12 @@ class InventaireSource(private val baseUrl: String, timeout: Duration) : CoverLo
   private val http = sourceRestClient(baseUrl, timeout)
 
   override fun candidateFor(isbn: Isbn): CoverCandidate? =
-    nullOnFailure {
+    nullOnLoggedFailure(INVENTAIRE, isbn) {
       pictureOf(entities(isbn))?.let { CoverCandidate(INVENTAIRE, "$baseUrl/img/entities/100x600/$it") }
     }
 
   override fun coverFor(isbn: Isbn): Cover? =
-    candidateFor(isbn)?.let { nullOnFailure { http.pictureAt(it.url) } }
+    candidateFor(isbn)?.let { nullOnLoggedFailure(INVENTAIRE, isbn) { http.pictureAt(it.url, INVENTAIRE, isbn) } }
 
   private fun pictureOf(answer: JsonNode): String? =
     answer
