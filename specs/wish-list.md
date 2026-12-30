@@ -442,7 +442,8 @@ are the explorations that led there and bind nothing.
 
 ### What `docs/DESIGN.md` gains with this spec
 
-Proposed here, written into the document when Tophe approves them:
+Written into the document on the feature's branch, to reach `main` with
+the feature:
 
 - **U03, the tab bar**: four equal columns in place of three, in this
   order: *Accueil* (`House`), *Ajouter* (`ScanBarcode`), *Catalogue*
