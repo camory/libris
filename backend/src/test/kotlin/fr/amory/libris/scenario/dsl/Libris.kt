@@ -79,6 +79,24 @@ class Libris(private val http: RestTestClient) {
         .exchange(),
     ) {}
 
+  fun <T> put(reader: Reader, path: String, read: (String) -> T): Answer<T> =
+    Answer(
+      http.put()
+        .uri(path)
+        .headers { it.putAll(reader.headers) }
+        .accept(APPLICATION_JSON, APPLICATION_PROBLEM_JSON)
+        .exchange(),
+    ) { read(textOf(it)) }
+
+  fun <T> post(reader: Reader, path: String, read: (String) -> T): Answer<T> =
+    Answer(
+      http.post()
+        .uri(path)
+        .headers { it.putAll(reader.headers) }
+        .accept(APPLICATION_JSON, APPLICATION_PROBLEM_JSON)
+        .exchange(),
+    ) { read(textOf(it)) }
+
   fun <T> put(reader: Reader, path: String, body: Any, read: (String) -> T): Answer<T> =
     Answer(
       http.put()
