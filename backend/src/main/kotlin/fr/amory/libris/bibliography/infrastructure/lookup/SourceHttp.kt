@@ -1,6 +1,7 @@
 package fr.amory.libris.bibliography.infrastructure.lookup
 
 import fr.amory.libris.bibliography.domain.cover.Cover
+import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
 import org.springframework.http.client.ClientHttpResponse
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
@@ -50,8 +51,16 @@ private fun bodyWithinLimit(response: ClientHttpResponse): ByteArray? {
     .takeIf { it.isNotEmpty() && it.size <= BODY_LIMIT }
 }
 
-internal fun RestClient.pageAt(address: String): String? =
+internal fun RestClient.pageAt(address: String): PageAnswer =
   this
     .get()
     .uri(address)
-    .exchange { _, response -> bodyWithinLimit(response)?.decodeToString() }
+    .exchange { _, response -> pageAnswerOf(response) }
+
+internal data class PageAnswer(val page: String?, val refused: Boolean)
+
+private fun pageAnswerOf(response: ClientHttpResponse): PageAnswer =
+  PageAnswer(
+    page = bodyWithinLimit(response)?.decodeToString(),
+    refused = response.statusCode.isSameCodeAs(SERVICE_UNAVAILABLE),
+  )
