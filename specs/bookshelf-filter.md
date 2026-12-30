@@ -256,3 +256,17 @@ catalogue. As a reader of one bookshelf: no selector.
 
 ## Tasks
 
+- T335 — S1, S4 the catalogue — backend
+- T336 — S2 — backend
+- T337 — S3 the series and the kind, S4 the series — backend
+- T338 — S3 the count and the cover — backend
+- T339 — S5 the order, one bookshelf — frontend
+- T340 — S1 a bookshelf chosen, every bookshelf again, S5 the rows staying —
+  frontend
+- T341 — S6, S5 the bookshelves not answered — frontend
+- T342 — S1 a bookshelf with no copy — frontend
+- T343 — S2 words typed — frontend
+- T344 — S2 the sentence, another bookshelf chosen — frontend
+- T345 — S3 a bookshelf with no series — frontend
+- T346 — S3 the switch — frontend
+- T347 — S3 words that find none — frontend
