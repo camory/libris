@@ -35,8 +35,11 @@
 - Backend: a source's failure is swallowed in silence by `nullOnFailure`
   (`lookup/SourceHttp.kt`) and the catches of `BnfSource.kt` and
   `OpenLibrarySource.kt`. Each logs a warning with the source, the ISBN and
-  the cause, an unknown ISBN excepted; `FetchAwaitedCovers` logs each cover
-  stored with its source. No test of a log line (Tophe, 2026-12-28).
+  the cause, an unknown ISBN excepted; each ask of a page leslibraires.fr
+  refuses logs one too, with which ask of the five it was, the ones a
+  later ask repairs included; `FetchAwaitedCovers` logs each cover stored
+  with its source. No test of a log line (Tophe, 2026-12-28 and
+  2026-12-30).
 
 ## With Tophe
 
