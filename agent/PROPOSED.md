@@ -37,9 +37,10 @@
   `OpenLibrarySource.kt`. Each logs a warning with the source, the ISBN and
   the cause, an unknown ISBN excepted; each ask of a page leslibraires.fr
   refuses logs one too, with which ask of the five it was, the ones a
-  later ask repairs included; `FetchAwaitedCovers` logs each cover stored
-  with its source. No test of a log line (Tophe, 2026-12-28 and
-  2026-12-30).
+  later ask repairs included, and so does a picture or a page answered
+  with an error status that throws nothing, the 404 excepted;
+  `FetchAwaitedCovers` logs each cover stored with its source. No test of
+  a log line (Tophe, 2026-12-28 and 2026-12-30).
 
 ## With Tophe
 

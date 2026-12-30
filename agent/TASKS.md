@@ -275,7 +275,8 @@ scenario test running today stays green unchanged and guards them.
       green unchanged.
 - [ ] T304 Backend: a source's failure and a stored cover, logged.
       Its entry T304 says what logs a warning, a refused page's every ask
-      included, and what logs a stored cover. No test asserts a log line,
+      and an error status that throws nothing included, and what logs a
+      stored cover. No test asserts a log line,
       Tophe's decision, so nothing goes red: the bookshop cover scenario
       tests stay green, and the gate's output of the page refused five
       times shows five warnings, numbered, then the cover stored with its
@@ -298,7 +299,3 @@ scenario test running today stays green unchanged and guards them.
   an edition's cover, a link from the edition page to its series,
   changing a member's role, renaming a series, the camera opening again
   after an add.
-- **T304, a failure that throws nothing**: a source that answers a picture
-  with an error status, or leslibraires.fr a page with one other than the
-  503, is read as no cover without passing by the places the entry names.
-  Does it log a warning too? The task is planned without it.
