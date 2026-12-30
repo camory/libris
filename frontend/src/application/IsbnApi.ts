@@ -4,6 +4,7 @@ import type { CoverCandidate } from "../domain/Cover";
 import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
+import type { EditionWishes } from "../domain/Wish";
 
 export type IsbnAnswer =
   | {
@@ -14,6 +15,7 @@ export type IsbnAnswer =
       covers: CoverCandidate[];
       readings: EditionReadings;
       tags: Tag[];
+      wishes?: EditionWishes;
     }
   | { outcome: "problem"; type: string };
 
