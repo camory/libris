@@ -117,14 +117,14 @@ Given a bookshelf the reader does not belong to
 
 When the reader asks for their catalogue narrowed to it
 
-Then Libris answers that there is no such bookshelf
+Then Libris answers an empty page that names no next
 ```
 
-As for an id that names no bookshelf, the two never told apart, and the
-same for the series. Proof: contract example `404_NOT_MY_BOOKSHELF`
-verified by Contracteer on both operations; backend scenario test over
-HTTP, two cases for each operation: an id that names no bookshelf, a
-bookshelf the reader does not belong to.
+As for an id that names no bookshelf, the two never told apart; asked for
+the series, Libris answers none. Proof: contract example
+`200_NOT_MY_BOOKSHELF` verified by Contracteer on both operations;
+backend scenario test over HTTP, two cases for each operation: an id that
+names no bookshelf, a bookshelf the reader does not belong to.
 
 **S5 The selector lists the reader's bookshelves** · frontend
 
@@ -221,8 +221,8 @@ States:
 
 ## Contract
 
-Release `v1.3.0` of `camory/libris-api`, after the wish list's `v1.2.0`,
-written and released with Tophe. Nothing changes in an existing answer:
+Release `v1.3.0` of `camory/libris-api`, after the wish list's `v1.2.0`.
+Nothing changes in an existing answer:
 one query parameter is added to two operations, and a request without it
 is answered as today.
 
@@ -230,10 +230,12 @@ is answered as today.
   the id of a bookshelf the reader belongs to; the editions with a copy
   on it, each with its copies on every bookshelf of the reader. With `q`,
   `tag` and `after`, they narrow together. → `200` `CataloguePage` as
-  today; `404` `404_NOT_MY_BOOKSHELF` for an id that names no bookshelf
-  or one the reader does not belong to.
+  today, an empty page for an id that names no bookshelf or one the
+  reader does not belong to (example `200_NOT_MY_BOOKSHELF`); `400` for
+  one that is not an id.
 - `GET /api/v1/series`: the same parameter; the series with an edition on
-  the bookshelf. → `200` as today, `404` the same.
+  the bookshelf. → `200` as today, no series for such an id; `400` for one
+  that is not an id, which the operation did not answer before.
 - `Series`: no field changes. With `bookshelf`, `editionCount`,
   `coverUrl` and `kind` are read over the editions of the series on that
   bookshelf; their descriptions say so.
