@@ -266,7 +266,7 @@ bug, then the sources' log lines, then a refactor, none relying on
 another. None touches the contract (D04) or a scenario test: every
 scenario test running today stays green unchanged and guards them.
 
-- [ ] T303 Backend: the wait between two pages, five seconds at most.
+- [x] T303 Backend: the wait between two pages, five seconds at most.
       Bug, its entry T303: a clock set back between two pages asked of
       leslibraires.fr makes the wait longer than five seconds, by as much
       as the clock went back. Red first in the unit test of the pace: a

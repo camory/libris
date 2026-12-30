@@ -5,6 +5,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Duration.ofSeconds
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
 
@@ -69,5 +70,18 @@ class PagePaceTest {
 
     // Then
     waits shouldBe listOf(ofSeconds(3), ofSeconds(3))
+  }
+
+  @Test
+  fun `a page asked after the clock went back an hour waits five seconds`() {
+    // Given
+    pace.waitForNextPage()
+    clock.advance((-1).hours)
+
+    // When
+    pace.waitForNextPage()
+
+    // Then
+    waits shouldBe listOf(ofSeconds(5))
   }
 }

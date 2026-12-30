@@ -18,7 +18,7 @@ class PagePace(private val clock: Clock, private val wait: (Duration) -> Unit) {
   }
 
   private fun leftToWaitSince(lastPageAt: Instant): Duration =
-    BETWEEN_PAGES - between(lastPageAt, clock.instant())
+    minOf(BETWEEN_PAGES - between(lastPageAt, clock.instant()), BETWEEN_PAGES)
 
   private companion object {
     val BETWEEN_PAGES: Duration = ofSeconds(5)
