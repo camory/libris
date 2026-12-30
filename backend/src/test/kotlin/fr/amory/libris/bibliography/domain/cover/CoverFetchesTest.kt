@@ -29,7 +29,7 @@ class CoverFetchesTest {
     val cover = coverFetches.coverFor(isbnOf(ONE_PIECE), OPEN_LIBRARY)
 
     // Then
-    cover shouldBe jpeg
+    cover shouldBe FetchedCover(OPEN_LIBRARY, jpeg)
     inventaire.asked.shouldBeEmpty()
   }
 
@@ -46,7 +46,7 @@ class CoverFetchesTest {
     val cover = coverFetches.coverFor(isbnOf(ONE_PIECE), null)
 
     // Then
-    cover shouldBe webp
+    cover shouldBe FetchedCover(OPEN_LIBRARY, webp)
     inventaire.asked shouldBe listOf(isbnOf(ONE_PIECE))
     leslibraires.asked shouldBe listOf(isbnOf(ONE_PIECE))
     bnf.asked.shouldBeEmpty()
@@ -62,7 +62,7 @@ class CoverFetchesTest {
     val cover = coverFetches.coverFor(isbnOf(ONE_PIECE), null)
 
     // Then
-    cover shouldBe webp
+    cover shouldBe FetchedCover(INVENTAIRE, webp)
     leslibraires.asked.shouldBeEmpty()
   }
 
@@ -77,7 +77,7 @@ class CoverFetchesTest {
     val cover = coverFetches.coverFor(isbnOf(ONE_PIECE), null)
 
     // Then
-    cover shouldBe jpeg
+    cover shouldBe FetchedCover(OPEN_LIBRARY, jpeg)
     openLibrary.asked shouldBe listOf(isbnOf(ONE_PIECE))
   }
 }

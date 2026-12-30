@@ -38,7 +38,7 @@ class FetchAwaitedCovers(
     try {
       coverFetches
         .coverFor(awaitedCover.isbn, awaitedCover.chosenSource)
-        ?.let { store(awaitedCover, it) }
+        ?.let { store(awaitedCover, it.cover) }
     } catch (e: Exception) {
       logger.warn(e) { "Fetching the awaited cover of ${awaitedCover.isbn.digits} failed" }
     }
