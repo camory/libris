@@ -195,14 +195,14 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       three frontend tests.
 
 - [ ] T327 Frontend: the add names the default bookshelf.
-      Precondition (human): the other specs' frontend scenario tests that
-      find the add by its old name, or expect it gone after an add,
-      rewritten and skipped until this task or T329 (D07; question below).
       Under the card and the form, the add reads the default bookshelf's
       name, the library and its plus before it, cut with an ellipsis, and
       is named *Ajouter à* and that name (U04); busy, it reads as today.
-      Realises S19; un-skips its frontend test and the rewritten ones that
-      need the name alone.
+      The other specs' frontend scenario tests that find the add as
+      *Ajouter à ma bibliothèque* find it by its new name: this run makes
+      that rename, the name and nothing else in them, and declares it in
+      its pull request, by Tophe's word of 2026-12-31 for this task alone
+      (D07). Realises S19; un-skips its frontend test.
 
 - [ ] T328 Frontend: wishing an ouvrage of the catalogue asks first.
       The card of an ouvrage with a copy has the square too. Its tap puts
@@ -212,11 +212,15 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       un-skips its two frontend tests.
 
 - [ ] T329 Frontend: the card after an add shows the wish gone.
+      Precondition (human): the two frontend scenario tests that expect
+      the add gone after an add, bookshelf S2 and edition-form S5,
+      rewritten to the two buttons staying and skipped until this task
+      (D07).
       The add's answer gives who wishes, read over the mock (D05): the
       card shows the copy and names the others alone, and the two buttons
       stay under it, the square as before a wish, with nothing more asked
       of Libris. Realises S6; un-skips its frontend test and the
-      rewritten ones that read the add's button after an add (T327).
+      two rewritten ones.
 
 - [ ] T330 Frontend: a wish Libris does not answer.
       A wish or a wish taken back that fails, from the card, the form or
@@ -516,21 +520,6 @@ held once. And the add's name cut, with* Bibliothèque de Christophe *at
 
 ## Questions for the human
 
-- **Wish list, the add's button in the other specs' scenario tests**
-  (T327, T329). Twelve frontend scenario files find the add as *Ajouter à
-  ma bibliothèque*, which S19 renames, and D07 leaves a scenario test's
-  change to you. T327 carries it as its precondition and stands after
-  every frontend task that does not need the new name. Do you rewrite
-  them before T327, or may its run make the rename, declared in its pull
-  request?
-- **Wish list, the add after an add** (T329). `specs/bookshelf.md` says
-  the button is gone once the ouvrage is added, and two scenario tests
-  expect it: bookshelf S2 and edition-form's add of the fields as edited.
-  This spec shows the two buttons under the lookup's card *always*, and
-  S6 reads the square there after the add, but it does not name that
-  sentence among those that stop holding. T329 is planned with both
-  buttons staying. Is that right, or does the square stand alone on the
-  card just added?
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,

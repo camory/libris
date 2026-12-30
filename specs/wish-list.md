@@ -23,11 +23,13 @@ The lookup, its card, its form and the add are those of
 `specs/fast-entry.md`, `specs/edition-form.md`, `specs/lookup-page.md`,
 `specs/photo-scan.md` and `specs/card-answers.md`; the ouvrage's page is
 that of `specs/edition-page.md`, its pencil that of
-`specs/held-edition-edit.md`. Three sentences of those specs stop holding
+`specs/held-edition-edit.md`. Four sentences of those specs stop holding
 with this one: in `specs/edition-page.md`, that an ouvrage with no copy on
 the reader's bookshelves is not found, and that the page has no button
 under its card; in `specs/fast-entry.md`, that the add's button reads
-*Ajouter à ma bibliothèque*.
+*Ajouter à ma bibliothèque*; in `specs/bookshelf.md` and
+`specs/edition-form.md`, that the add's button is gone once the ouvrage
+is added.
 
 The two buttons, wherever they show, are one line: the add, wide, and the
 wish, a square at its right. They show under the lookup's card, always;
