@@ -84,6 +84,12 @@ the rules they obey.
 - Nobody deletes an edition. An owner removes a copy from a bookshelf; when
   the last copy goes, the edition stays held, and a later scan
   of its ISBN reaches it.
+- A Reader has at most one Wish for an Edition, held with or without a copy,
+  and makes and takes back their own alone. A wish is seen by its reader
+  and by the readers who belong to a bookshelf its reader belongs to. It
+  goes when its reader adds a copy of the edition, on any bookshelf;
+  nobody else's copy ends it. Wishing an edition Libris does not hold
+  makes Libris hold it, with no copy.
 
 ## 4. Functional requirements
 
@@ -149,9 +155,13 @@ Still to spec:
 ### 4.6 Wishlist (P2)
 What the family wants next.
 
+Specs: `specs/wish-list.md`.
+
 Still to spec:
-- A reader adds a wish for an edition they want. Turning a wish into a copy
-  on a bookshelf is one action.
+- A reader tells the others, and not the wisher, that they are getting a
+  wished ouvrage.
+- The missing tomes of the series (§4.5) stand on the wishes' page, beside
+  the wishes.
 
 ### 4.7 Fast entry (P1)
 An ouvrage scanned or typed by its ISBN, prefilled from public sources,
