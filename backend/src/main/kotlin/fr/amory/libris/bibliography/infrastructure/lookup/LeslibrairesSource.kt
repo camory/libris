@@ -4,30 +4,37 @@ import fr.amory.libris.bibliography.domain.Isbn
 import fr.amory.libris.bibliography.domain.cover.Cover
 import fr.amory.libris.bibliography.domain.cover.CoverFetch
 import fr.amory.libris.bibliography.domain.cover.CoverSource.LESLIBRAIRES
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.net.URI
 import java.time.Duration
 
 class LeslibrairesSource(private val baseUrl: String, timeout: Duration, private val pace: PagePace) : CoverFetch {
   override val coverSource = LESLIBRAIRES
   private val http = sourceRestClient(baseUrl, timeout)
+  private val logger = KotlinLogging.logger {}
 
   override fun coverFor(isbn: Isbn): Cover? =
-    nullOnFailure {
+    nullOnLoggedFailure(LESLIBRAIRES, isbn) {
       pageOf(isbn)
         ?.takeIf { isbnIn(it) == isbn.digits }
         ?.let { pictureAddressIn(it) }
-        ?.let { http.pictureAt(it) }
+        ?.let { http.pictureAt(it, LESLIBRAIRES, isbn) }
     }
 
   private fun pageOf(isbn: Isbn): String? =
-    generateSequence { askPageOf(isbn) }
-      .take(ASKS_AT_MOST)
+    (1..ASKS_AT_MOST)
+      .asSequence()
+      .map { ask -> askPageOf(isbn, ask) }
       .firstOrNull { !it.refused }
       ?.page
 
-  private fun askPageOf(isbn: Isbn): PageAnswer {
+  private fun askPageOf(isbn: Isbn, ask: Int): PageAnswer {
     pace.waitForNextPage()
-    return http.pageAt("/article/${isbn.digits}")
+    val answer = http.pageAt("/article/${isbn.digits}", LESLIBRAIRES, isbn)
+    if (answer.refused) {
+      logger.warn { "${LESLIBRAIRES.label} refused the page of ${isbn.digits}, ask $ask of $ASKS_AT_MOST" }
+    }
+    return answer
   }
 
   private fun isbnIn(page: String): String? =

@@ -37,14 +37,16 @@ class OpenLibrarySource(baseUrl: String, private val coversUrl: String, timeout:
       knownFor(isbn)
     } catch (_: NotFound) {
       NothingKnown
-    } catch (_: RestClientException) {
-      Failed
-    } catch (_: JsonNodeException) {
-      Failed
+    } catch (e: RestClientException) {
+      failedOn(isbn, e)
+    } catch (e: JsonNodeException) {
+      failedOn(isbn, e)
     }
 
   override fun coverFor(isbn: Isbn): Cover? =
-    nullOnFailure { http.pictureAt("$coversUrl/${isbn.digits}-L.jpg?default=false") }
+    nullOnLoggedFailure(coverSource, isbn) {
+      http.pictureAt("$coversUrl/${isbn.digits}-L.jpg?default=false", coverSource, isbn)
+    }
 
   private fun knownFor(isbn: Isbn): Known =
     Known(
@@ -97,4 +99,9 @@ class OpenLibrarySource(baseUrl: String, private val coversUrl: String, timeout:
 
   private fun document(path: String): JsonNode =
     http.get().uri(path).retrieve().body<JsonNode>() ?: MissingNode.getInstance()
+
+  private fun failedOn(isbn: Isbn, cause: Exception): Failed {
+    logFailure(coverSource, isbn, cause)
+    return Failed
+  }
 }

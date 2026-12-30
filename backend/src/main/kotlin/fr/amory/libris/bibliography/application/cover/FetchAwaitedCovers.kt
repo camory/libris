@@ -2,10 +2,10 @@ package fr.amory.libris.bibliography.application.cover
 
 import fr.amory.libris.bibliography.domain.cover.AwaitedCover
 import fr.amory.libris.bibliography.domain.cover.AwaitedCoverRepository
-import fr.amory.libris.bibliography.domain.cover.Cover
 import fr.amory.libris.bibliography.domain.cover.CoverFetch
 import fr.amory.libris.bibliography.domain.cover.CoverFetches
 import fr.amory.libris.bibliography.domain.cover.CoverStore
+import fr.amory.libris.bibliography.domain.cover.FetchedCover
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Service
@@ -44,12 +44,13 @@ class FetchAwaitedCovers(
     }
   }
 
-  private fun store(awaitedCover: AwaitedCover, cover: Cover) {
-    covers.write(cover)
+  private fun store(awaitedCover: AwaitedCover, fetchedCover: FetchedCover) {
+    covers.write(fetchedCover.cover)
     val edition = editions.findByIsbn(awaitedCover.isbn)
     transactions.executeWithoutResult {
-      edition?.let { editions.update(it.copy(coverName = cover.name)) }
+      edition?.let { editions.update(it.copy(coverName = fetchedCover.cover.name)) }
       awaitedCovers.delete(awaitedCover)
     }
+    logger.info { "Stored the cover of ${awaitedCover.isbn.digits} from ${fetchedCover.source.label}" }
   }
 }

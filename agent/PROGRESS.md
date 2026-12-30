@@ -376,3 +376,14 @@ Format:
 - Decided: nothing; the brief settled the bound over a monotonic time source.
 - Deviations from the brief: none.
 - Left over: nothing.
+
+## 2026-12-30 — T304 a source's failure and a stored cover, logged — done
+- Did: a source's failure logs a warning with the source, the ISBN and the
+  exception or the status, each refused ask of a page its number, and a
+  stored cover logs its source, which `CoverFetches` now answers with it.
+- Decided: the logging read is a second function, `nullOnLoggedFailure`;
+  `nullOnFailure` stays silent and serves the photo scan alone. `pictureAt`
+  and `pageAt` take the source and the ISBN, since they alone see the status.
+- Deviations from the brief: none.
+- Left over: the BnF answers 500 for a record without a cover, so each such
+  fetch warns though nothing is broken: a follow-up of the pull request.
