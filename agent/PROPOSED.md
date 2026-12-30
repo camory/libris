@@ -20,6 +20,11 @@
 
 ## Tidy
 
+- Backend: `failedOn(isbn, cause)` is written twice, private in
+  `lookup/BnfSource.kt` and `lookup/OpenLibrarySource.kt`; one copy needs
+  a home, `SourceHttp.kt` is at detekt's eleven functions (T304's review,
+  2026-12-30).
+
 ## Loop, CI and gate
 
 ## Promoted
