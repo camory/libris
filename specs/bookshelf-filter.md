@@ -124,7 +124,8 @@ As for an id that names no bookshelf, the two never told apart; asked for
 the series, Libris answers none. Proof: contract example
 `200_NOT_MY_BOOKSHELF` verified by Contracteer on both operations;
 backend scenario test over HTTP, two cases for each operation: an id that
-names no bookshelf, a bookshelf the reader does not belong to.
+names no bookshelf, a bookshelf the reader does not belong to, holding
+editions the reader also has on their own.
 
 **S5 The selector lists the reader's bookshelves** · frontend
 
