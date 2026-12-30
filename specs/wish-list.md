@@ -436,7 +436,7 @@ Pixel, with *Bibliothèque de Christophe* at 360.
 ## Screen
 
 Mockups: <https://claude.ai/artifact/Boy4uPpkSUNbGWFtknV21Q>, the group
-*The design as decided*, artboards D1 to D13, exported as
+*The design as decided*, artboards D1 to D14, exported as
 `specs/wish-list/<n>-<state>.jpg` in the same order. The groups under it
 are the explorations that led there and bind nothing.
 
@@ -499,7 +499,7 @@ One line, docked above the tab bar.
   *Ajouter à mes souhaits*.
 - **A wish or a wish taken back that fails** (S16): *Erreur lors de
   l'enregistrement, veuillez réessayer plus tard.* as a message over the
-  line of buttons, which stays as it was.
+  line of buttons, which stays as it was. D14.
 
 Where the line shows:
 
@@ -546,9 +546,9 @@ States:
   veuillez réessayer plus tard.* as the page's one message, with no
   reader's line.
 
-Still to draw: the loading and the unavailable states of the wishes'
-page; the ouvrage's page with no copy while its form shows; a failed
-wish. Every artboard was checked in the light scheme alone.
+Not drawn, built from these words: the loading and the unavailable
+states of the wishes' page; the ouvrage's page with no copy while its
+form shows. Every artboard was checked in the light scheme alone.
 
 ## Contract
 
