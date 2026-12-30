@@ -28,7 +28,8 @@ phone / browser ──► https, the domain Libris is served on
    server backups (existing), database and covers:
    hourly and before each deployment
 
-   backend ──► BnF, Open Library                   (outbound, optional)
+   backend ──► BnF, Open Library, inventaire.io,
+               leslibraires.fr                     (outbound, optional)
    backend ──► the photo scan service (Anthropic)  (outbound, optional)
 ```
 
@@ -80,8 +81,9 @@ one HTTP adapter of both.
   `JdbcClient`: the SQL of every insert, update, lookup, search and listing,
   and the row-to-aggregate mapping, which is the aggregate's constructor.
 - `bibliography.infrastructure.lookup` — the BnF and Open Library clients,
-  which answer an edition, and the inventaire.io client, which answers a
-  picture's address alone; Google Books later.
+  which answer an edition; the inventaire.io client, which answers a
+  picture's address alone; and the leslibraires.fr client, which answers a
+  cover alone and offers no candidate; Google Books later.
 - `bibliography.infrastructure.worker` — the cover worker: it runs
   `FetchAwaitedCovers` on one thread of its own, at start, every
   `libris.worker.every` and after each add, so two runs never overlap.
