@@ -258,6 +258,39 @@
   five times in all at most; backend only, no contract release; checked
   on staging.
 
+## Tidy — agent/PROPOSED.md
+
+The entries of *Promoted*, each prefixed with the ID of the task that
+takes it; the run that ticks a task removes its entry. All backend: one
+bug, then the sources' log lines, then a refactor, none relying on
+another. None touches the contract (D04) or a scenario test: every
+scenario test running today stays green unchanged and guards them.
+
+- [ ] T303 Backend: the wait between two pages, five seconds at most.
+      Bug, its entry T303: a clock set back between two pages asked of
+      leslibraires.fr makes the wait longer than five seconds, by as much
+      as the clock went back. Red first in the unit test of the pace: a
+      page asked after the clock went back an hour waits five seconds, no
+      more (D07). The pace's other cases, the bookshop cover's S3, stay
+      green unchanged.
+- [ ] T304 Backend: a source's failure and a stored cover, logged.
+      Its entry T304 says what logs a warning, a refused page's every ask
+      included, and what logs a stored cover. No test asserts a log line,
+      Tophe's decision, so nothing goes red: the bookshop cover scenario
+      tests stay green, and the gate's output of the page refused five
+      times shows five warnings, numbered, then the cover stored with its
+      source; an unknown ISBN shows none. What the sources and the worker
+      answer stays as it is. The photo scan is no source: it logs nothing
+      new, never its photos nor its answer (D13).
+- [ ] T305 Backend: an edition's series entry, read in one place.
+      Refactor, its entry T305: the library and the bibliography each
+      read the series entry of one edition in a copy of their own; the
+      bibliography's stays, and the library calls it for an edition's page
+      and for its correction, the bibliography still knowing nothing of
+      the library (D02, D12). Behaviour stays as it is: the edition page and
+      held edition edit scenario tests and
+      `cd backend && ./gradlew check` green.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
@@ -265,3 +298,7 @@
   an edition's cover, a link from the edition page to its series,
   changing a member's role, renaming a series, the camera opening again
   after an add.
+- **T304, a failure that throws nothing**: a source that answers a picture
+  with an error status, or leslibraires.fr a page with one other than the
+  503, is read as no cover without passing by the places the entry names.
+  Does it log a warning too? The task is planned without it.
