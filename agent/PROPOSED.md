@@ -29,9 +29,6 @@
   `internal` in `library/application/catalogue/HeldEditionReads.kt`. One
   copy, in the bibliography, which holds all it reads; the library's
   `SaveEdition` and `FindCatalogueEdition` call it (T297, 2026-12-27).
-- T303 Backend: `PagePace.waitForNextPage` waits five seconds less the time
-  since the last page, so a clock set back makes the wait longer than
-  five seconds; it never waits more than five (T301's review, 2026-12-28).
 - T304 Backend: a source's failure is swallowed in silence by `nullOnFailure`
   (`lookup/SourceHttp.kt`) and the catches of `BnfSource.kt` and
   `OpenLibrarySource.kt`. Each logs a warning with the source, the ISBN and

@@ -368,3 +368,11 @@ Format:
 - Left over: the walk met no refusal that the log could show, since no
   source logs yet: the entry of the sources' warnings under *Promoted* of
   `agent/PROPOSED.md`.
+
+## 2026-12-30 — T303 the wait between two pages, five seconds at most — done
+- Did: `PagePace` never waits more than the five seconds between two pages,
+  a clock set back since the last one included; one case of `PagePaceTest`
+  proves it with an hour.
+- Decided: nothing; the brief settled the bound over a monotonic time source.
+- Deviations from the brief: none.
+- Left over: nothing.
