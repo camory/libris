@@ -157,6 +157,17 @@ their own reading, the other readers' readings and the tags.
 *In the API*: a `ReadersView`.
 _Avoid_: details, annotations.
 
+## Wishes
+
+**Wish**:
+One reader wants one edition, since an instant: a fact of its own, not an
+edition with no copy. Seen by the readers who share a bookshelf with its
+reader. It ends by its reader alone: taken back, or gone when they add a
+copy of the edition.
+*On screen*: souhait; *Mes souhaits*, *Souhaité par Camille*.
+_Avoid_: wishlist (for one wish), envie, favourite, want; to-read (a
+reading's state).
+
 ## Lookup and covers
 
 **Lookup**:
@@ -213,4 +224,3 @@ _Avoid_: cover choice, cover option.
 ## Shaped with their own feature, later
 
 **Loan**: a copy lent out for a time, or an edition borrowed from someone.
-**Wish**: a reader wants an edition; a fact of its own, not "zero copies".
