@@ -5,7 +5,8 @@ three catalogues have no picture for: the worker reads it on the edition's
 page at leslibraires.fr, a bookshop's site. Now, because 16 of the 247
 editions of production await a cover no source gives, and leslibraires.fr
 has a picture for the 16.
-**Status:** planned
+**Status:** done 2026-12-30
+Checked by Tophe on staging, recorded on 2026-12-30.
 
 This spec amends `specs/covers.md` S7: the worker's order becomes
 inventaire.io, leslibraires.fr, Open Library, then the BnF. The tests of S7
