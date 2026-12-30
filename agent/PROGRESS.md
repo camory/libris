@@ -368,30 +368,20 @@ Format:
 - Left over: the walk met no refusal that the log could show, since no
   source logs yet: the entry of the sources' warnings under *Promoted* of
   `agent/PROPOSED.md`.
-
-## 2026-12-30 — T303 the wait between two pages, five seconds at most — done
-- Did: `PagePace` never waits more than the five seconds between two pages,
-  a clock set back since the last one included; one case of `PagePaceTest`
-  proves it with an hour.
-- Decided: nothing; the brief settled the bound over a monotonic time source.
-- Deviations from the brief: none.
-- Left over: nothing.
-
-## 2026-12-30 — T304 a source's failure and a stored cover, logged — done
-- Did: a source's failure logs a warning with the source, the ISBN and the
-  exception or the status, each refused ask of a page its number, and a
-  stored cover logs its source, which `CoverFetches` now answers with it.
-- Decided: the logging read is a second function, `nullOnLoggedFailure`;
-  `nullOnFailure` stays silent and serves the photo scan alone. `pictureAt`
-  and `pageAt` take the source and the ISBN, since they alone see the status.
-- Deviations from the brief: none.
-- Left over: the BnF answers 500 for a record without a cover, so each such
-  fetch warns though nothing is broken: a follow-up of the pull request.
-
-## 2026-12-30 — T305 an edition's series entry, read in one place — done
-- Did: `seriesEntryOf` is declared once, in
-  `bibliography.application.series.SeriesEntryReads.kt`; the held preview,
-  the edition's page and its correction call it.
-- Decided: nothing; the brief settled the file and the visibility.
-- Deviations from the brief: none.
-- Left over: nothing.
+## 2026-12-30 — Tidy done, with Tophe
+- Did: T303, T304 and T305 are ticked; the phase *Tidy* of
+  `agent/TASKS.md` is one line under *Done*. Staging runs `sha-cb26f52`,
+  an image of `main`.
+- Decided: their entries moved to
+  `agent/archive/progress-tidy-2026-12-30.md`. T304's entry was reworded
+  before its plan and on it (#705, #706): each ask of a page
+  leslibraires.fr refuses logs a warning, and so does an error status
+  that throws nothing, the 404 excepted. On T304's pull request (#708)
+  the gotcha of the logger's name was put right, and `FetchedCover`, a
+  cover with the source that gave it, was accepted as a value of the
+  domain.
+- Left over: `failedOn` written twice, an entry under *Tidy* of
+  `agent/PROPOSED.md`. The photo scan still swallows its failures in
+  silence, by T304's line: what it may log is to decide with Tophe, and
+  is in no entry. The new log lines were not yet seen on staging, where
+  no cover was awaited.
