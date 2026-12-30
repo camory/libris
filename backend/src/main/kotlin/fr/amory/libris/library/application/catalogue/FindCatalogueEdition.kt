@@ -1,5 +1,6 @@
 package fr.amory.libris.library.application.catalogue
 
+import fr.amory.libris.bibliography.application.series.seriesEntryOf
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository

@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.application.edition.EditEdition
 import fr.amory.libris.bibliography.application.edition.EditEditionResult
 import fr.amory.libris.bibliography.application.edition.EditEditionResult.Edited
 import fr.amory.libris.bibliography.application.edition.EditionDetails
+import fr.amory.libris.bibliography.application.series.seriesEntryOf
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.series.SeriesRepository

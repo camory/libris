@@ -29,12 +29,6 @@
 
 ## Promoted
 
-- T305 Backend: `seriesEntryOf(seriesRepository, edition)` is written twice,
-  private in `bibliography/application/lookup/HeldPreviewReads.kt` and
-  `internal` in `library/application/catalogue/HeldEditionReads.kt`. One
-  copy, in the bibliography, which holds all it reads; the library's
-  `SaveEdition` and `FindCatalogueEdition` call it (T297, 2026-12-27).
-
 ## With Tophe
 
 - Frontend: `LibrisPorts` declares `phoneCamera` and `photoScanApi`

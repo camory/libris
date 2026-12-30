@@ -283,7 +283,7 @@ scenario test running today stays green unchanged and guards them.
       source; an unknown ISBN shows none. What the sources and the worker
       answer stays as it is. The photo scan is no source: it logs nothing
       new, never its photos nor its answer (D13).
-- [ ] T305 Backend: an edition's series entry, read in one place.
+- [x] T305 Backend: an edition's series entry, read in one place.
       Refactor, its entry T305: the library and the bibliography each
       read the series entry of one edition in a copy of their own; the
       bibliography's stays, and the library calls it for an edition's page

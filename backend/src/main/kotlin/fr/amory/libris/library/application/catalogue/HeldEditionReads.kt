@@ -1,7 +1,5 @@
 package fr.amory.libris.library.application.catalogue
 
-import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
@@ -37,6 +35,3 @@ internal fun heldEditionsOf(
     }
     .filter { it.copies.isNotEmpty() }
 }
-
-internal fun seriesEntryOf(seriesRepository: SeriesRepository, edition: Edition): SeriesEntry? =
-  edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }

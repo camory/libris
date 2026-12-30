@@ -387,3 +387,11 @@ Format:
 - Deviations from the brief: none.
 - Left over: the BnF answers 500 for a record without a cover, so each such
   fetch warns though nothing is broken: a follow-up of the pull request.
+
+## 2026-12-30 — T305 an edition's series entry, read in one place — done
+- Did: `seriesEntryOf` is declared once, in
+  `bibliography.application.series.SeriesEntryReads.kt`; the held preview,
+  the edition's page and its correction call it.
+- Decided: nothing; the brief settled the file and the visibility.
+- Deviations from the brief: none.
+- Left over: nothing.
