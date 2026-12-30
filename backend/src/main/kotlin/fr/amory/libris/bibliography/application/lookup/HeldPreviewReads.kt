@@ -1,8 +1,7 @@
 package fr.amory.libris.bibliography.application.lookup
 
+import fr.amory.libris.bibliography.application.series.seriesEntryOf
 import fr.amory.libris.bibliography.domain.Isbn
-import fr.amory.libris.bibliography.domain.SeriesEntry
-import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.lookup.EditionPreview
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
@@ -16,6 +15,3 @@ internal fun heldPreviewOf(
     .of(edition, seriesEntryOf(seriesRepository, edition))
     ?.let { HeldPreview(edition.id, it, edition.coverName) }
 }
-
-private fun seriesEntryOf(seriesRepository: SeriesRepository, edition: Edition): SeriesEntry? =
-  edition.seriesVolume?.let { volume -> seriesRepository.findById(volume.seriesId)?.let(volume::entryIn) }
