@@ -360,9 +360,11 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   search warns.
 - Gradle's console shows no log line: the log of a test class is the
   `<system-out>` of `backend/build/test-results/test/TEST-<class>.xml`, its
-  cases together; run one case alone to read its lines. Under Spring Boot
-  the logger's package is abbreviated there (`f.a.l.b.i.lookup.SourceHttp`),
-  in full in a plain test (T304, 2026-12-30).
+  cases together; run one case alone to read its lines. The logger's
+  package is abbreviated there (`f.a.l.b.i.lookup.SourceHttp`) under Spring
+  Boot, and in a plain test too once a Spring Boot class ran before it in
+  the same JVM, as in the full gate; it is in full only when the plain
+  test runs alone (T304, 2026-12-30).
 - WireMock serves the most recently added matching stub, so
   `OpenLibraryStubs.answers("/search.json", body)` called after `knows(isbn)`
   replaces the recorded search of that lookup.
