@@ -552,41 +552,52 @@ form shows. Every artboard was checked in the light scheme alone.
 
 ## Contract
 
-To write and release with Tophe as `v1.2.0` of `camory/libris-api`, after
-`v1.1.0`, before planning. A minor release: nothing an existing caller
-reads changes but fields added. What follows is what the release must
-carry; the paths and the names are proposals, decided at the release.
+Release `v1.2.0` of `camory/libris-api`, after `v1.1.0`, written with
+Tophe. Five operations are added; one answers more often; no byte of an
+existing answer changes but two fields.
 
-- `ReadersView` gains, required: whether the reader wishes the edition,
-  and the other readers who wish it and share with the reader, an array
-  of `Reader`. It comes so wherever the view does: `IsbnLookup`,
-  `PhotoScan`, `AnnotatedEdition`, `AddedCopy`. The wishes are answered
-  with or without a copy of the reader's; the readings and the tags still
-  come with a copy alone. The example of the lookup of a held edition
-  carries a wish of each kind.
-- `PUT /api/v1/me/wishes/{editionId}` → `204`, the reader wishes the held
-  edition, a wish already there kept as it is; `404` when Libris holds no
-  such edition.
-- `DELETE /api/v1/me/wishes/{editionId}` → `204`, the reader's wish for
-  the edition taken back, with or without one there.
-- `POST /api/v1/me/wishes`, request a `NewEdition` → `201`, the id of the
-  edition stored and the readers' view of it: the edition is created
-  when its ISBN is unknown or absent, else written with the fields sent,
-  as the add does; `400` the validation problem. It is what the lookup's
-  square sends, card or form.
-- `GET /api/v1/wishes` → `200`: the readers who share with the reader, by
-  name; and every edition wished by the reader or by one of them, the
-  latest wish first: the `Edition`, with its copies on the reader's
-  bookshelves, and its wishes, each a `Reader` and the instant it was
-  made, the reader's own among them. The page narrows to a reader and
-  orders again by itself.
-- `POST` a copy of a held edition by its id, on a bookshelf the reader
-  owns → `201` `AddedCopy`; `404` for a bookshelf the reader does not
-  own, and for an edition Libris does not hold.
+- `ReadersView` gains `myWish`, the reader's `Wish` or null, and `wishes`,
+  an array of `ReaderWish`, the wishes of the other readers who share
+  with the reader, both required. It comes so wherever the view does:
+  `IsbnLookup`, `PhotoScan`, `AnnotatedEdition`, `AddedCopy`. The wishes
+  are answered with or without a copy of the reader's, and never with a
+  null `id`; the readings and the tags still come with a copy alone. A
+  `Wish` is its `wishedAt`, a date-time; a `ReaderWish` is a `Wish` with
+  its `reader`. The example `OnePiece2Owned` carries a wish of each kind.
+- `PUT /api/v1/me/wishes/{editionId}`, no body → `200` `Wish`, made now
+  or kept from before; `400` for an id that is not one; `404` when Libris
+  holds no such edition. Keys `200_WISH_ONE_PIECE_2`,
+  `404_NO_SUCH_EDITION`. It is what the ouvrage's page sends.
+- `DELETE /api/v1/me/wishes/{editionId}` → `204`, with or without a wish
+  there; `400` for an id that is not one. Key
+  `204_TAKE_BACK_ONE_PIECE_2`.
+- `POST /api/v1/me/wishes`, request a `NewEdition` → `201`
+  `WishedEdition`, the `editionId` of the edition stored and the readers'
+  view of it: the edition is created when its ISBN is unknown or absent,
+  else written with the fields sent, as the add does, and gets no copy;
+  `400` the validation problem. Keys `201_WISH_ONE_PIECE_1`,
+  `400_NOT_AN_ISBN`. It is what the lookup's square sends, card or form.
+- `GET /api/v1/wishes` → `200` `Wishes`: `readers`, the other readers who
+  share with the reader, by name, one with no wish included; `editions`,
+  every edition wished by the reader or by one of them, the one with the
+  latest wish first, each a `WishedBy`: an `Edition`, with its copies on
+  the reader's bookshelves, and its `wishes`, the `ReaderWish` of
+  everyone who wishes it, the reader's own among them, the latest first.
+  The page narrows to a reader and orders again by itself; it knows the
+  reader's own wish by the id `GET /api/v1/me` answers.
+- `POST /api/v1/bookshelves/{id}/editions/{editionId}/copies`, no body →
+  `201` `AddedCopy`; `400` for an id that is not one; `404` for a
+  bookshelf the reader does not own, and for an edition Libris does not
+  hold. Keys `201_ADD_ONE_PIECE_2`, `404_NOT_MY_BOOKSHELF`,
+  `404_NO_SUCH_EDITION`.
 - `GET /api/v1/editions/{id}` → `200` also when the reader has no copy of
   the edition and wishes it, or a reader who shares with them does:
-  `copies` is then empty, the reading null, the readings and the tags
-  empty. `404` otherwise, as today.
+  `copies` is then empty, `myReading` null, `readings` and `tags` empty.
+  `404` otherwise, under its key `404_NOT_IN_MY_CATALOGUE`.
+
+An add, by either operation, answers `myWish` null: the reader's wish
+went with the copy (S6). A `wishedAt` may carry any offset; a screen reads
+the instant, not the text.
 
 The backend goes first, then the frontend: every change adds.
 
