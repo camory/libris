@@ -336,20 +336,33 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   an `IllegalArgumentException`, not a `RestClientException`. `uri(String)`
   reads its address as a URI template, so an address built from a source's
   answer throws an `IllegalArgumentException` on `{x}` or `50%zz`.
-  A cover fetch and inventaire.io's lookup read through `nullOnFailure`, in
-  `SourceHttp.kt`, which answers `null` on any `Exception`, and every fetch
-  reads its picture through `RestClient.pictureAt(address)` beside it, the
-  media type the answer's `Content-Type`; the BnF and Open
-  Library lookups tell a miss (`NotFound`) from a failure with catches of
-  their own, which leave both out. `pictureAt` reads the body as a stream
-  through `exchange`, up to five megabytes (5 × 1024 × 1024 bytes): a longer
+  A cover fetch and inventaire.io's lookup read through
+  `nullOnLoggedFailure(source, isbn)`, in `SourceHttp.kt`, which answers
+  `null` on any `Exception` and logs it as a warning; `nullOnFailure` beside
+  it is the photo scan's alone and stays silent, since an exception can
+  quote the service's answer. Every fetch reads its picture through
+  `RestClient.pictureAt(address, source, isbn)`, the media type the answer's
+  `Content-Type`; the BnF and Open Library lookups tell a miss (`NotFound`)
+  from a failure with catches of their own, which leave both out and log
+  through `logFailure`. `pictureAt` reads the body as a stream through
+  `exchange`, up to five megabytes (5 × 1024 × 1024 bytes): a longer
   picture, an empty body or a non-2xx status is no cover. The source's
   timeout closes a body still coming, so no code of its own bounds the time.
   A page of leslibraires.fr is read within the same limit, through
-  `RestClient.pageAt(address)` beside `pictureAt`. It answers a
+  `RestClient.pageAt(address, source, isbn)` beside `pictureAt`. It answers a
   `PageAnswer`, whose `page` is `null`, never an exception, for a longer
   page, an empty body or a non-2xx status; a 503 alone is also `refused`,
-  and `LeslibrairesSource` asks that page again.
+  and `LeslibrairesSource` asks that page again, logging each ask refused
+  with its number. An error status of a picture or a page logs one warning
+  too, a page's 503 left to that numbered one. Silent: a 404 of either, Open
+  Library's `NotFound`, a 2xx body that is empty, too long or no picture, a
+  BnF record with no title. A 404 thrown by inventaire.io or the BnF's
+  search warns.
+- Gradle's console shows no log line: the log of a test class is the
+  `<system-out>` of `backend/build/test-results/test/TEST-<class>.xml`, its
+  cases together; run one case alone to read its lines. Under Spring Boot
+  the logger's package is abbreviated there (`f.a.l.b.i.lookup.SourceHttp`),
+  in full in a plain test (T304, 2026-12-30).
 - WireMock serves the most recently added matching stub, so
   `OpenLibraryStubs.answers("/search.json", body)` called after `knows(isbn)`
   replaces the recorded search of that lookup.

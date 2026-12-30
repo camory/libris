@@ -273,7 +273,7 @@ scenario test running today stays green unchanged and guards them.
       page asked after the clock went back an hour waits five seconds, no
       more (D07). The pace's other cases, the bookshop cover's S3, stay
       green unchanged.
-- [ ] T304 Backend: a source's failure and a stored cover, logged.
+- [x] T304 Backend: a source's failure and a stored cover, logged.
       Its entry T304 says what logs a warning, a refused page's every ask
       and an error status that throws nothing included, and what logs a
       stored cover. No test asserts a log line,
