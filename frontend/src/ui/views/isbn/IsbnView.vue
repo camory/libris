@@ -581,7 +581,7 @@ interface CardAnswer {
           :failed="failed"
           :series-names="seriesNames"
           :author-names="authorNames"
-          :wish="{ wished, sending: sendingWish }"
+          :wish="{ wished, sending: sendingWish, failed: wishFailed }"
           @cover-source="coverSource = $event"
           @send="send($event)"
           @wish="sendWish($event)"

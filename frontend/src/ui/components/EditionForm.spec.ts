@@ -47,7 +47,7 @@ const onLea: Copy = {
   bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
 };
 
-const notWished = { wished: false, sending: false };
+const notWished = { wished: false, sending: false, failed: false };
 
 describe("EditionForm", () => {
   afterEach(() => {
@@ -875,7 +875,7 @@ describe("EditionForm", () => {
   it("accepts nothing while the wish is sent", () => {
     // When
     const fields = screen(onePiece1, [], [inventaire, openLibrary], {
-      wish: { wished: false, sending: true },
+      wish: { wished: false, sending: true, failed: false },
     });
 
     // Then
@@ -885,7 +885,7 @@ describe("EditionForm", () => {
   it("keeps the add's name while the wish is sent", () => {
     // When
     const fields = screen(onePiece1, [], [inventaire, openLibrary], {
-      wish: { wished: false, sending: true },
+      wish: { wished: false, sending: true, failed: false },
     });
 
     // Then
@@ -894,10 +894,24 @@ describe("EditionForm", () => {
     ).toBeDefined();
   });
 
+  it("says the wish failed", () => {
+    // When
+    const fields = screen(onePiece1, [], [], {
+      wish: { wished: false, sending: false, failed: true },
+    });
+
+    // Then
+    expect(
+      fields.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+  });
+
   it("hands up the take-back of a wish without checking the fields", async () => {
     // Given
     const wrapper = form(onePiece1, [], [], {
-      wish: { wished: true, sending: false },
+      wish: { wished: true, sending: false, failed: false },
     });
     const screen = within(wrapper.element as HTMLElement);
     await typeIn(screen, "Titre", "");
@@ -1635,7 +1649,7 @@ describe("EditionForm", () => {
       authorNames?: string[] | null;
       held?: boolean;
       action?: "add" | "save";
-      wish?: { wished: boolean; sending: boolean };
+      wish?: { wished: boolean; sending: boolean; failed: boolean };
     } = {},
   ) {
     return mount(EditionForm, {

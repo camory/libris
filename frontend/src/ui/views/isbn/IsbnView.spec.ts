@@ -246,6 +246,9 @@ const heldWithNoCopy: PhotoScanAnswer = {
 
 const wishQuestion = "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits ?";
 
+const wishFailedSentence =
+  "Erreur lors de l'enregistrement, veuillez réessayer plus tard.";
+
 describe("IsbnView", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
@@ -3816,6 +3819,7 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole<HTMLInputElement>("textbox", { name: "Titre" }).value,
     ).toBe("Romance Dawn");
+    expect(screen.getByText(wishFailedSentence)).toBeDefined();
   });
 
   it("wishes the edition with the cover chosen in the form", async () => {
