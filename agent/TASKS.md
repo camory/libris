@@ -248,7 +248,7 @@ add by the edition's id.
       card; an add that fails says so as on the lookup. Realises S7, S10
       the page and its form; un-skips those three frontend tests.
 
-- [ ] T348 Frontend: what follows a wish from the lookup is the same ouvrage.
+- [x] T348 Frontend: what follows a wish from the lookup is the same ouvrage.
       Once a wish or an add has made Libris hold the edition, the
       lookup's card stands for it, with or without an ISBN: the add from
       that card asks for a copy by the edition's id, after a wish or

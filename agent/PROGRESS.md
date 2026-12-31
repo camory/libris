@@ -764,3 +764,17 @@ Format:
   T348 can take `useAddCopyOfHeldEdition` for the lookup. The page, light
   and dark, at rest, with an add on its way and with its failure, waits
   for Tophe's eye.
+
+## 2026-12-31 — T348 what follows a lookup's wish is the same ouvrage — done
+- Did: on `/isbn`, once a wish or an add has made Libris hold the edition,
+  the card has no pencil and its next add, wish and take-back are asked by
+  that edition's id, with or without an ISBN. S20's five tests pass.
+- Decided: `IsbnView` keeps that id apart from the lookup's, until the next
+  lookup or the next answer of the photos. Beside the by-id use cases, the
+  view forgets an add, or a wish and its take-back, in one function each.
+- Deviations from the brief: none in the approach. A `refactor` commit
+  gathers what forgets a wish.
+- Left over: the pencil no longer comes back when the copy just added is
+  removed, where two cases of `IsbnView.spec.ts` expected it: for Tophe's
+  eye. A wish that fails, whole or by id, keeps its sentence when a copy is
+  then removed, as before this task: only a failed add is forgotten there.
