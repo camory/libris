@@ -142,7 +142,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toMatchObject([{ wishEdition: onePiece1 }]);
   });
 
-  it.skip("S1 A reader wishes an ouvrage Libris holds, from the ouvrage's page reached through another reader's wish", async () => {
+  it("S1 A reader wishes an ouvrage Libris holds, from the ouvrage's page reached through another reader's wish", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).anotherReaderHasWished(
       romanceDawnWithNoCopy,
@@ -247,7 +247,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([{ takeBack: romanceDawnWithNoCopy.id }]);
   });
 
-  it.skip("S4 The reader takes their wish back, from the ouvrage's page", async () => {
+  it("S4 The reader takes their wish back, from the ouvrage's page", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
       romanceDawnWithNoCopy,
