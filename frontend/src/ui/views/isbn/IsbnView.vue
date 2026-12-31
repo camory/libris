@@ -48,6 +48,7 @@ import type {
 } from "../../../domain/Reading";
 import type { ScannedEdition } from "../../../domain/ScannedEdition";
 import type { Tag } from "../../../domain/Tag";
+import type { EditionWishes } from "../../../domain/Wish";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
@@ -110,6 +111,7 @@ const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
+const wishes = ref<EditionWishes>();
 const coverSource = ref<string | null>(null);
 const sent = ref<EditionPreview<string | null>>();
 const sentCoverSource = ref<string | null>(null);
@@ -169,6 +171,7 @@ const cardShown = computed(() => {
     return {
       edition: edition.value,
       covers: covers.value,
+      wishes: wishes.value,
       shownSource: coverSource.value,
       disabled: adding.value,
       onCoverSource: (source: string | null) => {
@@ -273,6 +276,7 @@ function startOver() {
   formIsbn13.value = undefined;
   copies.value = [];
   covers.value = [];
+  wishes.value = undefined;
   coverSource.value = null;
   addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
@@ -341,6 +345,7 @@ function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
   held.value = answer.id !== null;
   copies.value = answer.copies;
   covers.value = answer.covers;
+  wishes.value = answer.wishes;
   if (answer.id !== null && answer.copies.length > 0)
     showOn(card, answer.id, answer);
 }
@@ -414,6 +419,7 @@ interface CardAnswer {
   covers: CoverCandidate[];
   readings: EditionReadings;
   tags: Tag[];
+  wishes?: EditionWishes;
 }
 </script>
 

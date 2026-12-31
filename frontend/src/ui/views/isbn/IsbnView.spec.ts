@@ -66,6 +66,7 @@ import { lea } from "../../../fixture/Readers";
 import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
+import type { EditionWishes } from "../../../domain/Wish";
 import BusySpinner from "../../components/BusySpinner.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -176,6 +177,11 @@ const heldEdition: Edition = {
 const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
+};
+
+const tomsWishAndMine: EditionWishes = {
+  mine: { wishedAt: new Date("2026-12-28T18:04:11Z") },
+  others: [{ reader: tom, wishedAt: new Date("2026-12-30T09:30:00Z") }],
 };
 
 const neverRead = new Promise<string | null>(() => {});
@@ -584,6 +590,17 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+  });
+
+  it("says on the card who wishes the edition", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
   it("asks for the ISBN-13 an old ten converts to", async () => {
