@@ -644,7 +644,7 @@ Format:
 - Decided: nothing.
 - Deviations from the brief: none in the approach. The commit of *Moi*'s
   sentence also wrote the new sentences under `catalogue` and `series` in
-  `i18n.ts`, a replace too wide; a `fix` commit right after takes them out.
+  `i18n.ts`, a replace too wide; the `fix` commit two later takes them out.
 - Left over: *de* stays whole before a vowel, *Les souhaits de Alice*, a
   question for Tophe in the pull request. The markup of the empty state,
   written a third time, is in `agent/PROPOSED.md`. The gift and the
