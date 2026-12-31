@@ -215,7 +215,7 @@ add by the edition's id.
       buttons come back. Taking a wish back asks nothing. Realises S5;
       un-skips its two frontend tests.
 
-- [ ] T329 Frontend: the card after an add shows the wish gone.
+- [x] T329 Frontend: the card after an add shows the wish gone.
       The add's answer gives who wishes, read over the mock (D05): the
       card shows the copy and names the others alone, and the two buttons
       stay under it, the square as before a wish, with nothing more asked

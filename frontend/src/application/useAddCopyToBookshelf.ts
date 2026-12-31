@@ -3,6 +3,7 @@ import type { Copy } from "../domain/Copy";
 import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
+import type { EditionWishes } from "../domain/Wish";
 import type { BookshelfApi } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
 
@@ -15,6 +16,7 @@ export type AddState =
       editionId: string;
       readings: EditionReadings;
       tags: Tag[];
+      wishes?: EditionWishes;
     }
   | { status: "notAdded" };
 
@@ -50,6 +52,7 @@ export function useAddCopyToBookshelf(
               editionId: answer.editionId,
               readings: answer.readings,
               tags: answer.tags,
+              wishes: answer.wishes,
             }
           : { status: "notAdded" };
     } catch {

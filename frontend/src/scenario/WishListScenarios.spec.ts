@@ -313,7 +313,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([]);
   });
 
-  it.skip("S6 A wish ends when its reader adds a copy", async () => {
+  it("S6 A wish ends when its reader adds a copy", async () => {
     // Given
     const wishes = new FakeWishesApi(lea);
     const isbn = theLookupAnswers({

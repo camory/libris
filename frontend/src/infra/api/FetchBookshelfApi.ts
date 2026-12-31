@@ -4,6 +4,7 @@ import { copyOf, type CopyResponse } from "./copyOf";
 import { newEditionOf } from "./newEditionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
+import { wishesOf } from "./wishesOf";
 
 interface AddedCopyResponse extends CopyResponse, ReadersViewResponse {
   editionId: string;
@@ -37,6 +38,7 @@ export class FetchBookshelfApi implements BookshelfApi {
         editionId: body.editionId,
         readings: readingsOf(body),
         tags: body.tags,
+        wishes: wishesOf(body),
       };
     }
     return problemOf(response, validationOrNotFound);

@@ -2683,9 +2683,6 @@ describe("IsbnView", () => {
       },
     ]);
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
   });
 
   it("adds the cover the card shows", async () => {
@@ -2704,7 +2701,7 @@ describe("IsbnView", () => {
     ]);
   });
 
-  it("shows the copy it added and offers no more to add", async () => {
+  it("shows the copy it added and still offers the add", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi(found),
@@ -2720,8 +2717,8 @@ describe("IsbnView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.queryByText("Dans aucune de vos bibliothèques")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
+    ).toBeDefined();
     expect(
       screen.queryByRole("button", { name: "Ajout en cours…" }),
     ).toBeNull();
@@ -2763,9 +2760,6 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByRole("heading", { name: "Romance Dawn" })).toBeDefined();
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
   });
 
@@ -2852,6 +2846,92 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.getByText("2 exemplaires")).toBeDefined();
+  });
+
+  it("counts the copy of a second add beside the first", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.getByText("2 exemplaires")).toBeDefined();
+  });
+
+  it("adds again the edition as it was sent, with its cover", async () => {
+    // Given
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const screen = open(new FakeIsbnApi(covered), undefined, bookshelfApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Couverture Open Library");
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: "Romance Dawn" },
+    });
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    const sent = {
+      bookshelfId: lea.defaultBookshelf.id,
+      edition: { ...onePiece1, title: "Romance Dawn" },
+      coverSource: "Open Library",
+    };
+    expect(bookshelfApi.asked).toEqual([sent, sent]);
+  });
+
+  it("keeps the copy it added on the card while a second add runs", async () => {
+    // Given
+    const answers = [added, new Promise<AddAnswer>(() => {})];
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(() => answers.shift()!),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+  });
+
+  it("keeps the copy it added on the card when a second add fails", async () => {
+    // Given
+    const answers = [added, new TypeError("Failed to fetch")];
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(() => answers.shift()!),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(
+      screen.getByText("Erreur lors de l'ajout, veuillez réessayer plus tard."),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
   });
 
   it("offers the add again on the next card", async () => {
@@ -3011,6 +3091,29 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
     expect(screen.queryByText(/souhait/i)).toBeNull();
+  });
+
+  it("still says who else wishes the edition once the copy it added is removed", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi({
+        ...added,
+        wishes: { mine: null, others: tomsWishAndMine.others },
+      }),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+    expect(screen.getByText("Souhaité par Tom")).toBeDefined();
   });
 
   it("shows the card as Libris holds it once the copy it added is removed", async () => {
@@ -3239,9 +3342,6 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByText("2 exemplaires")).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
   });
 
   it("offers to wish the edition at the right of the add", async () => {
@@ -3449,6 +3549,25 @@ describe("IsbnView", () => {
         pressed: false,
       }),
     ).toBeDefined();
+  });
+
+  it("asks before wishing the edition it just added", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      wishesApi,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
+    expect(wishesApi.asked).toEqual([]);
   });
 
   it("takes back at once the wish for an edition the reader has a copy of", async () => {
