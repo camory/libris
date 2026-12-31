@@ -243,4 +243,18 @@ describe("FetchBookshelfApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
   });
+
+  it("answers a problem when Libris holds no such edition to add", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.addHeld(
+      lea.defaultBookshelf.id,
+      "5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c",
+    );
+
+    // Then
+    expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
 });
