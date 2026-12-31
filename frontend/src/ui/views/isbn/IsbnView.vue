@@ -134,7 +134,11 @@ const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
 const busy = computed(
-  () => searching.value || adding.value || photoScanRunning.value,
+  () =>
+    searching.value ||
+    adding.value ||
+    sendingWish.value ||
+    photoScanRunning.value,
 );
 const removeCopyFromCard = shallowRef(copyRemoval());
 const removalState = computed(() => removeCopyFromCard.value.state.value);

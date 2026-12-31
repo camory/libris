@@ -3470,6 +3470,43 @@ describe("IsbnView", () => {
     ).toEqual([true, true, true]);
   });
 
+  it("accepts nothing on the field's buttons while the wish is sent", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, null);
+    const screen = within(
+      mountView(
+        new FakeIsbnApi(found),
+        scanner,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        {
+          reader: { ...lea, photoScanEnabled: true },
+          wishesApi: wishNotAnswered(),
+        },
+      ).element as HTMLElement,
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+    await press(screen, "Photographier l'ouvrage");
+
+    // Then
+    expect(
+      screen
+        .getAllByRole<HTMLButtonElement>("button", {
+          name: /^Chercher$|^Scanner le code-barres$|^Photographier l'ouvrage$/,
+        })
+        .map((button) => button.disabled),
+    ).toEqual([true, true, true]);
+    expect(scanner.readsInto).toHaveLength(1);
+  });
+
   it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
     // Given
     const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
@@ -3856,28 +3893,6 @@ describe("IsbnView", () => {
     // Then
     expect(
       screen.getByRole("button", { name: "Retirer de mes souhaits" }),
-    ).toBeDefined();
-    expect(screen.queryByText(wishFailedSentence)).toBeNull();
-  });
-
-  it("says nothing on the next card of a wish that fails after it came", async () => {
-    // Given
-    const wishing = later<void>();
-    const screen = openToWish(
-      new FakeIsbnApi(found),
-      new FakeWishesApi(lea).answersAfter(wishing.answer),
-    );
-    await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à mes souhaits");
-    await ask(screen, "9782723488525");
-
-    // When
-    wishing.fails(new TypeError("Failed to fetch"));
-    await flushPromises();
-
-    // Then
-    expect(
-      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
     ).toBeDefined();
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
