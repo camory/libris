@@ -25,7 +25,6 @@ import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
-import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -107,7 +106,7 @@ class ListWishesTest {
   }
 
   @Test
-  fun `an edition the reader and a reader who shares both wish is listed once, with the two wishes`() {
+  fun `an edition the reader and a reader who shares both wish is listed once, the later wish first`() {
     // Given
     tomIsAGuestOfLea()
     wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
@@ -117,9 +116,9 @@ class ListWishesTest {
     val listed = listWishes(LEA).editions
 
     // Then
-    listed.single().wishes shouldContainExactlyInAnyOrder listOf(
-      ReaderWish(LEA.id, "Léa", WISHED_AT),
+    listed.single().wishes shouldBe listOf(
       ReaderWish(TOM.id, "Tom", WISHED_AT.plusSeconds(60)),
+      ReaderWish(LEA.id, "Léa", WISHED_AT),
     )
   }
 
