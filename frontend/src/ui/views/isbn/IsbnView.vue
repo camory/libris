@@ -593,7 +593,7 @@ interface CardAnswer {
           <template v-if="editing" #corner>
             <IconButton
               :label="t('isbn.cancelEdit')"
-              :disabled="adding"
+              :disabled="adding || sendingWish"
               @click="editing = false"
             >
               <X :size="22" class="shrink-0" />

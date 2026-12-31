@@ -3526,6 +3526,23 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("holds the form's cross while the wish is sent", async () => {
+    // Given
+    const screen = openToWish(new FakeIsbnApi(found), wishNotAnswered());
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Annuler les modifications",
+      }).disabled,
+    ).toBe(true);
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
