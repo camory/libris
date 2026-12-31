@@ -35,6 +35,8 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -118,6 +120,21 @@ class FindCatalogueEditionTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
       null,
+    )
+  }
+
+  @Test
+  fun `an edition the reader wishes and has no copy of is found with its series and their wish alone`() {
+    // Given
+    val wish = wishes.findOrInsert(Wish(WishId.new(), lea, ASTERIX_LE_GAULOIS.id, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result shouldBe Found(
+      HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), wish),
     )
   }
 
