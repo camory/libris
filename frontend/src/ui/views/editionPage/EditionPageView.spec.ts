@@ -29,6 +29,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
 import {
@@ -48,8 +49,10 @@ import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { normalised } from "../../../fixture/normalised";
 import { putTheTag } from "../../../fixture/putTheTag";
+import { lea } from "../../../fixture/Readers";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
@@ -69,6 +72,7 @@ const mountEditionPageView = (
     editionsApi = new FakeEditionsApi(new Error("no save here")),
     readingsApi = new FakeReadingsApi(),
     tagsApi = new FakeTagsApi(),
+    wishesApi = new FakeWishesApi(lea),
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -77,6 +81,7 @@ const mountEditionPageView = (
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    wishesApi?: FakeWishesApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -86,7 +91,7 @@ const mountEditionPageView = (
       provide: {
         [catalogueApiKey]:
           "outcome" in found
-            ? new FakeCatalogueApi([], found, readingsApi, tagsApi)
+            ? new FakeCatalogueApi([], found, readingsApi, tagsApi, wishesApi)
             : found,
         [copiesApiKey]: copiesApi,
         [seriesApiKey]: seriesApi,
@@ -94,6 +99,7 @@ const mountEditionPageView = (
         [editionsApiKey]: editionsApi,
         [readingsApiKey]: readingsApi,
         [tagsApiKey]: tagsApi,
+        [wishesApiKey]: wishesApi,
       },
     },
   });
@@ -1335,6 +1341,17 @@ describe("EditionPageView", () => {
       stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
     ).toEqual([true, true, true, true, true]);
   });
+
+  it("names who wishes the ouvrage of which the reader has no copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1430,6 +1447,7 @@ async function pageOf(
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    wishesApi?: FakeWishesApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
@@ -1486,6 +1504,23 @@ async function askingToRemove(
   screen.getByRole("button", { name: "Retirer un exemplaire" }).click();
   await flushPromises();
   return screen;
+}
+
+function tomAndTheReaderWish(edition: Edition) {
+  return tomWishes(edition).readerHasWished(edition, new Date(2026, 11, 30));
+}
+
+function tomWishes(edition: Edition) {
+  return new FakeWishesApi(lea).anotherReaderHasWished(edition, [
+    { reader: tom, wishedAt: new Date(2026, 11, 28) },
+  ]);
+}
+
+function wishLine(screen: ReturnType<typeof within>) {
+  return (
+    screen.queryByText(/^(Souhaité par |Dans mes souhaits$)/)?.textContent ??
+    null
+  );
 }
 
 const tom: Reader = {
@@ -1549,3 +1584,5 @@ const noSuchEdition: FindEditionAnswer = {
   outcome: "problem",
   type: "/problems/not-found",
 };
+
+const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };

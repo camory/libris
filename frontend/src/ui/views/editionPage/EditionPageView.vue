@@ -56,6 +56,10 @@ const {
   put: putTag,
   remove: removeTag,
 } = useSetTags(tagsApi);
+const withNoCopy = computed(
+  () =>
+    state.value.status === "found" && state.value.edition.copies.length === 0,
+);
 const editing = ref(false);
 const {
   state: saveState,
@@ -173,6 +177,7 @@ const covers = computed<CoverCandidate[]>(() => {
       page-title
       :removing="removal.status === 'removing'"
       :removal-failed="removal.status === 'unavailable'"
+      :wishes="withNoCopy ? state.wishes : undefined"
       @remove="remove"
     >
       <template #corner>
