@@ -29,6 +29,7 @@ import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
+import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
@@ -331,6 +332,9 @@ const withNoCopy = computed(
           @press="wished ? takeWishBack() : sendWish()"
         />
       </DockedButton>
+      <DockedLine v-else-if="wished">
+        <WishSquare class="self-end" wished :busy="false" />
+      </DockedLine>
     </template>
     <FindFailureMessage
       v-else
