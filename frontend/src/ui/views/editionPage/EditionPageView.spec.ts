@@ -1721,6 +1721,22 @@ describe("EditionPageView", () => {
     screen.getByText("Dans aucune de vos bibliothèques");
     expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
   });
+
+  it("forgets the failed wish once the copy is asked", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByText(addFailedSentence);
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

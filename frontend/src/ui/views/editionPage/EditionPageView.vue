@@ -160,6 +160,7 @@ async function saveEdits(edition: EditionPreview<string | null>) {
 }
 
 async function sendAdd() {
+  forgetFailedWish();
   const addition = addCopyOfHeldEdition.value;
   await addition.add(props.id);
   const answer = addition.state.value;
