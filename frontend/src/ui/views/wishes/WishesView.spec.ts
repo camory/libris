@@ -1,6 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { wishesApiKey } from "../../../application/WishesApi";
+import { asterixLeGaulois } from "../../../fixture/Editions";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
@@ -17,6 +18,20 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).toBe("Souhaits");
+  });
+
+  it("shows no message once the wishes have come", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).readerHasWished(
+      asterixLeGaulois,
+      new Date("2026-12-29T18:30:00Z"),
+    );
+
+    // When
+    const wrapper = await open(wishes);
+
+    // Then
+    expect(wrapper.text()).not.toContain("Erreur lors du chargement");
   });
 
   async function open(wishes: FakeWishesApi) {
