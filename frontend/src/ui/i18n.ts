@@ -293,6 +293,7 @@ const fr = {
     myself: "Moi",
     wish: "Ajouter à mes souhaits",
     takeBack: "Retirer de mes souhaits",
+    question: "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits\u00A0?",
     row: "{names} · {since}",
     empty: {
       everyone:
