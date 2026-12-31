@@ -682,6 +682,6 @@ wishes, open it, add it: one ouvrage in the catalogue, not two.
 - T329 — S6 — frontend
 - T330 — S16 a wish, a wish taken back — frontend
 - T331 — S17 — frontend
-- T332 — S7, S10 the page — frontend
-- T333 — S10 its form — frontend
+- T332 — S7, S10 the page and its form — frontend
+- T348 — S20 — frontend
 - T334 — S14 — frontend

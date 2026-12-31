@@ -29,7 +29,9 @@ moves in T316: the card's line, the square, the wishes' page, then the
 two buttons together. No other task touches the contract (D04). S18 and
 the words since when are proven by unit tests, as the spec says, so T321
 and T322 write them beside the scenario they un-skip. S9's sharing that
-ends has no test yet: Libris has no way to end one (PRD §4.3).
+ends has no test yet: Libris has no way to end one (PRD §4.3). S20
+joined the spec on 2026-12-31: T348 takes it, once T332 has brought the
+add by the edition's id.
 
 - [x] T306 Backend: a wish for a held edition on `v1.2.0`, the thinnest answer.
       `ApiContractTest` pins `v1.2.0` (D04). The library keeps a wish, its
@@ -214,22 +216,20 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       un-skips its two frontend tests.
 
 - [ ] T329 Frontend: the card after an add shows the wish gone.
-      Precondition (human): the two frontend scenario tests that expect
-      the add gone after an add, bookshelf S2 and edition-form S5,
-      rewritten to the two buttons staying and skipped until this task
-      (D07).
       The add's answer gives who wishes, read over the mock (D05): the
       card shows the copy and names the others alone, and the two buttons
       stay under it, the square as before a wish, with nothing more asked
-      of Libris. Realises S6; un-skips its frontend test and the
-      two rewritten ones.
+      of Libris. The tests of bookshelf S2 and edition-form S5, already
+      rewritten with Tophe to the add staying, are skipped until this
+      task (D07). Realises S6; un-skips its frontend test and those two.
 
 - [ ] T330 Frontend: a wish Libris does not answer.
       A wish or a wish taken back that fails, from the card, the form or
       the page, says *Erreur lors de l'enregistrement, veuillez réessayer
       plus tard.* over the line of buttons (U05); the square and the
-      card's line stay as they were. Realises S16 a wish, a wish taken
-      back; un-skips those two frontend tests.
+      card's line stay as they were. The sentence leaves with its lookup
+      and never shows under the next card. Realises S16 a wish, a wish
+      taken back; un-skips those two frontend tests.
 
 - [ ] T331 Frontend: nothing starts while a wish or an add is sent.
       While a wish or a take-back is on its way, the add, the square, the
@@ -240,26 +240,31 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
 
 - [ ] T332 Frontend: a wish becomes a copy from the ouvrage's page.
       With no copy of the reader's, the page shows the add beside the
-      square. The add is asked by the edition's id, nothing of the edition
-      sent, read over the mock (D05); the page then shows the copy's row
-      and who still wishes, with no button under the card. An add that
-      fails says so as on the lookup. Realises S7, S10 the page; un-skips
-      those two frontend tests.
+      square; its form shows *Enregistrer* alone, the two back once it is
+      saved or closed (U03, U04). The add is asked by the edition's id,
+      nothing of the edition sent, read over the mock (D05), and neither
+      button starts anything while one is on its way (U04). The page then
+      shows the copy's row and who still wishes, no button under the
+      card; an add that fails says so as on the lookup. Realises S7, S10
+      the page and its form; un-skips those three frontend tests.
 
-- [ ] T333 Frontend: the form of an ouvrage with no copy.
-      From the page of an ouvrage the reader has no copy of, the pencil
-      opens the form of held-edition-edit: *Enregistrer* stands alone in
-      the place of the two buttons (U03, U04), which come back once the
-      form is saved or closed. Realises S10 its form; un-skips that
-      frontend test.
+- [ ] T348 Frontend: what follows a wish from the lookup is the same ouvrage.
+      Once a wish has made Libris hold the edition, the lookup's card
+      stands for it, with or without an ISBN: the add from that card asks
+      for a copy by the edition's id, and a wish taken back then made
+      again is asked by the same id, nothing of the edition sent again.
+      The first wish still sends the edition whole (S1, S2). The card
+      then shows the copy, the square as before a wish. Realises S20;
+      un-skips its two frontend tests.
 
 - [ ] T334 Frontend: a row opens the ouvrage's page.
       From a row, the page shows with the wishes' tab in `accent` (U03):
       the two buttons with no copy of the reader's, the square alone, at
       the right of its line, with a copy and their wish (U04), nothing
-      with a copy and no wish. Taken back there, the line leaves. Coming
-      back to the wishes' page asks the wishes anew. Realises S14;
-      un-skips its three frontend tests.
+      with a copy and no wish, the card naming who wishes each time. A
+      wish taken back beside a copy, the line of buttons leaves and the
+      card names the others alone. Coming back to the wishes' page asks
+      the wishes anew. Realises S14; un-skips its three frontend tests.
 
 *Done (Tophe, on the Pixel, from the installed app on staging, with the
 second account, which shares a bookshelf): the walk of the spec's* Done:
@@ -527,3 +532,14 @@ held once. And the add's name cut, with* Bibliothèque de Christophe *at
   an edition's cover, a link from the edition page to its series,
   changing a member's role, renaming a series, the camera opening again
   after an add.
+
+- **The form reopened after a wish** (wish-list S20). After a wish from
+  the lookup, the pencil can still open the form, and S20 speaks of the
+  card alone. For a book with no ISBN, an add or a wish sent whole from
+  that form makes a second edition; asked by the edition's id, it loses
+  the corrections. Which should it do? T348 leaves the form as it is.
+
+- **A wish after an add** (wish-list S6, S20). From T329 the square stays
+  under the card of an ouvrage just added. For a book with no ISBN, a
+  wish there, sent whole, makes a second edition, and S20 covers only
+  what follows a wish. Should it go by the edition's id too?
