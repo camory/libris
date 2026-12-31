@@ -18,7 +18,7 @@ class AddCopyOfHeldEdition(
   private val putCopyOnBookshelf: PutCopyOnBookshelf,
   private val transactions: TransactionOperations) {
   operator fun invoke(readerId: ReaderId, bookshelfId: BookshelfId, editionId: EditionId): AddCopyResult {
-    val bookshelf = bookshelves.findById(bookshelfId)
+    val bookshelf = bookshelves.findById(bookshelfId)?.takeIf { it.hasMember(readerId) }
     return when {
       bookshelf == null                               -> NoSuchBookshelf
       editions.findByIds(listOf(editionId)).isEmpty() -> NoSuchEdition

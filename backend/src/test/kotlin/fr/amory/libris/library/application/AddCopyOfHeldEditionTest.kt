@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
 import fr.amory.libris.library.application.wish.TakeBackWish
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
@@ -77,6 +78,22 @@ class AddCopyOfHeldEditionTest {
 
     // Then
     result shouldBe NoSuchEdition
+    copies.stored.shouldBeEmpty()
+  }
+
+  @Test
+  fun `a bookshelf the reader is not a member of is refused`() {
+    // Given
+    val leasBookshelf = bookshelfOwnedBy(readerNamed("lea", "Léa"))
+    bookshelves.insert(leasBookshelf)
+    val juliette = readerNamed("juliette", "Juliette")
+    editions.insert(LE_CADEAU_DE_CESAR)
+
+    // When
+    val result = addCopyOfHeldEdition(juliette.id, leasBookshelf.id, LE_CADEAU_DE_CESAR.id)
+
+    // Then
+    result shouldBe NoSuchBookshelf
     copies.stored.shouldBeEmpty()
   }
 }
