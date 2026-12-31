@@ -111,6 +111,7 @@ meApi.currentReader().then((current) => {
 });
 
 async function afterRemoval(copyId: string) {
+  forgetFailedWish();
   if (copiesLeft(copyId).length > 0) await refresh(props.id);
   else if (openedFromAnotherScreen()) await back();
   else await router.replace("/catalogue");

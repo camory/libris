@@ -1601,6 +1601,39 @@ describe("EditionPageView", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("forgets the failed take-back once a copy is removed", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(romanceDawnTwiceOnLea);
+    const wrapper = mountEditionPageView(
+      new FakeCatalogueApi(
+        [],
+        [
+          { outcome: "found", edition: romanceDawnTwiceOnLea },
+          { outcome: "found", edition: romanceDawnOnceOnLea },
+        ],
+        undefined,
+        undefined,
+        wishesApi.doesNotAnswer(),
+      ),
+      romanceDawn.id,
+      { wishesApi, copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Retirer de mes souhaits");
+    screen.getByText(wishFailedSentence);
+    screen.getByRole("button", { name: "Retirer un exemplaire" }).click();
+    await flushPromises();
+
+    // When
+    screen.getByRole("button", { name: "Retirer" }).click();
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Retirer de mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
   it("draws no square while the form shows", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
