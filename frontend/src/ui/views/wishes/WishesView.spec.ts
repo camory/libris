@@ -105,21 +105,6 @@ describe("WishesView", () => {
     expect(within(wrapper.element).queryByRole("list")).toBeNull();
   });
 
-  function theWishesOfLeaAndChloe() {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(today);
-    return new FakeWishesApi(lea)
-      .sharingReadersAre([chloe])
-      .readerHasWished(romanceDawn, today)
-      .anotherReaderHasWished(romanceDawn, [
-        { reader: chloe, wishedAt: daysAgo(3) },
-      ])
-      .anotherReaderHasWished(lePetitPrince, [
-        { reader: chloe, wishedAt: daysAgo(1) },
-      ])
-      .readerHasWished(asterixLeGaulois, daysAgo(2));
-  }
-
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
@@ -142,6 +127,21 @@ describe("WishesView", () => {
     return within(wrapper.element).getByRole("button", {
       name: "Lecteur",
     });
+  }
+
+  function theWishesOfLeaAndChloe() {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(today);
+    return new FakeWishesApi(lea)
+      .sharingReadersAre([chloe])
+      .readerHasWished(romanceDawn, today)
+      .anotherReaderHasWished(romanceDawn, [
+        { reader: chloe, wishedAt: daysAgo(3) },
+      ])
+      .anotherReaderHasWished(lePetitPrince, [
+        { reader: chloe, wishedAt: daysAgo(1) },
+      ])
+      .readerHasWished(asterixLeGaulois, daysAgo(2));
   }
 
   function rowsOf(wrapper: VueWrapper) {
