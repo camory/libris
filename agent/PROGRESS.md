@@ -480,3 +480,15 @@ Format:
   groups them by edition, which gives both orders, as the brief says.
 - Deviations from the brief: none.
 - Left over: an add ends its reader's wish with T314.
+
+## 2026-12-31 — T314 an add ends its reader's wish — done
+- Did: adding a copy, on any bookshelf the reader owns, ends their wish
+  for the edition in the transaction that inserts the copy, and the add
+  answers `myWish` null; the others' wishes stay. S6 on the default
+  bookshelf, on another, and by another reader pass.
+- Decided: nothing; `AddCopyToBookshelf` calls `TakeBackWish` inside its
+  block, as the brief says.
+- Deviations from the brief: none.
+- Left over: the add by the edition's id ends the wish with T315, which
+  also decides what the two adds share, `AddCopyToBookshelf` being at
+  seven constructor arguments, suppressed.

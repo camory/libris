@@ -124,7 +124,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S6 A wish ends when its reader adds a copy, the add from the lookup on the default bookshelf`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -141,7 +140,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S6 A wish ends when its reader adds a copy, the add from the lookup on another bookshelf the reader owns`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -176,7 +174,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S6 A wish ends when its reader adds a copy, a copy added by another reader ends nothing`() {
     // Given
     tom.hasAdded(lea, VIEWER, to = tom.defaultBookshelf)

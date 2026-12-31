@@ -5,6 +5,7 @@ import fr.amory.libris.bibliography.application.edition.NewEdition
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
+import fr.amory.libris.library.application.wish.TakeBackWish
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
@@ -18,10 +19,12 @@ import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
 
 @Service
+@Suppress("LongParameterList")
 class AddCopyToBookshelf(
   private val holdEdition: HoldEdition,
   private val copies: CopyRepository,
   private val bookshelves: BookshelfRepository,
+  private val takeBackWish: TakeBackWish,
   private val readersViewOf: ReadersViewOf,
   private val transactions: TransactionOperations,
   private val clock: Clock) {
@@ -37,6 +40,7 @@ class AddCopyToBookshelf(
   private fun added(readerId: ReaderId, bookshelf: Bookshelf, newEdition: NewEdition): AddCopyResult {
     val copy = transactions.execute {
       val edition = holdEdition(newEdition)
+      takeBackWish(readerId, edition.id)
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }
     }
     val copyOnBookshelf = CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER))
