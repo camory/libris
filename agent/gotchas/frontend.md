@@ -895,8 +895,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `DockedButton` (`wishFailed`, which `EditionForm` fills from its `wish`'s
   `failed`), and by `EditionPageView` in its own `DockedLine`. Each view
   holds its two wish use cases in `shallowRef`s: a lookup, or another id,
-  builds them afresh, and the add, or the page's pencil, does so for a
-  failure alone, since one built afresh while it is sent frees its button.
+  builds them afresh, and the add, the page's pencil and its save once
+  answered do so for a failure alone, since one built afresh while it is
+  sent frees its button. The pencil is not held while a wish is sent, so
+  the wish may fail behind the form: the pencil and the save both forget.
 - The specs run in worker threads, where `process.env.TZ` or
   `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
   no change of hour: a case about one bites only with the zone on the

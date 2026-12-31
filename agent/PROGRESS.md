@@ -721,3 +721,18 @@ Format:
   fail and show two sentences, until T331 holds the buttons. The sentence
   at 360, light and dark, on the card, in the form and on the page, waits
   for Tophe's eye.
+
+## 2026-12-31 — T330 a wish Libris does not answer — reworked
+- Did: on the ouvrage's page, a wish that fails while the form shows is
+  forgotten once the edition is saved, as one that failed before the pencil
+  already was. The two cases of another ouvrage's page share one mount.
+- Decided: nothing of ours. The reviewer's verdict on #756 held the save to
+  forget too, beside the pencil, where the brief had the pencil alone.
+- Deviations from the brief: two cases more than its plan, the gate counts
+  1752. One is a guard on the pencil, *forgets the failed wish once the form
+  is cancelled*: with the save forgetting too, no other case proved it.
+- Left over: the overlap left to T331 is wider than the entry above says,
+  one failure is enough. The add tapped, then the square: the wish fails,
+  the add succeeds, and the card just added keeps the wish's sentence over
+  its buttons. On the page, a wish still on its way when the save is
+  answered says its failure when it comes, over its square.
