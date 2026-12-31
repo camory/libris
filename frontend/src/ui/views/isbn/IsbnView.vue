@@ -134,7 +134,11 @@ const addState = computed(() => addCopyToBookshelf.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
 const failed = computed(() => addState.value.status === "notAdded");
 const busy = computed(
-  () => searching.value || adding.value || photoScanRunning.value,
+  () =>
+    searching.value ||
+    adding.value ||
+    sendingWish.value ||
+    photoScanRunning.value,
 );
 const removeCopyFromCard = shallowRef(copyRemoval());
 const removalState = computed(() => removeCopyFromCard.value.state.value);
@@ -389,6 +393,7 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
+  if (sendingWish.value) return;
   forgetFailedWish();
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
@@ -452,6 +457,7 @@ async function confirmWish(edition: EditionPreview<string | null>) {
 }
 
 async function tapWishSquare(edition: EditionPreview<string | null>) {
+  if (adding.value || sendingWish.value) return;
   if (wished.value) await takeWishBack();
   else if (copies.value.length > 0) askingToWish.value = true;
   else await sendWish(edition);
@@ -684,6 +690,7 @@ interface CardAnswer {
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
+        :disabled="sendingWish"
         :failed="failed"
         :wish-failed="wishFailed"
         @press="send(edition)"
@@ -691,6 +698,7 @@ interface CardAnswer {
         <WishSquare
           :wished="wished"
           :busy="sendingWish"
+          :disabled="adding"
           @press="tapWishSquare(edition)"
         />
       </DockedButton>

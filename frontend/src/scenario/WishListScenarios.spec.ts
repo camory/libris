@@ -721,7 +721,7 @@ describe("Wish list", () => {
     expect(wishLine(screen)).toBe("Dans mes souhaits");
   });
 
-  it.skip("S17 Nothing starts while a wish is sent, a wish on its way", async () => {
+  it("S17 Nothing starts while a wish is sent, a wish on its way", async () => {
     // Given
     const wishes = new FakeWishesApi(lea)
       .theWishStores(romanceDawnWithNoCopy)
@@ -747,7 +747,7 @@ describe("Wish list", () => {
     screen.getByRole("heading", { name: "Romance dawn" });
   });
 
-  it.skip("S17 Nothing starts while a wish is sent, an add on its way", async () => {
+  it("S17 Nothing starts while a wish is sent, an add on its way", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);
     const screen = open({

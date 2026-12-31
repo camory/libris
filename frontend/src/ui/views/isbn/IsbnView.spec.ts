@@ -4,7 +4,7 @@ import {
   within,
   type BoundFunctions,
 } from "@testing-library/dom";
-import { Camera, ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, Gift, ScanBarcode, Search, X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -3470,6 +3470,100 @@ describe("IsbnView", () => {
     ).toEqual([true, true, true]);
   });
 
+  it("accepts nothing on the field's buttons while the wish is sent", async () => {
+    // Given
+    const scanner = new FakeBarcodeScanner(true, null);
+    const screen = within(
+      mountView(
+        new FakeIsbnApi(found),
+        scanner,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        {
+          reader: { ...lea, photoScanEnabled: true },
+          wishesApi: wishNotAnswered(),
+        },
+      ).element as HTMLElement,
+    );
+    await flushPromises();
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Scanner le code-barres");
+    await press(screen, "Photographier l'ouvrage");
+
+    // Then
+    expect(
+      screen
+        .getAllByRole<HTMLButtonElement>("button", {
+          name: /^Chercher$|^Scanner le code-barres$|^Photographier l'ouvrage$/,
+        })
+        .map((button) => button.disabled),
+    ).toEqual([true, true, true]);
+    expect(scanner.readsInto).toHaveLength(1);
+  });
+
+  it("holds the add under its name while the wish is sent", async () => {
+    // Given
+    const screen = openToWish(new FakeIsbnApi(found), wishNotAnswered());
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à Bibliothèque de Léa",
+      }).disabled,
+    ).toBe(true);
+  });
+
+  it("holds the wish's square, its gift kept, while the add runs", async () => {
+    // Given
+    const view = mountToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(Gift).element)).toBe(true);
+  });
+
+  it("asks no question on the wish's square while the add runs", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
   it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
     // Given
     const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
@@ -3699,6 +3793,38 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("asks nothing on the magnifier while the take-back is sent", async () => {
+    // Given
+    const api = new FakeIsbnApi({ ...held, wishes: tomsWishAndMine });
+    const screen = openToWish(api, wishNotAnswered());
+    await ask(screen, "9782723488525");
+    await press(screen, "Retirer de mes souhaits");
+
+    // When
+    await ask(screen, "9782723489898");
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+  });
+
+  it("takes no wish back on the square while the add runs", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      wishesApi,
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([]);
+  });
+
   it("offers no other cover once the wish is taken back", async () => {
     // Given
     const screen = openToWish(
@@ -3856,28 +3982,6 @@ describe("IsbnView", () => {
     // Then
     expect(
       screen.getByRole("button", { name: "Retirer de mes souhaits" }),
-    ).toBeDefined();
-    expect(screen.queryByText(wishFailedSentence)).toBeNull();
-  });
-
-  it("says nothing on the next card of a wish that fails after it came", async () => {
-    // Given
-    const wishing = later<void>();
-    const screen = openToWish(
-      new FakeIsbnApi(found),
-      new FakeWishesApi(lea).answersAfter(wishing.answer),
-    );
-    await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à mes souhaits");
-    await ask(screen, "9782723488525");
-
-    // When
-    wishing.fails(new TypeError("Failed to fetch"));
-    await flushPromises();
-
-    // Then
-    expect(
-      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
     ).toBeDefined();
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });

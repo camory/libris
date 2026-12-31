@@ -1,4 +1,4 @@
-import { BookOpen, Check } from "@lucide/vue";
+import { BookOpen, Check, Gift } from "@lucide/vue";
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -892,6 +892,34 @@ describe("EditionForm", () => {
     expect(
       fields.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
     ).toBeDefined();
+  });
+
+  it("holds the add while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [], {
+      wish: { wished: false, sending: true, failed: false },
+    });
+
+    // Then
+    expect(
+      fields.getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à ma bibliothèque",
+      }).disabled,
+    ).toBe(true);
+  });
+
+  it("holds the wish's square, its gift kept, while the add runs", () => {
+    // When
+    const wrapper = form(onePiece1, [], [], { busy: true, wish: notWished });
+
+    // Then
+    const square = within(
+      wrapper.element as HTMLElement,
+    ).getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(wrapper.findComponent(Gift).element)).toBe(true);
   });
 
   it("says the wish failed", () => {
