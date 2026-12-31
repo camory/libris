@@ -1481,6 +1481,36 @@ describe("EditionPageView", () => {
     screen.getByText(wishFailedSentence);
   });
 
+  it("forgets the failed take-back on the page of another ouvrage", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer();
+    const wrapper = mountEditionPageView(
+      new FakeCatalogueApi(
+        [],
+        [
+          { outcome: "found", edition: asterixWithNoCopy },
+          { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
+        ],
+        undefined,
+        undefined,
+        wishesApi,
+      ),
+      asterixWithNoCopy.id,
+      { wishesApi },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // When
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
   it("names nobody and draws no square on the page of an ouvrage with a copy", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
@@ -1765,6 +1795,11 @@ const noSuchEdition: FindEditionAnswer = {
 };
 
 const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };
+
+const asterixEtSesAmisWithNoCopy: Edition = {
+  ...asterixEtSesAmis,
+  copies: [],
+};
 
 const wishFailedSentence =
   "Erreur lors de l'enregistrement, veuillez réessayer plus tard.";

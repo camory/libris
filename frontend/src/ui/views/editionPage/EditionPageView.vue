@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, X } from "@lucide/vue";
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { authorsApiKey } from "../../../application/AuthorsApi";
@@ -67,7 +67,8 @@ const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
 const { state: wishState, wish } = useWishHeldEdition(wishesApi);
-const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
+const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
   () =>
     wishState.value.status === "wishing" ||
@@ -140,14 +141,18 @@ async function sendWish() {
 }
 
 async function takeWishBack() {
-  await takeBack(props.id);
-  if (takeBackState.value.status !== "takenBack" || !wishes.value) return;
+  const takingBack = takeBackWish.value;
+  await takingBack.takeBack(props.id);
+  if (takingBack.state.value.status !== "takenBack" || !wishes.value) return;
   wishes.value = { ...wishes.value, mine: null };
 }
 
 watch(
   () => props.id,
-  (id) => void find(id),
+  (id) => {
+    takeBackWish.value = useTakeBackWish(wishesApi);
+    void find(id);
+  },
   { immediate: true },
 );
 
