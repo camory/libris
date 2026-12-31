@@ -164,6 +164,7 @@ async function sendAdd() {
   forgetFailedWish();
   const addition = addCopyOfHeldEdition.value;
   await addition.add(props.id);
+  if (addition !== addCopyOfHeldEdition.value) return;
   const answer = addition.state.value;
   if (answer.status !== "added" || state.value.status !== "found") return;
   const { edition } = state.value;

@@ -1803,6 +1803,27 @@ describe("EditionPageView", () => {
     screen.getByRole("button", { name: addName });
     expect(screen.queryByText(addFailedSentence)).toBeNull();
   });
+
+  it("shows nothing on the page of another ouvrage of a copy added after it came", async () => {
+    // Given
+    const adding = later<AddAnswer>();
+    const wrapper = await pageBeforeAnother(
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(adding.answer),
+    );
+    const screen = within(wrapper.element as HTMLElement);
+    await tapAdd(screen);
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // When
+    adding.arrives(asterixAdded);
+    await flushPromises();
+
+    // Then
+    screen.getByRole("heading", { name: asterixEtSesAmis.title });
+    screen.getByText("Dans aucune de vos bibliothèques");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
