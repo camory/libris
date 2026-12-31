@@ -39,7 +39,10 @@ export class FetchBookshelfApi implements BookshelfApi {
       `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/editions/${encodeURIComponent(editionId)}/copies`,
       {
         method: "POST",
-        headers: { Accept: "application/json, application/problem+json" },
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
       },
     );
     if (response.status === 201) return addedOf(response);
