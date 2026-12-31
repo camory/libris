@@ -435,6 +435,27 @@ says which. Proof: frontend scenario test over the fakes, the name read
 from the reader's default bookshelf; the cut checked by hand on the
 Pixel, with *Bibliothèque de Christophe* at 360.
 
+**S20 A wish from the lookup and what follows it are one ouvrage** · frontend
+
+```gherkin
+Given a book with no ISBN, wished from the lookup's form
+	And its card, which took the form's place
+
+When the reader adds it from the card
+
+Then Libris is asked for a copy of the edition it holds, by its id
+	And nothing of the edition is sent again
+	And the card shows the copy, the square as before a wish
+```
+
+Two cases: the add; and the wish taken back then made again from the
+card, asked by the edition's id as from the ouvrage's page (S1). Once a
+wish has made Libris hold the edition, the card stands for that edition:
+sent whole a second time, a book with no ISBN would be held twice, its
+wish left on the first. The same holds with an ISBN, where it changes
+nothing a reader sees. The wish ends with the add (S6). Proof: frontend
+scenario test over the fakes, what is asked of Libris, one per case.
+
 ## Screen
 
 Mockups: <https://claude.ai/artifact/Boy4uPpkSUNbGWFtknV21Q>, the group
