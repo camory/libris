@@ -4,6 +4,7 @@ import { FakeBookshelfApi } from "../fixture/FakeBookshelfApi";
 import { FakeMeApi } from "../fixture/FakeMeApi";
 import { lea } from "../fixture/Readers";
 import type { AddAnswer } from "./BookshelfApi";
+import type { MeApi } from "./MeApi";
 import { useAddCopyOfHeldEdition } from "./useAddCopyOfHeldEdition";
 
 describe("useAddCopyOfHeldEdition", () => {
@@ -91,6 +92,22 @@ describe("useAddCopyOfHeldEdition", () => {
 
     // Then
     expect(state.value).toEqual({ status: "notAdded" });
+  });
+
+  it("is not added when Libris does not answer the reader", async () => {
+    // Given
+    const noReader: MeApi = {
+      currentReader: () => Promise.reject(new TypeError("Failed to fetch")),
+    };
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const { state, add } = useAddCopyOfHeldEdition(noReader, bookshelfApi);
+
+    // When
+    await add(editionId);
+
+    // Then
+    expect(state.value).toEqual({ status: "notAdded" });
+    expect(bookshelfApi.askedHeld).toEqual([]);
   });
 });
 
