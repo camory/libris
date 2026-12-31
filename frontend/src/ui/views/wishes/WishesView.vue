@@ -64,7 +64,7 @@ const emptySentence = computed(() => {
   }
   return chosen.value.id === state.value.reader.id
     ? t("wishes.empty.myself")
-    : "";
+    : t("wishes.empty.reader", { name: chosen.value.displayName });
 });
 
 void list();

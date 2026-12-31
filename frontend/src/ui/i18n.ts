@@ -301,6 +301,7 @@ const fr = {
       everyone:
         "Les souhaits des lecteurs de vos bibliothèques apparaîtront ici.",
       myself: "Vos souhaits apparaîtront ici.",
+      reader: "Les souhaits de {name} apparaîtront ici.",
     },
   },
   since: {
