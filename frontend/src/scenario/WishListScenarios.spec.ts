@@ -672,7 +672,7 @@ describe("Wish list", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S16 Libris does not answer, the wishes' page", async () => {
+  it("S16 Libris does not answer, the wishes' page", async () => {
     // Given
     const wishes = theFamilyWishes().doesNotAnswer();
 
