@@ -2890,6 +2890,28 @@ describe("IsbnView", () => {
     expect(bookshelfApi.asked).toEqual([sent, sent]);
   });
 
+  it("keeps the copy it added on the card while a second add runs", async () => {
+    // Given
+    const answers = [added, new Promise<AddAnswer>(() => {})];
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(() => answers.shift()!),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+  });
+
   it("offers the add again on the next card", async () => {
     // Given
     const screen = open(

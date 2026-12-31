@@ -15,7 +15,7 @@ export class FakeBookshelfApi implements BookshelfApi {
       | AddAnswer
       | Promise<AddAnswer>
       | Error
-      | ((bookshelfId: string) => AddAnswer),
+      | ((bookshelfId: string) => AddAnswer | Promise<AddAnswer> | Error),
   ) {}
 
   add(
