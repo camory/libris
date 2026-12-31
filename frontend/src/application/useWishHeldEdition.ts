@@ -16,11 +16,15 @@ export function useWishHeldEdition(wishesApi: WishesApi): {
 
   async function wish(editionId: string) {
     state.value = { status: "wishing" };
-    const answer = await wishesApi.wish(editionId);
-    state.value =
-      answer.outcome === "wished"
-        ? { status: "wished", wish: answer.wish }
-        : { status: "notWished" };
+    try {
+      const answer = await wishesApi.wish(editionId);
+      state.value =
+        answer.outcome === "wished"
+          ? { status: "wished", wish: answer.wish }
+          : { status: "notWished" };
+    } catch {
+      state.value = { status: "notWished" };
+    }
   }
 
   return { state, wish };

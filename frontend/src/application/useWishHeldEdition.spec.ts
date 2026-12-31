@@ -62,6 +62,19 @@ describe("useWishHeldEdition", () => {
     // Then
     expect(state.value).toEqual({ status: "notWished" });
   });
+
+  it("is not wished when Libris does not answer the wish", async () => {
+    // Given
+    const { state, wish } = useWishHeldEdition(
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+
+    // When
+    await wish(romanceDawn.id);
+
+    // Then
+    expect(state.value).toEqual({ status: "notWished" });
+  });
 });
 
 class LibrisRefusingTheWish extends FakeWishesApi {
