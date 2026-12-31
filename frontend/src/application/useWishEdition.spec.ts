@@ -4,6 +4,7 @@ import { onePiece1 } from "../fixture/EditionPreviews";
 import { romanceDawn } from "../fixture/Editions";
 import { FakeWishesApi } from "../fixture/FakeWishesApi";
 import { lea } from "../fixture/Readers";
+import type { WishEditionAnswer } from "./WishesApi";
 import { useWishEdition } from "./useWishEdition";
 
 describe("useWishEdition", () => {
@@ -58,9 +59,29 @@ describe("useWishEdition", () => {
       },
     });
   });
+
+  it("is not wished when Libris refuses the wish", async () => {
+    // Given
+    const { state, wish } = useWishEdition(new LibrisRefusingTheWish(lea));
+
+    // When
+    await wish(onePiece1, null);
+
+    // Then
+    expect(state.value).toEqual({ status: "notWished" });
+  });
 });
 
 const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
 };
+
+class LibrisRefusingTheWish extends FakeWishesApi {
+  override wishEdition(): Promise<WishEditionAnswer> {
+    return Promise.resolve({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  }
+}
