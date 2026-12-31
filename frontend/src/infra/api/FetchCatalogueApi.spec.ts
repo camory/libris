@@ -2,6 +2,7 @@ import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { anEdition, aStringOrNull } from "../../fixture/EditionShapes";
 import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
+import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchCatalogueApi } from "./FetchCatalogueApi";
 
 describe("FetchCatalogueApi", () => {
@@ -188,7 +189,7 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
-  it("finds the edition with its copies, its readings and its tags", async () => {
+  it("finds the edition with its copies, its readings, its tags and its wishes", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
 
@@ -201,6 +202,7 @@ describe("FetchCatalogueApi", () => {
       edition: anEdition,
       tags: someTags,
       readings: { mine: aReadingOrNull, others: readerReadings },
+      wishes: { mine: aWish, others: someReaderWishes },
     });
   });
 

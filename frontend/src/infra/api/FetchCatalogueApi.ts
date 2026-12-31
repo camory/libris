@@ -8,6 +8,7 @@ import type { Edition } from "../../domain/Edition";
 import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
+import { wishesOf } from "./wishesOf";
 
 interface CataloguePageResponse {
   editions: EditionResponse[];
@@ -56,6 +57,7 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
       edition: editionOf(body),
       readings: readingsOf(body),
       tags: body.tags,
+      wishes: wishesOf(body),
     };
   }
 
