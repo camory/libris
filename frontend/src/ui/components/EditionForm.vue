@@ -30,6 +30,7 @@ import DockedButton from "./DockedButton.vue";
 import FailureMessage from "./FailureMessage.vue";
 import NameStatusWord from "./NameStatusWord.vue";
 import SuggestionList from "./SuggestionList.vue";
+import WishSquare from "./WishSquare.vue";
 
 const props = defineProps<{
   isbn13: string | null;
@@ -43,6 +44,7 @@ const props = defineProps<{
   shownSource?: string | null;
   seriesNames: string[] | null;
   authorNames: string[] | null;
+  wish?: { wished: boolean; sending: boolean };
 }>();
 
 const emit = defineEmits<{
@@ -347,6 +349,8 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
       :busy="busy"
       :failed="failed"
       @press="send"
-    />
+    >
+      <WishSquare v-if="wish" :wished="wish.wished" :busy="wish.sending" />
+    </DockedButton>
   </div>
 </template>

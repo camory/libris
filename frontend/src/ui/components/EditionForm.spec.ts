@@ -47,6 +47,8 @@ const onLea: Copy = {
   bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
 };
 
+const notWished = { wished: false, sending: false };
+
 describe("EditionForm", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -826,6 +828,19 @@ describe("EditionForm", () => {
     expect(isRefused(screen, "Titre")).toBe(true);
   });
 
+  it("offers to wish the edition at the right of the add", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { wish: notWished });
+
+    // Then
+    expect(
+      fields
+        .getAllByRole("button")
+        .slice(-2)
+        .map((button) => button.ariaLabel ?? button.textContent.trim()),
+    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
@@ -1522,6 +1537,7 @@ describe("EditionForm", () => {
       authorNames = null,
       held = false,
       action = "add",
+      wish,
     }: {
       isbn13?: string | null;
       busy?: boolean;
@@ -1533,6 +1549,7 @@ describe("EditionForm", () => {
       authorNames?: string[] | null;
       held?: boolean;
       action?: "add" | "save";
+      wish?: { wished: boolean; sending: boolean };
     } = {},
   ) {
     return mount(EditionForm, {
@@ -1548,6 +1565,7 @@ describe("EditionForm", () => {
         authorNames,
         held,
         action,
+        wish,
       },
       slots: corner === undefined ? {} : { corner },
       global: { plugins: [createLibrisI18n()] },
