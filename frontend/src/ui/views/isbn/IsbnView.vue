@@ -153,7 +153,7 @@ const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const { state: wishState, wish } = useWishEdition(wishesApi);
 const wishing = computed(() => wishState.value.status === "wishing");
-const { takeBack } = useTakeBackWish(wishesApi);
+const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -428,7 +428,7 @@ async function sendWish(edition: EditionPreview<string | null>) {
 
 async function takeWishBack() {
   await takeBack(editionId.value!);
-  if (wishes.value) {
+  if (takeBackState.value.status === "takenBack" && wishes.value) {
     wishes.value = { ...wishes.value, mine: null };
   }
 }

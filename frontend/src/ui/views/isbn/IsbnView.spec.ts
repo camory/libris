@@ -3387,6 +3387,21 @@ describe("IsbnView", () => {
     ]);
   });
 
+  it("still names the reader when Libris does not answer the take-back", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
   it("offers to wish again once the copy added after the wish is removed", async () => {
     // Given
     const screen = openToWish(
