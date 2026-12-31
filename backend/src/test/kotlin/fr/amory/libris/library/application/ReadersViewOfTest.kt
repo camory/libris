@@ -171,6 +171,24 @@ class ReadersViewOfTest {
   }
 
   @Test
+  fun `the reader's own wish is not among the others'`() {
+    // Given
+    val lea = readerNamed("lea", "Léa").also { readers.insert(it) }
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    bookshelves.insert(sharedBy(Membership(lea.id, OWNER), Membership(tom.id, VIEWER)))
+    val onePiece = EditionId.new()
+    val leasWish = wishes.findOrInsert(Wish(WishId.new(), lea.id, onePiece, NOW))
+    wishes.findOrInsert(Wish(WishId.new(), tom.id, onePiece, NOW))
+
+    // When
+    val view = readersViewOf(lea.id, onePiece, ONE_COPY)
+
+    // Then
+    view.wish shouldBe leasWish
+    view.wishes shouldBe listOf(ReaderWish(tom.id, "Tom", NOW))
+  }
+
+  @Test
   fun `with no copy of the reader's, the view is their wish alone`() {
     // Given
     val lea = ReaderId.new()

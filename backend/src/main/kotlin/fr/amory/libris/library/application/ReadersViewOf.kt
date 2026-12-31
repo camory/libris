@@ -25,16 +25,18 @@ class ReadersViewOf(
       readerReadingsOf(readings, readers, readerId, editionId),
       readersTagsOf(readerTagsRepository, readerId, editionId),
       wish,
-      readersWishesFor(editionId),
+      othersWishesFor(readerId, editionId),
     )
   }
 
-  private fun readersWishesFor(editionId: EditionId): List<ReaderWish> {
-    val editionsWishes = wishes.findByEditionId(editionId)
+  private fun othersWishesFor(readerId: ReaderId, editionId: EditionId): List<ReaderWish> {
+    val othersWishes = wishes
+      .findByEditionId(editionId)
+      .filter { it.readerId != readerId }
     val readersById = readers
-      .findByIds(editionsWishes.map { it.readerId })
+      .findByIds(othersWishes.map { it.readerId })
       .associateBy { it.id }
-    return editionsWishes.mapNotNull { wish ->
+    return othersWishes.mapNotNull { wish ->
       readersById[wish.readerId]?.let { ReaderWish(it.id, it.displayName, wish.wishedAt) }
     }
   }
