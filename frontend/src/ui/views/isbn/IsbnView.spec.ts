@@ -3544,6 +3544,26 @@ describe("IsbnView", () => {
     expect(square.contains(view.findComponent(Gift).element)).toBe(true);
   });
 
+  it("asks no question on the wish's square while the add runs", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Ajout en cours…" }),
+    ).toBeDefined();
+  });
+
   it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
     // Given
     const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
