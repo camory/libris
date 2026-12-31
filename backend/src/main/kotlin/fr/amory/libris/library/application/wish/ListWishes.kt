@@ -31,6 +31,7 @@ class ListWishes(
     val readersById = wishingReaders.associateBy { it.id }
     val wishesByEdition = wishes
       .findByReaderIds(wishingReaders.map { it.id })
+      .sortedByDescending { it.wishedAt }
       .groupBy { it.editionId }
     return heldEditionsWithOrWithoutCopyOf(
       editions,

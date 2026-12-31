@@ -123,6 +123,22 @@ class ListWishesTest {
     )
   }
 
+  @Test
+  fun `the editions stand by their latest wish, whoever made it, the latest first`() {
+    // Given
+    tomIsAGuestOfLea()
+    editions.insert(BAGGY)
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, BAGGY.id, WISHED_AT.plusSeconds(60)))
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+    wishes.findOrInsert(Wish(WishId.new(), TOM.id, ROMANCE_DAWN.id, WISHED_AT.plusSeconds(120)))
+
+    // When
+    val listed = listWishes(LEA).editions
+
+    // Then
+    listed.map { it.edition.edition } shouldBe listOf(ROMANCE_DAWN, BAGGY)
+  }
+
   private fun tomIsAGuestOfLea() {
     listOf(LEA, TOM).forEach(readers::insert)
     bookshelves.insert(bookshelfOwnedBy(LEA).withMember(Membership(TOM.id, VIEWER)))
@@ -155,3 +171,5 @@ private val LEA = readerNamed("lea", "Léa")
 private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")
 
 private val TOM = readerNamed("tom", "Tom")
+
+private val BAGGY = ROMANCE_DAWN.copy(id = EditionId.new(), title = "Aux prises avec Baggy et ses hommes")
