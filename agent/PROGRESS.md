@@ -425,3 +425,14 @@ Format:
 - Deviations from the brief: none.
 - Left over: another reader's wish opens nothing until T311, and `wishes`
   stays empty on the page until T310.
+
+## 2026-12-31 — T309 a reader takes their wish back — done
+- Did: `DELETE /api/v1/me/wishes/{editionId}` ends the reader's own wish,
+  another reader's stays and the edition stays held; with no wish there it
+  answers the same. S4 passes.
+- Decided: nothing; the wish is found by its reader and its edition, then
+  deleted by its id, as the brief says.
+- Deviations from the brief: none.
+- Left over: an add ends its reader's wish with T314, through the same
+  `WishRepository.delete`. `AddCopyOfHeldEdition` keeps its `@Suppress`
+  until T315.
