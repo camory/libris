@@ -1611,6 +1611,22 @@ describe("EditionPageView", () => {
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
+  it("forgets the failed wish once the form is cancelled", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+
+    // When
+    await tapCross(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
   it("forgets the wish that failed behind the form once the edition is saved", async () => {
     // Given
     const wishing = later<void>();
