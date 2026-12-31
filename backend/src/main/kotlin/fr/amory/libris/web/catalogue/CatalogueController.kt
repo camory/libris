@@ -33,6 +33,8 @@ import fr.amory.libris.web.problem.validationProblem
 import fr.amory.libris.web.reader.ReaderResponse
 import fr.amory.libris.web.reading.ReadingResponse
 import fr.amory.libris.web.tag.TagResponse
+import fr.amory.libris.web.wish.ReaderWishResponse
+import fr.amory.libris.web.wish.WishResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.OK
 import org.springframework.http.ProblemDetail
@@ -171,7 +173,9 @@ data class AnnotatedEditionResponse(
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
   val readings: List<ReaderReadingResponse>,
-  val tags: List<TagResponse>) {
+  val tags: List<TagResponse>,
+  val myWish: WishResponse?,
+  val wishes: List<ReaderWishResponse>) {
   companion object {
     fun from(
       held: HeldEdition,
@@ -197,6 +201,8 @@ data class AnnotatedEditionResponse(
         myReading = readersReading?.let { ReadingResponse.from(it) },
         readings = readings.map { ReaderReadingResponse.from(it) },
         tags = tags.map { TagResponse.from(it) },
+        myWish = null,
+        wishes = emptyList(),
       )
   }
 }
