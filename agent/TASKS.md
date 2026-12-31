@@ -160,7 +160,7 @@ add by the edition's id.
       Realises S18, S16 the wishes' page; un-skips the latter's frontend
       test.
 
-- [ ] T322 Frontend: the wishes of everyone, newest first.
+- [x] T322 Frontend: the wishes of everyone, newest first.
       One row per ouvrage, a link to its page under `/wishes`, read as a
       row of the catalogue is (row-title): the latest wish first, then
       the line of the gift, who wishes, the reader last as *moi*, and

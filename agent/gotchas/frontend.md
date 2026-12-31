@@ -348,7 +348,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`CollectionShonen manga`, `tome 1Romance dawn`). Assert the order of the
   parts by their positions in the normalised text, or query with
   `@testing-library/dom`, whose default matcher reads an element's own text
-  nodes only. Between block parts that must read apart, `CatalogueRow` and
+  nodes only. Between block parts that must read apart, `EditionRow` (the
+  row of the catalogue and of the wishes, before its slot too) and
   `EditionPreviewCard` (its overline `<p>` and its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
@@ -733,9 +734,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   pulls it back under the cover, so it is `relative` too. jsdom
   neither lays out nor hit-tests, so no spec sees the cover: it is checked
   on the running app. A series list row holds no control, so `SeriesRow`'s
-  root is its `RouterLink` itself, and so is `CatalogueRow`'s since T114:
-  every spec mounting either, or a view that draws one (`CatalogueView`,
-  `SeriesPageView`, `SeriesView`), mounts a router; `within(wrapper.element)` then misses
+  root is its `RouterLink` itself, and so is `EditionRow`'s, the root of
+  `CatalogueRow` and `WishRow` (T322): every spec mounting one, or a view
+  that draws one (`CatalogueView`, `SeriesPageView`, `SeriesView`,
+  `WishesView`), mounts a router; `within(wrapper.element)` then misses
   the link, since it searches descendants only, and their specs query from
   the root's parent.
 - A `defineModel` prop the parent binds one way (`:name`, no
@@ -863,11 +865,17 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
   so one left out of `bootstrap` reds nothing; `FetchWishesApi`), domain
   `domain/Wish.ts`, use cases `useWishEdition` (whole),
-  `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`,
-  held by `WishesView` at `/wishes`, fake `FakeWishesApi`,
+  `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`
+  (the reader through `MeApi`, beside the wishes), held by `WishesView` at
+  `/wishes`, which draws a `WishRow` per edition, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
   `EditionPageView` in a `DockedLine`, with no copy of the reader's alone.
+- The specs run in worker threads, where `process.env.TZ` or
+  `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
+  no change of hour: a case about one bites only with the zone on the
+  command line, `TZ=Europe/Paris npx vitest run src/domain/SinceWhen.spec.ts`
+  (T322).

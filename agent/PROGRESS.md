@@ -598,3 +598,16 @@ Format:
 - Deviations from the brief: that case, which its *Not to be written*
   excluded; green at once, proven by a mutation.
 - Left over: nothing new.
+
+## 2026-12-31 — T322 the wishes of everyone, newest first — done
+- Did: `/wishes` shows one row per ouvrage wished, the latest wish first, a
+  link to its page under `/wishes`, with who wishes it, the reader last as
+  *moi*, and since when; three skeletons stand while it loads. S11 passes.
+- Decided: the gift is centred against words that wrap, as the mockup D8
+  draws it.
+- Deviations from the brief: none.
+- Left over: nothing stands under the title when nobody wishes anything,
+  until T325; the *Dans …* lines are T323, the reader's line T324. A page
+  left open past midnight keeps its words until it is opened again. The
+  row, the gift against a line that wraps and the skeletons, light and
+  dark, wait for Tophe's eye.
