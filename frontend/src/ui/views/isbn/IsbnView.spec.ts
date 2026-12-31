@@ -3543,6 +3543,25 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("keeps the form as typed when Libris does not answer the wish", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await typeTitle(screen, "Romance Dawn");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Titre" }).value,
+    ).toBe("Romance Dawn");
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
