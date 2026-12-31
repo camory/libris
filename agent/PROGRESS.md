@@ -530,3 +530,16 @@ Format:
   silence until T330 gives it its sentence. A lookup started while a wish
   is sent can receive its answer until T331. The look of the square, light
   and dark, waits for Tophe's eye.
+
+## 2026-12-31 — T318 a wish taken back from the lookup's card — done
+- Did: a tap on the square as wished, under the lookup's card, takes the
+  wish back by the edition's id with no question; the square offers to
+  wish again and the card names the others alone. S4 from the card passes.
+- Decided: `IsbnView` holds `editionId`, the id of the edition its card
+  stands for, and `held` is read from it, so the two cannot disagree; the
+  add's answer gives it too, once the copy it added is removed.
+- Deviations from the brief: none.
+- Left over: a take-back that fails says nothing until T330; the add, the
+  magnifier and the ways in stay open while one is sent until T331; the
+  running app has no client for the wishes until T321. A bug of `held`
+  after a second lookup, older than this task, is in `agent/PROPOSED.md`.

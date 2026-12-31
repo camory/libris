@@ -859,7 +859,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   whole one.
 - The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
   given by no client in `bootstrap` until T321), domain `domain/Wish.ts`,
-  use case `useWishEdition`, fake `FakeWishesApi`, whose `wishEdition`
-  throws until `theWishStores(edition)` is given: a composable catches it,
-  so a case that forgets it reads as a wish that failed, not as an error;
-  drawn by `WishSquare` and `WishLine` (`ui/components`).
+  use cases `useWishEdition` and `useTakeBackWish`, fake `FakeWishesApi`,
+  whose `wishEdition` throws until `theWishStores(edition)` is given: a
+  composable catches it, so a case that forgets it reads as a wish that
+  failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).

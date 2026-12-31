@@ -126,7 +126,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       meanwhile. Realises S1 from the card, S2 from the card; un-skips
       those two frontend tests.
 
-- [ ] T318 Frontend: a wish taken back from the lookup's card.
+- [x] T318 Frontend: a wish taken back from the lookup's card.
       A tap on the square as wished takes the wish back by the edition's
       id, with no question; the square shows as before a wish and the
       card names the others alone (U04, U06). Realises S4 from the card;

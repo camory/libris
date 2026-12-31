@@ -3355,7 +3355,22 @@ describe("IsbnView", () => {
     ).toEqual([true, true, true]);
   });
 
-  it("asks nothing on a tap of the square as wished", async () => {
+  it("names the others alone once the reader's wish is taken back", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      new FakeWishesApi(lea),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom")).toBeDefined();
+  });
+
+  it("takes back a wish just made by the id its answer gave", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
     const screen = openToWish(new FakeIsbnApi(found), wishesApi);
@@ -3366,7 +3381,84 @@ describe("IsbnView", () => {
     await press(screen, "Retirer de mes souhaits");
 
     // Then
-    expect(wishesApi.asked).toHaveLength(1);
+    expect(wishesApi.asked).toEqual([
+      expect.objectContaining({ wishEdition: onePiece1 }),
+      { takeBack: romanceDawn.id },
+    ]);
+  });
+
+  it("still names the reader when Libris does not answer the take-back", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
+  it("spins in the square while the take-back is sent", async () => {
+    // Given
+    const view = mountToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      wishNotAnswered(),
+    );
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(BusySpinner).element)).toBe(true);
+  });
+
+  it("holds the pencil while the take-back is sent", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      wishNotAnswered(),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Modifier" })
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("offers no other cover once the wish is taken back", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(covered),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    ).toBeDefined();
+    expect(screen.queryAllByRole("button", { name: /^Couverture / })).toEqual(
+      [],
+    );
   });
 
   it("offers to wish again once the copy added after the wish is removed", async () => {

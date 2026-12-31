@@ -35,6 +35,7 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useTakePhotos } from "../../../application/useTakePhotos";
 import { useWishEdition } from "../../../application/useWishEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
@@ -110,7 +111,8 @@ const edition = ref<EditionPreview<string | null>>();
 const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const formIsbn13 = ref<string>();
-const held = ref(false);
+const editionId = ref<string | null>(null);
+const held = computed(() => editionId.value !== null);
 const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
@@ -150,7 +152,12 @@ const removalFailed = computed(
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const { state: wishState, wish } = useWishEdition(wishesApi);
-const wishing = computed(() => wishState.value.status === "wishing");
+const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const sendingWish = computed(
+  () =>
+    wishState.value.status === "wishing" ||
+    takeBackState.value.status === "takingBack",
+);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -180,7 +187,7 @@ const cardShown = computed(() => {
       covers: covers.value,
       wishes: wishes.value,
       shownSource: coverSource.value,
-      disabled: adding.value || wishing.value,
+      disabled: adding.value || sendingWish.value,
       onCoverSource: (source: string | null) => {
         coverSource.value = source;
       },
@@ -319,7 +326,7 @@ async function readPhotos() {
     typed.value = answer.scan.isbn13 ?? "";
   formIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
-  held.value = false;
+  editionId.value = null;
   covers.value = answer.covers;
   startPhotosAfresh();
   listNames();
@@ -349,7 +356,7 @@ function cardHolders() {
 
 function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
   edition.value = answer.edition;
-  held.value = answer.id !== null;
+  editionId.value = answer.id;
   copies.value = answer.copies;
   covers.value = answer.covers;
   wishes.value = answer.wishes;
@@ -391,7 +398,7 @@ function dropRemovedCopy(copyId: string) {
   if (addState.value.status === "added" && sent.value) {
     edition.value = sent.value;
     covers.value = sentCovers.value;
-    held.value = true;
+    editionId.value = addState.value.editionId;
     editing.value = false;
   }
   if (!adding.value) {
@@ -416,11 +423,17 @@ async function send(edition: EditionPreview<string | null>) {
 }
 
 async function sendWish(edition: EditionPreview<string | null>) {
-  if (wished.value) return;
   await wish(edition, coverSource.value);
   if (wishState.value.status === "wished") {
-    held.value = true;
+    editionId.value = wishState.value.editionId;
     wishes.value = wishState.value.wishes;
+  }
+}
+
+async function takeWishBack() {
+  await takeBack(editionId.value!);
+  if (takeBackState.value.status === "takenBack" && wishes.value) {
+    wishes.value = { ...wishes.value, mine: null };
   }
 }
 
@@ -598,7 +611,7 @@ interface CardAnswer {
           >
             <IconButton
               :label="t('isbn.edit')"
-              :disabled="adding || wishing"
+              :disabled="adding || sendingWish"
               @click="editing = true"
             >
               <Pencil :size="22" class="shrink-0" />
@@ -640,8 +653,8 @@ interface CardAnswer {
         <WishSquare
           v-if="shownCopies.length === 0"
           :wished="wished"
-          :busy="wishing"
-          @press="sendWish(edition)"
+          :busy="sendingWish"
+          @press="wished ? takeWishBack() : sendWish(edition)"
         />
       </DockedButton>
     </div>

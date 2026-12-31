@@ -219,7 +219,7 @@ describe("Wish list", () => {
     ]);
   });
 
-  it.skip("S4 The reader takes their wish back, from the lookup's card", async () => {
+  it("S4 The reader takes their wish back, from the lookup's card", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
       romanceDawnWithNoCopy,
