@@ -186,9 +186,6 @@ const tomsWishAndMine: EditionWishes = {
   others: [{ reader: tom, wishedAt: new Date("2026-12-30T09:30:00Z") }],
 };
 
-const wishQuestion =
-  "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits ?";
-
 const neverRead = new Promise<string | null>(() => {});
 
 const scannedWithAnIsbn: PhotoScanAnswer = {
@@ -246,6 +243,8 @@ const heldWithNoCopy: PhotoScanAnswer = {
   readings: { mine: null, others: [] },
   tags: [],
 };
+
+const wishQuestion = "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits ?";
 
 describe("IsbnView", () => {
   afterEach(() => {
