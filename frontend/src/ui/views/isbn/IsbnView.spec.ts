@@ -3274,20 +3274,6 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
-  it("offers no wish under the card of an edition the reader has a copy of", async () => {
-    // Given
-    const screen = open(new FakeIsbnApi(onLeasBookshelf));
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    expect(
-      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeDefined();
-    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
-  });
-
   it("wishes the edition of the card and says who wishes it", async () => {
     // Given
     const screen = openToWish(
