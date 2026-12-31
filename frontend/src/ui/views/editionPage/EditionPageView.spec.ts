@@ -1769,6 +1769,22 @@ describe("EditionPageView", () => {
     screen.getByText(wishFailedSentence);
     expect(screen.queryByText(addFailedSentence)).toBeNull();
   });
+
+  it("forgets the failed add once the form is cancelled", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapAdd(screen);
+    await tapPencil(screen);
+
+    // When
+    await tapCross(screen);
+
+    // Then
+    screen.getByRole("button", { name: addName });
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

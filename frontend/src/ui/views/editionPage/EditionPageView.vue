@@ -137,6 +137,7 @@ function back() {
 function edit() {
   forgetSave();
   forgetFailedWish();
+  forgetFailedAdd();
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
