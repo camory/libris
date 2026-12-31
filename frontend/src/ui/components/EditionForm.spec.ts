@@ -913,6 +913,14 @@ describe("EditionForm", () => {
     expect(wrapper.text()).not.toContain("Titre manquant");
   });
 
+  it("offers no wish when the screen gives none", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { action: "save" });
+
+    // Then
+    expect(fields.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
