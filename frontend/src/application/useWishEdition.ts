@@ -23,11 +23,15 @@ export function useWishEdition(wishesApi: WishesApi): {
     coverSource: string | null,
   ) {
     state.value = { status: "wishing" };
-    const answer = await wishesApi.wishEdition(edition, coverSource);
-    state.value =
-      answer.outcome === "wished"
-        ? { status: "wished", wishes: answer.wishes }
-        : { status: "notWished" };
+    try {
+      const answer = await wishesApi.wishEdition(edition, coverSource);
+      state.value =
+        answer.outcome === "wished"
+          ? { status: "wished", wishes: answer.wishes }
+          : { status: "notWished" };
+    } catch {
+      state.value = { status: "notWished" };
+    }
   }
 
   return { state, wish };

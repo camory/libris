@@ -70,6 +70,19 @@ describe("useWishEdition", () => {
     // Then
     expect(state.value).toEqual({ status: "notWished" });
   });
+
+  it("is not wished when Libris does not answer the wish", async () => {
+    // Given
+    const { state, wish } = useWishEdition(
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+
+    // When
+    await wish(onePiece1, null);
+
+    // Then
+    expect(state.value).toEqual({ status: "notWished" });
+  });
 });
 
 const tom: Reader = {
