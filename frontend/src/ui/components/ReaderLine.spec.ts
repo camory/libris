@@ -118,12 +118,12 @@ describe("ReaderLine", () => {
     return screen(wrapper).queryByRole("radiogroup", { name: "Lecteur" });
   }
 
-  function radios(wrapper: VueWrapper): HTMLElement[] {
-    return within(list(wrapper)!).getAllByRole("radio");
-  }
-
   function screen(wrapper: VueWrapper) {
     return within(wrapper.element.parentElement!);
+  }
+
+  function radios(wrapper: VueWrapper): HTMLElement[] {
+    return within(list(wrapper)!).getAllByRole("radio");
   }
 });
 
