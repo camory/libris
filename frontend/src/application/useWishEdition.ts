@@ -6,7 +6,7 @@ import type { WishesApi } from "./WishesApi";
 export type WishState =
   | { status: "ready" }
   | { status: "wishing" }
-  | { status: "wished"; wishes: EditionWishes }
+  | { status: "wished"; editionId: string; wishes: EditionWishes }
   | { status: "notWished" };
 
 export function useWishEdition(wishesApi: WishesApi): {
@@ -27,7 +27,11 @@ export function useWishEdition(wishesApi: WishesApi): {
       const answer = await wishesApi.wishEdition(edition, coverSource);
       state.value =
         answer.outcome === "wished"
-          ? { status: "wished", wishes: answer.wishes }
+          ? {
+              status: "wished",
+              editionId: answer.editionId,
+              wishes: answer.wishes,
+            }
           : { status: "notWished" };
     } catch {
       state.value = { status: "notWished" };

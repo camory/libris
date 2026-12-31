@@ -53,6 +53,7 @@ describe("useWishEdition", () => {
     // Then
     expect(state.value).toEqual({
       status: "wished",
+      editionId: romanceDawn.id,
       wishes: {
         mine: { wishedAt: new Date(2026, 11, 30) },
         others: [tomsWish],
