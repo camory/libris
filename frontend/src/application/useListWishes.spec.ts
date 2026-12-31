@@ -31,4 +31,18 @@ describe("useListWishes", () => {
       },
     });
   });
+
+  it("is unavailable when Libris does not answer", async () => {
+    // Given
+    const { state, list } = useListWishes(
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });

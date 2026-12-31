@@ -3,7 +3,9 @@ import type { Wishes } from "../domain/Wish";
 import type { WishesApi } from "./WishesApi";
 
 export type WishesState =
-  { status: "loading" } | { status: "listed"; wishes: Wishes };
+  | { status: "loading" }
+  | { status: "listed"; wishes: Wishes }
+  | { status: "unavailable" };
 
 export function useListWishes(wishesApi: WishesApi): {
   state: Ref<WishesState>;
@@ -12,7 +14,11 @@ export function useListWishes(wishesApi: WishesApi): {
   const state = ref<WishesState>({ status: "loading" });
 
   async function list() {
-    state.value = { status: "listed", wishes: await wishesApi.wishes() };
+    try {
+      state.value = { status: "listed", wishes: await wishesApi.wishes() };
+    } catch {
+      state.value = { status: "unavailable" };
+    }
   }
 
   return { state, list };
