@@ -3,6 +3,7 @@ import { within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import WishSquare from "./WishSquare.vue";
 
 describe("WishSquare", () => {
@@ -46,6 +47,22 @@ describe("WishSquare", () => {
 
     // Then
     expect(glyphsOf(square)).toEqual({ gift: true, plus: false, check: true });
+  });
+
+  it("holds a spinner in place of the glyph and accepts nothing while busy", () => {
+    // When
+    const square = mountSquare({ busy: true });
+
+    // Then
+    expect(
+      screenOf(square).getByRole<HTMLButtonElement>("button").disabled,
+    ).toBe(true);
+    expect(square.findComponent(BusySpinner).exists()).toBe(true);
+    expect(glyphsOf(square)).toEqual({
+      gift: false,
+      plus: false,
+      check: false,
+    });
   });
 });
 
