@@ -1,15 +1,24 @@
+import { within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
 import { asterixLeGaulois } from "../../../fixture/Editions";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
+import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
+import { createLibrisRouter } from "../../router";
 import WishesView from "./WishesView.vue";
 
 describe("WishesView", () => {
-  it("shows its title alone while the wishes are coming", async () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("shows its title over three skeleton rows while the wishes are coming", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).answersAfter(later<void>().answer);
 
@@ -18,6 +27,7 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).toBe("Souhaits");
+    expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
   });
 
   it("shows no message once the wishes have come", async () => {
@@ -34,11 +44,25 @@ describe("WishesView", () => {
     expect(wrapper.text()).not.toContain("Erreur lors du chargement");
   });
 
+  it("draws no list when nobody wishes anything", async () => {
+    // When
+    const wrapper = await open(new FakeWishesApi(lea));
+
+    // Then
+    expect(within(wrapper.element).queryByRole("list")).toBeNull();
+  });
+
   async function open(wishes: FakeWishesApi) {
+    const router = createLibrisRouter();
+    await router.push("/wishes");
+    await router.isReady();
     const wrapper = mount(WishesView, {
       global: {
-        plugins: [createLibrisI18n()],
-        provide: { [wishesApiKey as symbol]: wishes },
+        plugins: [createLibrisI18n(), router],
+        provide: {
+          [meApiKey as symbol]: new FakeMeApi(lea),
+          [wishesApiKey as symbol]: wishes,
+        },
       },
     });
     await flushPromises();

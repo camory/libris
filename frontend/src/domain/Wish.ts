@@ -25,6 +25,28 @@ export interface Wishes {
   editions: WishedEdition[];
 }
 
+export function wishesSeenBy(
+  readerId: string,
+  wishes: ReaderWish[],
+): EditionWishes {
+  const mine = wishes.find(({ reader }) => reader.id === readerId);
+  return {
+    mine: mine === undefined ? null : { wishedAt: mine.wishedAt },
+    others: wishes.filter(({ reader }) => reader.id !== readerId),
+  };
+}
+
+export function wishersNamed(
+  { mine, others }: EditionWishes,
+  me: string,
+  locale: string,
+): string[] {
+  const names = readersWishing(others, locale).map(
+    ({ displayName }) => displayName,
+  );
+  return mine === null ? names : [...names, me];
+}
+
 export function readersWishing(wishes: ReaderWish[], locale: string): Reader[] {
   const byName = nameOrder(locale);
   return wishes
