@@ -1,8 +1,12 @@
 import { ref, type Ref } from "vue";
 import type { EditionPreview } from "../domain/EditionPreview";
+import type { EditionWishes } from "../domain/Wish";
 import type { WishesApi } from "./WishesApi";
 
-export type WishState = { status: "ready" } | { status: "wishing" };
+export type WishState =
+  | { status: "ready" }
+  | { status: "wishing" }
+  | { status: "wished"; wishes: EditionWishes };
 
 export function useWishEdition(wishesApi: WishesApi): {
   state: Ref<WishState>;
@@ -18,7 +22,9 @@ export function useWishEdition(wishesApi: WishesApi): {
     coverSource: string | null,
   ) {
     state.value = { status: "wishing" };
-    await wishesApi.wishEdition(edition, coverSource);
+    const answer = await wishesApi.wishEdition(edition, coverSource);
+    if (answer.outcome === "wished")
+      state.value = { status: "wished", wishes: answer.wishes };
   }
 
   return { state, wish };

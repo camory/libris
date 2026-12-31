@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Reader } from "../domain/Reader";
 import { onePiece1 } from "../fixture/EditionPreviews";
 import { romanceDawn } from "../fixture/Editions";
 import { FakeWishesApi } from "../fixture/FakeWishesApi";
@@ -34,4 +35,32 @@ describe("useWishEdition", () => {
       { wishEdition: onePiece1, coverSource: "Open Library" },
     ]);
   });
+
+  it("is wished with the wishes Libris answered", async () => {
+    // Given
+    const tomsWish = { reader: tom, wishedAt: new Date(2026, 11, 28) };
+    const { state, wish } = useWishEdition(
+      new FakeWishesApi(lea)
+        .theWishStores(romanceDawn)
+        .anotherReaderHasWished(romanceDawn, [tomsWish])
+        .readerHasWished(romanceDawn, new Date(2026, 11, 30)),
+    );
+
+    // When
+    await wish(onePiece1, null);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "wished",
+      wishes: {
+        mine: { wishedAt: new Date(2026, 11, 30) },
+        others: [tomsWish],
+      },
+    });
+  });
 });
+
+const tom: Reader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "Tom",
+};
