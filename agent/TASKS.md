@@ -17,6 +17,136 @@
 > Follow-ups go to `agent/PROPOSED.md`; only its *Promoted* entries come
 > here, as the phase *Tidy*.
 
+## Bookshelf filter — specs/bookshelf-filter.md
+
+Contract: release `v1.3.0` of `camory/libris-api`, after the wish list's
+`v1.2.0`: the optional query parameter `bookshelf` on the catalogue and on
+the series, and no other change. It only adds, so on this feature branch
+the two sides do not wait for each other and are deployed together (D04).
+The backend pin moves in T335, the frontend's in T339; no other task
+touches the contract. The backend's verifier covers every operation of the
+release it pins, the wish list's included, so T335 waits for that phase to
+be in this branch. T335 is the backend's walking skeleton: until T336 and
+T337, the words, the tag and the series are answered as without
+`bookshelf`. T339 is the frontend's: its choice narrows nothing until T340,
+and it writes in U04 of `docs/DESIGN.md` what the wish list's list of one
+choice does not say yet. A test called a guard passes before its task.
+
+- [ ] T335 Backend: the catalogue narrowed to a bookshelf.
+      Precondition (human): the wish list is in this branch.
+      `ApiContractTest` pins `v1.3.0` (D04). The library answers the
+      editions with a copy on `bookshelf`, in the catalogue's order and
+      pages (D11), each with its copies on every bookshelf of the reader;
+      an empty page for an id that is not a bookshelf of theirs. Both
+      operations refuse with `400` a value that is not an id. Realises S1,
+      S4 the catalogue; un-skips S1's three backend tests, S4's first two.
+
+- [ ] T336 Backend: the search within a bookshelf.
+      With `q`, the library answers the editions of the bookshelf the words
+      or the ISBN find; the nearest matches are looked for there alone, and
+      only when the words find nothing there, whatever the rest of the
+      catalogue holds. `tag` and `after` narrow together with them (D11).
+      Realises S2; un-skips its backend test.
+
+- [ ] T337 Backend: the series of a bookshelf.
+      The library answers the series with an edition on `bookshelf` and no
+      other, `editionCount` and `kind` read over its editions there; none
+      for an id that names no bookshelf or one the reader does not belong
+      to. The page of a series still shows every tome of the catalogue.
+      Realises S3, S4 the series; un-skips S3's backend tests of the series
+      left out and of the kind, and S4's two on the series.
+
+- [ ] T338 Backend: the cover of a series on its bookshelf.
+      `coverUrl` is the cover of the first of the series' editions on the
+      bookshelf, as a shelf reads (series-list S3), whatever tome comes
+      first in the whole catalogue; without `bookshelf`, and on the page of
+      a series, it is the one of today. Realises S3 the count and the
+      cover; un-skips that backend test.
+
+- [ ] T339 Frontend: the selector lists the reader's bookshelves.
+      `vitest.global-setup.ts` pins `v1.3.0` (D04). Over the ouvrages'
+      switch, a list of one choice named *Bibliothèque* (U04) offers every
+      bookshelf, the choice made, then the default, then the others by
+      name, ignoring case and accents; none for a reader of one bookshelf,
+      while the bookshelves come, or among a tag. The header reads *Les
+      ouvrages de vos bibliothèques.* on both sides. Realises S5; un-skips
+      its frontend tests of the order and of one bookshelf, a guard.
+
+- [ ] T340 Frontend: the ouvrages of the bookshelf chosen.
+      A choice asks Libris for the ouvrages of that bookshelf, the next
+      pages too, over the mock (D04, D05); *Toutes les bibliothèques* asks
+      for the whole catalogue again. The rows shown stay, with no skeleton,
+      until the answer replaces them, and a late answer to an earlier
+      choice changes nothing. A row still names every bookshelf. Libris not
+      answering reads as the catalogue's own (U05). Realises S1, S5 the
+      rows staying; un-skips S1's frontend tests of a bookshelf chosen and
+      of every bookshelf chosen again, and S5's of the rows staying.
+
+- [ ] T341 Frontend: the address keeps the bookshelf.
+      A choice writes `?bibliotheque=` in place of the address shown,
+      beside the words when there are some, and nothing for every
+      bookshelf. An address with a bookshelf of the reader opens narrowed
+      to it, once the bookshelves have arrived; an id that is not theirs,
+      or bookshelves not answered, gives the whole catalogue, and Libris is
+      never asked with that id. The *Catalogue* tab opens every bookshelf.
+      Realises S6, S5 the bookshelves not answered; un-skips S6's four
+      frontend tests and that one of S5, a guard that passes before.
+
+- [ ] T342 Frontend: a bookshelf with no copy.
+      In the rows' place, the empty state reads *Les ouvrages de Bureau
+      apparaîtront ici.*, the bookshelf's name in it, under the selector,
+      the switch and the search box, which all stay; a reader with no
+      ouvrage at all reads today's sentence. The empty state paragraph of
+      U05 in `docs/DESIGN.md` gains the sentence. Realises S1 a bookshelf
+      with no copy; un-skips that frontend test.
+
+- [ ] T343 Frontend: the words searched in the bookshelf.
+      Words typed with a bookshelf chosen are searched there, their next
+      pages too, over the mock (D04), and the address carries both; an
+      address with both opens on the words searched there. The box emptied
+      shows the ouvrages of the bookshelf. Realises S2; un-skips its
+      frontend test of words typed with a bookshelf chosen.
+
+- [ ] T344 Frontend: the search's sentence names the bookshelf.
+      Words that find nothing on the bookshelf read *Aucun ouvrage ne
+      correspond à « prince » dans Salon.*, over the nearest matches too;
+      with every bookshelf chosen, the sentence is the search's own.
+      Choosing another bookshelf keeps the words in the box and searches
+      them there. The no match paragraph of U05 in `docs/DESIGN.md` gains
+      the sentence. Realises S2 the sentence, another bookshelf chosen;
+      un-skips those two frontend tests.
+
+- [ ] T345 Frontend: the series narrowed to a bookshelf.
+      The selector stands on the series as on the ouvrages, its choice in
+      the address beside the box's words, and Libris is asked for the
+      series of the bookshelf, over the mock (D04); the rows shown stay
+      until the answer. An id that is not theirs reads as none, as in T341.
+      A bookshelf with no series reads *Les séries de Bureau apparaîtront
+      ici.*, the box staying (U05, which gains the sentence). Realises S3 a
+      bookshelf with no series; un-skips that frontend test.
+
+- [ ] T346 Frontend: the switch keeps the bookshelf.
+      From the ouvrages to the series and back, the switch leads to the
+      bookshelf chosen, and still leaves the words behind (series-search
+      S5). Each series reads the count and the cover Libris answers for the
+      bookshelf; a row leads to the series' page, every tome in it.
+      Realises S3; un-skips its frontend test of the switch.
+
+- [ ] T347 Frontend: words that find no series of the bookshelf.
+      The series' box narrows the rows of the bookshelf; words that find
+      none read *Aucune série ne correspond à « gaston » dans Salon.* (U05,
+      which gains the sentence), and the box's own sentence with every
+      bookshelf chosen. Realises S3 words that find none; un-skips that
+      frontend test.
+
+*Done (Tophe, on the Pixel, from the installed app on staging, as a reader
+of two bookshelves): the walk of the spec's* Done: *every bookshelf shown
+as the choice; one chosen, its ouvrages alone, one still naming the other
+bookshelf; a title of the other bookshelf searched, and the sentence naming
+the one chosen; the series counted on the bookshelf, one opened with every
+tome, and the phone's button back to them; the* Catalogue *tab back to the
+whole catalogue. As a reader of one bookshelf, no selector.*
+
 ## Done
 
 - Phase 0 — Foundations, T001 to T012, done 2026-09-10 with `v0.1.3` on the
