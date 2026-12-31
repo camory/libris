@@ -16,11 +16,14 @@ class ReadersViewOf(
   private val readers: ReaderRepository,
   private val readerTagsRepository: ReaderTagsRepository,
   private val wishes: WishRepository) {
-  operator fun invoke(readerId: ReaderId, editionId: EditionId): ReadersView =
-    ReadersView(
+  operator fun invoke(readerId: ReaderId, editionId: EditionId, readersCopies: List<CopyOnBookshelf>): ReadersView {
+    val wish = wishes.findByReaderAndEdition(readerId, editionId)
+    if (readersCopies.isEmpty()) return ReadersView(null, emptyList(), emptyList(), wish)
+    return ReadersView(
       readings.findByReaderAndEdition(readerId, editionId),
       readerReadingsOf(readings, readers, readerId, editionId),
       readersTagsOf(readerTagsRepository, readerId, editionId),
-      wishes.findByReaderAndEdition(readerId, editionId),
+      wish,
     )
+  }
 }

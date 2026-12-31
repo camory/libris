@@ -22,7 +22,7 @@ class ScanPhotosForReader(
     val answer = scanPhotos(photos)
     val readersCopies = copiesVisibleTo(readerId, answer)
     if (answer !is Held || readersCopies.isEmpty()) return withoutCopy(answer)
-    return PhotoScan(answer, readersCopies, readersViewOf(readerId, answer.heldPreview.id))
+    return PhotoScan(answer, readersCopies, readersViewOf(readerId, answer.heldPreview.id, readersCopies))
   }
 
   private fun copiesVisibleTo(readerId: ReaderId, answer: PhotoScanResult): List<CopyOnBookshelf> =

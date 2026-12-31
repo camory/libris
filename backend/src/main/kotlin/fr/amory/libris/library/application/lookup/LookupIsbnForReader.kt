@@ -23,7 +23,7 @@ class LookupIsbnForReader(
     val answer = lookupEditionByIsbn(isbn)
     val readersCopies = copiesVisibleTo(readerId, answer)
     if (answer !is Held || readersCopies.isEmpty()) return withoutCopy(answer)
-    return IsbnLookup(answer, readersCopies, readersViewOf(readerId, answer.heldPreview.id))
+    return IsbnLookup(answer, readersCopies, readersViewOf(readerId, answer.heldPreview.id, readersCopies))
   }
 
   private fun copiesVisibleTo(readerId: ReaderId, answer: EditionLookupResult): List<CopyOnBookshelf> =
