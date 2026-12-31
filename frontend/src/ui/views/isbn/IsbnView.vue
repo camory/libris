@@ -393,6 +393,7 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
+  if (sendingWish.value) return;
   forgetFailedWish();
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
@@ -456,6 +457,7 @@ async function confirmWish(edition: EditionPreview<string | null>) {
 }
 
 async function tapWishSquare(edition: EditionPreview<string | null>) {
+  if (sendingWish.value) return;
   if (wished.value) await takeWishBack();
   else if (copies.value.length > 0) askingToWish.value = true;
   else await sendWish(edition);
@@ -688,6 +690,7 @@ interface CardAnswer {
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
+        :disabled="sendingWish"
         :failed="failed"
         :wish-failed="wishFailed"
         @press="send(edition)"

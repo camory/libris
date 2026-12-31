@@ -3507,6 +3507,22 @@ describe("IsbnView", () => {
     expect(scanner.readsInto).toHaveLength(1);
   });
 
+  it("holds the add under its name while the wish is sent", async () => {
+    // Given
+    const screen = openToWish(new FakeIsbnApi(found), wishNotAnswered());
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à Bibliothèque de Léa",
+      }).disabled,
+    ).toBe(true);
+  });
+
   it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
     // Given
     const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
