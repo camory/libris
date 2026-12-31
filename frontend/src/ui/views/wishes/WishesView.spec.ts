@@ -122,6 +122,19 @@ describe("WishesView", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 
+  it("says everyone's wishes will come for a reader who does not share with them", async () => {
+    // Given
+    const stranger = "0199c0de-1000-7000-8000-000000000009";
+
+    // When
+    const wrapper = await open(new FakeWishesApi(lea), stranger);
+
+    // Then
+    within(wrapper.element).getByText(
+      "Les souhaits des lecteurs de vos bibliothèques apparaîtront ici.",
+    );
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
