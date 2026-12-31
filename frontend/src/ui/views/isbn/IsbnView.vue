@@ -301,6 +301,7 @@ function startOver() {
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   wishEdition.value = useWishEdition(wishesApi);
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
   takeBackWish.value = useTakeBackWish(wishesApi);
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;

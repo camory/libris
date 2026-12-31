@@ -4270,6 +4270,26 @@ describe("IsbnView", () => {
     expect(errorsOn(screen)).toEqual([]);
   });
 
+  it("forgets the failed wish for the edition it added on the next card", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).doesNotAnswer(),
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+    await press(screen, "Ajouter à mes souhaits");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+    expect(errorsOn(screen)).toEqual([]);
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
