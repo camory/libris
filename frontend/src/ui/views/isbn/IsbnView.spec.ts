@@ -3792,6 +3792,27 @@ describe("IsbnView", () => {
     ]);
   });
 
+  it("names the reader beside the others the add answered once the edition added is wished", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi({
+        ...added,
+        wishes: { mine: null, others: tomsWishAndMine.others },
+      }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
   it("sends whole the edition of the card that follows a wish", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);

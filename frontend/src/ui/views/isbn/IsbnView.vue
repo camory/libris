@@ -39,6 +39,7 @@ import { useSetTags } from "../../../application/useSetTags";
 import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useTakePhotos } from "../../../application/useTakePhotos";
 import { useWishEdition } from "../../../application/useWishEdition";
+import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
@@ -164,6 +165,7 @@ const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const wishEdition = shallowRef(useWishEdition(wishesApi));
 const wishState = computed(() => wishEdition.value.state.value);
+const wishHeldEdition = shallowRef(useWishHeldEdition(wishesApi));
 const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
 const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
@@ -457,6 +459,10 @@ async function addCopy(
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {
   forgetFailedAdd();
+  if (storedEditionId.value !== undefined) {
+    await sendWishById(storedEditionId.value);
+    return;
+  }
   const wishing = wishEdition.value;
   await wishing.wish(sentEdition, coverSource.value);
   const answer = wishing.state.value;
@@ -471,6 +477,15 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
 
 function forgetFailedAdd() {
   if (failed.value) forgetAdd();
+}
+
+async function sendWishById(id: string) {
+  const wishing = wishHeldEdition.value;
+  await wishing.wish(id);
+  const answer = wishing.state.value;
+  if (answer.status === "wished") {
+    wishes.value = { mine: answer.wish, others: wishes.value?.others ?? [] };
+  }
 }
 
 async function takeWishBack() {
