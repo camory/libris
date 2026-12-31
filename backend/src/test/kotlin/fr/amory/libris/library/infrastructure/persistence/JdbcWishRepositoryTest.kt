@@ -89,6 +89,11 @@ class JdbcWishRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `no reader finds no wish`() {
+    wishes.findByReaderIds(emptyList()) shouldBe emptyList()
+  }
+
+  @Test
   fun `a reader's wish for an edition is found by the two, their wish for another edition left out`() {
     // Given
     val lea = readerOf("lea", "Léa")

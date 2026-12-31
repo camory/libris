@@ -85,11 +85,15 @@ class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
       .list()
 
   override fun findByReaderIds(readerIds: List<ReaderId>): List<Wish> =
-    jdbcClient
-      .sql(FIND_WISHES_BY_READERS)
-      .param("readerIds", readerIds.map { it.value })
-      .query { rs, _ -> wishOf(rs) }
-      .list()
+    if (readerIds.isEmpty()) {
+      emptyList()
+    } else {
+      jdbcClient
+        .sql(FIND_WISHES_BY_READERS)
+        .param("readerIds", readerIds.map { it.value })
+        .query { rs, _ -> wishOf(rs) }
+        .list()
+    }
 
   override fun findByEditionId(editionId: EditionId): List<Wish> =
     jdbcClient
