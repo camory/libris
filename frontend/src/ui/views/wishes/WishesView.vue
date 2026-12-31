@@ -2,6 +2,7 @@
 import { Gift } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { meApiKey } from "../../../application/MeApi";
 import { useListWishes } from "../../../application/useListWishes";
 import { wishesApiKey } from "../../../application/WishesApi";
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{ readerId?: string }>(), {
 });
 
 const { t, locale } = useI18n();
+const router = useRouter();
 const now = new Date();
 const { state, list } = useListWishes(inject(meApiKey)!, inject(wishesApiKey)!);
 
@@ -84,6 +86,10 @@ const emptySentence = computed(() => {
 });
 
 void list();
+
+function choose(readerId: string) {
+  void router.replace({ path: "/wishes", query: { reader: readerId } });
+}
 </script>
 
 <template>
@@ -96,6 +102,7 @@ void list();
       class="mb-5"
       :chosen="words"
       :choices="choices"
+      @choose="choose"
     />
     <div
       v-if="state.status === 'loading'"
