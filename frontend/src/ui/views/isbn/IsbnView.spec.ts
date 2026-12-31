@@ -3860,6 +3860,28 @@ describe("IsbnView", () => {
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
+  it("says nothing on the next card of a wish that fails after it came", async () => {
+    // Given
+    const wishing = later<void>();
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).answersAfter(wishing.answer),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+    await ask(screen, "9782723488525");
+
+    // When
+    wishing.fails(new TypeError("Failed to fetch"));
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    ).toBeDefined();
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
