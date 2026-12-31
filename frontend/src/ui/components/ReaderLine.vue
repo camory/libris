@@ -10,6 +10,7 @@ const { t } = useI18n();
 <template>
   <button
     type="button"
+    aria-expanded="false"
     :aria-label="t('wishes.reader')"
     class="flex h-12.5 w-full items-center gap-2 rounded-xl border-[1.5px] border-border bg-surface px-3.5 text-left"
   >
