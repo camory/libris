@@ -402,9 +402,12 @@ function dropRemovedCopy(copyId: string) {
     editionId.value = addedEditionId.value;
     addedEditionId.value = undefined;
   }
-  if (!adding.value) {
-    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  }
+  if (!adding.value) forgetAdd();
+}
+
+function forgetAdd() {
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
@@ -467,9 +470,7 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
 }
 
 function forgetFailedAdd() {
-  if (!failed.value) return;
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+  if (failed.value) forgetAdd();
 }
 
 async function takeWishBack() {
