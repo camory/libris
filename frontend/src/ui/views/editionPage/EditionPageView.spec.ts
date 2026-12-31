@@ -1352,6 +1352,20 @@ describe("EditionPageView", () => {
     // Then
     expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
   });
+
+  it("shows neither the reading nor the tags of an ouvrage with no copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect([
+      screen.queryByRole("group", { name: "État de lecture" }),
+      screen.queryByRole("list", { name: "Tags" }),
+    ]).toEqual([null, null]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

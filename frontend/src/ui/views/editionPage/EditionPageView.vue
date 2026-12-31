@@ -185,7 +185,7 @@ const covers = computed<CoverCandidate[]>(() => {
           <Pencil :size="22" class="shrink-0" />
         </IconButton>
       </template>
-      <template v-if="reading" #reading>
+      <template v-if="reading && !withNoCopy" #reading>
         <CardReading
           :reading="reading.reading"
           :choosing="reading.choosing"
