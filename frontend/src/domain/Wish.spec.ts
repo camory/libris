@@ -16,6 +16,14 @@ describe("readerChosen", () => {
     // Then
     expect(reader).toEqual(tom);
   });
+
+  it("answers the reader for their own id", () => {
+    // When
+    const reader = readerChosen(lea.id, lea, [emile, tom]);
+
+    // Then
+    expect(reader).toEqual(lea);
+  });
 });
 
 describe("wishesSeenBy", () => {

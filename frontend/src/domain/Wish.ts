@@ -30,7 +30,7 @@ export function readerChosen(
   me: Reader,
   sharing: Reader[],
 ): Reader | null {
-  return sharing.find((reader) => reader.id === id) ?? null;
+  return [me, ...sharing].find((reader) => reader.id === id) ?? null;
 }
 
 export function wishesSeenBy(
