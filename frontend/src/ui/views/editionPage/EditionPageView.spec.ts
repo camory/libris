@@ -1366,6 +1366,22 @@ describe("EditionPageView", () => {
       screen.queryByRole("list", { name: "Tags" }),
     ]).toEqual([null, null]);
   });
+
+  it("shows the wish's square as wished when the reader wishes the ouvrage", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect(
+      screen.queryAllByRole("button", {
+        name: "Retirer de mes souhaits",
+        pressed: true,
+      }).length,
+    ).toBe(1);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
