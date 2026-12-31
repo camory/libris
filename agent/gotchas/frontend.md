@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.1.0` since T277); it
+  `camory/libris-api` (`v1.2.0` since T316); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -273,12 +273,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   error or a failure in another file, often only in the whole run.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
-  `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
-  `src/scenario/CoversScenarios.spec.ts`,
-  `src/scenario/ReadingScenarios.spec.ts` and three calls of
-  `src/ui/components/EditionPreviewCard.spec.ts`, which `main` holds
-  unformatted: format the files the task touches by name, and in those
-  four compare `npx prettier <file> | diff <file> -` instead of writing it.
+  `nginx.conf`. `npx prettier --write src` also rewrites nine files the
+  tree holds unformatted (2026-12-31): `src/domain/Copy.ts`,
+  `src/fixture/FakeWishesApi.ts`, `src/ui/views/isbn/IsbnView.vue`,
+  `EditionForm.spec.ts` and `EditionPreviewCard.spec.ts` of
+  `src/ui/components`, and the *Bookshelf*, *Covers*, *Reading* and
+  *WishList* specs of `src/scenario`. Format the files the task touches by
+  name, and in those nine compare `npx prettier <file> | diff <file> -`
+  instead of writing it; a `prettier --check` before a commit fails there.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
   `registerSW.js` is emitted, the app registers `/sw.js` itself through
   `ServiceWorkerAppUpdate`, and Workbox writes the `SKIP_WAITING` message
