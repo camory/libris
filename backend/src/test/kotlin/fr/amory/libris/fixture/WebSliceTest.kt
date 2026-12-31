@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.application.cover.FindCover
 import fr.amory.libris.bibliography.application.edition.ListAuthorNames
 import fr.amory.libris.bibliography.application.photoscan.CheckPhotoScanEnabled
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
+import fr.amory.libris.library.application.AddCopyOfHeldEdition
 import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberToBookshelf
 import fr.amory.libris.library.application.ChooseDefaultBookshelf
@@ -26,6 +27,10 @@ import fr.amory.libris.library.application.reading.ListReadings
 import fr.amory.libris.library.application.reading.SetReading
 import fr.amory.libris.library.application.tag.ListTagNames
 import fr.amory.libris.library.application.tag.SetTags
+import fr.amory.libris.library.application.wish.ListWishes
+import fr.amory.libris.library.application.wish.TakeBackWish
+import fr.amory.libris.library.application.wish.WishEdition
+import fr.amory.libris.library.application.wish.WishNewEdition
 import org.springframework.boot.SpringBootConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
@@ -75,6 +80,11 @@ import org.springframework.test.web.servlet.client.RestTestClient
     ListLatestEditions::class,
     ScanPhotosForReader::class,
     CheckPhotoScanEnabled::class,
+    WishEdition::class,
+    WishNewEdition::class,
+    ListWishes::class,
+    TakeBackWish::class,
+    AddCopyOfHeldEdition::class,
   ],
 )
 annotation class WebSliceTest

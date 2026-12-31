@@ -1,8 +1,11 @@
 package fr.amory.libris.web.bookshelf
 
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.AddCopyOfHeldEdition
 import fr.amory.libris.library.application.AddCopyResult
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
+import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberResult
@@ -55,6 +58,7 @@ class BookshelfController(
   private val createBookshelf: CreateBookshelf,
   private val findBookshelf: FindBookshelf,
   private val addCopyToBookshelf: AddCopyToBookshelf,
+  private val addCopyOfHeldEdition: AddCopyOfHeldEdition,
   private val addMemberToBookshelf: AddMemberToBookshelf) {
   @GetMapping("/api/v1/bookshelves")
   fun list(@AuthenticationPrincipal reader: Reader): List<ReaderBookshelfResponse> =
@@ -86,6 +90,13 @@ class BookshelfController(
       is Accepted -> responseOf(addCopyToBookshelf(reader.id, BookshelfId(id), validation.newEdition))
     }
 
+  @PostMapping("/api/v1/bookshelves/{id}/editions/{editionId}/copies")
+  fun addHeldEdition(
+    @AuthenticationPrincipal reader: Reader,
+    @PathVariable("id") id: UUID,
+    @PathVariable("editionId") editionId: UUID): ResponseEntity<Any> =
+    responseOf(addCopyOfHeldEdition(reader.id, BookshelfId(id), EditionId(editionId)))
+
   @PostMapping("/api/v1/bookshelves/{id}/members")
   fun addMember(
     @AuthenticationPrincipal reader: Reader,
@@ -106,8 +117,8 @@ class BookshelfController(
 
   private fun responseOf(result: AddCopyResult): ResponseEntity<Any> =
     when (result) {
-      is Added                    -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
-      NoSuchBookshelf, NotAnOwner -> notFound()
+      is Added                                   -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
+      NoSuchBookshelf, NotAnOwner, NoSuchEdition -> notFound()
     }
 
   private fun unknownReader(): ResponseEntity<Any> =
