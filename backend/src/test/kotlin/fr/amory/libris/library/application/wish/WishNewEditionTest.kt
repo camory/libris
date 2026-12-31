@@ -12,6 +12,7 @@ import fr.amory.libris.bibliography.fixture.CoverWorkerObserving
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
+import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.ReaderReading
@@ -25,6 +26,7 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -50,6 +52,7 @@ class WishNewEditionTest {
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
   private val wishes = WishesInMemory()
+  private val clock = MutableClock()
   private val holdEdition =
     HoldEdition(
       editions,
@@ -60,10 +63,16 @@ class WishNewEditionTest {
       EditEdition(editions, seriesRepository, withoutTransaction()),
     )
   private val wishNewEdition =
-    WishNewEdition(holdEdition, copies, bookshelves, ReadersViewOf(readings, readers, readerTagsRepository, wishes))
+    WishNewEdition(
+      holdEdition,
+      WishEdition(editions, wishes, clock),
+      copies,
+      bookshelves,
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+    )
 
   @Test
-  fun `an edition Libris lacks is held with no copy, and comes with no reading and no tag`() {
+  fun `an edition Libris lacks is held with no copy and wished by the reader, now`() {
     // When
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
 
@@ -71,11 +80,13 @@ class WishNewEditionTest {
     val edition = editions.stored.single()
     edition.isbn shouldBe ROMANCE_DAWN.isbn
     copies.stored.shouldBeEmpty()
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), null))
+    val wish = wishes.stored.single()
+    wish shouldBe Wish(wish.id, LEA.id, edition.id, clock.instant())
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wish))
   }
 
   @Test
-  fun `an edition the reader has a copy of comes with their reading, the readings and the tags`() {
+  fun `an edition the reader has a copy of comes with their reading, the readings, the tags and their wish`() {
     // Given
     val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
     val edition = holdEdition(ROMANCE_DAWN)
@@ -92,13 +103,13 @@ class WishNewEditionTest {
         leasReading,
         listOf(ReaderReading(SAM.id, "Sam", FINISHED, null)),
         listOf(Tag(PIRATES_TAG, mine = false)),
-        null,
+        wishes.stored.single(),
       ),
     )
   }
 
   @Test
-  fun `an edition whose one copy is on another reader's bookshelf comes with no reading and no tag`() {
+  fun `an edition whose one copy is on another reader's bookshelf comes with the reader's wish alone`() {
     // Given
     val samsBookshelf = bookshelfOwnedBy(SAM).also { bookshelves.insert(it) }
     val edition = holdEdition(ROMANCE_DAWN)
@@ -109,7 +120,7 @@ class WishNewEditionTest {
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
 
     // Then
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), null))
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wishes.stored.single()))
   }
 
   private fun leasReadingBesideSamsReadingAndTag(editionId: EditionId): Reading {
