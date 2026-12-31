@@ -7,6 +7,7 @@ import { wishesApiKey } from "../../../application/WishesApi";
 import { wishesSeenBy } from "../../../domain/Wish";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import ReaderLine from "../../components/ReaderLine.vue";
 import WishRow from "../../components/WishRow.vue";
 
 const { t } = useI18n();
@@ -33,6 +34,11 @@ void list();
     <header class="pt-5 pb-3">
       <h1 class="text-page-title">{{ t("wishes.title") }}</h1>
     </header>
+    <ReaderLine
+      v-if="state.status !== 'unavailable'"
+      class="mb-5"
+      :chosen="t('wishes.everyone')"
+    />
     <div
       v-if="state.status === 'loading'"
       class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"

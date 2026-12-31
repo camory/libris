@@ -1,5 +1,5 @@
 import { within } from "@testing-library/dom";
-import { flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
@@ -26,7 +26,9 @@ describe("WishesView", () => {
     const wrapper = await open(wishes);
 
     // Then
-    expect(wrapper.text()).toBe("Souhaits");
+    const screen = within(wrapper.element);
+    screen.getByRole("heading", { level: 1, name: "Souhaits" });
+    expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
   });
 
@@ -67,5 +69,11 @@ describe("WishesView", () => {
     });
     await flushPromises();
     return wrapper;
+  }
+
+  function readersLine(wrapper: VueWrapper) {
+    return within(wrapper.element).getByRole("button", {
+      name: "Lecteur",
+    });
   }
 });
