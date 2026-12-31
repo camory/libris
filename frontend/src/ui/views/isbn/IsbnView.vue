@@ -180,7 +180,7 @@ const cardShown = computed(() => {
       covers: covers.value,
       wishes: wishes.value,
       shownSource: coverSource.value,
-      disabled: adding.value,
+      disabled: adding.value || wishing.value,
       onCoverSource: (source: string | null) => {
         coverSource.value = source;
       },
@@ -597,7 +597,7 @@ interface CardAnswer {
           >
             <IconButton
               :label="t('isbn.edit')"
-              :disabled="adding"
+              :disabled="adding || wishing"
               @click="editing = true"
             >
               <Pencil :size="22" class="shrink-0" />
