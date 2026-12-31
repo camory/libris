@@ -74,6 +74,7 @@ const addCopyOfHeldEdition = shallowRef(
 );
 const addState = computed(() => addCopyOfHeldEdition.value.state.value);
 const adding = computed(() => addState.value.status === "adding");
+const addFailed = computed(() => addState.value.status === "notAdded");
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
@@ -305,7 +306,7 @@ const withNoCopy = computed(
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
         :disabled="sendingWish"
-        :failed="false"
+        :failed="addFailed"
         :wish-failed="wishFailed"
         @press="sendAdd"
       >

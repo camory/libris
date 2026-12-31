@@ -1703,6 +1703,24 @@ describe("EditionPageView", () => {
     const pencil = screen.getByRole("button", { name: "Modifier" });
     expect(pencil.hasAttribute("disabled")).toBe(true);
   });
+
+  it("says the add failed under the card as it was, the add offered again", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomAndTheReaderWish(asterixWithNoCopy),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByText(addFailedSentence);
+    const add = screen.getByRole("button", { name: addName });
+    expect(add.hasAttribute("disabled")).toBe(false);
+    screen.getByText("Dans aucune de vos bibliothèques");
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1999,3 +2017,6 @@ const asterixAdded: AddAnswer = {
 };
 
 const neverAdded = new Promise<AddAnswer>(() => {});
+
+const addFailedSentence =
+  "Erreur lors de l'ajout, veuillez réessayer plus tard.";
