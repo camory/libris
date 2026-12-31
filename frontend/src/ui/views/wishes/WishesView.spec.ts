@@ -1,3 +1,4 @@
+import { within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { meApiKey } from "../../../application/MeApi";
@@ -41,6 +42,14 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).not.toContain("Erreur lors du chargement");
+  });
+
+  it("draws no list when nobody wishes anything", async () => {
+    // When
+    const wrapper = await open(new FakeWishesApi(lea));
+
+    // Then
+    expect(within(wrapper.element).queryByRole("list")).toBeNull();
   });
 
   async function open(wishes: FakeWishesApi) {

@@ -44,7 +44,7 @@ void list();
       :sentence="t('wishes.error')"
     />
     <ul
-      v-else
+      v-else-if="rows.length > 0"
       class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
     >
       <li v-for="row in rows" :key="row.edition.id">
