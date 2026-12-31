@@ -70,17 +70,15 @@ class AddCopyToBookshelfTest {
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
     HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
-  private val takeBackWish = TakeBackWish(wishes)
-  private val addCopyToBookshelf =
-    AddCopyToBookshelf(
-      holdEdition,
+  private val putCopyOnBookshelf =
+    PutCopyOnBookshelf(
       copies,
-      bookshelves,
-      takeBackWish,
+      TakeBackWish(wishes),
       ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
-      withoutTransaction(),
       clock,
     )
+  private val addCopyToBookshelf =
+    AddCopyToBookshelf(holdEdition, bookshelves, putCopyOnBookshelf, withoutTransaction())
 
   @Test
   fun `Libris lacking the ISBN gains the edition and the copy, added by the reader, now`() {
@@ -251,16 +249,7 @@ class AddCopyToBookshelfTest {
     val transactions = TransactionsObserving {
       Triple(editions.stored.size, awaitedCovers.stored.size, copies.stored.size)
     }
-    val addCopyToBookshelf =
-      AddCopyToBookshelf(
-        holdEdition,
-        copies,
-        bookshelves,
-        takeBackWish,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
-        transactions,
-        clock,
-      )
+    val addCopyToBookshelf = AddCopyToBookshelf(holdEdition, bookshelves, putCopyOnBookshelf, transactions)
 
     // When
     addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
@@ -278,16 +267,7 @@ class AddCopyToBookshelfTest {
     val onePiece = holdEdition(onePieceTomeOne()).id
     wishes.findOrInsert(Wish(WishId.new(), lea.id, onePiece, clock.instant()))
     val transactions = TransactionsObserving { copies.stored.size to wishes.stored.size }
-    val addCopyToBookshelf =
-      AddCopyToBookshelf(
-        holdEdition,
-        copies,
-        bookshelves,
-        takeBackWish,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
-        transactions,
-        clock,
-      )
+    val addCopyToBookshelf = AddCopyToBookshelf(holdEdition, bookshelves, putCopyOnBookshelf, transactions)
 
     // When
     addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
