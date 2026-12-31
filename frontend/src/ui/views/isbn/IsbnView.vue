@@ -422,9 +422,11 @@ async function send(edition: EditionPreview<string | null>) {
   }
 }
 
-async function sendWish(edition: EditionPreview<string | null>) {
-  await wish(edition, coverSource.value);
+async function sendWish(sentEdition: EditionPreview<string | null>) {
+  await wish(sentEdition, coverSource.value);
   if (wishState.value.status === "wished") {
+    edition.value = sentEdition;
+    editing.value = false;
     editionId.value = wishState.value.editionId;
     wishes.value = wishState.value.wishes;
   }
@@ -582,8 +584,10 @@ interface CardAnswer {
           :failed="failed"
           :series-names="seriesNames"
           :author-names="authorNames"
+          :wish="{ wished, sending: sendingWish }"
           @cover-source="coverSource = $event"
           @send="send($event)"
+          @wish="sendWish($event)"
         >
           <template v-if="editing" #corner>
             <IconButton

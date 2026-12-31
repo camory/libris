@@ -3485,6 +3485,23 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("shows the card in place of the form once the edition is wished", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(unknownIsbn),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+    );
+    await ask(screen, "9782723488525");
+    await typeTitle(screen, "Romance Dawn");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText("Dans mes souhaits")).toBeDefined();
+    expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -4178,6 +4195,12 @@ describe("IsbnView", () => {
       await screen.findByRole("button", { name: "Photographier l'ouvrage" }),
     );
     await flushPromises();
+  }
+
+  async function typeTitle(screen: Screen, text: string) {
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: text },
+    });
   }
 
   async function typeInSeries(screen: Screen, text: string) {
