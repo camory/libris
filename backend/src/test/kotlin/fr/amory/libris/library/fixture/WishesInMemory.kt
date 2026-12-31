@@ -13,6 +13,9 @@ class WishesInMemory : WishRepository {
     wishes += wish
   }
 
+  override fun findOrInsert(wish: Wish): Wish =
+    wishes.find { it.readerId == wish.readerId && it.editionId == wish.editionId } ?: wish.also { wishes += it }
+
   override fun findByReader(readerId: ReaderId): List<Wish> =
     wishes.filter { it.readerId == readerId }
 }

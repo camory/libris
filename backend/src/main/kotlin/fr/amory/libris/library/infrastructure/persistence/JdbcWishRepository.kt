@@ -18,6 +18,15 @@ private const val INSERT_WISH =
     VALUES (:id, :readerId, :editionId, :wishedAt)
     """
 
+private const val FIND_OR_INSERT_WISH =
+  """
+    INSERT INTO wish (id, reader_id, edition_id, wished_at)
+    VALUES (:id, :readerId, :editionId, :wishedAt)
+    ON CONFLICT (reader_id, edition_id) DO UPDATE
+    SET wished_at = wish.wished_at
+    RETURNING id, reader_id, edition_id, wished_at
+    """
+
 private const val FIND_WISHES_BY_READER =
   """
     SELECT wish.id, wish.reader_id, wish.edition_id, wish.wished_at
@@ -36,6 +45,16 @@ class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
       .param("wishedAt", wish.wishedAt.atOffset(UTC))
       .update()
   }
+
+  override fun findOrInsert(wish: Wish): Wish =
+    jdbcClient
+      .sql(FIND_OR_INSERT_WISH)
+      .param("id", wish.id.value)
+      .param("readerId", wish.readerId.value)
+      .param("editionId", wish.editionId.value)
+      .param("wishedAt", wish.wishedAt.atOffset(UTC))
+      .query { rs, _ -> wishOf(rs) }
+      .single()
 
   override fun findByReader(readerId: ReaderId): List<Wish> =
     jdbcClient
