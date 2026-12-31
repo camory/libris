@@ -27,7 +27,7 @@ class JdbcWishRepositoryTest @Autowired constructor(
     val wish = Wish(WishId.new(), lea.id, romanceDawn().id, WISHED_AT)
 
     // When
-    wishes.insert(wish)
+    wishes.findOrInsert(wish)
 
     // Then
     wishes.findByReader(lea.id) shouldBe listOf(wish)
@@ -39,7 +39,7 @@ class JdbcWishRepositoryTest @Autowired constructor(
     val lea = readerOf("lea", "Léa")
     val edition = romanceDawn()
     val first = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
-    wishes.insert(first)
+    wishes.findOrInsert(first)
 
     // When
     val kept = wishes.findOrInsert(Wish(WishId.new(), lea.id, edition.id, WISHED_AT.plusSeconds(60)))
@@ -56,8 +56,8 @@ class JdbcWishRepositoryTest @Autowired constructor(
     val sam = readerOf("sam", "Sam")
     val edition = romanceDawn()
     val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
-    wishes.insert(leas)
-    wishes.insert(Wish(WishId.new(), sam.id, edition.id, WISHED_AT))
+    wishes.findOrInsert(leas)
+    wishes.findOrInsert(Wish(WishId.new(), sam.id, edition.id, WISHED_AT))
 
     // When
     val found = wishes.findByReader(lea.id)

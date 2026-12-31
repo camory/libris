@@ -9,10 +9,6 @@ class WishesInMemory : WishRepository {
 
   val stored: List<Wish> get() = wishes.toList()
 
-  override fun insert(wish: Wish) {
-    wishes += wish
-  }
-
   override fun findOrInsert(wish: Wish): Wish =
     wishes.find { it.readerId == wish.readerId && it.editionId == wish.editionId } ?: wish.also { wishes += it }
 

@@ -18,6 +18,6 @@ class WishEdition(
   private val clock: Clock) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): WishEditionResult {
     if (editions.findByIds(listOf(editionId)).isEmpty()) return NoSuchEdition
-    return Wished(Wish(WishId.new(), readerId, editionId, clock.instant()).also { wishes.insert(it) })
+    return Wished(wishes.findOrInsert(Wish(WishId.new(), readerId, editionId, clock.instant())))
   }
 }

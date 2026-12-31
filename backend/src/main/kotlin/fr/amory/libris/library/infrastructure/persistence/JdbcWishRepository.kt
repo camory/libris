@@ -12,12 +12,6 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset.UTC
 import java.util.UUID
 
-private const val INSERT_WISH =
-  """
-    INSERT INTO wish (id, reader_id, edition_id, wished_at)
-    VALUES (:id, :readerId, :editionId, :wishedAt)
-    """
-
 private const val FIND_OR_INSERT_WISH =
   """
     INSERT INTO wish (id, reader_id, edition_id, wished_at)
@@ -36,16 +30,6 @@ private const val FIND_WISHES_BY_READER =
 
 @Repository
 class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
-  override fun insert(wish: Wish) {
-    jdbcClient
-      .sql(INSERT_WISH)
-      .param("id", wish.id.value)
-      .param("readerId", wish.readerId.value)
-      .param("editionId", wish.editionId.value)
-      .param("wishedAt", wish.wishedAt.atOffset(UTC))
-      .update()
-  }
-
   override fun findOrInsert(wish: Wish): Wish =
     jdbcClient
       .sql(FIND_OR_INSERT_WISH)
