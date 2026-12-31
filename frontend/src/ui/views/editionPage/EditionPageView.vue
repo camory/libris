@@ -120,10 +120,14 @@ function back() {
 
 function edit() {
   forgetSave();
-  if (wishFailed.value) forgetWish();
+  forgetFailedWish();
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
+}
+
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
 }
 
 function forgetWish() {
@@ -134,6 +138,7 @@ function forgetWish() {
 async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
+  forgetFailedWish();
   show(saveState.value.edition);
   editing.value = false;
 }

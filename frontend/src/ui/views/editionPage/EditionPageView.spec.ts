@@ -1610,6 +1610,29 @@ describe("EditionPageView", () => {
     screen.getByRole("button", { name: "Ajouter à mes souhaits" });
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
+
+  it("forgets the wish that failed behind the form once the edition is saved", async () => {
+    // Given
+    const wishing = later<void>();
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).answersAfter(wishing.answer),
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        edition: asterixWithNoCopy,
+      }),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+    wishing.fails(new TypeError("Failed to fetch"));
+    await flushPromises();
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
