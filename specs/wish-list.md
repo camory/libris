@@ -23,11 +23,13 @@ The lookup, its card, its form and the add are those of
 `specs/fast-entry.md`, `specs/edition-form.md`, `specs/lookup-page.md`,
 `specs/photo-scan.md` and `specs/card-answers.md`; the ouvrage's page is
 that of `specs/edition-page.md`, its pencil that of
-`specs/held-edition-edit.md`. Three sentences of those specs stop holding
+`specs/held-edition-edit.md`. Four sentences of those specs stop holding
 with this one: in `specs/edition-page.md`, that an ouvrage with no copy on
 the reader's bookshelves is not found, and that the page has no button
 under its card; in `specs/fast-entry.md`, that the add's button reads
-*Ajouter à ma bibliothèque*.
+*Ajouter à ma bibliothèque*; in `specs/bookshelf.md` and
+`specs/edition-form.md`, that the add's button is gone once the ouvrage
+is added.
 
 The two buttons, wherever they show, are one line: the add, wide, and the
 wish, a square at its right. They show under the lookup's card, always;
@@ -628,3 +630,35 @@ Photograph a book with no ISBN, wish it from the form, find it in the
 wishes, open it, add it: one ouvrage in the catalogue, not two.
 
 ## Tasks
+
+- T306 — S1 — backend
+- T307 — S2 with an ISBN, S3 — backend
+- T308 — S10 the reader's wish, S2 without ISBN — backend
+- T309 — S4 — backend
+- T310 — S8 with a copy — backend
+- T311 — S8 without a copy, S10 the wish of a reader who shares, of one who
+  does not — backend
+- T312 — S9, S12 — backend
+- T313 — S11, S13 — backend
+- T314 — S6 the default bookshelf, another bookshelf, a copy added by
+  another reader — backend
+- T315 — S7, S6 by the edition's id — backend
+- T316 — S8 — frontend
+- T317 — S1 from the card, S2 from the card — frontend
+- T318 — S4 from the card — frontend
+- T319 — S2 from the form, from a form with no ISBN — frontend
+- T320 — S1 from the page, S4 from the page — frontend
+- T321 — S18, S16 the wishes' page — frontend
+- T322 — S11 — frontend
+- T323 — S13 — frontend
+- T324 — S12 the tab tapped again — frontend
+- T325 — S15 — frontend
+- T326 — S12 Camille, *Moi*, back to *Tous les lecteurs* — frontend
+- T327 — S19 — frontend
+- T328 — S5 — frontend
+- T329 — S6 — frontend
+- T330 — S16 a wish, a wish taken back — frontend
+- T331 — S17 — frontend
+- T332 — S7, S10 the page — frontend
+- T333 — S10 its form — frontend
+- T334 — S14 — frontend
