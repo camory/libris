@@ -66,7 +66,8 @@ const {
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
-const { state: wishState, wish } = useWishHeldEdition(wishesApi);
+const wishHeldEdition = shallowRef(useWishHeldEdition(wishesApi));
+const wishState = computed(() => wishHeldEdition.value.state.value);
 const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
 const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
@@ -132,10 +133,12 @@ async function saveEdits(edition: EditionPreview<string | null>) {
 }
 
 async function sendWish() {
-  await wish(props.id);
-  if (wishState.value.status !== "wished") return;
+  const wishing = wishHeldEdition.value;
+  await wishing.wish(props.id);
+  const answer = wishing.state.value;
+  if (answer.status !== "wished") return;
   wishes.value = {
-    mine: wishState.value.wish,
+    mine: answer.wish,
     others: wishes.value?.others ?? [],
   };
 }
@@ -150,6 +153,7 @@ async function takeWishBack() {
 watch(
   () => props.id,
   (id) => {
+    wishHeldEdition.value = useWishHeldEdition(wishesApi);
     takeBackWish.value = useTakeBackWish(wishesApi);
     void find(id);
   },

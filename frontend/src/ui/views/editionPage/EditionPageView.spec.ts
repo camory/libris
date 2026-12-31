@@ -50,6 +50,7 @@ import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
+import { later } from "../../../fixture/later";
 import { normalised } from "../../../fixture/normalised";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { lea } from "../../../fixture/Readers";
@@ -1504,6 +1505,39 @@ describe("EditionPageView", () => {
 
     // When
     await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("says nothing on the page of another ouvrage of a wish that fails after it came", async () => {
+    // Given
+    const wishing = later<void>();
+    const wishesApi = new FakeWishesApi(lea).answersAfter(wishing.answer);
+    const wrapper = mountEditionPageView(
+      new FakeCatalogueApi(
+        [],
+        [
+          { outcome: "found", edition: asterixWithNoCopy },
+          { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
+        ],
+        undefined,
+        undefined,
+        wishesApi,
+      ),
+      asterixWithNoCopy.id,
+      { wishesApi },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // When
+    wishing.fails(new TypeError("Failed to fetch"));
     await flushPromises();
 
     // Then
