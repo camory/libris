@@ -82,4 +82,32 @@ describe("FetchWishesApi", () => {
       type: "/problems/validation",
     });
   });
+
+  it("says the wish of an edition whole comes from the application", async () => {
+    // Given
+    const api = new FetchWishesApi("http://libris.invalid");
+    const sent: RequestInit[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      sent.push(init);
+      return Promise.resolve(
+        Response.json(
+          {
+            editionId: "0199c0de-2000-7000-8000-000000000001",
+            myWish: { wishedAt: "2026-12-29T18:30:00Z" },
+            wishes: [],
+          },
+          { status: 201 },
+        ),
+      );
+    });
+
+    // When
+    await api.wishEdition(onePiece1);
+
+    // Then
+    expect(sent[0]).toMatchObject({
+      method: "POST",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+  });
 });
