@@ -5,7 +5,7 @@ export interface WishesResponse {
   wishes: ReaderWishResponse[];
 }
 
-interface WishResponse {
+export interface WishResponse {
   wishedAt: string;
 }
 
@@ -20,7 +20,7 @@ export function wishesOf(body: WishesResponse): EditionWishes {
   };
 }
 
-function wishOf(wish: WishResponse): Wish {
+export function wishOf(wish: WishResponse): Wish {
   return { wishedAt: new Date(wish.wishedAt) };
 }
 
