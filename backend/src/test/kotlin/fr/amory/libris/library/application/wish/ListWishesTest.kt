@@ -86,6 +86,25 @@ class ListWishesTest {
     // Then
     listed shouldBe listOf(TOM)
   }
+
+  @Test
+  fun `the wish of a reader who shares, for an edition the reader does not wish, is listed as theirs alone`() {
+    // Given
+    listOf(LEA, TOM).forEach(readers::insert)
+    bookshelves.insert(bookshelfOwnedBy(LEA).withMember(Membership(TOM.id, VIEWER)))
+    wishes.findOrInsert(Wish(WishId.new(), TOM.id, ROMANCE_DAWN.id, WISHED_AT))
+
+    // When
+    val listed = listWishes(LEA).editions
+
+    // Then
+    listed shouldBe listOf(
+      WishedBy(
+        HeldEdition(ROMANCE_DAWN, SeriesEntry("One piece", 1), emptyList()),
+        listOf(ReaderWish(TOM.id, "Tom", WISHED_AT)),
+      ),
+    )
+  }
 }
 
 private val ONE_PIECE = Series(SeriesId.new(), "One piece")
