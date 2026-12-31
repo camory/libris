@@ -473,7 +473,7 @@ describe("Wish list", () => {
     expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull();
   });
 
-  it.skip("S11 The wishes of everyone newest first", async () => {
+  it("S11 The wishes of everyone newest first", async () => {
     // Given
     const wishes = theFamilyWishes();
 
