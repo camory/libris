@@ -31,4 +31,15 @@ describe("useTakeBackWish", () => {
     // Then
     expect(wishesApi.asked).toEqual([{ takeBack: romanceDawn.id }]);
   });
+
+  it("is taken back once Libris has answered", async () => {
+    // Given
+    const { state, takeBack } = useTakeBackWish(new FakeWishesApi(lea));
+
+    // When
+    await takeBack(romanceDawn.id);
+
+    // Then
+    expect(state.value).toEqual({ status: "takenBack" });
+  });
 });
