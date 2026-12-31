@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Gift } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { readersWishing, type EditionWishes } from "../../domain/Wish";
@@ -24,6 +25,11 @@ const words = computed(() => {
 
 <template>
   <div v-if="words" class="flex items-start gap-2 text-body font-semibold">
+    <Gift
+      :size="22"
+      class="my-2.75 shrink-0"
+      :class="{ 'text-accent': wishes.mine }"
+    />
     <p class="min-w-0 flex-1 py-3">{{ words }}</p>
   </div>
 </template>

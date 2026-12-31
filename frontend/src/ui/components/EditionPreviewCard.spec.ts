@@ -1,4 +1,4 @@
-import { BookOpen, Check, CircleAlert, Trash2, X } from "@lucide/vue";
+import { BookOpen, Check, CircleAlert, Gift, Trash2, X } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -944,6 +944,19 @@ describe("EditionPreviewCard", () => {
 
     // Then
     expect(card.getByText("Souhaité par Émile, Tom et moi")).toBeDefined();
+  });
+
+  it("shows the Gift icon before the words of who wishes the edition", () => {
+    // When
+    const wrapper = card(onePiece1, [], [], false, false, {
+      wishes: { mine: readersWish, others: [] },
+    });
+
+    // Then
+    const words = within(wrapper.element as HTMLElement).getByText(
+      "Dans mes souhaits",
+    );
+    expect(precedes(wrapper.findComponent(Gift).element, words)).toBe(true);
   });
 
   it("carries the trash on the row of a bookshelf the reader owns", () => {
