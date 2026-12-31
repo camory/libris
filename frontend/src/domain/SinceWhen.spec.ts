@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { sinceWhen } from "./SinceWhen";
 
 describe("sinceWhen", () => {
-  it.each([{ days: 0, unit: "today", count: 0 }])(
+  it.each([
+    { days: 0, unit: "today", count: 0 },
+    { days: 2, unit: "days", count: 2 },
+  ])(
     "counts $count $unit when it happened $days days ago",
     ({ days, unit, count }) => {
       // Given
