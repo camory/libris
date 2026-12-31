@@ -284,6 +284,7 @@ const fr = {
   wishes: {
     mine: "Dans mes souhaits",
     by: "Souhaité par {names}",
+    me: "moi",
   },
   role: {
     BOOK: {

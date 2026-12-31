@@ -14,8 +14,10 @@ const words = computed(() => {
   if (names.length === 0) {
     return props.wishes.mine === null ? null : t("wishes.mine");
   }
+  const wishers =
+    props.wishes.mine === null ? names : [...names, t("wishes.me")];
   return t("wishes.by", {
-    names: new Intl.ListFormat(locale.value).format(names),
+    names: new Intl.ListFormat(locale.value).format(wishers),
   });
 });
 </script>

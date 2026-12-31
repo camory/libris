@@ -936,6 +936,16 @@ describe("EditionPreviewCard", () => {
     expect(card.getByText("Souhaité par Émile et Tom")).toBeDefined();
   });
 
+  it("names the reader last among those who wish the edition", () => {
+    // When
+    const card = screen(onePiece1, [], [], false, false, {
+      wishes: { mine: readersWish, others: tomsAndEmilesWishes },
+    });
+
+    // Then
+    expect(card.getByText("Souhaité par Émile, Tom et moi")).toBeDefined();
+  });
+
   it("carries the trash on the row of a bookshelf the reader owns", () => {
     // When
     const wrapper = card(onePiece1, [onLea]);
