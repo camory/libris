@@ -244,6 +244,8 @@ const heldWithNoCopy: PhotoScanAnswer = {
   tags: [],
 };
 
+const wishQuestion = "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits ?";
+
 describe("IsbnView", () => {
   afterEach(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollHeight");
@@ -3274,20 +3276,6 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
-  it("offers no wish under the card of an edition the reader has a copy of", async () => {
-    // Given
-    const screen = open(new FakeIsbnApi(onLeasBookshelf));
-
-    // When
-    await ask(screen, "9782723488525");
-
-    // Then
-    expect(
-      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeDefined();
-    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
-  });
-
   it("wishes the edition of the card and says who wishes it", async () => {
     // Given
     const screen = openToWish(
@@ -3377,6 +3365,131 @@ describe("IsbnView", () => {
         })
         .map((button) => button.disabled),
     ).toEqual([true, true, true]);
+  });
+
+  it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
+    // Given
+    const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
+    expect(
+      screen
+        .getByRole("button", { name: "Ajouter à mes souhaits" })
+        .contains(view.findComponent(BusySpinner).element),
+    ).toBe(true);
+  });
+
+  it("puts the buttons back when Libris does not answer the wish the check sent", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
+  it("drops the question with the card it was asked under", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi([heldOnChambre, onLeasBookshelf]));
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await ask(screen, "9782723489898");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
+  it("drops the question once the copy it speaks of is removed", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
+  it("takes back at once the wish for an edition the reader has a copy of", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi({ ...heldOnChambre, wishes: tomsWishAndMine }),
+      wishesApi,
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([{ takeBack: held.id }]);
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
+  it("puts the question away with the card while the photos are open", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(heldOnChambre));
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
   });
 
   it("names the others alone once the reader's wish is taken back", async () => {

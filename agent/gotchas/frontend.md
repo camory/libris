@@ -617,8 +617,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`send` takes `addCopyToBookshelf.value` into `addition` before the
   await and calls `addition.add(edition, sentCoverSource.value)`),
   the template's `@press="send(edition)"` narrowed by `vue-tsc` to a
-  defined `edition` by the dock's own `v-if="answerShown === 'card' &&
-  edition"`.
+  defined `edition` by the dock's own `v-else-if="answerShown === 'card' &&
+  edition"`, after the wish's question.
 - `@typescript-eslint/no-unused-vars` has no `argsIgnorePattern`: an
   `_`-prefixed parameter is still an error, so a cycle whose signature is
   fixed before its body uses the argument leaves `eslint .`, and the gate,
@@ -881,7 +881,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
-  `EditionPageView` in a `DockedLine`, with no copy of the reader's alone.
+  with or without a copy, `EditionPageView` in a `DockedLine`, with no copy
+  of the reader's alone. With a copy, `IsbnView` asks first: `WishQuestion`
+  takes the dock's place, and its check has the name of the square not
+  pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).
 - The specs run in worker threads, where `process.env.TZ` or
   `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
   no change of hour: a case about one bites only with the zone on the

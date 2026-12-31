@@ -208,7 +208,7 @@ add by the edition's id.
       its pull request, by Tophe's word of 2026-12-31 for this task alone
       (D07). Realises S19; un-skips its frontend test.
 
-- [ ] T328 Frontend: wishing an ouvrage of the catalogue asks first.
+- [x] T328 Frontend: wishing an ouvrage of the catalogue asks first.
       The card of an ouvrage with a copy has the square too. Its tap puts
       the question in the place of the two buttons (U04), nothing asked
       of Libris: the check makes the wish, the cross makes none, and the
