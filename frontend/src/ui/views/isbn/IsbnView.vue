@@ -389,6 +389,7 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
+  forgetFailedWish();
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   const sentCoverSource = coverSource.value;
@@ -409,6 +410,11 @@ async function send(sentEdition: EditionPreview<string | null>) {
     startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);
   }
+}
+
+function forgetFailedWish() {
+  if (wishState.value.status === "notWished")
+    wishEdition.value = useWishEdition(wishesApi);
 }
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {

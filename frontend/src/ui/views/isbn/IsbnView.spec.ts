@@ -3882,6 +3882,25 @@ describe("IsbnView", () => {
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
+  it("says the add failed in place of the failed wish", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).doesNotAnswer(),
+      new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(errorsOn(screen)).toEqual([
+      "Erreur lors de l'ajout, veuillez réessayer plus tard.",
+    ]);
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
@@ -4475,6 +4494,12 @@ describe("IsbnView", () => {
 
   function wishNotAnswered() {
     return new FakeWishesApi(lea).answersAfter(new Promise<void>(() => {}));
+  }
+
+  function errorsOn(screen: Screen) {
+    return screen
+      .queryAllByText(/^Erreur /)
+      .map((error: HTMLElement) => error.textContent);
   }
 
   function openCard(
