@@ -787,6 +787,58 @@ describe("Wish list", () => {
     expect(button.textContent.trim()).toBe("Bibliothèque de Chloé");
   });
 
+  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the add", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).theWishStores(
+      leCadeauDeCesarWithNoCopy,
+    );
+    const adds = theAddAnswers(
+      { mine: null, others: [] },
+      leCadeauDeCesarWithNoCopy.id,
+    );
+    const screen = await theFormOfPhotosWithNoIsbn(wishes, adds);
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+    await wished(screen);
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: add }));
+
+    // Then
+    await screen.findByText("Dans Bibliothèque de Léa");
+    await notWished(screen);
+    expect(adds.askedHeld).toEqual([
+      {
+        bookshelfId: lea.defaultBookshelf.id,
+        editionId: leCadeauDeCesarWithNoCopy.id,
+      },
+    ]);
+    expect(adds.asked).toEqual([]);
+  });
+
+  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the wish taken back then made again", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).theWishStores(
+      leCadeauDeCesarWithNoCopy,
+    );
+    const screen = await theFormOfPhotosWithNoIsbn(wishes);
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+    await wished(screen);
+    await fireEvent.click(screen.getByRole("button", { name: takeBack }));
+    await notWished(screen);
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+
+    // Then
+    await wished(screen);
+    expect(wishLine(screen)).toBe("Dans mes souhaits");
+    expect(wishes.asked).toMatchObject([
+      { wishEdition: { isbn13: null, title: "Le Cadeau de César" } },
+      { takeBack: leCadeauDeCesarWithNoCopy.id },
+      { wish: leCadeauDeCesarWithNoCopy.id },
+    ]);
+  });
+
   function theFamilyWishes() {
     return new FakeWishesApi(lea)
       .sharingReadersAre([camille, david])
@@ -869,10 +921,14 @@ describe("Wish list", () => {
     return screen;
   }
 
-  async function theFormOfPhotosWithNoIsbn(wishes: FakeWishesApi) {
+  async function theFormOfPhotosWithNoIsbn(
+    wishes: FakeWishesApi,
+    add?: FakeBookshelfApi,
+  ) {
     const screen = open({
       me: { ...lea, photoScanEnabled: true },
       wishes,
+      add,
       photoScan: new FakePhotoScanApi({
         outcome: "scanned",
         scan: leCadeauDeCesar,
