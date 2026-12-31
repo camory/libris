@@ -7,6 +7,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.AddCopyResult.Added
+import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
 import fr.amory.libris.library.application.wish.TakeBackWish
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.copy.Copy
@@ -18,6 +19,7 @@ import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
@@ -38,7 +40,8 @@ class AddCopyOfHeldEditionTest {
       ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       clock,
     )
-  private val addCopyOfHeldEdition = AddCopyOfHeldEdition(bookshelves, putCopyOnBookshelf, withoutTransaction())
+  private val addCopyOfHeldEdition =
+    AddCopyOfHeldEdition(editions, bookshelves, putCopyOnBookshelf, withoutTransaction())
 
   @Test
   fun `a held edition without ISBN gains a copy, added by the reader, now, and is held once`() {
@@ -60,6 +63,21 @@ class AddCopyOfHeldEditionTest {
       ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
     editions.stored shouldBe listOf(LE_CADEAU_DE_CESAR)
+  }
+
+  @Test
+  fun `an edition Libris does not hold is refused`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+
+    // When
+    val result = addCopyOfHeldEdition(lea.id, bookshelf.id, LE_CADEAU_DE_CESAR.id)
+
+    // Then
+    result shouldBe NoSuchEdition
+    copies.stored.shouldBeEmpty()
   }
 }
 
