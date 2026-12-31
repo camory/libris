@@ -59,6 +59,33 @@ describe("wishedBy", () => {
       { ...byBoth, wishedAt: new Date("2026-12-27T18:30:00Z") },
     ]);
   });
+
+  it("orders them by the reader's own wish, the latest first", () => {
+    // Given
+    const wishedByLeaToday = {
+      edition: romanceDawn,
+      wishes: [
+        { reader: lea, wishedAt: new Date("2026-12-30T09:30:00Z") },
+        { reader: chloe, wishedAt: new Date("2026-12-27T18:30:00Z") },
+      ],
+    };
+    const wishedByChloeYesterday = {
+      edition: lePetitPrince,
+      wishes: [{ reader: chloe, wishedAt: new Date("2026-12-29T09:30:00Z") }],
+    };
+
+    // When
+    const wished = wishedBy(chloe.id, [
+      wishedByLeaToday,
+      wishedByChloeYesterday,
+    ]);
+
+    // Then
+    expect(wished.map(({ edition }) => edition)).toEqual([
+      lePetitPrince,
+      romanceDawn,
+    ]);
+  });
 });
 
 describe("wishesSeenBy", () => {

@@ -37,11 +37,13 @@ export function wishedBy(
   readerId: string,
   editions: WishedEdition[],
 ): (WishedEdition & Wish)[] {
-  return editions.flatMap((wished) =>
-    wished.wishes
-      .filter(({ reader }) => reader.id === readerId)
-      .map(({ wishedAt }) => ({ ...wished, wishedAt })),
-  );
+  return editions
+    .flatMap((wished) =>
+      wished.wishes
+        .filter(({ reader }) => reader.id === readerId)
+        .map(({ wishedAt }) => ({ ...wished, wishedAt })),
+    )
+    .sort((a, b) => b.wishedAt.getTime() - a.wishedAt.getTime());
 }
 
 export function wishesSeenBy(
