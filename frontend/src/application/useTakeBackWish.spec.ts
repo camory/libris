@@ -5,6 +5,21 @@ import { lea } from "../fixture/Readers";
 import { useTakeBackWish } from "./useTakeBackWish";
 
 describe("useTakeBackWish", () => {
+  it("is ready, then taking back while the take-back is sent", () => {
+    // Given
+    const { state, takeBack } = useTakeBackWish(
+      new FakeWishesApi(lea).answersAfter(new Promise<void>(() => {})),
+    );
+    const before = state.value;
+
+    // When
+    void takeBack(romanceDawn.id);
+
+    // Then
+    expect(before).toEqual({ status: "ready" });
+    expect(state.value).toEqual({ status: "takingBack" });
+  });
+
   it("takes the wish back by the edition's id", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea);
