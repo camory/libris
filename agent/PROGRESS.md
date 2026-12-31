@@ -575,3 +575,118 @@ Format:
   is sent until T331; the add beside the square is T332. With a copy the
   page has neither line nor square, T334. The place of the square and its
   hairline wait for Tophe's eye.
+
+## 2026-12-31 — T321 four tabs, and the wishes' page — done
+- Did: the tab bar holds four tabs alike, the wishes' last and no circle;
+  `/wishes` shows its title and says to try again later when Libris does
+  not answer; the running app has the wishes' client, so the squares drawn
+  since T317 reach Libris. S16 on the wishes' page passes, S18 is proven.
+- Decided: nothing.
+- Deviations from the brief: none.
+- Left over: the page shows its title alone while the wishes come and once
+  they have come, until T322 draws the rows and their skeletons and T325
+  the empty state. The four columns and `accent` against `muted`, light
+  and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T321 four tabs, and the wishes' page — reworked
+- Did: `FetchWishesApi.spec.ts` covers the `400` of the wish by the id, the
+  last response of its operations with no case; `AppTabBar` draws its four
+  tabs from one list and one `v-for`.
+- Decided: nothing of ours. The reviewer's verdict on #747 held that every
+  response an operation declares has its case, the shared `problemOf` or
+  not, where the brief had left that `400` out; the gate counts 1649.
+- Deviations from the brief: that case, which its *Not to be written*
+  excluded; green at once, proven by a mutation.
+- Left over: nothing new.
+
+## 2026-12-31 — T322 the wishes of everyone, newest first — done
+- Did: `/wishes` shows one row per ouvrage wished, the latest wish first, a
+  link to its page under `/wishes`, with who wishes it, the reader last as
+  *moi*, and since when; three skeletons stand while it loads. S11 passes.
+- Decided: the gift is centred against words that wrap, as the mockup D8
+  draws it.
+- Deviations from the brief: none.
+- Left over: nothing stands under the title when nobody wishes anything,
+  until T325; the *Dans …* lines are T323, the reader's line T324. A page
+  left open past midnight keeps its words until it is opened again. The
+  row, the gift against a line that wraps and the skeletons, light and
+  dark, wait for Tophe's eye.
+
+## 2026-12-31 — T323 a row says the ouvrage is in the catalogue — done
+- Did: under who wishes it, a row of `/wishes` says *Dans* and the name of
+  each bookshelf of the reader's holding a copy, by name, the book before
+  the words; a row with no copy says nothing of it. S13 passes.
+- Decided: nothing.
+- Deviations from the brief: none.
+- Left over: the reader's line and the rows of one reader are T324, the
+  empty state T325. The lines, light and dark, and a long bookshelf's name
+  that wraps wait for Tophe's eye.
+
+## 2026-12-31 — T324 the reader in the address chooses whose wishes show — done
+- Did: `/wishes?reader={id}` shows the wishes of that reader alone, their
+  latest first, and a line under the title reads whose they are, *Moi* or
+  *Tous les lecteurs* included. S12 the tab tapped again passes.
+- Decided: a name too long for the line is cut with an ellipsis, the box
+  keeping its height; no document says it.
+- Deviations from the brief: the case of the view that counts no skeleton
+  is renamed *shows neither message nor skeleton once the wishes have
+  come*, its old title saying the message alone.
+- Left over: a tap on the line does nothing until T326 brings the list; a
+  chosen reader with no wish shows the line alone until T325. The line's
+  name, *Lecteur*, does not tell a screen reader who is chosen: a question
+  for Tophe, in the pull request. The line, light and dark, waits for
+  Tophe's eye.
+
+## 2026-12-31 — T325 no wish to show — done
+- Did: when nobody whose wishes show wishes anything, `/wishes` keeps the
+  reader's line and says under it, below a gift, what will fill the page:
+  for everyone, *Moi* or the reader chosen by name. S15 passes.
+- Decided: nothing.
+- Deviations from the brief: none in the approach. The commit of *Moi*'s
+  sentence also wrote the new sentences under `catalogue` and `series` in
+  `i18n.ts`, a replace too wide; the `fix` commit two later takes them out.
+- Left over: *de* stays whole before a vowel, *Les souhaits de Alice*, a
+  question for Tophe in the pull request. The markup of the empty state,
+  written a third time, is in `agent/PROPOSED.md`. The gift and the
+  sentence on two lines, light and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T326 the reader chooses in the list — done
+- Did: the line *Lecteur* opens over the rows the list of readers, *Tous
+  les lecteurs*, *Moi*, then those who share by name, the chosen one
+  checked; a tap chooses and writes the address. S12 passes whole.
+- Decided: a name too long for its row is cut with an ellipsis, as on the
+  line; no document says it.
+- Deviations from the brief: none.
+- Left over: what a row of the wishes opens and the wishes asked anew on
+  the way back are T334. U07 does not name this list among the uses of 22:
+  words are proposed in the pull request. The list over the rows, its
+  scroll past eight readers, a long name, the outline and the chevron,
+  light and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T327 the add names the default bookshelf — done
+- Did: on `/isbn`, under the card and under the form, the add reads the
+  name of the reader's default bookshelf after the library and its plus,
+  and is named *Ajouter à* and that name. S19 passes.
+- Decided: nothing.
+- Deviations from the brief: the case on the glyph also asserts that the
+  library stands before the name. The other specs' scenario tests find the
+  add by its new name, 29 lines, by Tophe's word for this task alone.
+- Left over: *Enregistrer* and the add without a name have 12 of side
+  padding too, which shows on neither. The name cut with an ellipsis,
+  *Bibliothèque de Christophe* at 360 beside the wish's square, and the
+  mark, light and dark, wait for Tophe's eye. The sentences of the other
+  specs still say *Ajouter à ma bibliothèque*.
+
+## 2026-12-31 — T328 wishing an ouvrage of the catalogue asks first — done
+- Did: on `/isbn`, the card of an ouvrage with a copy has the wish's square
+  too, and its tap puts *Vous avez déjà cet ouvrage. L'ajouter à vos
+  souhaits ?* in the place of the two buttons, the cross and the check at
+  its right. S5 passes, the check and the cross.
+- Decided: nothing.
+- Deviations from the brief: none in the approach. A `style` commit moves
+  the question's words below the other fixtures of `IsbnView.spec.ts` and
+  formats them, two commits after they came in.
+- Left over: a tap during an add, and a lookup or an add while the wish is
+  sent, are T331; the sentence of a wish that fails is T330. The question
+  at 360, its sentence on two lines and its cross and check on the first,
+  light and dark, waits for Tophe's eye.

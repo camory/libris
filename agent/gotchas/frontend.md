@@ -273,13 +273,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   error or a failure in another file, often only in the whole run.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
-  `nginx.conf`. `npx prettier --write src` also rewrites nine files the
+  `nginx.conf`. `npx prettier --write src` also rewrites fourteen files the
   tree holds unformatted (2026-12-31): `src/domain/Copy.ts`,
   `src/fixture/FakeWishesApi.ts`, `src/ui/views/isbn/IsbnView.vue`,
   `EditionForm.spec.ts` and `EditionPreviewCard.spec.ts` of
-  `src/ui/components`, and the *Bookshelf*, *Covers*, *Reading* and
+  `src/ui/components`, and the *Bookshelf*, *CardAnswers*, *Covers*,
+  *EditionForm*, *PhotoScan*, *Reading*, *RemoveCopy*, *Tags* and
   *WishList* specs of `src/scenario`. Format the files the task touches by
-  name, and in those nine compare `npx prettier <file> | diff <file> -`
+  name, and in those fourteen compare `npx prettier <file> | diff <file> -`
   instead of writing it; a `prettier --check` before a commit fails there.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
   `registerSW.js` is emitted, the app registers `/sw.js` itself through
@@ -348,8 +349,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`CollectionShonen manga`, `tome 1Romance dawn`). Assert the order of the
   parts by their positions in the normalised text, or query with
   `@testing-library/dom`, whose default matcher reads an element's own text
-  nodes only. Between block parts that must read apart, `CatalogueRow` and
-  `EditionPreviewCard` (its overline `<p>` and its heading, since T114) write
+  nodes only. Between block parts that must read apart, `EditionRow` (the
+  row of the catalogue and of the wishes, before its slot too), `WishRow`
+  (before each of its bookshelves, since T323) and `EditionPreviewCard`
+  (its overline `<p>` and its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
@@ -533,14 +536,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   a link to a path no route declares is never current, whatever the
   location, so an active-tab case needs the route first. A test reads it
   with `getByRole("link", { current: "page" })`, a template styles it with
-  `exact-active-class`. *Accueil* (since T082) and *Catalogue* (since T096)
-  are the exceptions: `/` is a component-less parent of `""` (`HomeView`)
-  and `bookshelves/:id`, `/catalogue` one of `""` (`CatalogueView`) and
-  `series` (`SeriesView`), and each tab is a `RouterLink` `custom` slot
-  writing `aria-current` and `text-accent` from `isActive`, so every screen
-  nested under its parent marks it, while `/isbn` marks neither. A screen
-  below the home page or the catalogue goes under that parent's
-  `children`, or its tab stops being current there.
+  `exact-active-class`. The tab bar is the exception: each tab is a
+  `RouterLink` `custom` slot writing `aria-current` and `text-accent` from
+  `isActive`, and three of them lead to a component-less parent: `/` of
+  `""` (`HomeView`) and `bookshelves/:id`, `/catalogue` of `""`
+  (`CatalogueView`), `series` (`SeriesView`), `series/:id` and
+  `editions/:id`, `/wishes` of `""` (`WishesView`) and `editions/:id`
+  (since T321). Every screen nested under its parent marks its tab and no
+  other. A screen below the home page, the catalogue or the wishes goes
+  under that parent's `children`, or its tab stops being current there: a
+  flat route beside it marks none.
 - A plain `RouterLink`, no `custom`, to a component-less parent's `""` child
   is active but not exactly active on a sibling child: at
   `/catalogue/series` the link to `/catalogue` carries `router-link-active`
@@ -612,8 +617,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`send` takes `addCopyToBookshelf.value` into `addition` before the
   await and calls `addition.add(edition, sentCoverSource.value)`),
   the template's `@press="send(edition)"` narrowed by `vue-tsc` to a
-  defined `edition` by the dock's own `v-if="answerShown === 'card' &&
-  edition"`.
+  defined `edition` by the dock's own `v-else-if="answerShown === 'card' &&
+  edition"`, after the wish's question.
 - `@typescript-eslint/no-unused-vars` has no `argsIgnorePattern`: an
   `_`-prefixed parameter is still an error, so a cycle whose signature is
   fixed before its body uses the argument leaves `eslint .`, and the gate,
@@ -677,6 +682,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
   caches one component and no fragment. Its place is `DockedLine`
   (`ui/components`, one default slot, no prop), which docks anything else.
+  Given a `bookshelfName`, an idle button reads that name after the library
+  and its plus, its `aria-label` *Ajouter à* and the name; busy, or given
+  none, it reads its action's words and has no `aria-label` (T327).
 - The dock's hairline comes from a `scroll-state(stuck: bottom)` container
   query: it styles the container's descendants, never the container
   itself, and its proof is the rule in `dist/assets` after `npm run
@@ -731,9 +739,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   pulls it back under the cover, so it is `relative` too. jsdom
   neither lays out nor hit-tests, so no spec sees the cover: it is checked
   on the running app. A series list row holds no control, so `SeriesRow`'s
-  root is its `RouterLink` itself, and so is `CatalogueRow`'s since T114:
-  every spec mounting either, or a view that draws one (`CatalogueView`,
-  `SeriesPageView`, `SeriesView`), mounts a router; `within(wrapper.element)` then misses
+  root is its `RouterLink` itself, and so is `EditionRow`'s, the root of
+  `CatalogueRow` and `WishRow` (T322): every spec mounting one, or a view
+  that draws one (`CatalogueView`, `SeriesPageView`, `SeriesView`,
+  `WishesView`), mounts a router; `within(wrapper.element)` then misses
   the link, since it searches descendants only, and their specs query from
   the root's parent.
 - A `defineModel` prop the parent binds one way (`:name`, no
@@ -859,12 +868,25 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `aria-hidden`, so the link's text holds both and its accessible name the
   whole one.
 - The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
-  given by no client in `bootstrap` until T321), domain `domain/Wish.ts`,
-  use cases `useWishEdition` (whole), `useWishHeldEdition` (by its id) and
-  `useTakeBackWish`, fake `FakeWishesApi`,
+  so one left out of `bootstrap` reds nothing; `FetchWishesApi`), domain
+  `domain/Wish.ts`, use cases `useWishEdition` (whole),
+  `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`
+  (the reader through `MeApi`, beside the wishes), held by `WishesView` at
+  `/wishes`, whose `readerId` prop `router.ts` reads from `?reader=`
+  (since T324) and which it writes with `router.replace` when a reader is
+  chosen in the list `ReaderLine` holds (since T326), and which draws a
+  `WishRow` per edition, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
-  `EditionPageView` in a `DockedLine`, with no copy of the reader's alone.
+  with or without a copy, `EditionPageView` in a `DockedLine`, with no copy
+  of the reader's alone. With a copy, `IsbnView` asks first: `WishQuestion`
+  takes the dock's place, and its check has the name of the square not
+  pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).
+- The specs run in worker threads, where `process.env.TZ` or
+  `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
+  no change of hour: a case about one bites only with the zone on the
+  command line, `TZ=Europe/Paris npx vitest run src/domain/SinceWhen.spec.ts`
+  (T322).

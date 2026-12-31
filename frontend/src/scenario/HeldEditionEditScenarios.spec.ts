@@ -464,7 +464,7 @@ describe("Held edition edit", () => {
 
   async function tapAdd(screen: Screen) {
     const button = screen.getByRole("button", {
-      name: "Ajouter à ma bibliothèque",
+      name: "Ajouter à Bibliothèque de Léa",
     });
     button.focus();
     await fireEvent.click(button);

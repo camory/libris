@@ -28,6 +28,9 @@
   `lookup/BnfSource.kt` and `lookup/OpenLibrarySource.kt`; one copy needs
   a home, `SourceHttp.kt` is at detekt's eleven functions (T304's review,
   2026-12-30).
+- Frontend: the empty state's markup, the icon over its sentence, is
+  written three times, in `CatalogueView.vue`, `SeriesView.vue` and
+  `WishesView.vue`; one component of `ui/components` (T325, 2026-12-31).
 
 ## Loop, CI and gate
 

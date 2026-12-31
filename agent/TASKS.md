@@ -150,7 +150,7 @@ add by the edition's id.
       the page stays as today. Realises S1 from the page, S4 from the
       page; un-skips those two frontend tests.
 
-- [ ] T321 Frontend: four tabs, and the wishes' page.
+- [x] T321 Frontend: four tabs, and the wishes' page.
       The tab bar shows home, the scan, the catalogue and the wishes, no
       circle, the one of the screen shown in `accent` (U03, U07);
       unit-tested, one case per tab. `/wishes` shows its title and asks
@@ -160,7 +160,7 @@ add by the edition's id.
       Realises S18, S16 the wishes' page; un-skips the latter's frontend
       test.
 
-- [ ] T322 Frontend: the wishes of everyone, newest first.
+- [x] T322 Frontend: the wishes of everyone, newest first.
       One row per ouvrage, a link to its page under `/wishes`, read as a
       row of the catalogue is (row-title): the latest wish first, then
       the line of the gift, who wishes, the reader last as *moi*, and
@@ -169,12 +169,12 @@ add by the edition's id.
       clock (U08). Three skeletons while loading (U05). Realises S11;
       un-skips its frontend test.
 
-- [ ] T323 Frontend: a row says the ouvrage is in the catalogue.
+- [x] T323 Frontend: a row says the ouvrage is in the catalogue.
       Under who wishes it, one line per bookshelf of the reader's holding
       a copy, by name, the book and *Dans Bibliothèque de Léa*; nothing on
       the other rows (U06). Realises S13; un-skips its frontend test.
 
-- [ ] T324 Frontend: the reader in the address chooses whose wishes show.
+- [x] T324 Frontend: the reader in the address chooses whose wishes show.
       The reader's line, named *Lecteur*, reads the reader the address
       names, *Moi* for the reader's own id, *Tous les lecteurs* for none
       or for one who does not share with them. The rows are that reader's
@@ -182,12 +182,12 @@ add by the edition's id.
       made it, still naming everyone. The tab opens on everyone each time.
       Realises S12 the tab tapped again; un-skips that frontend test.
 
-- [ ] T325 Frontend: no wish to show.
+- [x] T325 Frontend: no wish to show.
       The reader's line stays, and under it the gift and the sentence of
       the case, for everyone, *Moi* or the reader chosen by name (U05).
       Realises S15; un-skips its three frontend tests.
 
-- [ ] T326 Frontend: the reader chooses in the list.
+- [x] T326 Frontend: the reader chooses in the list.
       The reader's line opens a list of one choice over the rows (U04):
       *Tous les lecteurs*, *Moi*, then the readers who share by name, one
       with no wish included, with no count, the check on the chosen one.
@@ -198,7 +198,7 @@ add by the edition's id.
       S12 Camille, *Moi*, back to *Tous les lecteurs*; un-skips those
       three frontend tests.
 
-- [ ] T327 Frontend: the add names the default bookshelf.
+- [x] T327 Frontend: the add names the default bookshelf.
       Under the card and the form, the add reads the default bookshelf's
       name, the library and its plus before it, cut with an ellipsis, and
       is named *Ajouter à* and that name (U04); busy, it reads as today.
@@ -208,7 +208,7 @@ add by the edition's id.
       its pull request, by Tophe's word of 2026-12-31 for this task alone
       (D07). Realises S19; un-skips its frontend test.
 
-- [ ] T328 Frontend: wishing an ouvrage of the catalogue asks first.
+- [x] T328 Frontend: wishing an ouvrage of the catalogue asks first.
       The card of an ouvrage with a copy has the square too. Its tap puts
       the question in the place of the two buttons (U04), nothing asked
       of Libris: the check makes the wish, the cross makes none, and the

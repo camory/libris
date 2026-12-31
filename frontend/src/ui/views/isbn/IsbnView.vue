@@ -56,6 +56,7 @@ import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
+import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
@@ -63,6 +64,7 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import PhotoBlock from "../../components/PhotoBlock.vue";
 import WayInSquare from "../../components/WayInSquare.vue";
+import WishQuestion from "../../components/WishQuestion.vue";
 import WishSquare from "../../components/WishSquare.vue";
 
 const { t } = useI18n();
@@ -158,6 +160,7 @@ const sendingWish = computed(
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
 );
+const askingToWish = ref(false);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -291,6 +294,7 @@ function startOver() {
   copies.value = [];
   covers.value = [];
   wishes.value = undefined;
+  askingToWish.value = false;
   coverSource.value = null;
   addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();
@@ -395,6 +399,7 @@ function copyRemoval() {
 
 function dropRemovedCopy(copyId: string) {
   copies.value = shownCopies.value.filter(({ id }) => id !== copyId);
+  askingToWish.value = false;
   if (addState.value.status === "added" && sent.value) {
     edition.value = sent.value;
     covers.value = sentCovers.value;
@@ -437,6 +442,17 @@ async function takeWishBack() {
   if (takeBackState.value.status === "takenBack" && wishes.value) {
     wishes.value = { ...wishes.value, mine: null };
   }
+}
+
+async function confirmWish(edition: EditionPreview<string | null>) {
+  await sendWish(edition);
+  askingToWish.value = false;
+}
+
+async function tapWishSquare(edition: EditionPreview<string | null>) {
+  if (wished.value) await takeWishBack();
+  else if (shownCopies.value.length > 0) askingToWish.value = true;
+  else await sendWish(edition);
 }
 
 interface EditionOfCard {
@@ -579,6 +595,7 @@ interface CardAnswer {
           :covers="covers"
           :held="held"
           action="add"
+          :bookshelf-name="reader?.defaultBookshelf.name"
           :shown-source="coverSource"
           :busy="adding"
           :failed="failed"
@@ -648,18 +665,25 @@ interface CardAnswer {
           </template>
         </EditionPreviewCard>
       </KeepAlive>
+      <DockedLine v-if="answerShown === 'card' && edition && askingToWish">
+        <WishQuestion
+          :busy="sendingWish"
+          @cancel="askingToWish = false"
+          @confirm="confirmWish(edition)"
+        />
+      </DockedLine>
       <DockedButton
-        v-if="answerShown === 'card' && edition"
+        v-else-if="answerShown === 'card' && edition"
         action="add"
+        :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
         :failed="failed"
         @press="send(edition)"
       >
         <WishSquare
-          v-if="shownCopies.length === 0"
           :wished="wished"
           :busy="sendingWish"
-          @press="wished ? takeWishBack() : sendWish(edition)"
+          @press="tapWishSquare(edition)"
         />
       </DockedButton>
     </div>

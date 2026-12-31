@@ -1,6 +1,7 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
 import type { EditionPreview } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
+import { newEditionOf } from "./newEditionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
 
@@ -25,21 +26,7 @@ export class FetchBookshelfApi implements BookshelfApi {
           Accept: "application/json, application/problem+json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({
-          isbn13: edition.isbn13,
-          kind: edition.kind,
-          title: edition.title,
-          subtitle: edition.subtitle,
-          contributions: edition.contributions,
-          series: edition.series,
-          collection: edition.collection,
-          publisher: edition.publisher,
-          publicationYear: edition.publicationYear,
-          language: edition.language,
-          pageCount: edition.pageCount,
-          summary: edition.summary,
-          coverSource: coverSource ?? null,
-        }),
+        body: JSON.stringify(newEditionOf(edition, coverSource)),
       },
     );
     if (response.status === 201) {

@@ -302,7 +302,7 @@ describe("Lookup page", () => {
     await flushPromises();
     await ask(screen, "9782723488525");
     const add = await screen.findByRole("button", {
-      name: "Ajouter à ma bibliothèque",
+      name: "Ajouter à Bibliothèque de Léa",
     });
     add.focus();
     await fireEvent.click(add);

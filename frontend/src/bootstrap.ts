@@ -13,6 +13,7 @@ import { FetchReadersApi } from "./infra/api/FetchReadersApi";
 import { FetchReadingsApi } from "./infra/api/FetchReadingsApi";
 import { FetchSeriesApi } from "./infra/api/FetchSeriesApi";
 import { FetchTagsApi } from "./infra/api/FetchTagsApi";
+import { FetchWishesApi } from "./infra/api/FetchWishesApi";
 import { WebAudioBeeper } from "./infra/audio/WebAudioBeeper";
 import { CameraBarcodeScanner } from "./infra/camera/CameraBarcodeScanner";
 import { FileInputPhoneCamera } from "./infra/camera/FileInputPhoneCamera";
@@ -52,6 +53,7 @@ export function bootstrap(origin: string, revision: string): App {
         (preview) => URL.revokeObjectURL(preview),
       ),
       photoScanApi: new FetchPhotoScanApi(origin),
+      wishesApi: new FetchWishesApi(origin),
     },
     revision,
   );

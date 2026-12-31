@@ -266,7 +266,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([{ takeBack: romanceDawnWithNoCopy.id }]);
   });
 
-  it.skip("S5 Wishing an ouvrage of the catalogue asks first, the check", async () => {
+  it("S5 Wishing an ouvrage of the catalogue asks first, the check", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithACopy);
     const screen = await theCardOf(
@@ -292,7 +292,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toMatchObject([{ wishEdition: onePiece1 }]);
   });
 
-  it.skip("S5 Wishing an ouvrage of the catalogue asks first, the cross", async () => {
+  it("S5 Wishing an ouvrage of the catalogue asks first, the cross", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithACopy);
     const screen = await theCardOf(
@@ -473,7 +473,7 @@ describe("Wish list", () => {
     expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull();
   });
 
-  it.skip("S11 The wishes of everyone newest first", async () => {
+  it("S11 The wishes of everyone newest first", async () => {
     // Given
     const wishes = theFamilyWishes();
 
@@ -495,7 +495,7 @@ describe("Wish list", () => {
     expect(third).toContain("David · il y a 2 jours");
   });
 
-  it.skip("S12 The reader chooses whose wishes show, Camille", async () => {
+  it("S12 The reader chooses whose wishes show, Camille", async () => {
     // Given
     const screen = await theWishesOf("/wishes", theFamilyWishes());
 
@@ -526,7 +526,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe(`?reader=${camille.id}`);
   });
 
-  it.skip("S12 The reader chooses whose wishes show, Moi", async () => {
+  it("S12 The reader chooses whose wishes show, Moi", async () => {
     // Given
     const screen = await theWishesOf("/wishes", theFamilyWishes());
     await fireEvent.click(readersLine(screen));
@@ -543,7 +543,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe(`?reader=${lea.id}`);
   });
 
-  it.skip("S12 The reader chooses whose wishes show, back to Tous les lecteurs", async () => {
+  it("S12 The reader chooses whose wishes show, back to Tous les lecteurs", async () => {
     // Given
     const screen = await theWishesOf(
       `/wishes?reader=${camille.id}`,
@@ -561,7 +561,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe("");
   });
 
-  it.skip("S12 The reader chooses whose wishes show, the tab tapped again", async () => {
+  it("S12 The reader chooses whose wishes show, the tab tapped again", async () => {
     // Given
     const screen = await theWishesOf(
       `/wishes?reader=${camille.id}`,
@@ -578,7 +578,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe("");
   });
 
-  it.skip("S13 A row says the ouvrage is in the catalogue", async () => {
+  it("S13 A row says the ouvrage is in the catalogue", async () => {
     // Given
     const wishes = new FakeWishesApi(lea)
       .sharingReadersAre([camille])
@@ -642,7 +642,7 @@ describe("Wish list", () => {
     },
   );
 
-  it.skip.each([
+  it.each([
     {
       case: "everyone",
       address: "/wishes",
@@ -672,7 +672,7 @@ describe("Wish list", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S16 Libris does not answer, the wishes' page", async () => {
+  it("S16 Libris does not answer, the wishes' page", async () => {
     // Given
     const wishes = theFamilyWishes().doesNotAnswer();
 
@@ -769,7 +769,7 @@ describe("Wish list", () => {
     screen.getByRole("button", { name: "Ajout en cours…" });
   });
 
-  it.skip("S19 The add names the default bookshelf", async () => {
+  it("S19 The add names the default bookshelf", async () => {
     // Given
     const screen = open({
       me: chloe,
