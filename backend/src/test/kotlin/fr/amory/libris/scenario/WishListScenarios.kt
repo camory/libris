@@ -174,7 +174,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S6 A wish ends when its reader adds a copy, a copy added by another reader ends nothing`() {
     // Given
     tom.hasAdded(lea, VIEWER, to = tom.defaultBookshelf)
