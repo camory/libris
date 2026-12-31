@@ -82,7 +82,7 @@ describe("WishesView", () => {
     expect(rowsOf(wrapper)).toHaveLength(3);
   });
 
-  it("shows no message once the wishes have come", async () => {
+  it("shows neither message nor skeleton once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
       asterixLeGaulois,
@@ -94,6 +94,7 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).not.toContain("Erreur lors du chargement");
+    expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
   });
 
   it("draws no list when nobody wishes anything", async () => {
