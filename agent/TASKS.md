@@ -238,7 +238,7 @@ add by the edition's id.
       question included (U04). Realises S17; un-skips its two frontend
       tests.
 
-- [ ] T332 Frontend: a wish becomes a copy from the ouvrage's page.
+- [x] T332 Frontend: a wish becomes a copy from the ouvrage's page.
       With no copy of the reader's, the page shows the add beside the
       square; its form shows *Enregistrer* alone, the two back once it is
       saved or closed (U03, U04). The add is asked by the edition's id,

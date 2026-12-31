@@ -342,7 +342,7 @@ describe("Wish list", () => {
     expect(isbn.asked).toEqual(["9782723488525"]);
   });
 
-  it.skip("S7 A wish becomes a copy from the ouvrage's page", async () => {
+  it("S7 A wish becomes a copy from the ouvrage's page", async () => {
     // Given
     const others = [by(camille, daysAgo(3))];
     const wishes = new FakeWishesApi(lea)
@@ -423,7 +423,7 @@ describe("Wish list", () => {
     },
   );
 
-  it.skip("S10 The ouvrage's page opens through a wish, the page", async () => {
+  it("S10 The ouvrage's page opens through a wish, the page", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).anotherReaderHasWished(
       romanceDawnWithNoCopy,
@@ -445,7 +445,7 @@ describe("Wish list", () => {
     expect(screen.queryByRole("list", { name: "Tags" })).toBeNull();
   });
 
-  it.skip("S10 The ouvrage's page opens through a wish, its form", async () => {
+  it("S10 The ouvrage's page opens through a wish, its form", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).anotherReaderHasWished(
       romanceDawnWithNoCopy,

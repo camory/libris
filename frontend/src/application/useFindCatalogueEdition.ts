@@ -8,20 +8,23 @@ import { findFailureOf, type FindFailure } from "./FindFailure";
 
 export type FoundEditionState =
   | { status: "loading" }
-  | {
+  | ({
       status: "found";
       edition: Edition;
-      readings: EditionReadings;
-      tags: Tag[];
-      wishes?: EditionWishes;
-    }
+    } & ReadersView)
   | FindFailure;
+
+export interface ReadersView {
+  readings: EditionReadings;
+  tags: Tag[];
+  wishes?: EditionWishes;
+}
 
 export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
   state: Ref<FoundEditionState>;
   find: (id: string) => Promise<void>;
   refresh: (id: string) => Promise<void>;
-  show: (edition: Edition) => void;
+  show: (edition: Edition, view?: ReadersView) => void;
 } {
   const state = ref<FoundEditionState>({ status: "loading" });
 
@@ -38,9 +41,9 @@ export function useFindCatalogueEdition(catalogueApi: CatalogueApi): {
     }
   }
 
-  function show(edition: Edition) {
+  function show(edition: Edition, view?: ReadersView) {
     if (state.value.status !== "found") return;
-    state.value = { ...state.value, edition };
+    state.value = { ...state.value, edition, ...view };
   }
 
   return { state, find, refresh, show };

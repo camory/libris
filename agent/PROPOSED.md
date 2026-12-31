@@ -21,6 +21,9 @@
 - Frontend: in `IsbnView`, look up a held edition, then an ISBN no source
   knows, then read photos with no ISBN: the form drops the ISBN typed,
   `startOver` leaving `editionId` as it was (T318, 2026-12-31).
+- Frontend: in `EditionPageView`, tap the wish's square, then go to another
+  ouvrage's page before Libris answers: the late answer names the reader on
+  that page, `sendWish` not dropping it as `sendAdd` does (T332, 2026-12-31).
 
 ## Tidy
 

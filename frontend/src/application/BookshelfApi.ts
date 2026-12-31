@@ -22,7 +22,7 @@ export interface BookshelfApi {
     edition: EditionPreview<string | null>,
     coverSource?: string | null,
   ): Promise<AddAnswer>;
-  addHeld?(bookshelfId: string, editionId: string): Promise<AddAnswer>;
+  addHeld(bookshelfId: string, editionId: string): Promise<AddAnswer>;
 }
 
 export const bookshelfApiKey: InjectionKey<BookshelfApi> =

@@ -30,17 +30,34 @@ export class FetchBookshelfApi implements BookshelfApi {
         body: JSON.stringify(newEditionOf(edition, coverSource)),
       },
     );
-    if (response.status === 201) {
-      const body = (await response.json()) as AddedCopyResponse;
-      return {
-        outcome: "added",
-        copy: copyOf(body),
-        editionId: body.editionId,
-        readings: readingsOf(body),
-        tags: body.tags,
-        wishes: wishesOf(body),
-      };
-    }
+    if (response.status === 201) return addedOf(response);
     return problemOf(response, validationOrNotFound);
   }
+
+  async addHeld(bookshelfId: string, editionId: string): Promise<AddAnswer> {
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/editions/${encodeURIComponent(editionId)}/copies`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      },
+    );
+    if (response.status === 201) return addedOf(response);
+    return problemOf(response, validationOrNotFound);
+  }
+}
+
+async function addedOf(response: Response): Promise<AddAnswer> {
+  const body = (await response.json()) as AddedCopyResponse;
+  return {
+    outcome: "added",
+    copy: copyOf(body),
+    editionId: body.editionId,
+    readings: readingsOf(body),
+    tags: body.tags,
+    wishes: wishesOf(body),
+  };
 }

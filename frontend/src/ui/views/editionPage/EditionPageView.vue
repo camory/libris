@@ -4,12 +4,15 @@ import { computed, inject, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { authorsApiKey } from "../../../application/AuthorsApi";
+import { bookshelfApiKey } from "../../../application/BookshelfApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { editionsApiKey } from "../../../application/EditionsApi";
+import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
+import { useAddCopyOfHeldEdition } from "../../../application/useAddCopyOfHeldEdition";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
@@ -20,14 +23,14 @@ import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
-import DockedLine from "../../components/DockedLine.vue";
+import DockedButton from "../../components/DockedButton.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
-import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
@@ -63,6 +66,15 @@ const {
   put: putTag,
   remove: removeTag,
 } = useSetTags(tagsApi);
+const meApi = inject(meApiKey)!;
+const reader = ref<CurrentReader>();
+const bookshelfApi = inject(bookshelfApiKey)!;
+const addCopyOfHeldEdition = shallowRef(
+  useAddCopyOfHeldEdition(meApi, bookshelfApi),
+);
+const addState = computed(() => addCopyOfHeldEdition.value.state.value);
+const adding = computed(() => addState.value.status === "adding");
+const addFailed = computed(() => addState.value.status === "notAdded");
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
@@ -91,6 +103,10 @@ const { state: removal, remove } = useRemoveCopy(
   inject(copiesApiKey)!,
   afterRemoval,
 );
+
+meApi.currentReader().then((current) => {
+  reader.value = current;
+});
 
 async function afterRemoval(copyId: string) {
   if (copiesLeft(copyId).length > 0) await refresh(props.id);
@@ -121,6 +137,7 @@ function back() {
 function edit() {
   forgetSave();
   forgetFailedWish();
+  forgetFailedAdd();
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
@@ -135,6 +152,14 @@ function forgetWish() {
   takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
+function forgetFailedAdd() {
+  if (addFailed.value) forgetAdd();
+}
+
+function forgetAdd() {
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+}
+
 async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
@@ -143,7 +168,22 @@ async function saveEdits(edition: EditionPreview<string | null>) {
   editing.value = false;
 }
 
+async function sendAdd() {
+  forgetFailedWish();
+  const addition = addCopyOfHeldEdition.value;
+  await addition.add(props.id);
+  if (addition !== addCopyOfHeldEdition.value) return;
+  const answer = addition.state.value;
+  if (answer.status !== "added" || state.value.status !== "found") return;
+  const { edition } = state.value;
+  show(
+    { ...edition, copies: [...edition.copies, answer.copy] },
+    { readings: answer.readings, tags: answer.tags, wishes: answer.wishes },
+  );
+}
+
 async function sendWish() {
+  forgetFailedAdd();
   const wishing = wishHeldEdition.value;
   await wishing.wish(props.id);
   const answer = wishing.state.value;
@@ -155,6 +195,7 @@ async function sendWish() {
 }
 
 async function takeWishBack() {
+  forgetFailedAdd();
   const takingBack = takeBackWish.value;
   await takingBack.takeBack(props.id);
   if (takingBack.state.value.status !== "takenBack" || !wishes.value) return;
@@ -165,6 +206,7 @@ watch(
   () => props.id,
   (id) => {
     forgetWish();
+    forgetAdd();
     void find(id);
   },
   { immediate: true },
@@ -241,11 +283,11 @@ const withNoCopy = computed(
         page-title
         :removing="removal.status === 'removing'"
         :removal-failed="removal.status === 'unavailable'"
-        :wishes="withNoCopy ? wishes : undefined"
+        :wishes="wishes"
         @remove="remove"
       >
         <template #corner>
-          <IconButton :label="t('isbn.edit')" @click="edit">
+          <IconButton :label="t('isbn.edit')" :disabled="adding" @click="edit">
             <Pencil :size="22" class="shrink-0" />
           </IconButton>
         </template>
@@ -272,15 +314,23 @@ const withNoCopy = computed(
           />
         </template>
       </EditionPreviewCard>
-      <DockedLine v-if="withNoCopy">
-        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
+      <DockedButton
+        v-if="withNoCopy"
+        action="add"
+        :bookshelf-name="reader?.defaultBookshelf.name"
+        :busy="adding"
+        :disabled="sendingWish"
+        :failed="addFailed"
+        :wish-failed="wishFailed"
+        @press="sendAdd"
+      >
         <WishSquare
-          class="self-end"
           :wished="wished"
           :busy="sendingWish"
+          :disabled="adding"
           @press="wished ? takeWishBack() : sendWish()"
         />
-      </DockedLine>
+      </DockedButton>
     </template>
     <FindFailureMessage
       v-else
