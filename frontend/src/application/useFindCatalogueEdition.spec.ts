@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { asterixLeGaulois } from "../fixture/Editions";
-import type { ReaderReading, Reading } from "../domain/Reading";
+import type {
+  EditionReadings,
+  ReaderReading,
+  Reading,
+} from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
@@ -222,6 +226,41 @@ describe("useFindCatalogueEdition", () => {
       edition: renamed,
       readings: { mine: reading, others: [] },
       tags: [],
+    });
+  });
+
+  it("shows the edition with the readings, the tags and the wishes it is given, asking nothing", async () => {
+    // Given
+    const catalogueApi = new FakeCatalogueApi(
+      [],
+      [
+        { outcome: "found", edition: asterixLeGaulois },
+        new Error("asked again"),
+      ],
+    );
+    const { state, find, show } = useFindCatalogueEdition(catalogueApi);
+    await find(asterixLeGaulois.id);
+    const chloeAsReader = { id: chloe.id, displayName: chloe.displayName };
+    const readings: EditionReadings = {
+      mine: { state: "READING", rating: null },
+      others: [{ reader: chloeAsReader, state: "FINISHED", rating: 4 }],
+    };
+    const tags = [{ name: "manga", mine: true }];
+    const wishes = {
+      mine: null,
+      others: [{ reader: chloeAsReader, wishedAt: new Date(2026, 11, 28) }],
+    };
+
+    // When
+    show(asterixLeGaulois, { readings, tags, wishes });
+
+    // Then
+    expect(state.value).toEqual({
+      status: "found",
+      edition: asterixLeGaulois,
+      readings,
+      tags,
+      wishes,
     });
   });
 
