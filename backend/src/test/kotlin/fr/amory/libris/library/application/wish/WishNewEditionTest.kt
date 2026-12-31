@@ -97,6 +97,25 @@ class WishNewEditionTest {
       ),
     )
   }
+
+  @Test
+  fun `an edition whose one copy is on another reader's bookshelf comes with no reading and no tag`() {
+    // Given
+    val samsBookshelf = bookshelfOwnedBy(SAM).also { bookshelves.insert(it) }
+    val edition = holdEdition(ROMANCE_DAWN)
+    copies.insert(copyOn(samsBookshelf, edition.id))
+    readings.insert(Reading(ReadingId.new(), LEA.id, edition.id, READING, Rating(4), SET_AT, SET_AT))
+    readers.insert(SAM)
+    readings.insert(Reading(ReadingId.new(), SAM.id, edition.id, FINISHED, null, SET_AT, SET_AT))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), SAM.id, edition.id, names, SET_AT))
+
+    // When
+    val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
+
+    // Then
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList()))
+  }
 }
 
 private val LEA = readerNamed("lea", "Léa")
