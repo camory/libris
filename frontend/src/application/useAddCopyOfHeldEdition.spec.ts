@@ -78,6 +78,20 @@ describe("useAddCopyOfHeldEdition", () => {
     // Then
     expect(state.value).toEqual({ status: "notAdded" });
   });
+
+  it("is not added when Libris does not answer the add", async () => {
+    // Given
+    const { state, add } = useAddCopyOfHeldEdition(
+      new FakeMeApi(lea),
+      new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    );
+
+    // When
+    await add(editionId);
+
+    // Then
+    expect(state.value).toEqual({ status: "notAdded" });
+  });
 });
 
 const editionId = "0199c0de-2000-7000-8000-0000000000b1";

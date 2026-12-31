@@ -14,10 +14,14 @@ export function useAddCopyOfHeldEdition(
 
   async function add(editionId: string) {
     state.value = { status: "adding" };
-    const reader = await meApi.currentReader();
-    state.value = addStateOf(
-      await bookshelfApi.addHeld(reader.defaultBookshelf.id, editionId),
-    );
+    try {
+      const reader = await meApi.currentReader();
+      state.value = addStateOf(
+        await bookshelfApi.addHeld(reader.defaultBookshelf.id, editionId),
+      );
+    } catch {
+      state.value = { status: "notAdded" };
+    }
   }
 
   return { state, add };
