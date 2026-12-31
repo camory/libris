@@ -300,9 +300,7 @@ function startOver() {
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
-  wishEdition.value = useWishEdition(wishesApi);
-  wishHeldEdition.value = useWishHeldEdition(wishesApi);
-  takeBackWish.value = useTakeBackWish(wishesApi);
+  forgetWish();
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;
   storedEditionId.value = undefined;
@@ -314,6 +312,12 @@ function startOver() {
 function forgetAdd() {
   addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+}
+
+function forgetWish() {
+  wishEdition.value = useWishEdition(wishesApi);
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 async function readPhotos() {
@@ -441,12 +445,7 @@ async function send(sentEdition: EditionPreview<string | null>) {
 }
 
 function forgetFailedWish() {
-  if (wishState.value.status === "notWished")
-    wishEdition.value = useWishEdition(wishesApi);
-  if (wishHeldState.value.status === "notWished")
-    wishHeldEdition.value = useWishHeldEdition(wishesApi);
-  if (takeBackState.value.status === "notTakenBack")
-    takeBackWish.value = useTakeBackWish(wishesApi);
+  if (wishFailed.value) forgetWish();
 }
 
 async function addCopy(
