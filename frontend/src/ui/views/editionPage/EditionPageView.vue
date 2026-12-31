@@ -27,6 +27,7 @@ import CardTags from "../../components/CardTags.vue";
 import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
+import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
@@ -72,6 +73,7 @@ const sendingWish = computed(
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
 );
+const wishFailed = computed(() => wishState.value.status === "notWished");
 const editing = ref(false);
 const {
   state: saveState,
@@ -248,6 +250,7 @@ const withNoCopy = computed(
         </template>
       </EditionPreviewCard>
       <DockedLine v-if="withNoCopy">
+        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
         <WishSquare
           class="self-end"
           :wished="wished"

@@ -1418,10 +1418,13 @@ describe("EditionPageView", () => {
 
     // Then
     expect(wishLine(screen)).toBe("Souhaité par Tom");
-    screen.getByRole("button", {
+    const square = screen.getByRole("button", {
       name: "Ajouter à mes souhaits",
       pressed: false,
     });
+    expect(
+      screen.getByText(wishFailedSentence).compareDocumentPosition(square),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("leaves the others named once the reader's wish is taken back", async () => {
@@ -1761,5 +1764,8 @@ const noSuchEdition: FindEditionAnswer = {
 };
 
 const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };
+
+const wishFailedSentence =
+  "Erreur lors de l'enregistrement, veuillez réessayer plus tard.";
 
 const never = new Promise<void>(() => {});
