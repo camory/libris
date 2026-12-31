@@ -52,6 +52,7 @@ describe("WishRow", () => {
     { days: 14, said: "il y a 2 semaines" },
     { days: 30, said: "il y a 1 mois" },
     { days: 365, said: "il y a 1 an" },
+    { days: 730, said: "il y a 2 ans" },
   ])("says $said of a wish made $days days ago", async ({ days, said }) => {
     // When
     const screen = await show({
