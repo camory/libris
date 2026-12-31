@@ -56,7 +56,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       Realises S10 the reader's wish, S2 without ISBN; un-skips those two
       backend tests.
 
-- [ ] T309 Backend: a reader takes their wish back.
+- [x] T309 Backend: a reader takes their wish back.
       The reader's own wish goes, another reader's stays, and the edition
       stays held; the answer is the same with no wish there (D11). The
       wish is gone from the wishes' page and from the lookup. Realises

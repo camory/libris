@@ -9,4 +9,6 @@ interface WishRepository {
   fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Wish?
 
   fun findByReader(readerId: ReaderId): List<Wish>
+
+  fun delete(id: WishId)
 }

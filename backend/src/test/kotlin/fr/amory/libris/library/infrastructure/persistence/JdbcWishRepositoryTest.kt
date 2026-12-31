@@ -98,6 +98,25 @@ class JdbcWishRepositoryTest @Autowired constructor(
     found.shouldBeNull()
   }
 
+  @Test
+  fun `a wish deleted is found no more, another reader's wish for its edition stays`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+    val sams = Wish(WishId.new(), sam.id, edition.id, WISHED_AT)
+    wishes.findOrInsert(leas)
+    wishes.findOrInsert(sams)
+
+    // When
+    wishes.delete(leas.id)
+
+    // Then
+    wishes.findByReaderAndEdition(lea.id, edition.id).shouldBeNull()
+    wishes.findByReaderAndEdition(sam.id, edition.id) shouldBe sams
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
