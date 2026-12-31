@@ -178,6 +178,7 @@ const sendingWish = computed(
 const wishFailed = computed(
   () =>
     wishState.value.status === "notWished" ||
+    wishHeldState.value.status === "notWished" ||
     takeBackState.value.status === "notTakenBack",
 );
 const askingToWish = ref(false);
