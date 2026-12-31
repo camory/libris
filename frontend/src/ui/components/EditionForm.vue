@@ -57,6 +57,8 @@ defineSlots<{ corner?: () => unknown }>();
 
 const { t, locale } = useI18n();
 
+const sending = computed(() => props.busy || !!props.wish?.sending);
+
 const kinds: Kind[] = ["BOOK", "BD", "MANGA"];
 const answered = props.edition;
 const kind = ref<Kind>(answered?.kind ?? "BOOK");
@@ -233,7 +235,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :covers="covers"
           :title="edition?.title ?? ''"
           :held="held"
-          :disabled="busy"
+          :disabled="sending"
           :shown-source="shownSource"
           @cover-source="emit('coverSource', $event)"
         />
@@ -264,7 +266,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
             type="radio"
             name="kind"
             :value="each"
-            :disabled="busy"
+            :disabled="sending"
             class="sr-only"
           />
           {{ t(`isbn.form.kind.${each}`) }}
@@ -282,7 +284,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
               :ref="(box) => (boxes[field] = box as HTMLInputElement)"
               v-model="values[field]"
               type="text"
-              :disabled="busy"
+              :disabled="sending"
               :inputmode="numeric.has(field) ? 'numeric' : undefined"
               :aria-invalid="refusals[field] ? 'true' : undefined"
               @focus="focused(field)"
@@ -324,7 +326,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
               v-model:name="author.name"
               v-model:roles="author.roles"
               :kind="kind"
-              :disabled="busy"
+              :disabled="sending"
               :author-names="authorNames"
               :refusal="authorRefusals.get(author.key)"
               @remove="removeAuthor(author.key)"
@@ -333,7 +335,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           <button
             :ref="(button) => (addAuthorButton = button as HTMLButtonElement)"
             type="button"
-            :disabled="busy"
+            :disabled="sending"
             class="-ml-3 h-11 self-start px-3 text-button text-accent"
             @click="addAuthor"
           >
@@ -350,7 +352,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :id="`${id}-summary`"
           v-model="summary"
           rows="3"
-          :disabled="busy"
+          :disabled="sending"
           class="field-sizing-content min-h-[calc(3lh+27px)] w-full resize-none rounded-xl border-[1.5px] border-border bg-surface px-3.5 py-3 text-field outline-none focus:border-accent"
         ></textarea>
       </div>
