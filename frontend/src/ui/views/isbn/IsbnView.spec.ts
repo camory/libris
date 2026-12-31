@@ -3422,6 +3422,24 @@ describe("IsbnView", () => {
     expect(square.contains(view.findComponent(BusySpinner).element)).toBe(true);
   });
 
+  it("holds the pencil while the take-back is sent", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      wishNotAnswered(),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Modifier" })
+        .disabled,
+    ).toBe(true);
+  });
+
   it("offers to wish again once the copy added after the wish is removed", async () => {
     // Given
     const screen = openToWish(
