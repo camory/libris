@@ -84,7 +84,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       who shares nothing is named nowhere (D11, D12). Realises S9, S12; un-skips their two
       backend tests.
 
-- [ ] T313 Backend: every wished edition once, the latest wish first.
+- [x] T313 Backend: every wished edition once, the latest wish first.
       An edition wished by several is answered once, with every wish the
       reader may see, their own among them, the latest first; the
       editions stand by their latest wish (D11). Each comes with its

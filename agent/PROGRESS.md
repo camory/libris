@@ -472,3 +472,11 @@ Format:
 - Left over: an edition wished by several is answered once already, with
   each wish; T313 has the two orders left, the editions' and their
   wishes', the latest first.
+
+## 2026-12-31 — T313 every wished edition once, the latest wish first — done
+- Did: `GET /api/v1/wishes` answers the editions by their latest wish and
+  the wishes of each edition the latest first. S11 and S13 pass.
+- Decided: nothing; `ListWishes` orders the wishes it has read before it
+  groups them by edition, which gives both orders, as the brief says.
+- Deviations from the brief: none.
+- Left over: an add ends its reader's wish with T314.
