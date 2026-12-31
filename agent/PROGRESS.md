@@ -690,3 +690,19 @@ Format:
   sent, are T331; the sentence of a wish that fails is T330. The question
   at 360, its sentence on two lines and its cross and check on the first,
   light and dark, waits for Tophe's eye.
+
+## 2026-12-31 — T329 the card after an add shows the wish gone — done
+- Did: on `/isbn`, the card of an ouvrage just added names who still wishes
+  it, as the add's answer says, and keeps the add and the wish's square
+  under it, whose tap asks first. S6, bookshelf S2 and edition-form S5 pass.
+- Decided: `IsbnView` holds one card, whose edition, cover, copies and
+  wishes become those of the add, in place of a second state beside it. A
+  second add from it sends what the first sent and counts one more copy.
+- Deviations from the brief: none in the approach. The mutation of step 8
+  reds its own case alone, not the removal's too.
+- Left over: for a book with no ISBN, a second add from that card, as a
+  wish there, makes a second edition; and once the copy added is then
+  removed, taking that wish back goes to the edition of the add. Both wait
+  for Tophe with the question *A wish after an add* of `agent/TASKS.md`.
+  The sentence of a wish that fails is T330, the buttons held while the
+  other is sent T331. The card, light and dark, waits for Tophe's eye.
