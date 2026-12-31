@@ -56,13 +56,16 @@ export class FetchWishesApi {
   }
 
   async takeBack(editionId: string): Promise<void> {
-    await fetch(
+    const response = await fetch(
       `${this.baseUrl}/api/v1/me/wishes/${encodeURIComponent(editionId)}`,
       {
         method: "DELETE",
         headers: { Accept: "application/json, application/problem+json" },
       },
     );
+    if (response.status !== 204) {
+      throw Error(`The wish taken back answered ${response.status}`);
+    }
   }
 }
 

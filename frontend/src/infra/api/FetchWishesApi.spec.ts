@@ -121,4 +121,15 @@ describe("FetchWishesApi", () => {
     // Then
     await expect(takenBack).resolves.toBeUndefined();
   });
+
+  it("fails when Libris refuses the wish taken back", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const takenBack = api.takeBack("not-a-uuid");
+
+    // Then
+    await expect(takenBack).rejects.toThrow("400");
+  });
 });
