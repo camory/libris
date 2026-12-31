@@ -4,7 +4,7 @@ import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
 import type { EditionWishes } from "../domain/Wish";
-import type { BookshelfApi } from "./BookshelfApi";
+import type { AddAnswer, BookshelfApi } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
 
 export type AddState =
@@ -39,26 +39,29 @@ export function useAddCopyToBookshelf(
     state.value = { status: "adding" };
     try {
       const reader = await meApi.currentReader();
-      const answer = await bookshelfApi.add(
-        reader.defaultBookshelf.id,
-        edition,
-        coverSource,
+      state.value = addStateOf(
+        await bookshelfApi.add(
+          reader.defaultBookshelf.id,
+          edition,
+          coverSource,
+        ),
       );
-      state.value =
-        answer.outcome === "added"
-          ? {
-              status: "added",
-              copy: answer.copy,
-              editionId: answer.editionId,
-              readings: answer.readings,
-              tags: answer.tags,
-              wishes: answer.wishes,
-            }
-          : { status: "notAdded" };
     } catch {
       state.value = { status: "notAdded" };
     }
   }
 
   return { state, add };
+}
+
+export function addStateOf(answer: AddAnswer): AddState {
+  if (answer.outcome !== "added") return { status: "notAdded" };
+  return {
+    status: "added",
+    copy: answer.copy,
+    editionId: answer.editionId,
+    readings: answer.readings,
+    tags: answer.tags,
+    wishes: answer.wishes,
+  };
 }

@@ -1,7 +1,7 @@
 import { ref, type Ref } from "vue";
 import type { BookshelfApi } from "./BookshelfApi";
 import type { MeApi } from "./MeApi";
-import type { AddState } from "./useAddCopyToBookshelf";
+import { addStateOf, type AddState } from "./useAddCopyToBookshelf";
 
 export function useAddCopyOfHeldEdition(
   meApi: MeApi,
@@ -15,19 +15,9 @@ export function useAddCopyOfHeldEdition(
   async function add(editionId: string) {
     state.value = { status: "adding" };
     const reader = await meApi.currentReader();
-    const answer = await bookshelfApi.addHeld(
-      reader.defaultBookshelf.id,
-      editionId,
+    state.value = addStateOf(
+      await bookshelfApi.addHeld(reader.defaultBookshelf.id, editionId),
     );
-    if (answer.outcome === "added")
-      state.value = {
-        status: "added",
-        copy: answer.copy,
-        editionId: answer.editionId,
-        readings: answer.readings,
-        tags: answer.tags,
-        wishes: answer.wishes,
-      };
   }
 
   return { state, add };

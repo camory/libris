@@ -61,6 +61,23 @@ describe("useAddCopyOfHeldEdition", () => {
       wishes: added.wishes,
     });
   });
+
+  it("is not added when Libris refuses the add", async () => {
+    // Given
+    const { state, add } = useAddCopyOfHeldEdition(
+      new FakeMeApi(lea),
+      new FakeBookshelfApi({
+        outcome: "problem",
+        type: "/problems/not-found",
+      }),
+    );
+
+    // When
+    await add(editionId);
+
+    // Then
+    expect(state.value).toEqual({ status: "notAdded" });
+  });
 });
 
 const editionId = "0199c0de-2000-7000-8000-0000000000b1";
