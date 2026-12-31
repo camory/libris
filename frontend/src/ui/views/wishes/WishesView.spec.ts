@@ -1,7 +1,8 @@
 import { Gift } from "@lucide/vue";
-import { fireEvent, within } from "@testing-library/dom";
+import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Router } from "vue-router";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
 import type { Reader } from "../../../domain/Reader";
@@ -198,14 +199,32 @@ describe("WishesView", () => {
     expect(wishes.listed).toBe(1);
   });
 
-  async function open(wishes: FakeWishesApi, readerId = "") {
-    const router = createLibrisRouter();
-    await router.push("/wishes");
-    await router.isReady();
+  it("comes back from an ouvrage's page to the reader chosen last, then to where the reader was", async () => {
+    // Given
+    const router = await routerOn("/catalogue", "/wishes");
+    const wrapper = await open(theWishesOfLeaAndChloe(), "", router);
+    await choose(wrapper, "Chloé");
+    await choose(wrapper, "Moi");
+    await router.push(`/wishes/editions/${romanceDawn.id}`);
+
+    // When
+    router.back();
+
+    // Then
+    await waitFor(() => expect(address()).toBe(`/wishes?reader=${lea.id}`));
+
+    // When
+    router.back();
+
+    // Then
+    await waitFor(() => expect(address()).toBe("/catalogue"));
+  });
+
+  async function open(wishes: FakeWishesApi, readerId = "", router?: Router) {
     const wrapper = mount(WishesView, {
       props: { readerId },
       global: {
-        plugins: [createLibrisI18n(), router],
+        plugins: [createLibrisI18n(), router ?? (await routerOn("/wishes"))],
         provide: {
           [meApiKey as symbol]: new FakeMeApi(lea),
           [wishesApiKey as symbol]: wishes,
@@ -214,6 +233,13 @@ describe("WishesView", () => {
     });
     await flushPromises();
     return wrapper;
+  }
+
+  async function routerOn(...paths: string[]) {
+    const router = createLibrisRouter();
+    for (const path of paths) await router.push(path);
+    await router.isReady();
+    return router;
   }
 
   function readersLine(wrapper: VueWrapper) {
@@ -259,6 +285,10 @@ describe("WishesView", () => {
       within(wrapper.element).getByRole("radio", { name: words }),
     );
     await flushPromises();
+  }
+
+  function address() {
+    return window.location.pathname + window.location.search;
   }
 });
 
