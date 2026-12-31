@@ -1,6 +1,16 @@
-import type { WishAnswer } from "../../application/WishesApi";
+import type {
+  WishAnswer,
+  WishEditionAnswer,
+} from "../../application/WishesApi";
+import type { EditionPreview } from "../../domain/EditionPreview";
+import { newEditionOf } from "./newEditionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
-import { wishOf, type WishResponse } from "./wishesOf";
+import {
+  wishesOf,
+  wishOf,
+  type WishesResponse,
+  type WishResponse,
+} from "./wishesOf";
 
 export class FetchWishesApi {
   constructor(private readonly baseUrl: string) {}
@@ -21,4 +31,28 @@ export class FetchWishesApi {
     const body = (await response.json()) as WishResponse;
     return { outcome: "wished", wish: wishOf(body) };
   }
+
+  async wishEdition(
+    edition: EditionPreview<string | null>,
+    coverSource?: string | null,
+  ): Promise<WishEditionAnswer> {
+    const response = await fetch(`${this.baseUrl}/api/v1/me/wishes`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json, application/problem+json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newEditionOf(edition, coverSource)),
+    });
+    const body = (await response.json()) as WishedEditionResponse;
+    return {
+      outcome: "wished",
+      editionId: body.editionId,
+      wishes: wishesOf(body),
+    };
+  }
+}
+
+interface WishedEditionResponse extends WishesResponse {
+  editionId: string;
 }

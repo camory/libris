@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { aWish } from "../../fixture/WishShapes";
+import { onePiece1 } from "../../fixture/EditionPreviews";
+import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchWishesApi } from "./FetchWishesApi";
 
 describe("FetchWishesApi", () => {
@@ -47,6 +48,21 @@ describe("FetchWishesApi", () => {
     expect(sent[0]).toMatchObject({
       method: "PUT",
       headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+  });
+
+  it("answers the edition wished whole, its id and who wishes it", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.wishEdition(onePiece1, "inventaire.io");
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "wished",
+      editionId: expect.any(String),
+      wishes: { mine: aWish, others: someReaderWishes },
     });
   });
 });
