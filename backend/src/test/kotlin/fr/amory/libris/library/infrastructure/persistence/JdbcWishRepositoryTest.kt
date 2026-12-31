@@ -49,6 +49,23 @@ class JdbcWishRepositoryTest @Autowired constructor(
     shouldThrow<DataIntegrityViolationException> { wishes.insert(second) }
   }
 
+  @Test
+  fun `another reader's wish for the edition is not among the reader's`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+    wishes.insert(leas)
+    wishes.insert(Wish(WishId.new(), sam.id, edition.id, WISHED_AT))
+
+    // When
+    val found = wishes.findByReader(lea.id)
+
+    // Then
+    found shouldBe listOf(leas)
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
