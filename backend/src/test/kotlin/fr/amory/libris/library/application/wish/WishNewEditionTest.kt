@@ -6,6 +6,7 @@ import fr.amory.libris.bibliography.application.edition.HoldEdition
 import fr.amory.libris.bibliography.application.edition.NewEdition
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.fixture.AwaitedCoversInMemory
 import fr.amory.libris.bibliography.fixture.CoverWorkerObserving
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
@@ -77,12 +78,7 @@ class WishNewEditionTest {
     val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
     val edition = holdEdition(ROMANCE_DAWN)
     copies.insert(copyOn(leasBookshelf, edition.id))
-    val leasReading = Reading(ReadingId.new(), LEA.id, edition.id, READING, Rating(4), SET_AT, SET_AT)
-    readings.insert(leasReading)
-    readers.insert(SAM)
-    readings.insert(Reading(ReadingId.new(), SAM.id, edition.id, FINISHED, null, SET_AT, SET_AT))
-    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), SAM.id, edition.id, names, SET_AT))
+    val leasReading = leasReadingBesideSamsReadingAndTag(edition.id)
 
     // When
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
@@ -104,17 +100,21 @@ class WishNewEditionTest {
     val samsBookshelf = bookshelfOwnedBy(SAM).also { bookshelves.insert(it) }
     val edition = holdEdition(ROMANCE_DAWN)
     copies.insert(copyOn(samsBookshelf, edition.id))
-    readings.insert(Reading(ReadingId.new(), LEA.id, edition.id, READING, Rating(4), SET_AT, SET_AT))
-    readers.insert(SAM)
-    readings.insert(Reading(ReadingId.new(), SAM.id, edition.id, FINISHED, null, SET_AT, SET_AT))
-    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
-    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), SAM.id, edition.id, names, SET_AT))
+    leasReadingBesideSamsReadingAndTag(edition.id)
 
     // When
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
 
     // Then
     wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList()))
+  }
+
+  private fun leasReadingBesideSamsReadingAndTag(editionId: EditionId): Reading {
+    readers.insert(SAM)
+    readings.insert(Reading(ReadingId.new(), SAM.id, editionId, FINISHED, null, SET_AT, SET_AT))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), SAM.id, editionId, names, SET_AT))
+    return Reading(ReadingId.new(), LEA.id, editionId, READING, Rating(4), SET_AT, SET_AT).also { readings.insert(it) }
   }
 }
 
@@ -138,8 +138,8 @@ private val ROMANCE_DAWN = NewEdition(
   coverSource = null,
 )
 
-private val SET_AT = Instant.parse("2026-12-28T18:04:11Z")
-
 private val SAM = readerNamed("sam", "Sam")
+
+private val SET_AT = Instant.parse("2026-12-28T18:04:11Z")
 
 private val PIRATES_TAG = TagName("pirates")
