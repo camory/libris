@@ -369,7 +369,7 @@ describe("Wish list", () => {
     expect(adds.asked).toEqual([]);
   });
 
-  it.skip.each([
+  it.each([
     { case: "nobody", mine: false, others: [], line: null },
     {
       case: "the reader alone",
