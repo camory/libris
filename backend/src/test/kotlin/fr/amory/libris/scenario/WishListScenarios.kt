@@ -233,7 +233,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S8 The card names who wishes the ouvrage, without a copy of the reader's`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -290,7 +289,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S10 The ouvrage's page opens through a wish, the wish of a reader who shares with them`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
