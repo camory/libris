@@ -35,6 +35,7 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useTakePhotos } from "../../../application/useTakePhotos";
 import { useWishEdition } from "../../../application/useWishEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
@@ -110,6 +111,7 @@ const edition = ref<EditionPreview<string | null>>();
 const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const formIsbn13 = ref<string>();
+const editionId = ref<string | null>(null);
 const held = ref(false);
 const heldFromPhotos = ref(false);
 const editing = ref(false);
@@ -151,6 +153,7 @@ const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const { state: wishState, wish } = useWishEdition(wishesApi);
 const wishing = computed(() => wishState.value.status === "wishing");
+const { takeBack } = useTakeBackWish(wishesApi);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -349,6 +352,7 @@ function cardHolders() {
 
 function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
   edition.value = answer.edition;
+  editionId.value = answer.id;
   held.value = answer.id !== null;
   copies.value = answer.copies;
   covers.value = answer.covers;
@@ -416,11 +420,17 @@ async function send(edition: EditionPreview<string | null>) {
 }
 
 async function sendWish(edition: EditionPreview<string | null>) {
-  if (wished.value) return;
   await wish(edition, coverSource.value);
   if (wishState.value.status === "wished") {
     held.value = true;
     wishes.value = wishState.value.wishes;
+  }
+}
+
+async function takeWishBack() {
+  await takeBack(editionId.value!);
+  if (wishes.value) {
+    wishes.value = { ...wishes.value, mine: null };
   }
 }
 
@@ -641,7 +651,7 @@ interface CardAnswer {
           v-if="shownCopies.length === 0"
           :wished="wished"
           :busy="wishing"
-          @press="sendWish(edition)"
+          @press="wished ? takeWishBack() : sendWish(edition)"
         />
       </DockedButton>
     </div>
