@@ -186,8 +186,11 @@ async function sendWish() {
 }
 
 function forgetFailedAdd() {
-  if (addFailed.value)
-    addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+  if (addFailed.value) forgetAdd();
+}
+
+function forgetAdd() {
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function takeWishBack() {
@@ -202,6 +205,7 @@ watch(
   () => props.id,
   (id) => {
     forgetWish();
+    forgetAdd();
     void find(id);
   },
   { immediate: true },

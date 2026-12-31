@@ -1785,6 +1785,24 @@ describe("EditionPageView", () => {
     screen.getByRole("button", { name: addName });
     expect(screen.queryByText(addFailedSentence)).toBeNull();
   });
+
+  it("forgets the failed add on the page of another ouvrage", async () => {
+    // Given
+    const wrapper = await pageBeforeAnother(
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    );
+    const screen = within(wrapper.element as HTMLElement);
+    await tapAdd(screen);
+
+    // When
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: addName });
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
