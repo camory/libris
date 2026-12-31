@@ -1850,12 +1850,12 @@ const noSuchEdition: FindEditionAnswer = {
 
 const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };
 
-const asterixEtSesAmisWithNoCopy: Edition = {
-  ...asterixEtSesAmis,
-  copies: [],
-};
+const never = new Promise<void>(() => {});
 
 const wishFailedSentence =
   "Erreur lors de l'enregistrement, veuillez réessayer plus tard.";
 
-const never = new Promise<void>(() => {});
+const asterixEtSesAmisWithNoCopy: Edition = {
+  ...asterixEtSesAmis,
+  copies: [],
+};
