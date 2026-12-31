@@ -80,6 +80,9 @@ export class FetchWishesApi implements WishesApi {
     const response = await fetch(`${this.baseUrl}/api/v1/wishes`, {
       headers: { Accept: "application/json, application/problem+json" },
     });
+    if (response.status !== 200) {
+      throw Error(`The wishes answered ${response.status}`);
+    }
     const body = (await response.json()) as EveryWishResponse;
     return {
       readers: body.readers.map(({ id, displayName }) => ({ id, displayName })),

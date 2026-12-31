@@ -173,4 +173,18 @@ describe("FetchWishesApi", () => {
       expect(wished).toEqual({ edition: anEdition, wishes: someReaderWishes });
     }
   });
+
+  it("fails when Libris does not answer the wishes", async () => {
+    // Given
+    const api = new FetchWishesApi("http://libris.invalid");
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(new Response("Internal Server Error", { status: 500 })),
+    );
+
+    // When
+    const wishes = api.wishes();
+
+    // Then
+    await expect(wishes).rejects.toThrow("500");
+  });
 });
