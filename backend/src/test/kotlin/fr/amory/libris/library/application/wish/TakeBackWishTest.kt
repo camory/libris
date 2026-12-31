@@ -28,6 +28,19 @@ class TakeBackWishTest {
     // Then
     wishes.stored shouldBe listOf(sams, leasForAsterix)
   }
+
+  @Test
+  fun `a wish that is not there is taken back without error, another reader's stays`() {
+    // Given
+    val sams = Wish(WishId.new(), SAM.id, ROMANCE_DAWN, WISHED_AT)
+    wishes.findOrInsert(sams)
+
+    // When
+    takeBackWish(LEA.id, ROMANCE_DAWN)
+
+    // Then
+    wishes.stored shouldBe listOf(sams)
+  }
 }
 
 private val SAM = readerNamed("sam", "Sam")
