@@ -3562,6 +3562,28 @@ describe("IsbnView", () => {
     ).toBe("Romance Dawn");
   });
 
+  it("wishes the edition with the cover chosen in the form", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(covered), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Couverture Open Library");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([
+      { wishEdition: onePiece1, coverSource: "Open Library" },
+    ]);
+    expect(
+      screen
+        .getByRole("img", { name: "Couverture de Romance dawn" })
+        .getAttribute("src"),
+    ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
