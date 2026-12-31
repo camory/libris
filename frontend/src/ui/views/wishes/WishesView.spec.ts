@@ -136,6 +136,15 @@ describe("WishesView", () => {
     );
   });
 
+  it("shows its message alone when Libris does not answer", async () => {
+    // When
+    const wrapper = await open(new FakeWishesApi(lea).doesNotAnswer());
+
+    // Then
+    expect(wrapper.text()).toContain("Erreur lors du chargement");
+    expect(wrapper.text()).not.toContain("apparaîtront ici");
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
