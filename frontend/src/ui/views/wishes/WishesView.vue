@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { meApiKey } from "../../../application/MeApi";
 import { useListWishes } from "../../../application/useListWishes";
 import { wishesApiKey } from "../../../application/WishesApi";
+import { readersInOrder } from "../../../domain/Reader";
 import { readerChosen, wishedBy, wishesSeenBy } from "../../../domain/Wish";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
@@ -15,7 +16,7 @@ const props = withDefaults(defineProps<{ readerId?: string }>(), {
   readerId: "",
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const now = new Date();
 const { state, list } = useListWishes(inject(meApiKey)!, inject(wishesApiKey)!);
 
@@ -37,6 +38,24 @@ const words = computed(() => {
   return chosen.value.id === state.value.reader.id
     ? t("wishes.myself")
     : chosen.value.displayName;
+});
+
+const choices = computed(() => {
+  if (state.value.status !== "listed") {
+    return [];
+  }
+  const { reader, wishes } = state.value;
+  return [
+    { readerId: "", words: t("wishes.everyone"), chosen: false },
+    { readerId: reader.id, words: t("wishes.myself"), chosen: false },
+    ...readersInOrder(wishes.readers, locale.value).map(
+      ({ id, displayName }) => ({
+        readerId: id,
+        words: displayName,
+        chosen: false,
+      }),
+    ),
+  ];
 });
 
 const rows = computed(() => {
@@ -79,7 +98,7 @@ void list();
       v-if="state.status !== 'unavailable'"
       class="mb-5"
       :chosen="words"
-      :choices="[]"
+      :choices="choices"
     />
     <div
       v-if="state.status === 'loading'"

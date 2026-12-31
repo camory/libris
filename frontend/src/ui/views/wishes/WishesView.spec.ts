@@ -1,9 +1,10 @@
 import { Gift } from "@lucide/vue";
-import { within } from "@testing-library/dom";
+import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
+import type { Reader } from "../../../domain/Reader";
 import {
   asterixLeGaulois,
   lePetitPrince,
@@ -140,6 +141,28 @@ describe("WishesView", () => {
     expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
+  it("offers everyone, the reader, then the readers who share by name", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).sharingReadersAre([
+      zoe,
+      chloe,
+      emile,
+    ]);
+    const wrapper = await open(wishes);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(choicesOf(wrapper).map(({ textContent }) => textContent)).toEqual([
+      "Tous les lecteurs",
+      "Moi",
+      "Chloé",
+      "émile",
+      "Zoé",
+    ]);
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
@@ -184,6 +207,10 @@ describe("WishesView", () => {
       .queryAllByRole("listitem")
       .map((row: HTMLElement) => row.textContent);
   }
+
+  function choicesOf(wrapper: VueWrapper): HTMLElement[] {
+    return within(wrapper.element).getAllByRole("radio");
+  }
 });
 
 const strangerId = "0199c0de-1000-7000-8000-000000000009";
@@ -193,3 +220,13 @@ const today = new Date(2026, 11, 30, 12);
 function daysAgo(days: number): Date {
   return new Date(2026, 11, 30 - days, 12);
 }
+
+const zoe: Reader = {
+  id: "0199c0de-1000-7000-8000-000000000008",
+  displayName: "Zoé",
+};
+
+const emile: Reader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "émile",
+};
