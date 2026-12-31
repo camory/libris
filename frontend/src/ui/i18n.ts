@@ -314,6 +314,7 @@ const fr = {
     home: "Accueil",
     add: "Ajouter",
     catalogue: "Catalogue",
+    wishes: "Souhaits",
   },
   update: {
     available: "Nouvelle version disponible",

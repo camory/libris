@@ -18,14 +18,16 @@ describe("AppTabBar", () => {
 
     // Then
     const tabs = screen.getAllByRole("link");
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     expect(tabs[0]).toBe(screen.getByRole("link", { name: "Accueil" }));
     expect(tabs[1]).toBe(screen.getByRole("link", { name: "Ajouter" }));
     expect(tabs[2]).toBe(screen.getByRole("link", { name: "Catalogue" }));
+    expect(tabs[3]).toBe(screen.getByRole("link", { name: "Souhaits" }));
     expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual([
       "/",
       "/isbn",
       "/catalogue",
+      "/wishes",
     ]);
   });
 

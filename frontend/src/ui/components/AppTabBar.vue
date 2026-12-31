@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { House, Library, ScanBarcode } from "@lucide/vue";
+import { Gift, House, Library, ScanBarcode } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -9,7 +9,7 @@ const { t } = useI18n();
   <nav
     class="border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] text-muted"
   >
-    <div class="mx-auto grid w-full max-w-120 grid-cols-3">
+    <div class="mx-auto grid w-full max-w-120 grid-cols-4">
       <RouterLink v-slot="{ href, navigate, isActive }" to="/" custom>
         <a
           :href="href"
@@ -41,6 +41,18 @@ const { t } = useI18n();
           @click="navigate"
         >
           <Library :size="32" class="shrink-0" />
+        </a>
+      </RouterLink>
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/wishes" custom>
+        <a
+          :href="href"
+          :aria-label="t('tabs.wishes')"
+          :aria-current="isActive ? 'page' : undefined"
+          class="flex h-12 items-center justify-center"
+          :class="{ 'text-accent': isActive }"
+          @click="navigate"
+        >
+          <Gift :size="32" class="shrink-0" />
         </a>
       </RouterLink>
     </div>
