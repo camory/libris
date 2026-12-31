@@ -186,6 +186,9 @@ const tomsWishAndMine: EditionWishes = {
   others: [{ reader: tom, wishedAt: new Date("2026-12-30T09:30:00Z") }],
 };
 
+const wishQuestion =
+  "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits ?";
+
 const neverRead = new Promise<string | null>(() => {});
 
 const scannedWithAnIsbn: PhotoScanAnswer = {
@@ -3363,6 +3366,25 @@ describe("IsbnView", () => {
         })
         .map((button) => button.disabled),
     ).toEqual([true, true, true]);
+  });
+
+  it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {
+    // Given
+    const view = mountToWish(new FakeIsbnApi(heldOnChambre), wishNotAnswered());
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
+    expect(
+      screen
+        .getByRole("button", { name: "Ajouter à mes souhaits" })
+        .contains(view.findComponent(BusySpinner).element),
+    ).toBe(true);
   });
 
   it("names the others alone once the reader's wish is taken back", async () => {

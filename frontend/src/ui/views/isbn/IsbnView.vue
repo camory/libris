@@ -443,8 +443,8 @@ async function takeWishBack() {
 }
 
 async function confirmWish(edition: EditionPreview<string | null>) {
-  askingToWish.value = false;
   await sendWish(edition);
+  askingToWish.value = false;
 }
 
 async function tapWishSquare(edition: EditionPreview<string | null>) {
