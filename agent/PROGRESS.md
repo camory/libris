@@ -748,3 +748,19 @@ Format:
   wish, which is T332. The line of buttons with a wish on its way, then
   with an add on its way, light and dark, waits for Tophe's eye: no mockup
   shows the held add, and U04 does not say that it stays undimmed.
+
+## 2026-12-31 — T332 a wish becomes a copy from the ouvrage's page — done
+- Did: the page of an ouvrage the reader has no copy of offers the add
+  beside the wish's square, asked by the edition's id, and shows the copy,
+  the reading, the tags and who still wishes from the answer. S7 and S10,
+  the page and its form, pass.
+- Decided: nothing the brief left open.
+- Deviations from the brief: `addStateOf`, the state an add's answer gives,
+  is shared from `useAddCopyToBookshelf.ts` in place of a second mapping.
+  Step 6's case also asserts that no body is sent.
+- Left over: a reader's own wish beside a copy is named with no square to
+  take it back, until T334. A wish answered after another ouvrage's page
+  came names the reader there, older than this task: `agent/PROPOSED.md`.
+  T348 can take `useAddCopyOfHeldEdition` for the lookup. The page, light
+  and dark, at rest, with an add on its way and with its failure, waits
+  for Tophe's eye.
