@@ -7,6 +7,8 @@ import fr.amory.libris.library.application.readersBookshelvesOf
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.Reader
+import fr.amory.libris.library.domain.reader.ReaderId
+import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.wish.WishRepository
 import org.springframework.stereotype.Service
 
@@ -16,8 +18,21 @@ class ListWishes(
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository,
   private val bookshelves: BookshelfRepository,
-  private val copies: CopyRepository) {
-  operator fun invoke(reader: Reader): List<WishedBy> {
+  private val copies: CopyRepository,
+  private val readers: ReaderRepository) {
+  operator fun invoke(reader: Reader): Wishes =
+    Wishes(readersSharingWith(reader.id), editionsWishedBy(reader))
+
+  private fun readersSharingWith(readerId: ReaderId): List<Reader> =
+    readers.findByIds(
+      bookshelves
+        .findByMember(readerId)
+        .flatMap { it.memberships }
+        .map { it.readerId }
+        .filter { it != readerId },
+    )
+
+  private fun editionsWishedBy(reader: Reader): List<WishedBy> {
     val wishesByEdition = wishes
       .findByReader(reader.id)
       .associateBy { it.editionId }
