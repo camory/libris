@@ -107,6 +107,21 @@ describe("WishesView", () => {
     expect(within(wrapper.element).queryByRole("list")).toBeNull();
   });
 
+  it("says a chosen reader's wishes will come while others have some", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea)
+      .sharingReadersAre([chloe])
+      .readerHasWished(romanceDawn, today);
+
+    // When
+    const wrapper = await open(wishes, chloe.id);
+
+    // Then
+    const screen = within(wrapper.element);
+    screen.getByText("Les souhaits de Chloé apparaîtront ici.");
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
