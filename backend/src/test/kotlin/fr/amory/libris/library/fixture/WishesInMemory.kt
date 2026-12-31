@@ -17,8 +17,8 @@ class WishesInMemory : WishRepository {
   override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Wish? =
     wishes.find { it.readerId == readerId && it.editionId == editionId }
 
-  override fun findByReader(readerId: ReaderId): List<Wish> =
-    wishes.filter { it.readerId == readerId }
+  override fun findByReaderIds(readerIds: List<ReaderId>): List<Wish> =
+    wishes.filter { it.readerId in readerIds }
 
   override fun findByEditionId(editionId: EditionId): List<Wish> =
     wishes.filter { it.editionId == editionId }

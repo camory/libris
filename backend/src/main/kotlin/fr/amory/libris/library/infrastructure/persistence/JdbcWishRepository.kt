@@ -29,11 +29,11 @@ private const val FIND_WISH_BY_READER_AND_EDITION =
       AND wish.edition_id = :editionId
     """
 
-private const val FIND_WISHES_BY_READER =
+private const val FIND_WISHES_BY_READERS =
   """
     SELECT wish.id, wish.reader_id, wish.edition_id, wish.wished_at
     FROM wish
-    WHERE wish.reader_id = :readerId
+    WHERE wish.reader_id IN (:readerIds)
     """
 
 private const val FIND_WISHES_BY_EDITION =
@@ -70,12 +70,16 @@ class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
       .optional()
       .orElse(null)
 
-  override fun findByReader(readerId: ReaderId): List<Wish> =
-    jdbcClient
-      .sql(FIND_WISHES_BY_READER)
-      .param("readerId", readerId.value)
-      .query { rs, _ -> wishOf(rs) }
-      .list()
+  override fun findByReaderIds(readerIds: List<ReaderId>): List<Wish> =
+    if (readerIds.isEmpty()) {
+      emptyList()
+    } else {
+      jdbcClient
+        .sql(FIND_WISHES_BY_READERS)
+        .param("readerIds", readerIds.map { it.value })
+        .query { rs, _ -> wishOf(rs) }
+        .list()
+    }
 
   override fun findByEditionId(editionId: EditionId): List<Wish> =
     jdbcClient

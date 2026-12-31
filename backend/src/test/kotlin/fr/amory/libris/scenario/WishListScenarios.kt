@@ -251,7 +251,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S9 A wish is seen by the readers who share with its reader`() {
     // Given
     val salon = tom.hasCreated("Salon")
@@ -339,7 +338,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S12 The reader chooses whose wishes show`() {
     // Given
     val zoe = libris.reader("zoe", "Zoé")

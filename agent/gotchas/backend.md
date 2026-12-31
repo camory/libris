@@ -611,10 +611,13 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `readerReadingsOf`, in `library.application.catalogue.ReaderReadingReads.kt`,
   is called by `ReadersViewOf` alone, which a use case hands the reader's
   copies it answers and which answers the wishes alone when there are none,
-  the reader's and the others' (T307, T310). A test about another reader's
-  wish stores that reader in `ReadersInMemory` and the shared bookshelf,
-  with both as members, in `BookshelvesInMemory`: without either the wish
-  is left out. `readerReadingsOf` answers a reader reading only for a reader
+  the reader's and the others' (T307, T310). Who shares a bookshelf with a
+  reader is said in one place, `readersSharingWith` of
+  `SharingReaderReads.kt`, read by `ReadersViewOf` and `ListWishes` (T312):
+  a test of either about another reader's wish stores that reader in
+  `ReadersInMemory` and the shared bookshelf, with both as members, in
+  `BookshelvesInMemory`: without either the wish is left out, and so is the
+  reader from the page's `readers`. `readerReadingsOf` answers a reader reading only for a reader
   `ReaderRepository.findByIds` answers, so the tests store each reader of a
   reading in `ReadersInMemory`, the viewer too when a case is about their
   own reading: a viewer left out of the store is dropped from the

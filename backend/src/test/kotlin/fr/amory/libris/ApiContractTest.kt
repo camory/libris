@@ -105,6 +105,7 @@ import fr.amory.libris.library.application.wish.WishEditionResult.Wished
 import fr.amory.libris.library.application.wish.WishNewEdition
 import fr.amory.libris.library.application.wish.WishedBy
 import fr.amory.libris.library.application.wish.WishedEdition
+import fr.amory.libris.library.application.wish.Wishes
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -425,7 +426,14 @@ class ApiContractTest @Autowired constructor(
 
   private fun wishesAnswer() {
     given(listWishes(CONTRACTEER))
-      .willReturn(listOf(WishedBy(ASTERIX_1_HELD, listOf(ReaderWish(CONTRACTEER.id, "Contracteer", WISHED_AT)))))
+      .willReturn(
+        Wishes(
+          listOf(EVE),
+          listOf(
+            WishedBy(ASTERIX_1_HELD, listOf(ReaderWish(CONTRACTEER.id, "Contracteer", WISHED_AT), EVES_WISH)),
+          ),
+        ),
+      )
   }
 
   private fun addingAHeldEditionAnswers() {
@@ -653,6 +661,8 @@ private val CONTRACTEERS_WISH = Wish(WishId.new(), CONTRACTEER.id, ONE_PIECE_2, 
 private val EVES_WISH = ReaderWish(EVE_AS_VIEWER.readerId, "Eve", WISHED_AT)
 
 private val EDITION_NOT_HELD = EditionId(UUID.fromString("5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c"))
+
+private val EVE = readerNamed("eve", "Eve", id = EVE_AS_VIEWER.readerId)
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))

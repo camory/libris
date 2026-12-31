@@ -33,16 +33,11 @@ class ReadersViewOf(
   }
 
   private fun othersWishesFor(readerId: ReaderId, editionId: EditionId): List<ReaderWish> {
-    val readersBookshelves = bookshelves.findByMember(readerId)
-    val othersWishes = wishes
+    val sharingReadersById = readersSharingWith(bookshelves, readers, readerId).associateBy { it.id }
+    return wishes
       .findByEditionId(editionId)
-      .filter { it.readerId != readerId }
-      .filter { wish -> readersBookshelves.any { it.hasMember(wish.readerId) } }
-    val readersById = readers
-      .findByIds(othersWishes.map { it.readerId })
-      .associateBy { it.id }
-    return othersWishes.mapNotNull { wish ->
-      readersById[wish.readerId]?.let { ReaderWish(it.id, it.displayName, wish.wishedAt) }
-    }
+      .mapNotNull { wish ->
+        sharingReadersById[wish.readerId]?.let { ReaderWish(it.id, it.displayName, wish.wishedAt) }
+      }
   }
 }

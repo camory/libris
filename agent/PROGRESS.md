@@ -461,3 +461,14 @@ Format:
 - Deviations from the brief: none.
 - Left over: `readers` and the others' wishes on the wishes' page wait
   for T312.
+
+## 2026-12-31 — T312 the wishes' page answers the readers who share — done
+- Did: `GET /api/v1/wishes` names in `readers` the other readers who share
+  a bookshelf with the reader, one with no wish included, and holds in
+  `editions` their wishes beside the reader's own. S9 and S12 pass.
+- Decided: nothing; who shares is one read, `readersSharingWith`, that
+  `ReadersViewOf` and `ListWishes` both call, as the brief says.
+- Deviations from the brief: none.
+- Left over: an edition wished by several is answered once already, with
+  each wish; T313 has the two orders left, the editions' and their
+  wishes', the latest first.

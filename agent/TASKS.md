@@ -77,7 +77,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       of one who does not; un-skips those three backend tests, the last a
       guard, green from the start.
 
-- [ ] T312 Backend: the wishes' page answers the readers who share, and their wishes.
+- [x] T312 Backend: the wishes' page answers the readers who share, and their wishes.
       `readers` lists the other readers who share a bookshelf with the
       reader, in no promised order, one with no wish included, and
       `editions` holds what they wish beside the reader's own; a reader

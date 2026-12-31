@@ -10,6 +10,7 @@ import fr.amory.libris.library.application.wish.WishEditionResult.Wished
 import fr.amory.libris.library.application.wish.WishNewEdition
 import fr.amory.libris.library.application.wish.WishedBy
 import fr.amory.libris.library.application.wish.WishedEdition
+import fr.amory.libris.library.application.wish.Wishes
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.bookshelf.CopyResponse
 import fr.amory.libris.web.bookshelf.NewEditionRequest
@@ -83,8 +84,11 @@ data class WishesResponse(
   val readers: List<ReaderResponse>,
   val editions: List<WishedByResponse>) {
   companion object {
-    fun from(wished: List<WishedBy>): WishesResponse =
-      WishesResponse(readers = emptyList(), editions = wished.map { WishedByResponse.from(it) })
+    fun from(wishes: Wishes): WishesResponse =
+      WishesResponse(
+        readers = wishes.readers.map { ReaderResponse.from(it) },
+        editions = wishes.editions.map { WishedByResponse.from(it) },
+      )
   }
 }
 
