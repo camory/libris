@@ -5,6 +5,7 @@ describe("sinceWhen", () => {
   it.each([
     { days: 0, unit: "today", count: 0 },
     { days: 2, unit: "days", count: 2 },
+    { days: 6, unit: "days", count: 6 },
   ])(
     "counts $count $unit when it happened $days days ago",
     ({ days, unit, count }) => {
