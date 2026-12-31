@@ -651,6 +651,7 @@ interface CardAnswer {
       <DockedButton
         v-if="answerShown === 'card' && edition"
         action="add"
+        :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
         :failed="failed"
         @press="send(edition)"
