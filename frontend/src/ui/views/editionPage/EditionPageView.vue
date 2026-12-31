@@ -120,9 +120,15 @@ function back() {
 
 function edit() {
   forgetSave();
+  if (wishFailed.value) forgetWish();
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
+}
+
+function forgetWish() {
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 async function saveEdits(edition: EditionPreview<string | null>) {
@@ -153,8 +159,7 @@ async function takeWishBack() {
 watch(
   () => props.id,
   (id) => {
-    wishHeldEdition.value = useWishHeldEdition(wishesApi);
-    takeBackWish.value = useTakeBackWish(wishesApi);
+    forgetWish();
     void find(id);
   },
   { immediate: true },
