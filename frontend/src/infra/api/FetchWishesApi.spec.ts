@@ -132,4 +132,23 @@ describe("FetchWishesApi", () => {
     // Then
     await expect(takenBack).rejects.toThrow("400");
   });
+
+  it("says the wish taken back comes from the application", async () => {
+    // Given
+    const api = new FetchWishesApi("http://libris.invalid");
+    const sent: RequestInit[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      sent.push(init);
+      return Promise.resolve(new Response(null, { status: 204 }));
+    });
+
+    // When
+    await api.takeBack("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f");
+
+    // Then
+    expect(sent[0]).toMatchObject({
+      method: "DELETE",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
+  });
 });
