@@ -401,6 +401,7 @@ async function send(edition: EditionPreview<string | null>) {
   const answer = addition.state.value;
   if (answer.status === "added") {
     heldFromPhotos.value = false;
+    wishes.value = undefined;
     showOn(card, answer.editionId, answer);
     startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);

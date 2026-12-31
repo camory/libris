@@ -2948,6 +2948,26 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("says no wish read before the add once the copy it added is removed", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      undefined,
+      new FakeBookshelfApi(added),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+    expect(screen.queryByText(/souhait/i)).toBeNull();
+  });
+
   it("shows the card as Libris holds it once the copy it added is removed", async () => {
     // Given
     const screen = open(
