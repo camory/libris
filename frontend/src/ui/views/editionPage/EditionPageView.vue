@@ -117,6 +117,15 @@ async function afterRemoval(copyId: string) {
   else await router.replace("/catalogue");
 }
 
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
+}
+
+function forgetWish() {
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
+}
+
 function copiesLeft(copyId: string) {
   return state.value.status === "found"
     ? state.value.edition.copies.filter((copy) => copy.id !== copyId)
@@ -144,15 +153,6 @@ function edit() {
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
-}
-
-function forgetFailedWish() {
-  if (wishFailed.value) forgetWish();
-}
-
-function forgetWish() {
-  wishHeldEdition.value = useWishHeldEdition(wishesApi);
-  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 function forgetFailedAdd() {
