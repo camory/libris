@@ -623,7 +623,11 @@ interface CardAnswer {
         :failed="failed"
         @press="send(edition)"
       >
-        <WishSquare :wished="wished" :busy="false" />
+        <WishSquare
+          v-if="shownCopies.length === 0"
+          :wished="wished"
+          :busy="false"
+        />
       </DockedButton>
     </div>
 
