@@ -315,7 +315,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S11 The wishes of everyone newest first`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -355,7 +354,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S13 A row says the ouvrage is in the catalogue`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)

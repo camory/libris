@@ -25,7 +25,6 @@ import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
-import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -107,7 +106,7 @@ class ListWishesTest {
   }
 
   @Test
-  fun `an edition the reader and a reader who shares both wish is listed once, with the two wishes`() {
+  fun `an edition the reader and a reader who shares both wish is listed once, the later wish first`() {
     // Given
     tomIsAGuestOfLea()
     wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
@@ -117,10 +116,26 @@ class ListWishesTest {
     val listed = listWishes(LEA).editions
 
     // Then
-    listed.single().wishes shouldContainExactlyInAnyOrder listOf(
-      ReaderWish(LEA.id, "Léa", WISHED_AT),
+    listed.single().wishes shouldBe listOf(
       ReaderWish(TOM.id, "Tom", WISHED_AT.plusSeconds(60)),
+      ReaderWish(LEA.id, "Léa", WISHED_AT),
     )
+  }
+
+  @Test
+  fun `the editions stand by their latest wish, whoever made it, the latest first`() {
+    // Given
+    tomIsAGuestOfLea()
+    editions.insert(BAGGY)
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, BAGGY.id, WISHED_AT.plusSeconds(60)))
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+    wishes.findOrInsert(Wish(WishId.new(), TOM.id, ROMANCE_DAWN.id, WISHED_AT.plusSeconds(120)))
+
+    // When
+    val listed = listWishes(LEA).editions
+
+    // Then
+    listed.map { it.edition.edition } shouldBe listOf(ROMANCE_DAWN, BAGGY)
   }
 
   private fun tomIsAGuestOfLea() {
@@ -155,3 +170,5 @@ private val LEA = readerNamed("lea", "Léa")
 private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")
 
 private val TOM = readerNamed("tom", "Tom")
+
+private val BAGGY = ROMANCE_DAWN.copy(id = EditionId.new(), title = "Aux prises avec Baggy et ses hommes")
