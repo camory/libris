@@ -1,4 +1,4 @@
-export type SinceUnit = "today" | "yesterday" | "days" | "weeks";
+export type SinceUnit = "today" | "yesterday" | "days" | "weeks" | "months";
 
 export interface SinceWhen {
   unit: SinceUnit;
@@ -10,7 +10,8 @@ export function sinceWhen(instant: Date, now: Date): SinceWhen {
   if (days <= 0) return { unit: "today", count: 0 };
   if (days === 1) return { unit: "yesterday", count: 1 };
   if (days < 7) return { unit: "days", count: days };
-  return { unit: "weeks", count: Math.floor(days / 7) };
+  if (days < 30) return { unit: "weeks", count: Math.floor(days / 7) };
+  return { unit: "months", count: Math.floor(days / 30) };
 }
 
 function calendarDayOf(date: Date): number {
