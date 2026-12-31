@@ -1,17 +1,27 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { EditionWishes } from "../../domain/Wish";
+import { readersWishing, type EditionWishes } from "../../domain/Wish";
 
-defineProps<{ wishes: EditionWishes }>();
+const props = defineProps<{ wishes: EditionWishes }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+const words = computed(() => {
+  const names = readersWishing(props.wishes.others, locale.value).map(
+    ({ displayName }) => displayName,
+  );
+  if (names.length === 0) {
+    return props.wishes.mine === null ? null : t("wishes.mine");
+  }
+  return t("wishes.by", {
+    names: new Intl.ListFormat(locale.value).format(names),
+  });
+});
 </script>
 
 <template>
-  <div
-    v-if="wishes.mine"
-    class="flex items-start gap-2 text-body font-semibold"
-  >
-    <p class="min-w-0 flex-1 py-3">{{ t("wishes.mine") }}</p>
+  <div v-if="words" class="flex items-start gap-2 text-body font-semibold">
+    <p class="min-w-0 flex-1 py-3">{{ words }}</p>
   </div>
 </template>
