@@ -495,7 +495,7 @@ describe("Wish list", () => {
     expect(third).toContain("David · il y a 2 jours");
   });
 
-  it.skip("S12 The reader chooses whose wishes show, Camille", async () => {
+  it("S12 The reader chooses whose wishes show, Camille", async () => {
     // Given
     const screen = await theWishesOf("/wishes", theFamilyWishes());
 
@@ -526,7 +526,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe(`?reader=${camille.id}`);
   });
 
-  it.skip("S12 The reader chooses whose wishes show, Moi", async () => {
+  it("S12 The reader chooses whose wishes show, Moi", async () => {
     // Given
     const screen = await theWishesOf("/wishes", theFamilyWishes());
     await fireEvent.click(readersLine(screen));
@@ -543,7 +543,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe(`?reader=${lea.id}`);
   });
 
-  it.skip("S12 The reader chooses whose wishes show, back to Tous les lecteurs", async () => {
+  it("S12 The reader chooses whose wishes show, back to Tous les lecteurs", async () => {
     // Given
     const screen = await theWishesOf(
       `/wishes?reader=${camille.id}`,
