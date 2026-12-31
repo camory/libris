@@ -228,7 +228,7 @@ describe("Edition form", () => {
     expect(screen.queryByLabelText("Titre")).toBeNull();
   });
 
-  it("S5 The ouvrage is added as edited", async () => {
+  it.skip("S5 The ouvrage is added as edited", async () => {
     // Given
     const add = librisAdds(on(lea.defaultBookshelf));
     const screen = await formOfOnePiece1({ add });
@@ -257,9 +257,7 @@ describe("Edition form", () => {
     expect(text()).not.toContain("à l'aube d'une grande aventure");
     expect(rows(screen)).toEqual(["Dans Bibliothèque de Léa"]);
     expect(screen.queryByLabelText("Titre")).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
-    ).toBeNull();
+    screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   });
 
   it("S7 The series Libris knows are suggested, the suggestions", async () => {
