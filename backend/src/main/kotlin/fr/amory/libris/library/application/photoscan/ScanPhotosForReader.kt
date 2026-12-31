@@ -18,7 +18,9 @@ class ScanPhotosForReader(
   private val readersViewOf: ReadersViewOf) {
   operator fun invoke(readerId: ReaderId, photos: List<ByteArray>): PhotoScan {
     val answer = scanPhotos(photos)
-    if (answer !is Held) return PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    if (answer !is Held) {
+      return PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
+    }
     val editionId = answer.heldPreview.id
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     return PhotoScan(answer, readersCopies, readersViewOf(readerId, editionId, readersCopies))

@@ -95,7 +95,7 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
-      ReadersView(null, emptyList(), emptyList(), null),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 
@@ -120,6 +120,7 @@ class FindCatalogueEditionTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
       null,
+      emptyList(),
     )
   }
 
@@ -134,7 +135,7 @@ class FindCatalogueEditionTest {
     // Then
     result shouldBe Found(
       HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
-      ReadersView(null, emptyList(), emptyList(), wish),
+      ReadersView(null, emptyList(), emptyList(), wish, emptyList()),
     )
   }
 
