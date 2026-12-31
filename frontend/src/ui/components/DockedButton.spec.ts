@@ -4,6 +4,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Component } from "vue";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import DockedButton from "./DockedButton.vue";
 
 describe("DockedButton", () => {
@@ -31,6 +32,20 @@ describe("DockedButton", () => {
         .findComponent(Library)
         .element.compareDocumentPosition(screenOf(button).getByText("Salon")),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("says the add in progress in place of the name while busy", () => {
+    // When
+    const button = mountAdd({ bookshelfName: "Salon", busy: true });
+
+    // Then
+    expect(
+      screenOf(button)
+        .getByRole("button", { name: "Ajout en cours…" })
+        .textContent.trim(),
+    ).toBe("Ajout en cours…");
+    expect(button.findComponent(BusySpinner).exists()).toBe(true);
+    expect(button.findComponent(Library).exists()).toBe(false);
   });
 });
 
