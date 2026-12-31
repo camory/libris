@@ -60,6 +60,7 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import PhotoBlock from "../../components/PhotoBlock.vue";
 import WayInSquare from "../../components/WayInSquare.vue";
+import WishSquare from "../../components/WishSquare.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -620,7 +621,9 @@ interface CardAnswer {
         :busy="adding"
         :failed="failed"
         @press="send(edition)"
-      />
+      >
+        <WishSquare :wished="false" :busy="false" />
+      </DockedButton>
     </div>
 
     <FailureMessage

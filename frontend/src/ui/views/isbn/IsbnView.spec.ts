@@ -3216,6 +3216,22 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("offers to wish the edition at the right of the add", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(held));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen
+        .getAllByRole("button")
+        .slice(-2)
+        .map((button) => button.ariaLabel ?? button.textContent.trim()),
+    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
