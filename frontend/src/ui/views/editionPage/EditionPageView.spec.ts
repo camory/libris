@@ -1525,7 +1525,7 @@ describe("EditionPageView", () => {
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
-  it("names nobody and draws no square on the page of an ouvrage with a copy", async () => {
+  it("names who wishes and draws no button under the card of an ouvrage with a copy", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
 
@@ -1536,7 +1536,8 @@ describe("EditionPageView", () => {
     expect([
       wishLine(screen),
       screen.queryByRole("button", { name: /mes souhaits$/ }),
-    ]).toEqual([null, null]);
+      screen.queryByRole("button", { name: /^Ajouter à / }),
+    ]).toEqual(["Souhaité par Tom et moi", null, null]);
   });
 
   it("draws no square while the form shows", async () => {

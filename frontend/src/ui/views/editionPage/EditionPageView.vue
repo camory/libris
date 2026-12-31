@@ -248,7 +248,7 @@ const withNoCopy = computed(
         page-title
         :removing="removal.status === 'removing'"
         :removal-failed="removal.status === 'unavailable'"
-        :wishes="withNoCopy ? wishes : undefined"
+        :wishes="wishes"
         @remove="remove"
       >
         <template #corner>
