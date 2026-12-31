@@ -491,7 +491,7 @@ async function sendWishById(id: string) {
 async function takeWishBack() {
   forgetFailedAdd();
   const takingBack = takeBackWish.value;
-  await takingBack.takeBack(editionId.value!);
+  await takingBack.takeBack(storedEditionId.value ?? editionId.value!);
   if (takingBack.state.value.status === "takenBack" && wishes.value) {
     wishes.value = { ...wishes.value, mine: null };
   }

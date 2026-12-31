@@ -3813,6 +3813,26 @@ describe("IsbnView", () => {
     expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
+  it("takes back the wish for the edition it added by the id the add answered", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      wishesApi,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+    await press(screen, "Ajouter à mes souhaits");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([{ wish: held.id }, { takeBack: held.id }]);
+  });
+
   it("sends whole the edition of the card that follows a wish", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
