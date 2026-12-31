@@ -8,9 +8,16 @@ defineProps<{
   choices: { readerId: string; words: string; chosen: boolean }[];
 }>();
 
+const emit = defineEmits<{ choose: [readerId: string] }>();
+
 const { t } = useI18n();
 
 const open = ref(false);
+
+function choose(readerId: string) {
+  open.value = false;
+  emit("choose", readerId);
+}
 </script>
 
 <template>
@@ -43,6 +50,7 @@ const open = ref(false);
         role="radio"
         :aria-checked="choice.chosen"
         class="mx-3.5 flex h-11 shrink-0 items-center gap-2 text-left text-field"
+        @click="choose(choice.readerId)"
       >
         <span class="min-w-0 flex-1 truncate">{{ choice.words }}</span>
         <Check v-if="choice.chosen" :size="22" class="shrink-0 text-accent" />

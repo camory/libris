@@ -48,6 +48,19 @@ describe("ReaderLine", () => {
     expect(checked[0]!.contains(checks[0]!.element)).toBe(true);
   });
 
+  it("hands up the reader tapped and closes its list", async () => {
+    // Given
+    const wrapper = readerLine();
+    await fireEvent.click(line(wrapper));
+
+    // When
+    await fireEvent.click(screen(wrapper).getByRole("radio", { name: "Moi" }));
+
+    // Then
+    expect(wrapper.emitted("choose")).toEqual([[lea.id]]);
+    expectClosed(wrapper);
+  });
+
   function readerLine() {
     return mount(ReaderLine, {
       props: { chosen: "Chloé", choices },
