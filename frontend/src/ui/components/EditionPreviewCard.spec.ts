@@ -1,4 +1,4 @@
-import { BookOpen, Check, CircleAlert, Trash2, X } from "@lucide/vue";
+import { BookOpen, Check, CircleAlert, Gift, Trash2, X } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,6 +6,7 @@ import { nextTick } from "vue";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { Contribution, EditionPreview } from "../../domain/EditionPreview";
+import type { EditionWishes, ReaderWish, Wish } from "../../domain/Wish";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import BusySpinner from "./BusySpinner.vue";
@@ -100,6 +101,22 @@ const lines = [
   "Le Mont Saint-Michel à l'origine de l'Apocalypse",
   "Depuis des siècles, le Mont Saint-Michel est la source de nombreuses légendes.",
   "Des druides celtes au crâne de l'évêque Aubert en passant par la forêt de Scissy, le lieutenant Clotilde Dumont pensait avoir tout entendu en prenant son poste à la gendarmerie du Mont… Mais ses idées sont vite chamboulées lorsque, suite à un éboulement, un mystérieux sanctuaire est mis à jour.",
+];
+
+const readersWish: Wish = { wishedAt: new Date("2026-12-28T18:04:11Z") };
+
+const tomsAndEmilesWishes: ReaderWish[] = [
+  {
+    reader: { id: "0199c0de-1000-7000-8000-000000000007", displayName: "Tom" },
+    wishedAt: new Date("2026-12-30T09:30:00Z"),
+  },
+  {
+    reader: {
+      id: "0199c0de-1000-7000-8000-000000000009",
+      displayName: "Émile",
+    },
+    wishedAt: new Date("2026-12-29T09:30:00Z"),
+  },
 ];
 
 describe("EditionPreviewCard", () => {
@@ -899,6 +916,78 @@ describe("EditionPreviewCard", () => {
     expect(card.match(/Dans/g)).toHaveLength(1);
   });
 
+  it("says the reader alone wishes the edition", () => {
+    // When
+    const card = screen(onePiece1, [], [], false, false, {
+      wishes: { mine: readersWish, others: [] },
+    });
+
+    // Then
+    expect(card.getByText("Dans mes souhaits")).toBeDefined();
+  });
+
+  it("names the other readers who wish the edition, by name", () => {
+    // When
+    const card = screen(onePiece1, [], [], false, false, {
+      wishes: { mine: null, others: tomsAndEmilesWishes },
+    });
+
+    // Then
+    expect(card.getByText("Souhaité par Émile et Tom")).toBeDefined();
+  });
+
+  it("names the reader last among those who wish the edition", () => {
+    // When
+    const card = screen(onePiece1, [], [], false, false, {
+      wishes: { mine: readersWish, others: tomsAndEmilesWishes },
+    });
+
+    // Then
+    expect(card.getByText("Souhaité par Émile, Tom et moi")).toBeDefined();
+  });
+
+  it("shows the Gift icon before the words of who wishes the edition", () => {
+    // When
+    const wrapper = card(onePiece1, [], [], false, false, {
+      wishes: { mine: readersWish, others: [] },
+    });
+
+    // Then
+    const words = within(wrapper.element as HTMLElement).getByText(
+      "Dans mes souhaits",
+    );
+    expect(precedes(wrapper.findComponent(Gift).element, words)).toBe(true);
+  });
+
+  it("says who wishes the edition under the bookshelves, over the reading", () => {
+    // When
+    const wrapper = card(onePiece1, [onLea], [], false, false, {
+      reading: "<p>Lecture du lecteur</p>",
+      wishes: { mine: readersWish, others: [] },
+    });
+
+    // Then
+    const text = wrapper.text().replace(/\s+/g, " ");
+    const positions = [
+      "Dans Bibliothèque de Léa",
+      "Dans mes souhaits",
+      "Lecture du lecteur",
+    ].map((part) => text.indexOf(part));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it("says nothing of a wish when nobody wishes the edition", () => {
+    // When
+    const wrapper = card(onePiece1, [], [], false, false, {
+      wishes: { mine: null, others: [] },
+    });
+
+    // Then
+    expect(wrapper.text()).not.toMatch(/souhait/i);
+    expect(wrapper.findComponent(Gift).exists()).toBe(false);
+  });
+
   it("carries the trash on the row of a bookshelf the reader owns", () => {
     // When
     const wrapper = card(onePiece1, [onLea]);
@@ -1257,7 +1346,12 @@ describe("EditionPreviewCard", () => {
     covers: CoverCandidate[] = [],
     held = false,
     pageTitle = false,
-    options: { corner?: string; shownSource?: string; disabled?: boolean } = {},
+    options: {
+      corner?: string;
+      shownSource?: string;
+      disabled?: boolean;
+      wishes?: EditionWishes;
+    } = {},
   ) {
     return within(
       card(edition, copies, covers, held, pageTitle, options)
@@ -1276,15 +1370,26 @@ describe("EditionPreviewCard", () => {
       reading,
       shownSource,
       disabled,
+      wishes,
     }: {
       corner?: string;
       reading?: string;
       shownSource?: string;
       disabled?: boolean;
+      wishes?: EditionWishes;
     } = {},
   ) {
     return mount(EditionPreviewCard, {
-      props: { edition, copies, covers, held, pageTitle, shownSource, disabled },
+      props: {
+        edition,
+        copies,
+        covers,
+        held,
+        pageTitle,
+        shownSource,
+        disabled,
+        wishes,
+      },
       slots: {
         ...(corner === undefined ? {} : { corner }),
         ...(reading === undefined ? {} : { reading }),

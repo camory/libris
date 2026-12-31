@@ -66,6 +66,7 @@ import { lea } from "../../../fixture/Readers";
 import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
+import type { EditionWishes } from "../../../domain/Wish";
 import BusySpinner from "../../components/BusySpinner.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -176,6 +177,11 @@ const heldEdition: Edition = {
 const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
+};
+
+const tomsWishAndMine: EditionWishes = {
+  mine: { wishedAt: new Date("2026-12-28T18:04:11Z") },
+  others: [{ reader: tom, wishedAt: new Date("2026-12-30T09:30:00Z") }],
 };
 
 const neverRead = new Promise<string | null>(() => {});
@@ -584,6 +590,17 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+  });
+
+  it("says on the card who wishes the edition", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
   it("asks for the ISBN-13 an old ten converts to", async () => {
@@ -1305,6 +1322,32 @@ describe("IsbnView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.queryByLabelText("Titre")).toBeNull();
     expect(isbnApi.asked).toEqual(["9782723488525"]);
+  });
+
+  it("says on the held card of the photos read who wishes the edition", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            ...heldWithNoCopy,
+            wishes: tomsWishAndMine,
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
   it("says above the held card of the photos read that Libris holds it", async () => {
@@ -2656,6 +2699,23 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("says no wish read before the add on the card it added", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      undefined,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.queryByText(/souhait/i)).toBeNull();
+  });
+
   it("shows the card of the edition it added in place of the form", async () => {
     // Given
     const screen = open(
@@ -2903,6 +2963,26 @@ describe("IsbnView", () => {
     expect(
       screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
     ).toBeDefined();
+  });
+
+  it("says no wish read before the add once the copy it added is removed", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      undefined,
+      new FakeBookshelfApi(added),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+    expect(screen.queryByText(/souhait/i)).toBeNull();
   });
 
   it("shows the card as Libris holds it once the copy it added is removed", async () => {

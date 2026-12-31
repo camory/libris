@@ -6,9 +6,11 @@ import type { CoverCandidate } from "../../domain/Cover";
 import type { Edition } from "../../domain/Edition";
 import type { EditionPreview } from "../../domain/EditionPreview";
 import { languageWord } from "../../domain/Language";
+import type { EditionWishes } from "../../domain/Wish";
 import AuthorLines from "./AuthorLines.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
 import CoverChoice from "./CoverChoice.vue";
+import WishLine from "./WishLine.vue";
 
 const props = defineProps<{
   edition: EditionPreview<string | null> | Edition;
@@ -20,6 +22,7 @@ const props = defineProps<{
   disabled?: boolean;
   removing?: boolean;
   removalFailed?: boolean;
+  wishes?: EditionWishes;
 }>();
 
 const emit = defineEmits<{
@@ -104,12 +107,15 @@ onMounted(() => {
       </div>
     </div>
 
-    <BookshelvesHolding
-      :copies="copies"
-      :removing="removing"
-      :removal-failed="removalFailed"
-      @remove="emit('remove', $event)"
-    />
+    <div>
+      <BookshelvesHolding
+        :copies="copies"
+        :removing="removing"
+        :removal-failed="removalFailed"
+        @remove="emit('remove', $event)"
+      />
+      <WishLine v-if="wishes" :wishes="wishes" />
+    </div>
 
     <slot name="reading" />
 

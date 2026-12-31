@@ -107,7 +107,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       edition Libris does not hold (D11). Realises S7, S6 by the
       edition's id; un-skips those two backend tests.
 
-- [ ] T316 Frontend: the card names who wishes, on `v1.2.0`.
+- [x] T316 Frontend: the card names who wishes, on `v1.2.0`.
       `vitest.global-setup.ts` pins `v1.2.0` (D04). The lookup and the
       photo scan give the reader's wish and the others', read over the
       mock (D05). The card says it in one line under its bookshelf rows,

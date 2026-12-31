@@ -503,3 +503,13 @@ Format:
 - Deviations from the brief: none.
 - Left over: the backend of the wish list is complete; the page's add
   button is the frontend's, T332.
+
+## 2026-12-31 — T316 the card names who wishes — done
+- Did: the frontend is on `v1.2.0`; the lookup and the photo scan answer
+  the reader's wish and the others', and the card says them in one line
+  under its bookshelf rows. S8 of the frontend passes.
+- Decided: nothing; the wishes read before an add are forgotten once the
+  add is made, as the brief says.
+- Deviations from the brief: none.
+- Left over: how the line looks, in light and in dark, is not seen in the
+  sandbox and waits for Tophe's eye. The card has no way yet to wish.

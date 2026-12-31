@@ -6,6 +6,7 @@ import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
+import { wishesOf } from "./wishesOf";
 
 interface PhotoScanResponse extends ReadersViewResponse {
   id: string | null;
@@ -111,6 +112,7 @@ function heldOf(id: string, body: PhotoScanResponse): PhotoScanAnswer {
     covers: coversOf(body),
     readings: readingsOf(body),
     tags: body.tags,
+    wishes: wishesOf(body),
   };
 }
 
