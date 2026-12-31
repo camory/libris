@@ -73,11 +73,8 @@ describe("WishesView", () => {
   });
 
   it("shows everyone's wishes for a reader who does not share with them", async () => {
-    // Given
-    const stranger = "0199c0de-1000-7000-8000-000000000009";
-
     // When
-    const wrapper = await open(theWishesOfLeaAndChloe(), stranger);
+    const wrapper = await open(theWishesOfLeaAndChloe(), strangerId);
 
     // Then
     expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
@@ -125,11 +122,8 @@ describe("WishesView", () => {
   });
 
   it("says everyone's wishes will come for a reader who does not share with them", async () => {
-    // Given
-    const stranger = "0199c0de-1000-7000-8000-000000000009";
-
     // When
-    const wrapper = await open(new FakeWishesApi(lea), stranger);
+    const wrapper = await open(new FakeWishesApi(lea), strangerId);
 
     // Then
     within(wrapper.element).getByText(
@@ -191,6 +185,8 @@ describe("WishesView", () => {
       .map((row: HTMLElement) => row.textContent);
   }
 });
+
+const strangerId = "0199c0de-1000-7000-8000-000000000009";
 
 const today = new Date(2026, 11, 30, 12);
 
