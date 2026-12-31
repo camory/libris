@@ -12,17 +12,41 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.library.application.ReadersView
+import fr.amory.libris.library.application.ReadersViewOf
+import fr.amory.libris.library.application.catalogue.ReaderReading
+import fr.amory.libris.library.application.tag.Tag
+import fr.amory.libris.library.domain.reading.Rating
+import fr.amory.libris.library.domain.reading.Reading
+import fr.amory.libris.library.domain.reading.ReadingId
+import fr.amory.libris.library.domain.reading.ReadingState.FINISHED
+import fr.amory.libris.library.domain.reading.ReadingState.READING
+import fr.amory.libris.library.domain.tag.ReaderTags
+import fr.amory.libris.library.domain.tag.ReaderTagsId
+import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.ReaderTagsInMemory
+import fr.amory.libris.library.fixture.ReadersInMemory
+import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.bookshelfOwnedBy
+import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.support.TransactionOperations.withoutTransaction
+import java.time.Instant
 
 class WishNewEditionTest {
   private val editions = EditionsInMemory()
   private val seriesRepository = SeriesInMemory()
   private val copies = CopiesInMemory()
+  private val bookshelves = BookshelvesInMemory()
+  private val readings = ReadingsInMemory()
+  private val readers = ReadersInMemory()
+  private val readerTagsRepository = ReaderTagsInMemory()
   private val holdEdition =
     HoldEdition(
       editions,
@@ -32,7 +56,8 @@ class WishNewEditionTest {
       withoutTransaction(),
       EditEdition(editions, seriesRepository, withoutTransaction()),
     )
-  private val wishNewEdition = WishNewEdition(holdEdition)
+  private val wishNewEdition =
+    WishNewEdition(holdEdition, copies, bookshelves, ReadersViewOf(readings, readers, readerTagsRepository))
 
   @Test
   fun `an edition Libris lacks is held with no copy, and comes with no reading and no tag`() {
@@ -44,6 +69,33 @@ class WishNewEditionTest {
     edition.isbn shouldBe ROMANCE_DAWN.isbn
     copies.stored.shouldBeEmpty()
     wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList()))
+  }
+
+  @Test
+  fun `an edition the reader has a copy of comes with their reading, the readings and the tags`() {
+    // Given
+    val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
+    val edition = holdEdition(ROMANCE_DAWN)
+    copies.insert(copyOn(leasBookshelf, edition.id))
+    val leasReading = Reading(ReadingId.new(), LEA.id, edition.id, READING, Rating(4), SET_AT, SET_AT)
+    readings.insert(leasReading)
+    readers.insert(SAM)
+    readings.insert(Reading(ReadingId.new(), SAM.id, edition.id, FINISHED, null, SET_AT, SET_AT))
+    val names = TagNames.of(listOf(PIRATES_TAG)).shouldNotBeNull()
+    readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), SAM.id, edition.id, names, SET_AT))
+
+    // When
+    val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
+
+    // Then
+    wished shouldBe WishedEdition(
+      edition.id,
+      ReadersView(
+        leasReading,
+        listOf(ReaderReading(SAM.id, "Sam", FINISHED, null)),
+        listOf(Tag(PIRATES_TAG, mine = false)),
+      ),
+    )
   }
 }
 
@@ -66,3 +118,9 @@ private val ROMANCE_DAWN = NewEdition(
   ),
   coverSource = null,
 )
+
+private val SET_AT = Instant.parse("2026-12-28T18:04:11Z")
+
+private val SAM = readerNamed("sam", "Sam")
+
+private val PIRATES_TAG = TagName("pirates")
