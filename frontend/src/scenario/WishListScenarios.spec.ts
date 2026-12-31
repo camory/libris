@@ -176,7 +176,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toMatchObject([{ wishEdition: onePiece1 }]);
   });
 
-  it.skip("S2 A reader wishes an ouvrage Libris does not hold, from the form, the fields as corrected", async () => {
+  it("S2 A reader wishes an ouvrage Libris does not hold, from the form, the fields as corrected", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores({
       ...romanceDawnWithNoCopy,
@@ -199,7 +199,7 @@ describe("Wish list", () => {
     ]);
   });
 
-  it.skip("S2 A reader wishes an ouvrage Libris does not hold, from a form with no ISBN", async () => {
+  it("S2 A reader wishes an ouvrage Libris does not hold, from a form with no ISBN", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(
       leCadeauDeCesarWithNoCopy,

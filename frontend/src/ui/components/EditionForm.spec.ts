@@ -47,6 +47,8 @@ const onLea: Copy = {
   bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
 };
 
+const notWished = { wished: false, sending: false };
+
 describe("EditionForm", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -826,6 +828,99 @@ describe("EditionForm", () => {
     expect(isRefused(screen, "Titre")).toBe(true);
   });
 
+  it("offers to wish the edition at the right of the add", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { wish: notWished });
+
+    // Then
+    expect(
+      fields
+        .getAllByRole("button")
+        .slice(-2)
+        .map((button) => button.ariaLabel ?? button.textContent.trim()),
+    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+  });
+
+  it("hands up the wish with the fields as the reader left them", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "Romance Dawn");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toEqual([
+      [{ ...onePiece1, title: "Romance Dawn" }],
+    ]);
+    expect(wrapper.emitted("send")).toBeUndefined();
+  });
+
+  it("wishes nothing while the title is missing", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).toContain("Titre manquant");
+    expect(isRefused(screen, "Titre")).toBe(true);
+  });
+
+  it("accepts nothing while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [inventaire, openLibrary], {
+      wish: { wished: false, sending: true },
+    });
+
+    // Then
+    expect(disabledOf(fields)).toEqual(Array(19).fill(true));
+  });
+
+  it("keeps the add's name while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [inventaire, openLibrary], {
+      wish: { wished: false, sending: true },
+    });
+
+    // Then
+    expect(
+      fields.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeDefined();
+  });
+
+  it("hands up the take-back of a wish without checking the fields", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], {
+      wish: { wished: true, sending: false },
+    });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer de mes souhaits" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("takeBack")).toEqual([[]]);
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).not.toContain("Titre manquant");
+  });
+
+  it("offers no wish when the screen gives none", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { action: "save" });
+
+    // Then
+    expect(fields.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
@@ -1477,6 +1572,12 @@ describe("EditionForm", () => {
     );
   }
 
+  async function tapWish(fields: ReturnType<typeof screen>) {
+    await fireEvent.click(
+      fields.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    );
+  }
+
   function valuesOf(fields: ReturnType<typeof screen>) {
     return fieldBoxes(fields).map((field) => field.value);
   }
@@ -1522,6 +1623,7 @@ describe("EditionForm", () => {
       authorNames = null,
       held = false,
       action = "add",
+      wish,
     }: {
       isbn13?: string | null;
       busy?: boolean;
@@ -1533,6 +1635,7 @@ describe("EditionForm", () => {
       authorNames?: string[] | null;
       held?: boolean;
       action?: "add" | "save";
+      wish?: { wished: boolean; sending: boolean };
     } = {},
   ) {
     return mount(EditionForm, {
@@ -1548,6 +1651,7 @@ describe("EditionForm", () => {
         authorNames,
         held,
         action,
+        wish,
       },
       slots: corner === undefined ? {} : { corner },
       global: { plugins: [createLibrisI18n()] },

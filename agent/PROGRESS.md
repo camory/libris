@@ -543,3 +543,18 @@ Format:
   magnifier and the ways in stay open while one is sent until T331; the
   running app has no client for the wishes until T321. A bug of `held`
   after a second lookup, older than this task, is in `agent/PROPOSED.md`.
+
+## 2026-12-31 — T319 a wish from the form — done
+- Did: under the lookup's form, a square beside the add wishes the edition
+  as corrected, with the cover chosen, with or without an ISBN; the card
+  then takes the form's place. On the form of an ouvrage already wished it
+  takes the wish back, the form staying. S2 from the form and from a form
+  with no ISBN pass.
+- Decided: nothing; the add and the wish share the form's one check,
+  `checkedEdition`, as the brief says.
+- Deviations from the brief: none.
+- Left over: a wish that fails leaves the form in silence until T330; the
+  add, the magnifier and the ways in stay open while one is sent until
+  T331. On the lookup's card of a held edition with no ISBN, an add or a
+  new wish sends the edition whole and Libris holds it twice: a question
+  for Tophe, in the pull request.
