@@ -23,6 +23,8 @@ import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.tag.Tag
+import fr.amory.libris.library.application.wish.ReaderWish
+import fr.amory.libris.library.application.wish.TakeBackWish
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
@@ -36,6 +38,8 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -66,11 +70,13 @@ class AddCopyToBookshelfTest {
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
     HoldEdition(editions, seriesRepository, awaitedCovers, CoverWorkerObserving {}, withoutTransaction(), editEdition)
+  private val takeBackWish = TakeBackWish(wishes)
   private val addCopyToBookshelf =
     AddCopyToBookshelf(
       holdEdition,
       copies,
       bookshelves,
+      takeBackWish,
       ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       withoutTransaction(),
       clock,
@@ -161,6 +167,31 @@ class AddCopyToBookshelfTest {
   }
 
   @Test
+  fun `the reader's wish for the edition ends with the add, another reader's stays`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    val bookshelf = bookshelfOwnedBy(lea).withMember(Membership(tom.id, VIEWER))
+    bookshelves.insert(bookshelf)
+    val onePiece = holdEdition(onePieceTomeOne()).id
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, onePiece, clock.instant()))
+    val toms = wishes.findOrInsert(Wish(WishId.new(), tom.id, onePiece, clock.instant()))
+
+    // When
+    val result = addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    wishes.stored shouldBe listOf(toms)
+    result.shouldBeInstanceOf<Added>().readersView shouldBe ReadersView(
+      null,
+      emptyList(),
+      emptyList(),
+      null,
+      listOf(ReaderWish(tom.id, "Tom", toms.wishedAt)),
+    )
+  }
+
+  @Test
   fun `a bookshelf id no bookshelf carries is refused`() {
     // Given
     val lea = readerNamed("lea", "Léa")
@@ -225,6 +256,7 @@ class AddCopyToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
+        takeBackWish,
         ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
         transactions,
         clock,
