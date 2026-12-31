@@ -1,3 +1,4 @@
+import { Gift } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -97,11 +98,12 @@ describe("WishesView", () => {
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
   });
 
-  it("draws no list when nobody wishes anything", async () => {
+  it("shows the gift and no list when nobody wishes anything", async () => {
     // When
     const wrapper = await open(new FakeWishesApi(lea));
 
     // Then
+    expect(wrapper.findAllComponents(Gift)).toHaveLength(1);
     expect(within(wrapper.element).queryByRole("list")).toBeNull();
   });
 

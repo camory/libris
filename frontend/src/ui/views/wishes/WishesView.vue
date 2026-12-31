@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Gift } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { meApiKey } from "../../../application/MeApi";
@@ -88,5 +89,8 @@ void list();
         <WishRow v-bind="row" :now="now" />
       </li>
     </ul>
+    <div v-else class="flex flex-col items-center gap-3 p-7 text-center">
+      <Gift :size="48" class="shrink-0 text-muted opacity-60" />
+    </div>
   </main>
 </template>
