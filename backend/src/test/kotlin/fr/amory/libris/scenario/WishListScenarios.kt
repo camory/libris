@@ -352,7 +352,7 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
     val wishes = lea.opensWishes().value
 
     // Then
-    wishes.readers shouldBe listOf(KnownReader(sam.id, "Sam"), KnownReader(tom.id, "Tom"))
+    wishes.readers shouldContainExactlyInAnyOrder listOf(KnownReader(sam.id, "Sam"), KnownReader(tom.id, "Tom"))
     wishes.editions.map { it.isbn13 } shouldBe listOf(ONE_PIECE_1.isbn13)
   }
 

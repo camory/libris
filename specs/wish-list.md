@@ -580,7 +580,9 @@ existing answer changes but two fields.
   `400` the validation problem. Keys `201_WISH_ONE_PIECE_1`,
   `400_NOT_AN_ISBN`. It is what the lookup's square sends, card or form.
 - `GET /api/v1/wishes` → `200` `Wishes`: `readers`, the other readers who
-  share with the reader, by name, one with no wish included; `editions`,
+  share with the reader, in no promised order, one with no wish included:
+  the screen sorts them by name, whatever the contract's description
+  says until its next release; `editions`,
   every edition wished by the reader or by one of them, the one with the
   latest wish first, each a `WishedBy`: an `Edition`, with its copies on
   the reader's bookshelves, and its `wishes`, the `ReaderWish` of
