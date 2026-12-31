@@ -79,9 +79,9 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
 
 - [ ] T312 Backend: the wishes' page answers the readers who share, and their wishes.
       `readers` lists the other readers who share a bookshelf with the
-      reader, by name, one with no wish included, and `editions` holds
-      what they wish beside the reader's own; a reader who shares nothing
-      is named nowhere (D11, D12). Realises S9, S12; un-skips their two
+      reader, in no promised order, one with no wish included, and
+      `editions` holds what they wish beside the reader's own; a reader
+      who shares nothing is named nowhere (D11, D12). Realises S9, S12; un-skips their two
       backend tests.
 
 - [ ] T313 Backend: every wished edition once, the latest wish first.
@@ -189,6 +189,8 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       The reader's line opens a list of one choice over the rows (U04):
       *Tous les lecteurs*, *Moi*, then the readers who share by name, one
       with no wish included, with no count, the check on the chosen one.
+      The screen sorts them, ignoring case and accents (D11), which a
+      unit test proves.
       A tap chooses, closes the list and writes the address, which the
       phone's back button from an ouvrage's page comes back to. Realises
       S12 Camille, *Moi*, back to *Tous les lecteurs*; un-skips those
