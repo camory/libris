@@ -1503,6 +1503,25 @@ describe("EditionPageView", () => {
     screen.getByRole("button", { name: "Enregistrer" });
     expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
   });
+
+  it("still names the reader who wished once the edition is saved", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy),
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        edition: asterixWithNoCopy,
+      }),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
