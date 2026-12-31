@@ -3473,6 +3473,25 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("puts the question away with the card while the photos are open", async () => {
+    // Given
+    const screen = openReadingPhotos(new FakeIsbnApi(heldOnChambre));
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await tapPhotoSquare(screen);
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+
+    // When
+    await press(screen, "Fermer les photos");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
+  });
+
   it("names the others alone once the reader's wish is taken back", async () => {
     // Given
     const screen = openToWish(
