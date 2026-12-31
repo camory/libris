@@ -146,7 +146,8 @@ const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const wishEdition = shallowRef(useWishEdition(wishesApi));
 const wishState = computed(() => wishEdition.value.state.value);
-const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
+const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
   () =>
     wishState.value.status === "wishing" ||
@@ -277,6 +278,7 @@ function startOver() {
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   wishEdition.value = useWishEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;
   editing.value = false;
@@ -422,8 +424,9 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
 }
 
 async function takeWishBack() {
-  await takeBack(editionId.value!);
-  if (takeBackState.value.status === "takenBack" && wishes.value) {
+  const takingBack = takeBackWish.value;
+  await takingBack.takeBack(editionId.value!);
+  if (takingBack.state.value.status === "takenBack" && wishes.value) {
     wishes.value = { ...wishes.value, mine: null };
   }
 }
