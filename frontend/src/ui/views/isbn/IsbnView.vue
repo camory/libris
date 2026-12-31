@@ -457,7 +457,7 @@ async function confirmWish(edition: EditionPreview<string | null>) {
 }
 
 async function tapWishSquare(edition: EditionPreview<string | null>) {
-  if (sendingWish.value) return;
+  if (adding.value || sendingWish.value) return;
   if (wished.value) await takeWishBack();
   else if (copies.value.length > 0) askingToWish.value = true;
   else await sendWish(edition);
@@ -698,6 +698,7 @@ interface CardAnswer {
         <WishSquare
           :wished="wished"
           :busy="sendingWish"
+          :disabled="adding"
           @press="tapWishSquare(edition)"
         />
       </DockedButton>

@@ -4,7 +4,7 @@ import {
   within,
   type BoundFunctions,
 } from "@testing-library/dom";
-import { Camera, ScanBarcode, Search, X } from "@lucide/vue";
+import { Camera, Gift, ScanBarcode, Search, X } from "@lucide/vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -3521,6 +3521,27 @@ describe("IsbnView", () => {
         name: "Ajouter à Bibliothèque de Léa",
       }).disabled,
     ).toBe(true);
+  });
+
+  it("holds the wish's square, its gift kept, while the add runs", async () => {
+    // Given
+    const view = mountToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
+    );
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(Gift).element)).toBe(true);
   });
 
   it("keeps the question, a spinner in the check's place, while the wish is sent", async () => {

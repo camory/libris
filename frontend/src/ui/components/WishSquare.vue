@@ -3,7 +3,7 @@ import { Check, Gift, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import BusySpinner from "./BusySpinner.vue";
 
-defineProps<{ wished: boolean; busy: boolean }>();
+defineProps<{ wished: boolean; busy: boolean; disabled?: boolean }>();
 
 const emit = defineEmits<{ press: [] }>();
 
@@ -13,7 +13,7 @@ const { t } = useI18n();
 <template>
   <button
     type="button"
-    :disabled="busy"
+    :disabled="busy || disabled"
     :aria-label="t(wished ? 'wishes.takeBack' : 'wishes.wish')"
     :aria-pressed="wished"
     class="flex size-[50px] shrink-0 items-center justify-center rounded-xl"
