@@ -1,8 +1,11 @@
 package fr.amory.libris.web.bookshelf
 
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.AddCopyOfHeldEdition
 import fr.amory.libris.library.application.AddCopyResult
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
+import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.AddCopyToBookshelf
 import fr.amory.libris.library.application.AddMemberResult
@@ -34,6 +37,8 @@ import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
 import fr.amory.libris.web.reading.ReadingResponse
 import fr.amory.libris.web.tag.TagResponse
+import fr.amory.libris.web.wish.ReaderWishResponse
+import fr.amory.libris.web.wish.WishResponse
 import org.springframework.http.HttpStatus.CONFLICT
 import org.springframework.http.HttpStatus.CREATED
 import org.springframework.http.HttpStatus.NOT_FOUND
@@ -53,6 +58,7 @@ class BookshelfController(
   private val createBookshelf: CreateBookshelf,
   private val findBookshelf: FindBookshelf,
   private val addCopyToBookshelf: AddCopyToBookshelf,
+  private val addCopyOfHeldEdition: AddCopyOfHeldEdition,
   private val addMemberToBookshelf: AddMemberToBookshelf) {
   @GetMapping("/api/v1/bookshelves")
   fun list(@AuthenticationPrincipal reader: Reader): List<ReaderBookshelfResponse> =
@@ -84,6 +90,13 @@ class BookshelfController(
       is Accepted -> responseOf(addCopyToBookshelf(reader.id, BookshelfId(id), validation.newEdition))
     }
 
+  @PostMapping("/api/v1/bookshelves/{id}/editions/{editionId}/copies")
+  fun addHeldEdition(
+    @AuthenticationPrincipal reader: Reader,
+    @PathVariable("id") id: UUID,
+    @PathVariable("editionId") editionId: UUID): ResponseEntity<Any> =
+    responseOf(addCopyOfHeldEdition(reader.id, BookshelfId(id), EditionId(editionId)))
+
   @PostMapping("/api/v1/bookshelves/{id}/members")
   fun addMember(
     @AuthenticationPrincipal reader: Reader,
@@ -104,8 +117,8 @@ class BookshelfController(
 
   private fun responseOf(result: AddCopyResult): ResponseEntity<Any> =
     when (result) {
-      is Added                    -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
-      NoSuchBookshelf, NotAnOwner -> notFound()
+      is Added                                   -> ResponseEntity.status(CREATED).body(AddedCopyResponse.from(result))
+      NoSuchBookshelf, NotAnOwner, NoSuchEdition -> notFound()
     }
 
   private fun unknownReader(): ResponseEntity<Any> =
@@ -161,7 +174,9 @@ data class AddedCopyResponse(
   val editionId: String,
   val myReading: ReadingResponse?,
   val readings: List<ReaderReadingResponse>,
-  val tags: List<TagResponse>) {
+  val tags: List<TagResponse>,
+  val myWish: WishResponse?,
+  val wishes: List<ReaderWishResponse>) {
   companion object {
     fun from(added: Added): AddedCopyResponse =
       AddedCopyResponse(
@@ -171,6 +186,8 @@ data class AddedCopyResponse(
         myReading = added.readersView.reading?.let { ReadingResponse.from(it) },
         readings = added.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = added.readersView.tags.map { TagResponse.from(it) },
+        myWish = null,
+        wishes = emptyList(),
       )
   }
 }

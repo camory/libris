@@ -1,0 +1,96 @@
+package fr.amory.libris.library.application.wish
+
+import fr.amory.libris.bibliography.domain.Contributions
+import fr.amory.libris.bibliography.domain.Kind.MANGA
+import fr.amory.libris.bibliography.domain.SeriesEntry
+import fr.amory.libris.bibliography.domain.edition.Edition
+import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.bibliography.domain.series.Series
+import fr.amory.libris.bibliography.domain.series.SeriesId
+import fr.amory.libris.bibliography.domain.series.SeriesVolume
+import fr.amory.libris.bibliography.fixture.EditionsInMemory
+import fr.amory.libris.bibliography.fixture.SeriesInMemory
+import fr.amory.libris.library.application.CopyOnBookshelf
+import fr.amory.libris.library.application.ReaderBookshelf
+import fr.amory.libris.library.application.catalogue.HeldEdition
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
+import fr.amory.libris.library.fixture.BookshelvesInMemory
+import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
+import fr.amory.libris.library.fixture.bookshelfOwnedBy
+import fr.amory.libris.library.fixture.copyOn
+import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.shouldBe
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class ListWishesTest {
+  private val wishes = WishesInMemory()
+  private val editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) }
+  private val seriesRepository = SeriesInMemory().also { it.findOrInsert(ONE_PIECE) }
+  private val bookshelves = BookshelvesInMemory()
+  private val copies = CopiesInMemory()
+  private val listWishes = ListWishes(wishes, editions, seriesRepository, bookshelves, copies)
+
+  @Test
+  fun `a wish for an edition the reader has no copy of is listed with its series and no copy`() {
+    // Given
+    val samsBookshelf = bookshelfOwnedBy(SAM).also { bookshelves.insert(it) }
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id))
+    wishes.insert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+
+    // When
+    val listed = listWishes(LEA)
+
+    // Then
+    listed shouldBe listOf(
+      WishedBy(
+        HeldEdition(ROMANCE_DAWN, SeriesEntry("One piece", 1), emptyList()),
+        listOf(ReaderWish(LEA.id, "Léa", WISHED_AT)),
+      ),
+    )
+  }
+
+  @Test
+  fun `a wish for an edition the reader has a copy of is listed with that copy and its bookshelf`() {
+    // Given
+    val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
+    val leasCopy = copyOn(leasBookshelf, ROMANCE_DAWN.id).also { copies.insert(it) }
+    wishes.insert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+
+    // When
+    val listed = listWishes(LEA)
+
+    // Then
+    listed.single().edition.copies shouldBe listOf(
+      CopyOnBookshelf(leasCopy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER)),
+    )
+  }
+}
+
+private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+
+private val ROMANCE_DAWN = Edition(
+  id = EditionId.new(),
+  isbn = null,
+  kind = MANGA,
+  title = "Romance dawn",
+  subtitle = null,
+  contributions = Contributions.of(emptyList()),
+  seriesVolume = SeriesVolume(ONE_PIECE.id, 1),
+  collection = null,
+  publisher = null,
+  publicationYear = null,
+  language = null,
+  pageCount = null,
+  summary = null,
+  coverName = null,
+)
+
+private val SAM = readerNamed("sam", "Sam")
+
+private val LEA = readerNamed("lea", "Léa")
+
+private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")

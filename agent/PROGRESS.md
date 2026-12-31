@@ -385,3 +385,19 @@ Format:
   silence, by T304's line: what it may log is to decide with Tophe, and
   is in no entry. The new log lines were not yet seen on staging, where
   no cover was awaited.
+
+## 2026-12-31 — T306 a wish for a held edition on v1.2.0 — done
+- Did: the backend pins `v1.2.0` and serves its five new operations. A
+  reader wishes a held edition by its id and reads the wish on
+  `GET /api/v1/wishes`, copy or not; S1 of the wish list passes.
+- Decided: `WishResponse` and `ReaderWishResponse` have a file each in
+  `web.wish`, since four other controllers' responses import them, as
+  `ReadingResponse` and `TagResponse` do.
+- Deviations from the brief: the pin was changed for step 2, its 19 reds
+  read, and committed only with step 14, so that the un-skip is the one
+  commit left red.
+- Left over: wishing the same edition again is a `500`, the `UNIQUE` of
+  `wish`, until T307. `TakeBackWish` and `AddCopyOfHeldEdition` answer a
+  constant and carry `@Suppress("UnusedParameter")`, which T309 and T315
+  remove. `myWish` is null and `wishes` empty in the readers' view until
+  T307 and T310, `readers` empty on the page until T312.

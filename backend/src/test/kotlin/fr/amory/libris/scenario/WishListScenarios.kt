@@ -45,7 +45,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   private val sam = libris.reader("sam", "Sam")
 
   @Test
-  @Disabled("wish-list")
   fun `S1 A reader wishes an ouvrage Libris holds`() {
     // Given
     tom.hasAdded(ONE_PIECE_1, to = tom.defaultBookshelf)

@@ -31,7 +31,7 @@ the words since when are proven by unit tests, as the spec says, so T321
 and T322 write them beside the scenario they un-skip. S9's sharing that
 ends has no test yet: Libris has no way to end one (PRD §4.3).
 
-- [ ] T306 Backend: a wish for a held edition on `v1.2.0`, the thinnest answer.
+- [x] T306 Backend: a wish for a held edition on `v1.2.0`, the thinnest answer.
       `ApiContractTest` pins `v1.2.0` (D04). The library keeps a wish, its
       reader, its edition and the instant it was made, one per reader and
       edition (D02, D11, D12): a held edition is wished by its id, not

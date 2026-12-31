@@ -43,6 +43,8 @@ import fr.amory.libris.bibliography.fixture.coverOf
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.fixture.recordedBytes
 import fr.amory.libris.fixture.WebSliceTest
+import fr.amory.libris.library.application.AddCopyOfHeldEdition
+import fr.amory.libris.library.application.AddCopyResult
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.AddCopyToBookshelf
@@ -95,6 +97,14 @@ import fr.amory.libris.library.application.tag.ListTagNames
 import fr.amory.libris.library.application.tag.SetTags
 import fr.amory.libris.library.application.tag.SetTagsResult
 import fr.amory.libris.library.application.tag.Tag
+import fr.amory.libris.library.application.wish.ListWishes
+import fr.amory.libris.library.application.wish.ReaderWish
+import fr.amory.libris.library.application.wish.WishEdition
+import fr.amory.libris.library.application.wish.WishEditionResult
+import fr.amory.libris.library.application.wish.WishEditionResult.Wished
+import fr.amory.libris.library.application.wish.WishNewEdition
+import fr.amory.libris.library.application.wish.WishedBy
+import fr.amory.libris.library.application.wish.WishedEdition
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
@@ -107,6 +117,8 @@ import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingId
 import fr.amory.libris.library.domain.reading.ReadingState.READING
 import fr.amory.libris.library.domain.tag.TagName
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
@@ -156,8 +168,12 @@ class ApiContractTest @Autowired constructor(
   private val setTags: SetTags,
   private val listTagNames: ListTagNames,
   private val listLatestEditions: ListLatestEditions,
-  private val scanPhotosForReader: ScanPhotosForReader) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.1.0/openapi.yaml")
+  private val scanPhotosForReader: ScanPhotosForReader,
+  private val wishEdition: WishEdition,
+  private val wishNewEdition: WishNewEdition,
+  private val listWishes: ListWishes,
+  private val addCopyOfHeldEdition: AddCopyOfHeldEdition) {
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.2.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -183,6 +199,10 @@ class ApiContractTest @Autowired constructor(
     tagNamesAnswer()
     latestEditionsAnswer()
     photoScansAnswer()
+    wishingAHeldEditionAnswers()
+    wishingANewEditionAnswers()
+    wishesAnswer()
+    addingAHeldEditionAnswers()
   }
 
   private fun contracteerIsWelcomed() {
@@ -361,6 +381,41 @@ class ApiContractTest @Autowired constructor(
     given(scanPhotosForReader(contracteerId(), photosReading("late"))).willReturn(noCopy(PhotoScanUnavailable))
     given(scanPhotosForReader(contracteerId(), photosReading("one", "two", "three", "four", "five")))
       .willReturn(noCopy(TooManyPhotos))
+  }
+
+  private fun wishingAHeldEditionAnswers() {
+    given(wishEdition(CONTRACTEER.id, ONE_PIECE_2))
+      .willReturn(Wished(Wish(WishId.new(), CONTRACTEER.id, ONE_PIECE_2, WISHED_AT)))
+    given(wishEdition(CONTRACTEER.id, EDITION_NOT_HELD)).willReturn(WishEditionResult.NoSuchEdition)
+  }
+
+  private fun wishingANewEditionAnswers() {
+    given(wishNewEdition(CONTRACTEER.id, NEW_ONE_PIECE_1))
+      .willReturn(
+        WishedEdition(
+          EditionId.new(),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+        ),
+      )
+  }
+
+  private fun wishesAnswer() {
+    given(listWishes(CONTRACTEER))
+      .willReturn(listOf(WishedBy(ASTERIX_1_HELD, listOf(ReaderWish(CONTRACTEER.id, "Contracteer", WISHED_AT)))))
+  }
+
+  private fun addingAHeldEditionAnswers() {
+    given(addCopyOfHeldEdition(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, ONE_PIECE_2))
+      .willReturn(
+        Added(
+          CONTRACTEER_COPY,
+          ONE_PIECE_2,
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+        ),
+      )
+    given(addCopyOfHeldEdition(CONTRACTEER.id, NOT_MINE, ONE_PIECE_2)).willReturn(AddCopyResult.NoSuchBookshelf)
+    given(addCopyOfHeldEdition(CONTRACTEER.id, CONTRACTEER_BOOKSHELF.id, EDITION_NOT_HELD))
+      .willReturn(AddCopyResult.NoSuchEdition)
   }
 
   private fun noCopy(answer: EditionLookupResult) =
@@ -560,6 +615,10 @@ private val MANGA_TAG = TagName("manga")
 private val TO_LEND_TAG = TagName("à prêter")
 
 private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEND_TAG, false))
+
+private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")
+
+private val EDITION_NOT_HELD = EditionId(UUID.fromString("5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c"))
 
 private fun bookshelfId(id: String) =
   BookshelfId(UUID.fromString(id))
