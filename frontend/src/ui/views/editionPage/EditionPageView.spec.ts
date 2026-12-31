@@ -1651,6 +1651,20 @@ describe("EditionPageView", () => {
     ).toEqual([expect.stringContaining("Tom")]);
     expect(tagLinks(screen)).toEqual(["bd"]);
   });
+
+  it("accepts nothing on the add while the wish is sent, its name kept", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).answersAfter(never),
+    });
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const add = screen.getByRole("button", { name: addName });
+    expect(add.hasAttribute("disabled")).toBe(true);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

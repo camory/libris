@@ -302,6 +302,7 @@ const withNoCopy = computed(
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="false"
+        :disabled="sendingWish"
         :failed="false"
         :wish-failed="wishFailed"
         @press="sendAdd"
