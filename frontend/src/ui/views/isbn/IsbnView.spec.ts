@@ -3936,6 +3936,23 @@ describe("IsbnView", () => {
     expect(errorsOn(screen)).toEqual([wishFailedSentence]);
   });
 
+  it("says the take-back failed in place of the failed add", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      new FakeWishesApi(lea).doesNotAnswer(),
+      new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(errorsOn(screen)).toEqual([wishFailedSentence]);
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
