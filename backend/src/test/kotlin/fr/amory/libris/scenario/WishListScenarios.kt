@@ -32,7 +32,6 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import kotlin.time.Duration.Companion.days
@@ -157,7 +156,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S6 A wish ends when its reader adds a copy, the add by the edition's id`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)
@@ -189,7 +187,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S7 A wish becomes a copy from the ouvrage's page`() {
     // Given
     lea.hasAdded(tom, VIEWER, to = lea.defaultBookshelf)

@@ -492,3 +492,14 @@ Format:
 - Left over: the add by the edition's id ends the wish with T315, which
   also decides what the two adds share, `AddCopyToBookshelf` being at
   seven constructor arguments, suppressed.
+
+## 2026-12-31 — T315 a copy is added by the edition's id — done
+- Did: `POST /api/v1/bookshelves/{id}/editions/{editionId}/copies` puts a
+  copy of a held edition, with or without ISBN, on a bookshelf the reader
+  owns, ends their wish and answers as the add from the lookup. S7 and S6
+  by the edition's id pass.
+- Decided: nothing; the two adds share `PutCopyOnBookshelf`, which checks
+  nothing and runs in its caller's transaction, as the brief says.
+- Deviations from the brief: none.
+- Left over: the backend of the wish list is complete; the page's add
+  button is the frontend's, T332.
