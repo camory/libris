@@ -229,4 +229,18 @@ describe("FetchBookshelfApi", () => {
       wishes: { mine: aWish, others: someReaderWishes },
     });
   });
+
+  it("answers a problem when the reader owns no such bookshelf to add a held edition to", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.addHeld(
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+      "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+    );
+
+    // Then
+    expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
 });

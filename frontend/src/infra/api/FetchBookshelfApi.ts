@@ -42,7 +42,8 @@ export class FetchBookshelfApi implements BookshelfApi {
         headers: { Accept: "application/json, application/problem+json" },
       },
     );
-    return addedOf(response);
+    if (response.status === 201) return addedOf(response);
+    return problemOf(response, validationOrNotFound);
   }
 }
 
