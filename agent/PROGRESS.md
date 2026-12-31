@@ -621,3 +621,18 @@ Format:
 - Left over: the reader's line and the rows of one reader are T324, the
   empty state T325. The lines, light and dark, and a long bookshelf's name
   that wraps wait for Tophe's eye.
+
+## 2026-12-31 — T324 the reader in the address chooses whose wishes show — done
+- Did: `/wishes?reader={id}` shows the wishes of that reader alone, their
+  latest first, and a line under the title reads whose they are, *Moi* or
+  *Tous les lecteurs* included. S12 the tab tapped again passes.
+- Decided: a name too long for the line is cut with an ellipsis, the box
+  keeping its height; no document says it.
+- Deviations from the brief: the case of the view that counts no skeleton
+  is renamed *shows neither message nor skeleton once the wishes have
+  come*, its old title saying the message alone.
+- Left over: a tap on the line does nothing until T326 brings the list; a
+  chosen reader with no wish shows the line alone until T325. The line's
+  name, *Lecteur*, does not tell a screen reader who is chosen: a question
+  for Tophe, in the pull request. The line, light and dark, waits for
+  Tophe's eye.

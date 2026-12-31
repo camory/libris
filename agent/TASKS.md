@@ -174,7 +174,7 @@ add by the edition's id.
       a copy, by name, the book and *Dans Bibliothèque de Léa*; nothing on
       the other rows (U06). Realises S13; un-skips its frontend test.
 
-- [ ] T324 Frontend: the reader in the address chooses whose wishes show.
+- [x] T324 Frontend: the reader in the address chooses whose wishes show.
       The reader's line, named *Lecteur*, reads the reader the address
       names, *Moi* for the reader's own id, *Tous les lecteurs* for none
       or for one who does not share with them. The rows are that reader's

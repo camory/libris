@@ -25,6 +25,27 @@ export interface Wishes {
   editions: WishedEdition[];
 }
 
+export function readerChosen(
+  id: string,
+  me: Reader,
+  sharing: Reader[],
+): Reader | null {
+  return [me, ...sharing].find((reader) => reader.id === id) ?? null;
+}
+
+export function wishedBy(
+  readerId: string,
+  editions: WishedEdition[],
+): (WishedEdition & Wish)[] {
+  return editions
+    .flatMap((wished) =>
+      wished.wishes
+        .filter(({ reader }) => reader.id === readerId)
+        .map(({ wishedAt }) => ({ ...wished, wishedAt })),
+    )
+    .sort((a, b) => b.wishedAt.getTime() - a.wishedAt.getTime());
+}
+
 export function wishesSeenBy(
   readerId: string,
   wishes: ReaderWish[],

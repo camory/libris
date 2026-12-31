@@ -4,24 +4,56 @@ import { useI18n } from "vue-i18n";
 import { meApiKey } from "../../../application/MeApi";
 import { useListWishes } from "../../../application/useListWishes";
 import { wishesApiKey } from "../../../application/WishesApi";
-import { wishesSeenBy } from "../../../domain/Wish";
+import { readerChosen, wishedBy, wishesSeenBy } from "../../../domain/Wish";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import ReaderLine from "../../components/ReaderLine.vue";
 import WishRow from "../../components/WishRow.vue";
+
+const props = withDefaults(defineProps<{ readerId?: string }>(), {
+  readerId: "",
+});
 
 const { t } = useI18n();
 const now = new Date();
 const { state, list } = useListWishes(inject(meApiKey)!, inject(wishesApiKey)!);
+
+const chosen = computed(() => {
+  if (state.value.status !== "listed") {
+    return null;
+  }
+  const { reader, wishes } = state.value;
+  return readerChosen(props.readerId, reader, wishes.readers);
+});
+
+const words = computed(() => {
+  if (state.value.status !== "listed") {
+    return props.readerId === "" ? t("wishes.everyone") : "";
+  }
+  if (chosen.value === null) {
+    return t("wishes.everyone");
+  }
+  return chosen.value.id === state.value.reader.id
+    ? t("wishes.myself")
+    : chosen.value.displayName;
+});
 
 const rows = computed(() => {
   if (state.value.status !== "listed") {
     return [];
   }
   const { reader, wishes } = state.value;
-  return wishes.editions.map((wished) => ({
-    edition: wished.edition,
-    wishes: wishesSeenBy(reader.id, wished.wishes),
-    wishedAt: wished.wishes[0].wishedAt,
+  const wished =
+    chosen.value === null
+      ? wishes.editions.map((each) => ({
+          ...each,
+          wishedAt: each.wishes[0].wishedAt,
+        }))
+      : wishedBy(chosen.value.id, wishes.editions);
+  return wished.map((each) => ({
+    edition: each.edition,
+    wishes: wishesSeenBy(reader.id, each.wishes),
+    wishedAt: each.wishedAt,
   }));
 });
 
@@ -33,6 +65,11 @@ void list();
     <header class="pt-5 pb-3">
       <h1 class="text-page-title">{{ t("wishes.title") }}</h1>
     </header>
+    <ReaderLine
+      v-if="state.status !== 'unavailable'"
+      class="mb-5"
+      :chosen="words"
+    />
     <div
       v-if="state.status === 'loading'"
       class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"

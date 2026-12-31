@@ -1,13 +1,17 @@
 import { within } from "@testing-library/dom";
-import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
-import { asterixLeGaulois } from "../../../fixture/Editions";
+import {
+  asterixLeGaulois,
+  lePetitPrince,
+  romanceDawn,
+} from "../../../fixture/Editions";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
-import { lea } from "../../../fixture/Readers";
+import { chloe, lea } from "../../../fixture/Readers";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -16,6 +20,7 @@ import WishesView from "./WishesView.vue";
 describe("WishesView", () => {
   afterEach(() => {
     window.history.replaceState(null, "", "/");
+    vi.useRealTimers();
   });
 
   it("shows its title over three skeleton rows while the wishes are coming", async () => {
@@ -26,11 +31,58 @@ describe("WishesView", () => {
     const wrapper = await open(wishes);
 
     // Then
-    expect(wrapper.text()).toBe("Souhaits");
+    const screen = within(wrapper.element);
+    screen.getByRole("heading", { level: 1, name: "Souhaits" });
+    expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
   });
 
-  it("shows no message once the wishes have come", async () => {
+  it("shows the wishes of the reader chosen alone, their latest first", async () => {
+    // When
+    const wrapper = await open(theWishesOfLeaAndChloe(), chloe.id);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("Chloé");
+    const rows = rowsOf(wrapper);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("Le Petit Prince");
+    expect(rows[0]).toContain("Chloé · hier");
+    expect(rows[1]).toContain("Romance dawn");
+    expect(rows[1]).toContain("Chloé et moi · il y a 3 jours");
+  });
+
+  it("reads Moi for the reader's own id", async () => {
+    // When
+    const wrapper = await open(theWishesOfLeaAndChloe(), lea.id);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("Moi");
+  });
+
+  it("reads nothing on the line while the reader chosen is not known yet", async () => {
+    // Given
+    const wishes = theWishesOfLeaAndChloe().answersAfter(later<void>().answer);
+
+    // When
+    const wrapper = await open(wishes, chloe.id);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("");
+  });
+
+  it("shows everyone's wishes for a reader who does not share with them", async () => {
+    // Given
+    const stranger = "0199c0de-1000-7000-8000-000000000009";
+
+    // When
+    const wrapper = await open(theWishesOfLeaAndChloe(), stranger);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
+    expect(rowsOf(wrapper)).toHaveLength(3);
+  });
+
+  it("shows neither message nor skeleton once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
       asterixLeGaulois,
@@ -42,6 +94,7 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).not.toContain("Erreur lors du chargement");
+    expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
   });
 
   it("draws no list when nobody wishes anything", async () => {
@@ -52,11 +105,12 @@ describe("WishesView", () => {
     expect(within(wrapper.element).queryByRole("list")).toBeNull();
   });
 
-  async function open(wishes: FakeWishesApi) {
+  async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
     await router.isReady();
     const wrapper = mount(WishesView, {
+      props: { readerId },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
@@ -68,4 +122,37 @@ describe("WishesView", () => {
     await flushPromises();
     return wrapper;
   }
+
+  function readersLine(wrapper: VueWrapper) {
+    return within(wrapper.element).getByRole("button", {
+      name: "Lecteur",
+    });
+  }
+
+  function theWishesOfLeaAndChloe() {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(today);
+    return new FakeWishesApi(lea)
+      .sharingReadersAre([chloe])
+      .readerHasWished(romanceDawn, today)
+      .anotherReaderHasWished(romanceDawn, [
+        { reader: chloe, wishedAt: daysAgo(3) },
+      ])
+      .anotherReaderHasWished(lePetitPrince, [
+        { reader: chloe, wishedAt: daysAgo(1) },
+      ])
+      .readerHasWished(asterixLeGaulois, daysAgo(2));
+  }
+
+  function rowsOf(wrapper: VueWrapper) {
+    return within(wrapper.element)
+      .queryAllByRole("listitem")
+      .map((row: HTMLElement) => row.textContent);
+  }
 });
+
+const today = new Date(2026, 11, 30, 12);
+
+function daysAgo(days: number): Date {
+  return new Date(2026, 11, 30 - days, 12);
+}
