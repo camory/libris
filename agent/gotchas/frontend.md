@@ -225,10 +225,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   another lookup's: `search` replaces them all, `dropRemovedCopy` the
   add's alone. Take the holders into locals before the await
   (`cardHolders()`, since T253), as `send` does before the add.
-- `IsbnView`'s `dropRemovedCopy` puts the card back in place of the card
-  just added, once its copy is removed, without `startOver`: a state of the card
-  that `startOver` alone clears comes back with it, so what an add takes
-  away is cleared by `send` on `added` (`heldFromPhotos`, T285's rework).
+- `IsbnView` has one card, and `send` makes it the card just added on
+  `added`: the edition sent, the cover sent alone, one more copy, the
+  answer's wishes, and `addedEditionId`, set until a copy is removed
+  (`dropRemovedCopy`) or the next lookup. No `startOver` runs then, so
+  what an add takes away is cleared by `send` (`heldFromPhotos`, T285's
+  rework). `editionId` stays the lookup's meanwhile: `held` hides the name
+  of the cover's source, which the card just added keeps (T329).
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ edition: ref(null) })` (`IsbnView`'s `editionHolder`, T253).
@@ -508,14 +511,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   condition goes inside the slot, read when the slot renders.
 - `IsbnView` draws its answer inside `<KeepAlive :max="1">` as two
   branches: the form, then one `EditionPreviewCard` for the card and the
-  card just added, keyed by `answerShown` and bound through `cardShown`,
-  which carries the card's `onCoverSource` listener. The camera
+  card just added, keyed by `addedEditionId`, or `card` without one. The
+  camera
   deactivates the one shown, which comes back as left, and any switch
   between answers builds the new one afresh; without the card's `:key`
-  the card just added reuses the card's `CoverChoice` and Covers S3 reds
+  the card just added reuses the card's `CoverChoice`, which keeps the
+  index it had in the longer list of covers, and Covers S3 reds
   (T232). The form is keyed by `scans`, a counter each `scanned` or
   `held` answer of the photos bumps and nothing else, and the card by
-  `` `${answerShown}${scans}` ``, so a scan's answer builds its form or its
+  `` `${addedEditionId ?? 'card'}${scans}` ``, so a scan's
+  answer builds its form or its
   card afresh while the camera and the block bring it back as left (T283,
   T285). A `:max` above 1, or an `include`/`exclude` keeping the card out
   of the cache, reds S13; one keeping the form out reds S14.
@@ -615,7 +620,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   template as a ref still, and the view reads it through a `computed`
   (`addState`). Its function is called from the script through `.value`
   (`send` takes `addCopyToBookshelf.value` into `addition` before the
-  await and calls `addition.add(edition, sentCoverSource.value)`),
+  await and calls `addition.add(sentEdition, sentCoverSource)`),
   the template's `@press="send(edition)"` narrowed by `vue-tsc` to a
   defined `edition` by the dock's own `v-else-if="answerShown === 'card' &&
   edition"`, after the wish's question.
@@ -881,7 +886,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
-  with or without a copy, `EditionPageView` in a `DockedLine`, with no copy
+  with or without a copy, the card just added too (T329),
+  `EditionPageView` in a `DockedLine`, with no copy
   of the reader's alone. With a copy, `IsbnView` asks first: `WishQuestion`
   takes the dock's place, and its check has the name of the square not
   pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).

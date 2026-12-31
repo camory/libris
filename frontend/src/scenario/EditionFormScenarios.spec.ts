@@ -228,7 +228,7 @@ describe("Edition form", () => {
     expect(screen.queryByLabelText("Titre")).toBeNull();
   });
 
-  it.skip("S5 The ouvrage is added as edited", async () => {
+  it("S5 The ouvrage is added as edited", async () => {
     // Given
     const add = librisAdds(on(lea.defaultBookshelf));
     const screen = await formOfOnePiece1({ add });
