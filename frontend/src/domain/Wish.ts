@@ -36,6 +36,17 @@ export function wishesSeenBy(
   };
 }
 
+export function wishersNamed(
+  { mine, others }: EditionWishes,
+  me: string,
+  locale: string,
+): string[] {
+  const names = readersWishing(others, locale).map(
+    ({ displayName }) => displayName,
+  );
+  return mine === null ? names : [...names, me];
+}
+
 export function readersWishing(wishes: ReaderWish[], locale: string): Reader[] {
   const byName = nameOrder(locale);
   return wishes
