@@ -181,7 +181,7 @@ describe("Edition form", () => {
     await screen.findByRole("button", { name: "Fermer la caméra" });
     expect(screen.queryByLabelText("Titre")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
 
     // When
@@ -639,7 +639,7 @@ describe("Edition form", () => {
   }
 
   function addButton(screen: Screen) {
-    return screen.getByRole("button", { name: "Ajouter à ma bibliothèque" });
+    return screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   }
 
   function coverImage(screen: Screen, title: string) {

@@ -77,7 +77,7 @@ describe("Covers", () => {
     await ask(screen, "9782723488525");
 
     // Then
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
     expect(coverImage(screen).getAttribute("src")).toBe(inventaire.url);
   });
 
@@ -87,7 +87,7 @@ describe("Covers", () => {
       isbn: theSourcesOffer(onePiece1, [inventaire, openLibrary, bnf]),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
 
     // When
     await loads(coverImage(screen));
@@ -109,7 +109,7 @@ describe("Covers", () => {
       isbn: theSourcesOffer(onePiece1, [inventaire, openLibrary, bnf]),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
     await loads(coverImage(screen));
     await loads(coverImage(screen));
     await loads(coverImage(screen));
@@ -131,7 +131,7 @@ describe("Covers", () => {
       isbn: theSourcesOffer(onePiece1, [inventaire, openLibrary, bnf]),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
 
     // When
     await fails(coverImage(screen));
@@ -152,7 +152,7 @@ describe("Covers", () => {
       isbn: theSourcesOffer(onePiece1, [inventaire, openLibrary, bnf]),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
 
     // When
     await fails(coverImage(screen));
@@ -174,7 +174,7 @@ describe("Covers", () => {
       add,
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
     await fails(coverImage(screen));
     await loads(coverImage(screen));
 
@@ -196,7 +196,7 @@ describe("Covers", () => {
       add,
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
     await fails(coverImage(screen));
 
     // When
@@ -371,7 +371,7 @@ describe("Covers", () => {
   }
 
   function addButton(screen: Screen) {
-    return screen.getByRole("button", { name: "Ajouter à ma bibliothèque" });
+    return screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   }
 
   function coverImage(screen: Screen) {

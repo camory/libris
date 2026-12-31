@@ -106,7 +106,7 @@ describe("Bookshelf", () => {
       add: librisDoesNotAnswerTheAdd(),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
 
     // When
     await fireEvent.click(addButton(screen));
@@ -200,7 +200,7 @@ describe("Bookshelf", () => {
   }
 
   function addButton(screen: Screen) {
-    return screen.getByRole("button", { name: "Ajouter à ma bibliothèque" });
+    return screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   }
 
   function rows(screen: Screen) {
