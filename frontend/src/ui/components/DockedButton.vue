@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Library, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import BusySpinner from "./BusySpinner.vue";
 import DockedLine from "./DockedLine.vue";
@@ -39,8 +40,16 @@ const { t } = useI18n();
           <BusySpinner class="size-4" />
           {{ t(words[action].busy) }}
         </template>
-        <span v-else-if="bookshelfName" class="truncate">
-          {{ bookshelfName }}
+        <span v-else-if="bookshelfName" class="flex min-w-0 items-center gap-3">
+          <span class="relative shrink-0">
+            <Library :size="22" />
+            <Plus
+              :size="11"
+              :stroke-width="3"
+              class="absolute -top-1 -right-1.75"
+            />
+          </span>
+          <span class="truncate">{{ bookshelfName }}</span>
         </span>
         <template v-else>{{ t(words[action].idle) }}</template>
       </button>

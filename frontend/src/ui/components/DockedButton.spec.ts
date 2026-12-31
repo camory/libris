@@ -1,6 +1,8 @@
+import { Library, Plus } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { Component } from "vue";
 import { createLibrisI18n } from "../i18n";
 import DockedButton from "./DockedButton.vue";
 
@@ -16,6 +18,20 @@ describe("DockedButton", () => {
         .textContent.trim(),
     ).toBe("Salon");
   });
+
+  it("draws the library and its plus before the bookshelf's name", () => {
+    // When
+    const button = mountAdd({ bookshelfName: "Salon" });
+
+    // Then
+    expect(glyphIn(button, Library)).toEqual({ width: "22", hidden: "true" });
+    expect(glyphIn(button, Plus)).toEqual({ width: "11", hidden: "true" });
+    expect(
+      button
+        .findComponent(Library)
+        .element.compareDocumentPosition(screenOf(button).getByText("Salon")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
 
 function mountAdd({ bookshelfName = "Salon", busy = false }) {
@@ -27,4 +43,12 @@ function mountAdd({ bookshelfName = "Salon", busy = false }) {
 
 function screenOf(button: VueWrapper) {
   return within(button.element as HTMLElement);
+}
+
+function glyphIn(button: VueWrapper, icon: Component) {
+  const glyph = button.get("button").findComponent(icon);
+  return {
+    width: glyph.attributes("width"),
+    hidden: glyph.attributes("aria-hidden"),
+  };
 }
