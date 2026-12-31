@@ -185,6 +185,19 @@ describe("WishesView", () => {
     expect(checkedIn(wrapper)).toEqual(["Tous les lecteurs"]);
   });
 
+  it("asks Libris nothing when a reader is chosen", async () => {
+    // Given
+    const wishes = theWishesOfLeaAndChloe();
+    const wrapper = await open(wishes);
+
+    // When
+    await choose(wrapper, "Chloé");
+
+    // Then
+    expect(window.location.search).toBe(`?reader=${chloe.id}`);
+    expect(wishes.listed).toBe(1);
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
@@ -238,6 +251,14 @@ describe("WishesView", () => {
     return choicesOf(wrapper)
       .filter((choice) => choice.getAttribute("aria-checked") === "true")
       .map(({ textContent }) => textContent);
+  }
+
+  async function choose(wrapper: VueWrapper, words: string) {
+    await fireEvent.click(readersLine(wrapper));
+    await fireEvent.click(
+      within(wrapper.element).getByRole("radio", { name: words }),
+    );
+    await flushPromises();
   }
 });
 
