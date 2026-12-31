@@ -588,6 +588,7 @@ interface CardAnswer {
           @cover-source="coverSource = $event"
           @send="send($event)"
           @wish="sendWish($event)"
+          @take-back="takeWishBack"
         >
           <template v-if="editing" #corner>
             <IconButton
