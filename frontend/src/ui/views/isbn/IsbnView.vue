@@ -420,6 +420,7 @@ function forgetFailedWish() {
 }
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {
+  forgetFailedAdd();
   const wishing = wishEdition.value;
   await wishing.wish(sentEdition, coverSource.value);
   const answer = wishing.state.value;
@@ -429,6 +430,11 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
     editionId.value = answer.editionId;
     wishes.value = answer.wishes;
   }
+}
+
+function forgetFailedAdd() {
+  if (failed.value)
+    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
 }
 
 async function takeWishBack() {
