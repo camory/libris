@@ -3736,6 +3736,20 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("asks nothing on the magnifier while the take-back is sent", async () => {
+    // Given
+    const api = new FakeIsbnApi({ ...held, wishes: tomsWishAndMine });
+    const screen = openToWish(api, wishNotAnswered());
+    await ask(screen, "9782723488525");
+    await press(screen, "Retirer de mes souhaits");
+
+    // When
+    await ask(screen, "9782723489898");
+
+    // Then
+    expect(api.asked).toEqual(["9782723488525"]);
+  });
+
   it("offers no other cover once the wish is taken back", async () => {
     // Given
     const screen = openToWish(
