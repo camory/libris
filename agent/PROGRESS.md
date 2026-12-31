@@ -450,3 +450,14 @@ Format:
 - Left over: the page is still not found for a reader with neither a copy
   nor a wish of their own until T311. `readers` and the others' wishes on
   the wishes' page wait for T312.
+
+## 2026-12-31 — T311 the page opens through a sharer's wish — done
+- Did: `GET /api/v1/editions/{id}` answers an edition the reader has no
+  copy of when a reader who shares a bookshelf with them wishes it, with
+  its series and that wish, no copy, no reading and no tag. S8 without a
+  copy and the last two cases of S10 pass.
+- Decided: nothing; `FindCatalogueEdition` decides on the copies and on
+  the wishes of `ReadersViewOf`'s view, as the brief says.
+- Deviations from the brief: none.
+- Left over: `readers` and the others' wishes on the wishes' page wait
+  for T312.
