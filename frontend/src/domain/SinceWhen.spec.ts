@@ -7,6 +7,7 @@ describe("sinceWhen", () => {
     { days: 2, unit: "days", count: 2 },
     { days: 6, unit: "days", count: 6 },
     { days: 7, unit: "weeks", count: 1 },
+    { days: 13, unit: "weeks", count: 1 },
   ])(
     "counts $count $unit when it happened $days days ago",
     ({ days, unit, count }) => {
