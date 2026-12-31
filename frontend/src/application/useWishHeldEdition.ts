@@ -1,7 +1,11 @@
 import { ref, type Ref } from "vue";
+import type { Wish } from "../domain/Wish";
 import type { WishesApi } from "./WishesApi";
 
-export type WishHeldState = { status: "ready" } | { status: "wishing" };
+export type WishHeldState =
+  | { status: "ready" }
+  | { status: "wishing" }
+  | { status: "wished"; wish: Wish };
 
 export function useWishHeldEdition(wishesApi: WishesApi): {
   state: Ref<WishHeldState>;
@@ -11,7 +15,9 @@ export function useWishHeldEdition(wishesApi: WishesApi): {
 
   async function wish(editionId: string) {
     state.value = { status: "wishing" };
-    await wishesApi.wish(editionId);
+    const answer = await wishesApi.wish(editionId);
+    if (answer.outcome === "wished")
+      state.value = { status: "wished", wish: answer.wish };
   }
 
   return { state, wish };

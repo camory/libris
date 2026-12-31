@@ -31,4 +31,23 @@ describe("useWishHeldEdition", () => {
     // Then
     expect(wishesApi.asked).toEqual([{ wish: romanceDawn.id }]);
   });
+
+  it("is wished with the wish Libris answered", async () => {
+    // Given
+    const { state, wish } = useWishHeldEdition(
+      new FakeWishesApi(lea).readerHasWished(
+        romanceDawn,
+        new Date(2026, 11, 30),
+      ),
+    );
+
+    // When
+    await wish(romanceDawn.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "wished",
+      wish: { wishedAt: new Date(2026, 11, 30) },
+    });
+  });
 });
