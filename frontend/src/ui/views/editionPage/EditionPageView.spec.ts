@@ -13,6 +13,7 @@ import {
   authorsApiKey,
   type AuthorsApi,
 } from "../../../application/AuthorsApi";
+import { bookshelfApiKey } from "../../../application/BookshelfApi";
 import {
   copiesApiKey,
   type CopiesApi,
@@ -23,6 +24,7 @@ import {
   type EditionsApi,
   type SaveAnswer,
 } from "../../../application/EditionsApi";
+import { meApiKey } from "../../../application/MeApi";
 import {
   readingsApiKey,
   type SetReadingAnswer,
@@ -40,12 +42,14 @@ import {
   salon,
 } from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
+import { FakeBookshelfApi } from "../../../fixture/FakeBookshelfApi";
 import {
   FakeCatalogueApi,
   type FindGiven,
 } from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
@@ -74,6 +78,7 @@ const mountEditionPageView = (
     readingsApi = new FakeReadingsApi(),
     tagsApi = new FakeTagsApi(),
     wishesApi = new FakeWishesApi(lea),
+    bookshelfApi = new FakeBookshelfApi(new Error("no add here")),
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -83,6 +88,7 @@ const mountEditionPageView = (
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
     wishesApi?: FakeWishesApi;
+    bookshelfApi?: FakeBookshelfApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -101,6 +107,8 @@ const mountEditionPageView = (
         [readingsApiKey]: readingsApi,
         [tagsApiKey]: tagsApi,
         [wishesApiKey]: wishesApi,
+        [meApiKey]: new FakeMeApi(lea),
+        [bookshelfApiKey]: bookshelfApi,
       },
     },
   });
@@ -1717,6 +1725,7 @@ async function pageOf(
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
     wishesApi?: FakeWishesApi;
+    bookshelfApi?: FakeBookshelfApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
@@ -1797,7 +1806,10 @@ async function tapSquare(screen: ReturnType<typeof within>, name: string) {
   await flushPromises();
 }
 
-async function pageBeforeAnother(wishesApi: FakeWishesApi) {
+async function pageBeforeAnother(
+  wishesApi: FakeWishesApi,
+  bookshelfApi?: FakeBookshelfApi,
+) {
   const wrapper = mountEditionPageView(
     new FakeCatalogueApi(
       [],
@@ -1810,7 +1822,7 @@ async function pageBeforeAnother(wishesApi: FakeWishesApi) {
       wishesApi,
     ),
     asterixWithNoCopy.id,
-    { wishesApi },
+    { wishesApi, bookshelfApi },
   );
   await flushPromises();
   return wrapper;

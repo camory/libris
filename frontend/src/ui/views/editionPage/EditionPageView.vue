@@ -7,6 +7,7 @@ import { authorsApiKey } from "../../../application/AuthorsApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { editionsApiKey } from "../../../application/EditionsApi";
+import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
@@ -20,14 +21,14 @@ import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
 import type { CoverCandidate } from "../../../domain/Cover";
+import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { EditionPreview } from "../../../domain/EditionPreview";
 import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
-import DockedLine from "../../components/DockedLine.vue";
+import DockedButton from "../../components/DockedButton.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
-import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
@@ -63,6 +64,8 @@ const {
   put: putTag,
   remove: removeTag,
 } = useSetTags(tagsApi);
+const meApi = inject(meApiKey)!;
+const reader = ref<CurrentReader>();
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
@@ -91,6 +94,10 @@ const { state: removal, remove } = useRemoveCopy(
   inject(copiesApiKey)!,
   afterRemoval,
 );
+
+meApi.currentReader().then((current) => {
+  reader.value = current;
+});
 
 async function afterRemoval(copyId: string) {
   if (copiesLeft(copyId).length > 0) await refresh(props.id);
@@ -272,15 +279,20 @@ const withNoCopy = computed(
           />
         </template>
       </EditionPreviewCard>
-      <DockedLine v-if="withNoCopy">
-        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
+      <DockedButton
+        v-if="withNoCopy"
+        action="add"
+        :bookshelf-name="reader?.defaultBookshelf.name"
+        :busy="false"
+        :failed="false"
+        :wish-failed="wishFailed"
+      >
         <WishSquare
-          class="self-end"
           :wished="wished"
           :busy="sendingWish"
           @press="wished ? takeWishBack() : sendWish()"
         />
-      </DockedLine>
+      </DockedButton>
     </template>
     <FindFailureMessage
       v-else
