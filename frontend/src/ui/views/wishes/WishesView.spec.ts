@@ -1,9 +1,11 @@
 import { Gift } from "@lucide/vue";
-import { within } from "@testing-library/dom";
+import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Router } from "vue-router";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
+import type { Reader } from "../../../domain/Reader";
 import {
   asterixLeGaulois,
   lePetitPrince,
@@ -140,14 +142,89 @@ describe("WishesView", () => {
     expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
-  async function open(wishes: FakeWishesApi, readerId = "") {
-    const router = createLibrisRouter();
-    await router.push("/wishes");
-    await router.isReady();
+  it("offers everyone, the reader, then the readers who share by name", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).sharingReadersAre([
+      zoe,
+      chloe,
+      emile,
+    ]);
+    const wrapper = await open(wishes);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(choicesOf(wrapper).map(({ textContent }) => textContent)).toEqual([
+      "Tous les lecteurs",
+      "Moi",
+      "Chloé",
+      "émile",
+      "Zoé",
+    ]);
+  });
+
+  it("checks the reader chosen alone", async () => {
+    // Given
+    const wrapper = await open(theWishesOfLeaAndChloe(), chloe.id);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(checkedIn(wrapper)).toEqual(["Chloé"]);
+  });
+
+  it("checks everyone for a reader who does not share with them", async () => {
+    // Given
+    const wrapper = await open(theWishesOfLeaAndChloe(), strangerId);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(checkedIn(wrapper)).toEqual(["Tous les lecteurs"]);
+  });
+
+  it("asks Libris nothing when a reader is chosen", async () => {
+    // Given
+    const wishes = theWishesOfLeaAndChloe();
+    const wrapper = await open(wishes);
+
+    // When
+    await choose(wrapper, "Chloé");
+
+    // Then
+    expect(window.location.search).toBe(`?reader=${chloe.id}`);
+    expect(wishes.listed).toBe(1);
+  });
+
+  it("comes back from an ouvrage's page to the reader chosen last, then to where the reader was", async () => {
+    // Given
+    const router = await routerOn("/catalogue", "/wishes");
+    const wrapper = await open(theWishesOfLeaAndChloe(), "", router);
+    await choose(wrapper, "Chloé");
+    await choose(wrapper, "Moi");
+    await router.push(`/wishes/editions/${romanceDawn.id}`);
+
+    // When
+    router.back();
+
+    // Then
+    await waitFor(() => expect(address()).toBe(`/wishes?reader=${lea.id}`));
+
+    // When
+    router.back();
+
+    // Then
+    await waitFor(() => expect(address()).toBe("/catalogue"));
+  });
+
+  async function open(wishes: FakeWishesApi, readerId = "", router?: Router) {
     const wrapper = mount(WishesView, {
       props: { readerId },
       global: {
-        plugins: [createLibrisI18n(), router],
+        plugins: [createLibrisI18n(), router ?? (await routerOn("/wishes"))],
         provide: {
           [meApiKey as symbol]: new FakeMeApi(lea),
           [wishesApiKey as symbol]: wishes,
@@ -156,6 +233,13 @@ describe("WishesView", () => {
     });
     await flushPromises();
     return wrapper;
+  }
+
+  async function routerOn(...paths: string[]) {
+    const router = createLibrisRouter();
+    for (const path of paths) await router.push(path);
+    await router.isReady();
+    return router;
   }
 
   function readersLine(wrapper: VueWrapper) {
@@ -184,6 +268,28 @@ describe("WishesView", () => {
       .queryAllByRole("listitem")
       .map((row: HTMLElement) => row.textContent);
   }
+
+  function choicesOf(wrapper: VueWrapper): HTMLElement[] {
+    return within(wrapper.element).getAllByRole("radio");
+  }
+
+  function checkedIn(wrapper: VueWrapper) {
+    return choicesOf(wrapper)
+      .filter((choice) => choice.getAttribute("aria-checked") === "true")
+      .map(({ textContent }) => textContent);
+  }
+
+  async function choose(wrapper: VueWrapper, words: string) {
+    await fireEvent.click(readersLine(wrapper));
+    await fireEvent.click(
+      within(wrapper.element).getByRole("radio", { name: words }),
+    );
+    await flushPromises();
+  }
+
+  function address() {
+    return window.location.pathname + window.location.search;
+  }
 });
 
 const strangerId = "0199c0de-1000-7000-8000-000000000009";
@@ -193,3 +299,13 @@ const today = new Date(2026, 11, 30, 12);
 function daysAgo(days: number): Date {
   return new Date(2026, 11, 30 - days, 12);
 }
+
+const zoe: Reader = {
+  id: "0199c0de-1000-7000-8000-000000000008",
+  displayName: "Zoé",
+};
+
+const emile: Reader = {
+  id: "0199c0de-1000-7000-8000-000000000007",
+  displayName: "émile",
+};

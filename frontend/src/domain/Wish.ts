@@ -1,6 +1,5 @@
 import type { Edition } from "./Edition";
-import type { Reader } from "./Reader";
-import { nameOrder } from "./nameOrder";
+import { readersInOrder, type Reader } from "./Reader";
 
 export interface Wish {
   wishedAt: Date;
@@ -69,8 +68,8 @@ export function wishersNamed(
 }
 
 export function readersWishing(wishes: ReaderWish[], locale: string): Reader[] {
-  const byName = nameOrder(locale);
-  return wishes
-    .map(({ reader }) => reader)
-    .sort((a, b) => byName(a.displayName, b.displayName));
+  return readersInOrder(
+    wishes.map(({ reader }) => reader),
+    locale,
+  );
 }

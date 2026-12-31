@@ -187,7 +187,7 @@ add by the edition's id.
       the case, for everyone, *Moi* or the reader chosen by name (U05).
       Realises S15; un-skips its three frontend tests.
 
-- [ ] T326 Frontend: the reader chooses in the list.
+- [x] T326 Frontend: the reader chooses in the list.
       The reader's line opens a list of one choice over the rows (U04):
       *Tous les lecteurs*, *Moi*, then the readers who share by name, one
       with no wish included, with no count, the check on the chosen one.
