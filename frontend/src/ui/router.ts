@@ -41,6 +41,11 @@ export function createLibrisRouter() {
           { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
+      {
+        path: "/wishes/editions/:id",
+        component: EditionPageView,
+        props: true,
+      },
     ],
   });
 }
