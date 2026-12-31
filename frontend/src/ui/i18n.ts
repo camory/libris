@@ -281,6 +281,9 @@ const fr = {
     remove: "Retirer le tag {name}",
     error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
   },
+  wishes: {
+    mine: "Dans mes souhaits",
+  },
   role: {
     BOOK: {
       WRITER: "texte",

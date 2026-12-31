@@ -6,6 +6,7 @@ import { nextTick } from "vue";
 import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { Contribution, EditionPreview } from "../../domain/EditionPreview";
+import type { EditionWishes } from "../../domain/Wish";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { createLibrisI18n } from "../i18n";
 import BusySpinner from "./BusySpinner.vue";
@@ -899,6 +900,16 @@ describe("EditionPreviewCard", () => {
     expect(card.match(/Dans/g)).toHaveLength(1);
   });
 
+  it("says the reader alone wishes the edition", () => {
+    // When
+    const card = screen(onePiece1, [], [], false, false, {
+      wishes: { mine: { wishedAt: new Date("2026-12-28T18:04:11Z") }, others: [] },
+    });
+
+    // Then
+    expect(card.getByText("Dans mes souhaits")).toBeDefined();
+  });
+
   it("carries the trash on the row of a bookshelf the reader owns", () => {
     // When
     const wrapper = card(onePiece1, [onLea]);
@@ -1257,7 +1268,12 @@ describe("EditionPreviewCard", () => {
     covers: CoverCandidate[] = [],
     held = false,
     pageTitle = false,
-    options: { corner?: string; shownSource?: string; disabled?: boolean } = {},
+    options: {
+      corner?: string;
+      shownSource?: string;
+      disabled?: boolean;
+      wishes?: EditionWishes;
+    } = {},
   ) {
     return within(
       card(edition, copies, covers, held, pageTitle, options)
@@ -1276,15 +1292,26 @@ describe("EditionPreviewCard", () => {
       reading,
       shownSource,
       disabled,
+      wishes,
     }: {
       corner?: string;
       reading?: string;
       shownSource?: string;
       disabled?: boolean;
+      wishes?: EditionWishes;
     } = {},
   ) {
     return mount(EditionPreviewCard, {
-      props: { edition, copies, covers, held, pageTitle, shownSource, disabled },
+      props: {
+        edition,
+        copies,
+        covers,
+        held,
+        pageTitle,
+        shownSource,
+        disabled,
+        wishes,
+      },
       slots: {
         ...(corner === undefined ? {} : { corner }),
         ...(reading === undefined ? {} : { reading }),
