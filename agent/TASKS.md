@@ -231,7 +231,7 @@ add by the edition's id.
       and never shows under the next card. Realises S16 a wish, a wish
       taken back; un-skips those two frontend tests.
 
-- [ ] T331 Frontend: nothing starts while a wish or an add is sent.
+- [x] T331 Frontend: nothing starts while a wish or an add is sent.
       While a wish or a take-back is on its way, the add, the square, the
       magnifier and the ways in start nothing, as while an add runs
       (lookup-page S4); an add on its way holds the square too, its

@@ -899,6 +899,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   answered do so for a failure alone, since one built afresh while it is
   sent frees its button. The pencil is not held while a wish is sent, so
   the wish may fail behind the form: the pencil and the save both forget.
+  `DockedButton` and `WishSquare` take `busy` for their own action, which
+  spins, and `disabled` while the other's is sent, their look kept (T331).
 - The specs run in worker threads, where `process.env.TZ` or
   `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
   no change of hour: a case about one bites only with the zone on the

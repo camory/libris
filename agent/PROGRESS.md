@@ -736,3 +736,15 @@ Format:
   the add succeeds, and the card just added keeps the wish's sentence over
   its buttons. On the page, a wish still on its way when the save is
   answered says its failure when it comes, over its square.
+
+## 2026-12-31 — T331 nothing starts while a wish or an add is sent — done
+- Did: on `/isbn`, a wish or a take-back on its way holds the add, the
+  square, the magnifier, the go key and the ways in; an add on its way
+  holds the square too, its question included. S17's two tests pass.
+- Decided: nothing of ours. As the brief says, the held button keeps its
+  name, its glyph and its full colour: only the button tapped spins.
+- Deviations from the brief: none.
+- Left over: the ouvrage's page holds nothing yet between an add and a
+  wish, which is T332. The line of buttons with a wish on its way, then
+  with an add on its way, light and dark, waits for Tophe's eye: no mockup
+  shows the held add, and U04 does not say that it stays undimmed.
