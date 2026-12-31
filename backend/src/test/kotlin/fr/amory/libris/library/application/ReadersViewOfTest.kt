@@ -226,21 +226,23 @@ class ReadersViewOfTest {
   }
 
   @Test
-  fun `with no copy of the reader's, the view is their wish alone`() {
+  fun `with no copy of the reader's, the view is their wish and the others', no reading and no tag`() {
     // Given
     val lea = ReaderId.new()
     val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    bookshelves.insert(sharedBy(Membership(lea, OWNER), Membership(tom.id, VIEWER)))
     val onePiece = EditionId.new()
     readings.insert(Reading(ReadingId.new(), lea, onePiece, READING, Rating(4), NOW, NOW))
     readings.insert(Reading(ReadingId.new(), tom.id, onePiece, FINISHED, null, NOW, NOW))
     readerTagsRepository.insert(ReaderTags(ReaderTagsId.new(), lea, onePiece, namesOf("pirates"), NOW))
     val wish = wishes.findOrInsert(Wish(WishId.new(), lea, onePiece, NOW))
+    wishes.findOrInsert(Wish(WishId.new(), tom.id, onePiece, NOW))
 
     // When
     val view = readersViewOf(lea, onePiece, readersCopies = emptyList())
 
     // Then
-    view shouldBe ReadersView(null, emptyList(), emptyList(), wish, emptyList())
+    view shouldBe ReadersView(null, emptyList(), emptyList(), wish, listOf(ReaderWish(tom.id, "Tom", NOW)))
   }
 
   private fun namesOf(name: String): TagNames =
