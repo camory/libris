@@ -53,4 +53,16 @@ describe("sinceWhen", () => {
     // Then
     expect(since).toEqual({ unit: "today", count: 0 });
   });
+
+  it("counts two days across the night that loses an hour", () => {
+    // Given
+    const instant = new Date(2026, 2, 28, 12);
+    const now = new Date(2026, 2, 30, 12);
+
+    // When
+    const since = sinceWhen(instant, now);
+
+    // Then
+    expect(since).toEqual({ unit: "days", count: 2 });
+  });
 });
