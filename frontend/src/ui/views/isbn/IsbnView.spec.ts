@@ -2869,7 +2869,31 @@ describe("IsbnView", () => {
     expect(screen.getByText("2 exemplaires")).toBeDefined();
   });
 
-  it("adds again the edition as it was sent, with its cover", async () => {
+  it("asks for a copy by the id the add answered once the copy it added is removed", async () => {
+    // Given
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      bookshelfApi,
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+    await removeCopy(screen);
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(bookshelfApi.askedHeld).toEqual([
+      { bookshelfId: lea.defaultBookshelf.id, editionId: held.id },
+    ]);
+    expect(bookshelfApi.asked).toHaveLength(1);
+  });
+
+  it("sends the edition once for two adds and keeps its title and cover on the card", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);
     const screen = open(new FakeIsbnApi(covered), undefined, bookshelfApi);
@@ -2885,12 +2909,18 @@ describe("IsbnView", () => {
     await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
-    const sent = {
-      bookshelfId: lea.defaultBookshelf.id,
-      edition: { ...onePiece1, title: "Romance Dawn" },
-      coverSource: "Open Library",
-    };
-    expect(bookshelfApi.asked).toEqual([sent, sent]);
+    expect(bookshelfApi.asked).toEqual([
+      {
+        bookshelfId: lea.defaultBookshelf.id,
+        edition: { ...onePiece1, title: "Romance Dawn" },
+        coverSource: "Open Library",
+      },
+    ]);
+    expect(
+      screen
+        .getByRole("img", { name: "Couverture de Romance Dawn" })
+        .getAttribute("src"),
+    ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
   });
 
   it("keeps the copy it added on the card while a second add runs", async () => {

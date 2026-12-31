@@ -28,6 +28,7 @@ import { photoScanApiKey } from "../../../application/PhotoScanApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
+import { useAddCopyOfHeldEdition } from "../../../application/useAddCopyOfHeldEdition";
 import { useAddCopyToBookshelf } from "../../../application/useAddCopyToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useListNames } from "../../../application/useListNames";
@@ -132,8 +133,20 @@ const addCopyToBookshelf = shallowRef(
   useAddCopyToBookshelf(meApi, bookshelfApi),
 );
 const addState = computed(() => addCopyToBookshelf.value.state.value);
-const adding = computed(() => addState.value.status === "adding");
-const failed = computed(() => addState.value.status === "notAdded");
+const addCopyOfHeldEdition = shallowRef(
+  useAddCopyOfHeldEdition(meApi, bookshelfApi),
+);
+const addHeldState = computed(() => addCopyOfHeldEdition.value.state.value);
+const adding = computed(
+  () =>
+    addState.value.status === "adding" ||
+    addHeldState.value.status === "adding",
+);
+const failed = computed(
+  () =>
+    addState.value.status === "notAdded" ||
+    addHeldState.value.status === "notAdded",
+);
 const busy = computed(
   () =>
     searching.value ||
@@ -396,11 +409,9 @@ function dropRemovedCopy(copyId: string) {
 async function send(sentEdition: EditionPreview<string | null>) {
   if (sendingWish.value) return;
   forgetFailedWish();
-  const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   const sentCoverSource = coverSource.value;
-  await addition.add(sentEdition, sentCoverSource);
-  const answer = addition.state.value;
+  const answer = await addCopy(sentEdition, sentCoverSource);
   if (answer.status === "added") {
     heldFromPhotos.value = false;
     edition.value = sentEdition;
@@ -424,6 +435,20 @@ function forgetFailedWish() {
     wishEdition.value = useWishEdition(wishesApi);
   if (takeBackState.value.status === "notTakenBack")
     takeBackWish.value = useTakeBackWish(wishesApi);
+}
+
+async function addCopy(
+  sentEdition: EditionPreview<string | null>,
+  sentCoverSource: string | null,
+) {
+  if (storedEditionId.value !== undefined) {
+    const addition = addCopyOfHeldEdition.value;
+    await addition.add(storedEditionId.value);
+    return addition.state.value;
+  }
+  const addition = addCopyToBookshelf.value;
+  await addition.add(sentEdition, sentCoverSource);
+  return addition.state.value;
 }
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {
