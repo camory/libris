@@ -789,3 +789,15 @@ Format:
   counts 1805.
 - Left over: nothing new. The entry above no longer says that the wish's
   sentence stays.
+
+## 2026-12-31 — T334 a row opens the ouvrage's page — done
+- Did: on the ouvrage's page, a reader with a copy and a wish finds the
+  square alone at the right of the docked line, takes the wish back there,
+  and reads its failure over it. S14's three cases pass.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none in the approach. The commit of step 5
+  lacks an import and is red; the commit after it adds it. A `refactor`
+  commit puts `forgetFailedWish` below its new first user.
+- Left over: the page with a copy and the wish, at rest, spinning and
+  failed, light and dark, waits for Tophe's eye, beside
+  `specs/wish-list/13-page-copy-and-wish.jpg`.

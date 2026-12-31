@@ -259,7 +259,7 @@ add by the edition's id.
       sends the edition whole (S1, S2, S5). Realises S20; un-skips its
       five frontend tests.
 
-- [ ] T334 Frontend: a row opens the ouvrage's page.
+- [x] T334 Frontend: a row opens the ouvrage's page.
       From a row, the page shows with the wishes' tab in `accent` (U03):
       the two buttons with no copy of the reader's, the square alone, at
       the right of its line, with a copy and their wish (U04), nothing
