@@ -69,6 +69,26 @@ class JdbcWishRepositoryTest @Autowired constructor(
   }
 
   @Test
+  fun `the wishes of several readers are found by them, a third reader's wish left out`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val tom = readerOf("tom", "Tom")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+    val toms = Wish(WishId.new(), tom.id, edition.id, WISHED_AT)
+    wishes.findOrInsert(leas)
+    wishes.findOrInsert(toms)
+    wishes.findOrInsert(Wish(WishId.new(), sam.id, edition.id, WISHED_AT))
+
+    // When
+    val found = wishes.findByReaderIds(listOf(lea.id, tom.id))
+
+    // Then
+    found shouldContainExactlyInAnyOrder listOf(leas, toms)
+  }
+
+  @Test
   fun `a reader's wish for an edition is found by the two, their wish for another edition left out`() {
     // Given
     val lea = readerOf("lea", "Léa")
