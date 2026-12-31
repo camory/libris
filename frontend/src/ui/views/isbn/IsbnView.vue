@@ -36,6 +36,8 @@ import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import { useTakePhotos } from "../../../application/useTakePhotos";
+import { useWishEdition } from "../../../application/useWishEdition";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { CurrentReader } from "../../../domain/CurrentReader";
@@ -60,6 +62,7 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import PhotoBlock from "../../components/PhotoBlock.vue";
 import WayInSquare from "../../components/WayInSquare.vue";
+import WishSquare from "../../components/WishSquare.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -83,6 +86,7 @@ const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
+const wishesApi = inject(wishesApiKey)!;
 const phoneCamera = inject(phoneCameraKey)!;
 const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
@@ -112,6 +116,7 @@ const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
 const wishes = ref<EditionWishes>();
+const wished = computed(() => !!wishes.value?.mine);
 const coverSource = ref<string | null>(null);
 const sent = ref<EditionPreview<string | null>>();
 const sentCoverSource = ref<string | null>(null);
@@ -144,6 +149,8 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
+const { state: wishState, wish } = useWishEdition(wishesApi);
+const wishing = computed(() => wishState.value.status === "wishing");
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -173,7 +180,7 @@ const cardShown = computed(() => {
       covers: covers.value,
       wishes: wishes.value,
       shownSource: coverSource.value,
-      disabled: adding.value,
+      disabled: adding.value || wishing.value,
       onCoverSource: (source: string | null) => {
         coverSource.value = source;
       },
@@ -408,6 +415,15 @@ async function send(edition: EditionPreview<string | null>) {
   }
 }
 
+async function sendWish(edition: EditionPreview<string | null>) {
+  if (wished.value) return;
+  await wish(edition, coverSource.value);
+  if (wishState.value.status === "wished") {
+    held.value = true;
+    wishes.value = wishState.value.wishes;
+  }
+}
+
 interface EditionOfCard {
   id: string;
   others: ReaderReading[];
@@ -582,7 +598,7 @@ interface CardAnswer {
           >
             <IconButton
               :label="t('isbn.edit')"
-              :disabled="adding"
+              :disabled="adding || wishing"
               @click="editing = true"
             >
               <Pencil :size="22" class="shrink-0" />
@@ -620,7 +636,14 @@ interface CardAnswer {
         :busy="adding"
         :failed="failed"
         @press="send(edition)"
-      />
+      >
+        <WishSquare
+          v-if="shownCopies.length === 0"
+          :wished="wished"
+          :busy="wishing"
+          @press="sendWish(edition)"
+        />
+      </DockedButton>
     </div>
 
     <FailureMessage

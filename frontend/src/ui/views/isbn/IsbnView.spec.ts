@@ -44,6 +44,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
+import { wishesApiKey, type WishesApi } from "../../../application/WishesApi";
 import { onePiece1, onePiece2 } from "../../../fixture/EditionPreviews";
 import { romanceDawn } from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
@@ -59,6 +60,7 @@ import { FakePhotoScanApi } from "../../../fixture/FakePhotoScanApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
@@ -3216,6 +3218,181 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("offers to wish the edition at the right of the add", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(held));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen
+        .getAllByRole("button")
+        .slice(-2)
+        .map((button) => button.ariaLabel ?? button.textContent.trim()),
+    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+  });
+
+  it("shows the square as wished when the lookup answers the reader's wish", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByRole("button", {
+        name: "Retirer de mes souhaits",
+        pressed: true,
+      }),
+    ).toBeDefined();
+  });
+
+  it("offers no wish under the card of an edition the reader has a copy of", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi(onLeasBookshelf));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
+  it("wishes the edition of the card and says who wishes it", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea)
+        .theWishStores(romanceDawn)
+        .anotherReaderHasWished(romanceDawn, tomsWishAndMine.others),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
+  it("wishes the edition with the cover the card shows", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(covered), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Couverture Open Library");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([
+      { wishEdition: onePiece1, coverSource: "Open Library" },
+    ]);
+  });
+
+  it("offers no other cover once wished and keeps the one it sent", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(covered),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Couverture Open Library");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.queryAllByRole("button", { name: /^Couverture / })).toEqual(
+      [],
+    );
+    expect(
+      screen
+        .getByRole("img", { name: "Couverture de Romance dawn" })
+        .getAttribute("src"),
+    ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
+  });
+
+  it("spins in the square while the wish is sent", async () => {
+    // Given
+    const view = mountToWish(new FakeIsbnApi(found), wishNotAnswered());
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(BusySpinner).element)).toBe(true);
+  });
+
+  it("accepts nothing on the card while the wish is sent", async () => {
+    // Given
+    const screen = openToWish(new FakeIsbnApi(covered), wishNotAnswered());
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(
+      screen
+        .getAllByRole<HTMLButtonElement>("button", {
+          name: /^Modifier$|^Couverture /,
+        })
+        .map((button) => button.disabled),
+    ).toEqual([true, true, true]);
+  });
+
+  it("asks nothing on a tap of the square as wished", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(found), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toHaveLength(1);
+  });
+
+  it("offers to wish again once the copy added after the wish is removed", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+      new FakeBookshelfApi(added),
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -3755,6 +3932,40 @@ describe("IsbnView", () => {
     return screen;
   }
 
+  function openToWish(
+    isbnApi: IsbnApi,
+    wishesApi: WishesApi,
+    bookshelfApi?: FakeBookshelfApi,
+    copiesApi?: CopiesApi,
+  ) {
+    return within(
+      mountToWish(isbnApi, wishesApi, bookshelfApi, copiesApi)
+        .element as HTMLElement,
+    );
+  }
+
+  function mountToWish(
+    isbnApi: IsbnApi,
+    wishesApi: WishesApi,
+    bookshelfApi?: FakeBookshelfApi,
+    copiesApi?: CopiesApi,
+  ) {
+    return mountView(
+      isbnApi,
+      undefined,
+      bookshelfApi,
+      undefined,
+      copiesApi,
+      undefined,
+      undefined,
+      { wishesApi },
+    );
+  }
+
+  function wishNotAnswered() {
+    return new FakeWishesApi(lea).answersAfter(new Promise<void>(() => {}));
+  }
+
   function openCard(
     isbnApi: IsbnApi,
     {
@@ -3815,12 +4026,14 @@ describe("IsbnView", () => {
       photoScanApi = new FakePhotoScanApi(
         new Error("no photo scan in this case"),
       ),
+      wishesApi = new FakeWishesApi(lea),
     }: {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
       phoneCamera?: PhoneCamera;
       photoScanApi?: PhotoScanApi;
+      wishesApi?: WishesApi;
     } = {},
   ) {
     return mount(IsbnView, {
@@ -3840,6 +4053,7 @@ describe("IsbnView", () => {
           [tagsApiKey]: tagsApi,
           [phoneCameraKey]: phoneCamera,
           [photoScanApiKey]: photoScanApi,
+          [wishesApiKey]: wishesApi,
         },
       },
     });

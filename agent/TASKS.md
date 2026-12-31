@@ -116,7 +116,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       last, and no line for nobody (U06, U07, U08). Walking skeleton;
       realises S8; un-skips its six frontend tests.
 
-- [ ] T317 Frontend: a wish from the lookup's card.
+- [x] T317 Frontend: a wish from the lookup's card.
       The square stands at the right of the add, on its line, docked
       above the tab bar (U03, U04), under the card of an ouvrage the
       reader has no copy of; with a copy it comes with its question, in

@@ -285,6 +285,8 @@ const fr = {
     mine: "Dans mes souhaits",
     by: "Souhaité par {names}",
     me: "moi",
+    wish: "Ajouter à mes souhaits",
+    takeBack: "Retirer de mes souhaits",
   },
   role: {
     BOOK: {
