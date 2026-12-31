@@ -45,19 +45,19 @@ describe("WishRow", () => {
     expect(screen.getByText("moi · aujourd'hui")).toBeDefined();
   });
 
-  it.each([{ days: 1, said: "hier" }])(
-    "says $said of a wish made $days days ago",
-    async ({ days, said }) => {
-      // When
-      const screen = await show({
-        wishes: { mine: { wishedAt: daysAgo(days) }, others: [] },
-        wishedAt: daysAgo(days),
-      });
+  it.each([
+    { days: 1, said: "hier" },
+    { days: 3, said: "il y a 3 jours" },
+  ])("says $said of a wish made $days days ago", async ({ days, said }) => {
+    // When
+    const screen = await show({
+      wishes: { mine: { wishedAt: daysAgo(days) }, others: [] },
+      wishedAt: daysAgo(days),
+    });
 
-      // Then
-      expect(screen.getByText(`moi · ${said}`)).toBeDefined();
-    },
-  );
+    // Then
+    expect(screen.getByText(`moi · ${said}`)).toBeDefined();
+  });
 
   async function show(wished: { wishes: EditionWishes; wishedAt: Date }) {
     const router = createLibrisRouter();

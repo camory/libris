@@ -294,6 +294,7 @@ const fr = {
   since: {
     today: "aujourd'hui",
     yesterday: "hier",
+    days: "il y a {count} jours",
   },
   role: {
     BOOK: {
