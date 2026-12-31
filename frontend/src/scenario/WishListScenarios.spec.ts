@@ -598,7 +598,7 @@ describe("Wish list", () => {
     expect(second).not.toContain("Dans ");
   });
 
-  it.skip.each([
+  it.each([
     {
       case: "no copy of the reader's",
       edition: romanceDawnWithNoCopy,
