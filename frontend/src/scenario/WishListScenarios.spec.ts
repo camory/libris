@@ -127,7 +127,7 @@ describe("Wish list", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 A reader wishes an ouvrage Libris holds, from the lookup's card", async () => {
+  it("S1 A reader wishes an ouvrage Libris holds, from the lookup's card", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);
     const screen = await theCardOf({ id: romanceDawnWithNoCopy.id }, wishes);
@@ -160,7 +160,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([{ wish: romanceDawnWithNoCopy.id }]);
   });
 
-  it.skip("S2 A reader wishes an ouvrage Libris does not hold, from the card of an ISBN", async () => {
+  it("S2 A reader wishes an ouvrage Libris does not hold, from the card of an ISBN", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);
     const screen = await theCardOf({ id: null }, wishes);
