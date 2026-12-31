@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown } from "@lucide/vue";
+import { Check, ChevronDown } from "@lucide/vue";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -41,9 +41,11 @@ const open = ref(false);
         :key="choice.readerId"
         type="button"
         role="radio"
+        :aria-checked="choice.chosen"
         class="mx-3.5 flex h-11 shrink-0 items-center gap-2 text-left text-field"
       >
         <span class="min-w-0 flex-1 truncate">{{ choice.words }}</span>
+        <Check v-if="choice.chosen" :size="22" class="shrink-0 text-accent" />
       </button>
     </div>
   </div>

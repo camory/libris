@@ -1,3 +1,4 @@
+import { Check } from "@lucide/vue";
 import { fireEvent, within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
@@ -28,6 +29,23 @@ describe("ReaderLine", () => {
       "Moi",
       "Chloé",
     ]);
+  });
+
+  it("checks the chosen choice alone", async () => {
+    // Given
+    const wrapper = readerLine();
+
+    // When
+    await fireEvent.click(line(wrapper));
+
+    // Then
+    const checked = radios(wrapper).filter(
+      (radio) => radio.getAttribute("aria-checked") === "true",
+    );
+    expect(checked.map(({ textContent }) => textContent)).toEqual(["Chloé"]);
+    const checks = wrapper.findAllComponents(Check);
+    expect(checks).toHaveLength(1);
+    expect(checked[0]!.contains(checks[0]!.element)).toBe(true);
   });
 
   function readerLine() {
