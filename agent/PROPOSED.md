@@ -18,6 +18,10 @@
 
 ## Bugs
 
+- Frontend: in `IsbnView`, look up a held edition, then an ISBN no source
+  knows, then read photos with no ISBN: the form drops the ISBN typed,
+  `startOver` leaving `editionId` as it was (T318, 2026-12-31).
+
 ## Tidy
 
 - Backend: `failedOn(isbn, cause)` is written twice, private in
