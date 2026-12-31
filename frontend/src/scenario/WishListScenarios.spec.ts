@@ -769,7 +769,7 @@ describe("Wish list", () => {
     screen.getByRole("button", { name: "Ajout en cours…" });
   });
 
-  it.skip("S19 The add names the default bookshelf", async () => {
+  it("S19 The add names the default bookshelf", async () => {
     // Given
     const screen = open({
       me: chloe,
