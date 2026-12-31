@@ -39,6 +39,14 @@ describe("WishSquare", () => {
     // Then
     expect(glyphsOf(square)).toEqual({ gift: true, plus: true, check: false });
   });
+
+  it("draws the gift and a check once wished", () => {
+    // When
+    const square = mountSquare({ wished: true });
+
+    // Then
+    expect(glyphsOf(square)).toEqual({ gift: true, plus: false, check: true });
+  });
 });
 
 function mountSquare({ wished = false, busy = false }) {

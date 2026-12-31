@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Gift, Plus } from "@lucide/vue";
+import { Check, Gift, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 defineProps<{ wished: boolean; busy: boolean }>();
@@ -21,7 +21,12 @@ const { t } = useI18n();
   >
     <span class="relative">
       <Gift :size="22" />
-      <Plus :size="11" :stroke-width="3" class="absolute -top-1 -right-1.75" />
+      <component
+        :is="wished ? Check : Plus"
+        :size="11"
+        :stroke-width="3"
+        class="absolute -top-1 -right-1.75"
+      />
     </span>
   </button>
 </template>
