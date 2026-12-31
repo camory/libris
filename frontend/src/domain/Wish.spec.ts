@@ -24,6 +24,14 @@ describe("readerChosen", () => {
     // Then
     expect(reader).toEqual(lea);
   });
+
+  it("answers nobody for an id no reader they know holds", () => {
+    // When
+    const reader = readerChosen(zoe.id, lea, [emile, tom]);
+
+    // Then
+    expect(reader).toBeNull();
+  });
 });
 
 describe("wishesSeenBy", () => {
