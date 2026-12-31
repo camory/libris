@@ -1476,6 +1476,20 @@ describe("EditionPageView", () => {
       pressed: true,
     });
   });
+
+  it("names nobody and draws no square on the page of an ouvrage with a copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // Then
+    expect([
+      wishLine(screen),
+      screen.queryByRole("button", { name: /mes souhaits$/ }),
+    ]).toEqual([null, null]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
