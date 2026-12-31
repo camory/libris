@@ -398,16 +398,6 @@ whole catalogue. As a reader of one bookshelf, no selector.*
 
 ## Questions for the human
 
-- **Bookshelf filter, the wish list first** (T335). `v1.3.0` carries the
-  wish list's operations and required fields, and the backend's verifier
-  checks the whole release: pinned on this branch as it stands, 19 of its
-  cases fail on the wish list alone. T335 states the wish list in this
-  branch as its precondition. Do you merge it here, through `main`, before
-  this phase starts?
-- **Bookshelf filter, where the selector stands** (T339). The spec's *Done*
-  reads *Toutes les bibliothèques* under the switch; its *Screen* section
-  and the mockups put the selector over it. T339 follows the mockups. Is
-  *Done* the one to correct?
 - **No spec yet**, so nothing is planned for them: the *Still to spec*
   lines of PRD §4. Seen while specifying and in no PRD line yet: changing
   an edition's cover, a link from the edition page to its series,

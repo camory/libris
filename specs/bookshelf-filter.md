@@ -244,7 +244,7 @@ is answered as today.
 ## Done
 
 On the Pixel, from the installed app on staging, as a reader of two
-bookshelves: open *Catalogue* and read *Toutes les bibliothèques* under
+bookshelves: open *Catalogue* and read *Toutes les bibliothèques* over
 the switch. Open the selector and choose a bookshelf: its ouvrages alone,
 one of them still naming the other bookshelf. Search a title that sits on
 the other bookshelf: the sentence naming the bookshelf chosen. Empty the
