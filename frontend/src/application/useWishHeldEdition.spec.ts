@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { romanceDawn } from "../fixture/Editions";
 import { FakeWishesApi } from "../fixture/FakeWishesApi";
 import { lea } from "../fixture/Readers";
+import type { WishAnswer } from "./WishesApi";
 import { useWishHeldEdition } from "./useWishHeldEdition";
 
 describe("useWishHeldEdition", () => {
@@ -50,4 +51,24 @@ describe("useWishHeldEdition", () => {
       wish: { wishedAt: new Date(2026, 11, 30) },
     });
   });
+
+  it("is not wished when Libris refuses the wish", async () => {
+    // Given
+    const { state, wish } = useWishHeldEdition(new LibrisRefusingTheWish(lea));
+
+    // When
+    await wish(romanceDawn.id);
+
+    // Then
+    expect(state.value).toEqual({ status: "notWished" });
+  });
 });
+
+class LibrisRefusingTheWish extends FakeWishesApi {
+  override wish(): Promise<WishAnswer> {
+    return Promise.resolve({
+      outcome: "problem",
+      type: "/problems/not-found",
+    });
+  }
+}
