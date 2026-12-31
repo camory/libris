@@ -3,6 +3,7 @@ import { asterixLeGaulois } from "../fixture/Editions";
 import { FakeMeApi } from "../fixture/FakeMeApi";
 import { FakeWishesApi } from "../fixture/FakeWishesApi";
 import { chloe, lea } from "../fixture/Readers";
+import type { MeApi } from "./MeApi";
 import { useListWishes } from "./useListWishes";
 
 describe("useListWishes", () => {
@@ -41,6 +42,21 @@ describe("useListWishes", () => {
       new FakeMeApi(lea),
       new FakeWishesApi(lea).doesNotAnswer(),
     );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
+
+  it("is unavailable when Libris does not say who reads", async () => {
+    // Given
+    const noReader: MeApi = {
+      currentReader: () => Promise.reject(new TypeError("Failed to fetch")),
+    };
+    const { state, list } = useListWishes(noReader, new FakeWishesApi(lea));
 
     // When
     const listed = list();
