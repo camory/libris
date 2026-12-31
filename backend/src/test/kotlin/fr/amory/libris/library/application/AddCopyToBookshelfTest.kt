@@ -269,6 +269,33 @@ class AddCopyToBookshelfTest {
     transactions.recorded shouldBe listOf(Transaction(before = Triple(0, 0, 0), after = Triple(1, 1, 1)))
   }
 
+  @Test
+  fun `the copy lands and the reader's wish ends in one transaction`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    val onePiece = holdEdition(onePieceTomeOne()).id
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, onePiece, clock.instant()))
+    val transactions = TransactionsObserving { copies.stored.size to wishes.stored.size }
+    val addCopyToBookshelf =
+      AddCopyToBookshelf(
+        holdEdition,
+        copies,
+        bookshelves,
+        takeBackWish,
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
+        transactions,
+        clock,
+      )
+
+    // When
+    addCopyToBookshelf(lea.id, bookshelf.id, onePieceTomeOne())
+
+    // Then
+    transactions.recorded shouldBe listOf(Transaction(before = 0 to 1, after = 1 to 0))
+  }
+
   private fun onePieceTomeOne(): NewEdition =
     NewEdition(
       isbn = isbnOf(ONE_PIECE),
