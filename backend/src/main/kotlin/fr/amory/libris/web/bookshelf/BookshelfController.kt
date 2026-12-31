@@ -186,7 +186,7 @@ data class AddedCopyResponse(
         myReading = added.readersView.reading?.let { ReadingResponse.from(it) },
         readings = added.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = added.readersView.tags.map { TagResponse.from(it) },
-        myWish = null,
+        myWish = added.readersView.wish?.let { WishResponse.from(it) },
         wishes = emptyList(),
       )
   }

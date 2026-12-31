@@ -144,7 +144,7 @@ data class WishedEditionResponse(
         myReading = wished.readersView.reading?.let { ReadingResponse.from(it) },
         readings = wished.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = wished.readersView.tags.map { TagResponse.from(it) },
-        myWish = null,
+        myWish = wished.readersView.wish?.let { WishResponse.from(it) },
         wishes = emptyList(),
       )
   }
