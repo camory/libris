@@ -13,4 +13,15 @@ describe("FetchWishesApi", () => {
     // Then
     expect(answer).toEqual({ outcome: "wished", wish: aWish });
   });
+
+  it("answers a problem when Libris holds no such edition", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.wish("5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c");
+
+    // Then
+    expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
 });
