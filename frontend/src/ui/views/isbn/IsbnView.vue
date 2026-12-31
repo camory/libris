@@ -151,6 +151,11 @@ const sendingWish = computed(
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
 );
+const wishFailed = computed(
+  () =>
+    wishState.value.status === "notWished" ||
+    takeBackState.value.status === "notTakenBack",
+);
 const askingToWish = ref(false);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
@@ -658,6 +663,7 @@ interface CardAnswer {
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
         :failed="failed"
+        :wish-failed="wishFailed"
         @press="send(edition)"
       >
         <WishSquare
