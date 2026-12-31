@@ -6,6 +6,7 @@ import HomeView from "./views/home/HomeView.vue";
 import IsbnView from "./views/isbn/IsbnView.vue";
 import SeriesView from "./views/series/SeriesView.vue";
 import SeriesPageView from "./views/seriesPage/SeriesPageView.vue";
+import WishesView from "./views/wishes/WishesView.vue";
 
 export function createLibrisRouter() {
   return createRouter({
@@ -41,6 +42,7 @@ export function createLibrisRouter() {
           { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
+      { path: "/wishes", component: WishesView },
       {
         path: "/wishes/editions/:id",
         component: EditionPageView,

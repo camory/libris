@@ -283,6 +283,7 @@ const fr = {
   },
   wishes: {
     title: "Souhaits",
+    error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     mine: "Dans mes souhaits",
     by: "Souhaité par {names}",
     me: "moi",
