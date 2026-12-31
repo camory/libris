@@ -787,7 +787,7 @@ describe("Wish list", () => {
     expect(button.textContent.trim()).toBe("Bibliothèque de Chloé");
   });
 
-  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the add", async () => {
+  it("S20 A wish from the lookup and what follows it are one ouvrage, the add", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(
       leCadeauDeCesarWithNoCopy,
@@ -815,7 +815,7 @@ describe("Wish list", () => {
     expect(adds.asked).toEqual([]);
   });
 
-  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the wish taken back then made again", async () => {
+  it("S20 A wish from the lookup and what follows it are one ouvrage, the wish taken back then made again", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(
       leCadeauDeCesarWithNoCopy,
@@ -839,7 +839,7 @@ describe("Wish list", () => {
     ]);
   });
 
-  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the wish after an add", async () => {
+  it("S20 A wish from the lookup and what follows it are one ouvrage, the wish after an add", async () => {
     // Given
     const wishes = new FakeWishesApi(lea);
     const adds = theAddAnswers(
@@ -860,7 +860,7 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([{ wish: leCadeauDeCesarWithNoCopy.id }]);
   });
 
-  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the add after an add", async () => {
+  it("S20 A wish from the lookup and what follows it are one ouvrage, the add after an add", async () => {
     // Given
     const adds = theAddAnswers(
       { mine: null, others: [] },
@@ -888,7 +888,7 @@ describe("Wish list", () => {
     expect(adds.asked).toHaveLength(1);
   });
 
-  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the pencil", async () => {
+  it("S20 A wish from the lookup and what follows it are one ouvrage, the pencil", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);
     const screen = await theCardOf({ id: null }, wishes);
