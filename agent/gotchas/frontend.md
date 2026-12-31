@@ -863,3 +863,5 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
+  Under a form it is `EditionForm` that draws the square, when its view
+  gives it a `wish`; under a card the view does (T319).

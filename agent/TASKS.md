@@ -132,7 +132,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       card names the others alone (U04, U06). Realises S4 from the card;
       un-skips that frontend test.
 
-- [ ] T319 Frontend: a wish from the form.
+- [x] T319 Frontend: a wish from the form.
       The square stands beside the add under the form (U03, U04) and
       sends the fields as corrected and the cover chosen, with or without
       an ISBN. The form refuses them as it does for the add, each refused
