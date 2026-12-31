@@ -4,6 +4,7 @@ import { computed, inject, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { authorsApiKey } from "../../../application/AuthorsApi";
+import { bookshelfApiKey } from "../../../application/BookshelfApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
 import { copiesApiKey } from "../../../application/CopiesApi";
 import { editionsApiKey } from "../../../application/EditionsApi";
@@ -11,6 +12,7 @@ import { meApiKey } from "../../../application/MeApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
+import { useAddCopyOfHeldEdition } from "../../../application/useAddCopyOfHeldEdition";
 import { useFindCatalogueEdition } from "../../../application/useFindCatalogueEdition";
 import { useListNames } from "../../../application/useListNames";
 import { useRemoveCopy } from "../../../application/useRemoveCopy";
@@ -66,6 +68,10 @@ const {
 } = useSetTags(tagsApi);
 const meApi = inject(meApiKey)!;
 const reader = ref<CurrentReader>();
+const bookshelfApi = inject(bookshelfApiKey)!;
+const addCopyOfHeldEdition = shallowRef(
+  useAddCopyOfHeldEdition(meApi, bookshelfApi),
+);
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
@@ -148,6 +154,18 @@ async function saveEdits(edition: EditionPreview<string | null>) {
   forgetFailedWish();
   show(saveState.value.edition);
   editing.value = false;
+}
+
+async function sendAdd() {
+  const addition = addCopyOfHeldEdition.value;
+  await addition.add(props.id);
+  const answer = addition.state.value;
+  if (answer.status !== "added" || state.value.status !== "found") return;
+  const { edition } = state.value;
+  show(
+    { ...edition, copies: [...edition.copies, answer.copy] },
+    { readings: answer.readings, tags: answer.tags, wishes: answer.wishes },
+  );
 }
 
 async function sendWish() {
@@ -286,6 +304,7 @@ const withNoCopy = computed(
         :busy="false"
         :failed="false"
         :wish-failed="wishFailed"
+        @press="sendAdd"
       >
         <WishSquare
           :wished="wished"

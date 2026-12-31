@@ -13,7 +13,10 @@ import {
   authorsApiKey,
   type AuthorsApi,
 } from "../../../application/AuthorsApi";
-import { bookshelfApiKey } from "../../../application/BookshelfApi";
+import {
+  bookshelfApiKey,
+  type AddAnswer,
+} from "../../../application/BookshelfApi";
 import {
   copiesApiKey,
   type CopiesApi,
@@ -1630,6 +1633,24 @@ describe("EditionPageView", () => {
     screen.getByRole("button", { name: "Ajouter à mes souhaits" });
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
+
+  it("shows the reading, the other readers' and the tags once the copy is added", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy),
+      bookshelfApi: new FakeBookshelfApi(asterixAdded),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+    expect(
+      otherReadersLines(screen).map((line: HTMLElement) => normalised(line)),
+    ).toEqual([expect.stringContaining("Tom")]);
+    expect(tagLinks(screen)).toEqual(["bd"]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1807,6 +1828,11 @@ async function tapSquare(screen: ReturnType<typeof within>, name: string) {
   await flushPromises();
 }
 
+async function tapAdd(screen: ReturnType<typeof within>) {
+  await fireEvent.click(screen.getByRole("button", { name: addName }));
+  await flushPromises();
+}
+
 async function pageBeforeAnother(
   wishesApi: FakeWishesApi,
   bookshelfApi?: FakeBookshelfApi,
@@ -1901,4 +1927,21 @@ const wishFailedSentence =
 const asterixEtSesAmisWithNoCopy: Edition = {
   ...asterixEtSesAmis,
   copies: [],
+};
+
+const addName = "Ajouter à Bibliothèque de Léa";
+
+const asterixAdded: AddAnswer = {
+  outcome: "added",
+  copy: {
+    id: "0199c0de-3000-7000-8000-0000000000c1",
+    bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
+  },
+  editionId: asterixWithNoCopy.id,
+  readings: {
+    mine: { state: "READING", rating: null },
+    others: [{ reader: tom, state: "FINISHED", rating: null }],
+  },
+  tags: [{ name: "bd", mine: true }],
+  wishes: { mine: null, others: [] },
 };
