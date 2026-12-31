@@ -1,7 +1,9 @@
+import { Check, X } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
+import IconButton from "./IconButton.vue";
 import WishQuestion from "./WishQuestion.vue";
 
 describe("WishQuestion", () => {
@@ -28,6 +30,19 @@ describe("WishQuestion", () => {
         .getAllByRole("button")
         .map((button) => button.ariaLabel),
     ).toEqual(["Annuler", "Ajouter à mes souhaits"]);
+  });
+
+  it("draws the cross at 22 and the check at 22, its stroke 3", () => {
+    // When
+    const question = mountQuestion();
+
+    // Then
+    const [cancel, confirm] = question.findAllComponents(IconButton);
+    expect(cancel!.findComponent(X).attributes("width")).toBe("22");
+    expect(confirm!.findComponent(Check).attributes()).toMatchObject({
+      width: "22",
+      "stroke-width": "3",
+    });
   });
 });
 
