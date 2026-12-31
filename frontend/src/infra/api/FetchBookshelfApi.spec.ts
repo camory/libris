@@ -201,4 +201,32 @@ describe("FetchBookshelfApi", () => {
       coverSource: null,
     });
   });
+
+  it("answers the copy of a held edition, its id, the readings, the tags and the wishes", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.addHeld(
+      lea.defaultBookshelf.id,
+      "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+    );
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "added",
+      copy: {
+        id: expect.any(String),
+        bookshelf: {
+          id: expect.any(String),
+          name: expect.any(String),
+          role: expect.stringMatching(/^(OWNER|VIEWER)$/),
+        },
+      },
+      editionId: expect.any(String),
+      readings: { mine: aReadingOrNull, others: readerReadings },
+      tags: someTags,
+      wishes: { mine: aWish, others: someReaderWishes },
+    });
+  });
 });
