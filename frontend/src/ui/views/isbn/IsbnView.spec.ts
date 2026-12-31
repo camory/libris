@@ -2699,6 +2699,23 @@ describe("IsbnView", () => {
     ).toBeNull();
   });
 
+  it("says no wish read before the add on the card it added", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      undefined,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // Then
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.queryByText(/souhait/i)).toBeNull();
+  });
+
   it("shows the card of the edition it added in place of the form", async () => {
     // Given
     const screen = open(
