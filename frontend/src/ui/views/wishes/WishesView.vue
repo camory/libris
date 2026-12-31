@@ -27,11 +27,13 @@ const chosen = computed(() => {
 });
 
 const words = computed(() => {
+  if (state.value.status !== "listed") {
+    return props.readerId === "" ? t("wishes.everyone") : "";
+  }
   if (chosen.value === null) {
     return t("wishes.everyone");
   }
-  return state.value.status === "listed" &&
-    chosen.value.id === state.value.reader.id
+  return chosen.value.id === state.value.reader.id
     ? t("wishes.myself")
     : chosen.value.displayName;
 });

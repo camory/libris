@@ -59,6 +59,17 @@ describe("WishesView", () => {
     expect(readersLine(wrapper).textContent).toBe("Moi");
   });
 
+  it("reads nothing on the line while the reader chosen is not known yet", async () => {
+    // Given
+    const wishes = theWishesOfLeaAndChloe().answersAfter(later<void>().answer);
+
+    // When
+    const wrapper = await open(wishes, chloe.id);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("");
+  });
+
   it("shows no message once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
