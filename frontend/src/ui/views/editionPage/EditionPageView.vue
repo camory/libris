@@ -72,6 +72,8 @@ const bookshelfApi = inject(bookshelfApiKey)!;
 const addCopyOfHeldEdition = shallowRef(
   useAddCopyOfHeldEdition(meApi, bookshelfApi),
 );
+const addState = computed(() => addCopyOfHeldEdition.value.state.value);
+const adding = computed(() => addState.value.status === "adding");
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
@@ -301,7 +303,7 @@ const withNoCopy = computed(
         v-if="withNoCopy"
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
-        :busy="false"
+        :busy="adding"
         :disabled="sendingWish"
         :failed="false"
         :wish-failed="wishFailed"
@@ -310,6 +312,7 @@ const withNoCopy = computed(
         <WishSquare
           :wished="wished"
           :busy="sendingWish"
+          :disabled="adding"
           @press="wished ? takeWishBack() : sendWish()"
         />
       </DockedButton>

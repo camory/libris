@@ -1,4 +1,4 @@
-import { BookOpen, CircleAlert } from "@lucide/vue";
+import { BookOpen, CircleAlert, Gift } from "@lucide/vue";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -1665,6 +1665,30 @@ describe("EditionPageView", () => {
     const add = screen.getByRole("button", { name: addName });
     expect(add.hasAttribute("disabled")).toBe(true);
   });
+
+  it("accepts nothing on the wish's square while the add runs, its glyph kept", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { bookshelfApi: new FakeBookshelfApi(neverAdded) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajout en cours…" });
+    const square = screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      square.contains(wrapper.findComponent(Gift).element),
+    ]).toEqual([true, true]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1959,3 +1983,5 @@ const asterixAdded: AddAnswer = {
   tags: [{ name: "bd", mine: true }],
   wishes: { mine: null, others: [] },
 };
+
+const neverAdded = new Promise<AddAnswer>(() => {});
