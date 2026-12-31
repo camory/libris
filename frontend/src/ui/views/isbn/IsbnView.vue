@@ -291,7 +291,7 @@ function startOver() {
   wishes.value = undefined;
   askingToWish.value = false;
   coverSource.value = null;
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  forgetAdd();
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
@@ -303,6 +303,11 @@ function startOver() {
   editing.value = false;
   message.value = undefined;
   cameraRefused.value = false;
+}
+
+function forgetAdd() {
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function readPhotos() {
@@ -403,11 +408,6 @@ function dropRemovedCopy(copyId: string) {
     addedEditionId.value = undefined;
   }
   if (!adding.value) forgetAdd();
-}
-
-function forgetAdd() {
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
