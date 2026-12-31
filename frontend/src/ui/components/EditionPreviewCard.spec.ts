@@ -977,6 +977,17 @@ describe("EditionPreviewCard", () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it("says nothing of a wish when nobody wishes the edition", () => {
+    // When
+    const wrapper = card(onePiece1, [], [], false, false, {
+      wishes: { mine: null, others: [] },
+    });
+
+    // Then
+    expect(wrapper.text()).not.toMatch(/souhait/i);
+    expect(wrapper.findComponent(Gift).exists()).toBe(false);
+  });
+
   it("carries the trash on the row of a bookshelf the reader owns", () => {
     // When
     const wrapper = card(onePiece1, [onLea]);
