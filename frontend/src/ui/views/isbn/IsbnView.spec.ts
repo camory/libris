@@ -3370,6 +3370,23 @@ describe("IsbnView", () => {
     expect(screen.getByText("Souhaité par Tom")).toBeDefined();
   });
 
+  it("takes back a wish just made by the id its answer gave", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(found), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([
+      expect.objectContaining({ wishEdition: onePiece1 }),
+      { takeBack: romanceDawn.id },
+    ]);
+  });
+
   it("offers to wish again once the copy added after the wish is removed", async () => {
     // Given
     const screen = openToWish(

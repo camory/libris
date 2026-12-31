@@ -422,6 +422,7 @@ async function send(edition: EditionPreview<string | null>) {
 async function sendWish(edition: EditionPreview<string | null>) {
   await wish(edition, coverSource.value);
   if (wishState.value.status === "wished") {
+    editionId.value = wishState.value.editionId;
     held.value = true;
     wishes.value = wishState.value.wishes;
   }
