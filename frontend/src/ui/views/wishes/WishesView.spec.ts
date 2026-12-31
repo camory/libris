@@ -163,6 +163,17 @@ describe("WishesView", () => {
     ]);
   });
 
+  it("checks the reader chosen alone", async () => {
+    // Given
+    const wrapper = await open(theWishesOfLeaAndChloe(), chloe.id);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(checkedIn(wrapper)).toEqual(["Chloé"]);
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
@@ -210,6 +221,12 @@ describe("WishesView", () => {
 
   function choicesOf(wrapper: VueWrapper): HTMLElement[] {
     return within(wrapper.element).getAllByRole("radio");
+  }
+
+  function checkedIn(wrapper: VueWrapper) {
+    return choicesOf(wrapper)
+      .filter((choice) => choice.getAttribute("aria-checked") === "true")
+      .map(({ textContent }) => textContent);
   }
 });
 

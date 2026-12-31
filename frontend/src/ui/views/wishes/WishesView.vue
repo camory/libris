@@ -45,17 +45,14 @@ const choices = computed(() => {
     return [];
   }
   const { reader, wishes } = state.value;
+  const chosenId = chosen.value?.id ?? "";
   return [
-    { readerId: "", words: t("wishes.everyone"), chosen: false },
-    { readerId: reader.id, words: t("wishes.myself"), chosen: false },
+    { readerId: "", words: t("wishes.everyone") },
+    { readerId: reader.id, words: t("wishes.myself") },
     ...readersInOrder(wishes.readers, locale.value).map(
-      ({ id, displayName }) => ({
-        readerId: id,
-        words: displayName,
-        chosen: false,
-      }),
+      ({ id, displayName }) => ({ readerId: id, words: displayName }),
     ),
-  ];
+  ].map((choice) => ({ ...choice, chosen: choice.readerId === chosenId }));
 });
 
 const rows = computed(() => {
