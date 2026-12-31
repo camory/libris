@@ -2848,6 +2848,24 @@ describe("IsbnView", () => {
     expect(screen.getByText("2 exemplaires")).toBeDefined();
   });
 
+  it("counts the copy of a second add beside the first", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(screen.getByText("2 exemplaires")).toBeDefined();
+  });
+
   it("adds again the edition as it was sent, with its cover", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);

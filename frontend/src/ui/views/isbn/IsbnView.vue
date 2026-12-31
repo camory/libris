@@ -136,11 +136,6 @@ const failed = computed(() => addState.value.status === "notAdded");
 const busy = computed(
   () => searching.value || adding.value || photoScanRunning.value,
 );
-const shownCopies = computed(() =>
-  addState.value.status === "added"
-    ? [...copies.value, addState.value.copy]
-    : copies.value,
-);
 const removeCopyFromCard = shallowRef(copyRemoval());
 const removalState = computed(() => removeCopyFromCard.value.state.value);
 const removing = computed(() => removalState.value.status === "removing");
@@ -159,7 +154,7 @@ const sendingWish = computed(
 const askingToWish = ref(false);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
-  shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
+  copies.value.length > 0 ? editionOfCard.value.edition.value : null,
 );
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
@@ -373,7 +368,7 @@ function copyRemoval() {
 }
 
 function dropRemovedCopy(copyId: string) {
-  copies.value = shownCopies.value.filter(({ id }) => id !== copyId);
+  copies.value = copies.value.filter(({ id }) => id !== copyId);
   askingToWish.value = false;
   if (addedEditionId.value !== undefined) {
     editionId.value = addedEditionId.value;
@@ -395,6 +390,7 @@ async function send(sentEdition: EditionPreview<string | null>) {
     edition.value = sentEdition;
     editing.value = false;
     addedEditionId.value = answer.editionId;
+    copies.value = [...copies.value, answer.copy];
     covers.value = covers.value.filter(
       ({ source }) => source === sentCoverSource,
     );
@@ -430,7 +426,7 @@ async function confirmWish(edition: EditionPreview<string | null>) {
 
 async function tapWishSquare(edition: EditionPreview<string | null>) {
   if (wished.value) await takeWishBack();
-  else if (shownCopies.value.length > 0) askingToWish.value = true;
+  else if (copies.value.length > 0) askingToWish.value = true;
   else await sendWish(edition);
 }
 
@@ -570,7 +566,7 @@ interface CardAnswer {
           :key="scans"
           :isbn13="shownIsbn13 ?? null"
           :edition="edition ?? scanned"
-          :copies="shownCopies"
+          :copies="copies"
           :covers="covers"
           :held="held"
           action="add"
@@ -600,7 +596,7 @@ interface CardAnswer {
           v-else-if="answerShown === 'card' && edition"
           :key="`${addedEditionId ?? 'card'}${scans}`"
           :edition="edition"
-          :copies="shownCopies"
+          :copies="copies"
           :covers="covers"
           :held="held"
           :wishes="wishes"
@@ -612,7 +608,7 @@ interface CardAnswer {
           @remove="removeCopyFromCard.remove"
         >
           <template
-            v-if="!addedEditionId && (!held || shownCopies.length === 0)"
+            v-if="!addedEditionId && (!held || copies.length === 0)"
             #corner
           >
             <IconButton
