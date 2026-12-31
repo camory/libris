@@ -44,6 +44,8 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -186,6 +188,20 @@ class LookupIsbnForReaderTest {
 
     // Then
     result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null)
+  }
+
+  @Test
+  fun `an edition the reader wishes and has no copy of is answered with no copy and their wish`() {
+    // Given
+    val leasWish = wishes.findOrInsert(Wish(WishId.new(), lea, ROMANCE_DAWN.id, now))
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+
+    // When
+    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
+
+    // Then
+    result.copies shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish)
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
