@@ -74,6 +74,19 @@ describe("ReaderLine", () => {
     expect(wrapper.emitted("choose")).toBeUndefined();
   });
 
+  it("closes its list on a tap anywhere else, handing up nobody", async () => {
+    // Given
+    const wrapper = readerLine();
+    await fireEvent.click(line(wrapper));
+
+    // When
+    await fireEvent.click(document.body);
+
+    // Then
+    expectClosed(wrapper);
+    expect(wrapper.emitted("choose")).toBeUndefined();
+  });
+
   function readerLine() {
     return mount(ReaderLine, {
       props: { chosen: "Chloé", choices },

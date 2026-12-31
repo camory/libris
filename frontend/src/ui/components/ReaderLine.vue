@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, ChevronDown } from "@lucide/vue";
-import { ref } from "vue";
+import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 defineProps<{
@@ -12,7 +12,18 @@ const emit = defineEmits<{ choose: [readerId: string] }>();
 
 const { t } = useI18n();
 
+const box = useTemplateRef("box");
 const open = ref(false);
+
+onMounted(() => document.addEventListener("click", closeOutside));
+onUnmounted(() => document.removeEventListener("click", closeOutside));
+
+function closeOutside(event: MouseEvent) {
+  if (event.composedPath().some((node) => node === box.value)) {
+    return;
+  }
+  open.value = false;
+}
 
 function choose(readerId: string) {
   open.value = false;
@@ -21,7 +32,7 @@ function choose(readerId: string) {
 </script>
 
 <template>
-  <div class="relative">
+  <div ref="box" class="relative">
     <button
       type="button"
       :aria-expanded="open"
