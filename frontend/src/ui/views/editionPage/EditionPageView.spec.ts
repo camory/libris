@@ -1582,6 +1582,25 @@ describe("EditionPageView", () => {
     ]).toEqual([true, [true]]);
   });
 
+  it("says over the square alone that the take-back failed, the card as it was", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois).doesNotAnswer();
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    expect(
+      screen.getByText(wishFailedSentence).compareDocumentPosition(square),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("draws no square while the form shows", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);

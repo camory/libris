@@ -333,6 +333,7 @@ const withNoCopy = computed(
         />
       </DockedButton>
       <DockedLine v-else-if="wished">
+        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
         <WishSquare
           class="self-end"
           wished
