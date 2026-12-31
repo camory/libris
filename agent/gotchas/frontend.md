@@ -273,13 +273,14 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   error or a failure in another file, often only in the whole run.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
-  `nginx.conf`. `npx prettier --write src` also rewrites nine files the
+  `nginx.conf`. `npx prettier --write src` also rewrites fourteen files the
   tree holds unformatted (2026-12-31): `src/domain/Copy.ts`,
   `src/fixture/FakeWishesApi.ts`, `src/ui/views/isbn/IsbnView.vue`,
   `EditionForm.spec.ts` and `EditionPreviewCard.spec.ts` of
-  `src/ui/components`, and the *Bookshelf*, *Covers*, *Reading* and
+  `src/ui/components`, and the *Bookshelf*, *CardAnswers*, *Covers*,
+  *EditionForm*, *PhotoScan*, *Reading*, *RemoveCopy*, *Tags* and
   *WishList* specs of `src/scenario`. Format the files the task touches by
-  name, and in those nine compare `npx prettier <file> | diff <file> -`
+  name, and in those fourteen compare `npx prettier <file> | diff <file> -`
   instead of writing it; a `prettier --check` before a commit fails there.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
   `registerSW.js` is emitted, the app registers `/sw.js` itself through
@@ -681,6 +682,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
   caches one component and no fragment. Its place is `DockedLine`
   (`ui/components`, one default slot, no prop), which docks anything else.
+  Given a `bookshelfName`, an idle button reads that name after the library
+  and its plus, its `aria-label` *Ajouter à* and the name; busy, or given
+  none, it reads its action's words and has no `aria-label` (T327).
 - The dock's hairline comes from a `scroll-state(stuck: bottom)` container
   query: it styles the container's descendants, never the container
   itself, and its proof is the rule in `dist/assets` after `npm run

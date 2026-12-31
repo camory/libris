@@ -662,3 +662,17 @@ Format:
   words are proposed in the pull request. The list over the rows, its
   scroll past eight readers, a long name, the outline and the chevron,
   light and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T327 the add names the default bookshelf — done
+- Did: on `/isbn`, under the card and under the form, the add reads the
+  name of the reader's default bookshelf after the library and its plus,
+  and is named *Ajouter à* and that name. S19 passes.
+- Decided: nothing.
+- Deviations from the brief: the case on the glyph also asserts that the
+  library stands before the name. The other specs' scenario tests find the
+  add by its new name, 29 lines, by Tophe's word for this task alone.
+- Left over: *Enregistrer* and the add without a name have 12 of side
+  padding too, which shows on neither. The name cut with an ellipsis,
+  *Bibliothèque de Christophe* at 360 beside the wish's square, and the
+  mark, light and dark, wait for Tophe's eye. The sentences of the other
+  specs still say *Ajouter à ma bibliothèque*.
