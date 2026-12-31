@@ -16,4 +16,16 @@ describe("sinceWhen", () => {
       expect(since).toEqual({ unit, count });
     },
   );
+
+  it("counts yesterday two minutes later, once midnight has passed", () => {
+    // Given
+    const instant = new Date(2026, 11, 29, 23, 59);
+    const now = new Date(2026, 11, 30, 0, 1);
+
+    // When
+    const since = sinceWhen(instant, now);
+
+    // Then
+    expect(since).toEqual({ unit: "yesterday", count: 1 });
+  });
 });
