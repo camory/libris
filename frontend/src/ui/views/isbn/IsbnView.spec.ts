@@ -3451,6 +3451,28 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("takes back at once the wish for an edition the reader has a copy of", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi({ ...heldOnChambre, wishes: tomsWishAndMine }),
+      wishesApi,
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([{ takeBack: held.id }]);
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("names the others alone once the reader's wish is taken back", async () => {
     // Given
     const screen = openToWish(
