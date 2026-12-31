@@ -21,6 +21,14 @@ private const val FIND_OR_INSERT_WISH =
     RETURNING id, reader_id, edition_id, wished_at
     """
 
+private const val FIND_WISH_BY_READER_AND_EDITION =
+  """
+    SELECT wish.id, wish.reader_id, wish.edition_id, wish.wished_at
+    FROM wish
+    WHERE wish.reader_id = :readerId
+      AND wish.edition_id = :editionId
+    """
+
 private const val FIND_WISHES_BY_READER =
   """
     SELECT wish.id, wish.reader_id, wish.edition_id, wish.wished_at
@@ -39,6 +47,15 @@ class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
       .param("wishedAt", wish.wishedAt.atOffset(UTC))
       .query { rs, _ -> wishOf(rs) }
       .single()
+
+  override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Wish? =
+    jdbcClient
+      .sql(FIND_WISH_BY_READER_AND_EDITION)
+      .param("readerId", readerId.value)
+      .param("editionId", editionId.value)
+      .query { rs, _ -> wishOf(rs) }
+      .optional()
+      .orElse(null)
 
   override fun findByReader(readerId: ReaderId): List<Wish> =
     jdbcClient

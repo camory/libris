@@ -66,6 +66,22 @@ class JdbcWishRepositoryTest @Autowired constructor(
     found shouldBe listOf(leas)
   }
 
+  @Test
+  fun `a reader's wish for an edition is found by the two, their wish for another edition left out`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    val wish = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, romanceDawn().id, WISHED_AT))
+    wishes.findOrInsert(wish)
+
+    // When
+    val found = wishes.findByReaderAndEdition(lea.id, edition.id)
+
+    // Then
+    found shouldBe wish
+  }
+
   private fun readerOf(username: String, displayName: String): Reader =
     readerNamed(username, displayName).also { readers.insert(it) }
 
