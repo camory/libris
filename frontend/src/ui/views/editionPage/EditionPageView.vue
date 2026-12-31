@@ -67,7 +67,11 @@ const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
 const { state: wishState, wish } = useWishHeldEdition(wishesApi);
 const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
-const sendingWish = computed(() => wishState.value.status === "wishing");
+const sendingWish = computed(
+  () =>
+    wishState.value.status === "wishing" ||
+    takeBackState.value.status === "takingBack",
+);
 const editing = ref(false);
 const {
   state: saveState,
