@@ -99,7 +99,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       a copy added by another reader; un-skips those three backend tests,
       the last a guard, green from the start.
 
-- [ ] T315 Backend: a copy is added by the edition's id.
+- [x] T315 Backend: a copy is added by the edition's id.
       A held edition, with or without ISBN, gets a copy on a bookshelf
       the reader owns, nothing of the edition sent and no second edition
       held; the reader's wish goes with it, and the answer is the add's.

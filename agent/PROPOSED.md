@@ -36,7 +36,7 @@
   required, the port lists of the scenario files change with it, Tophe's
   (T279's review, 2026-12-27).
 - Backend: a cycle in `library.application`: the root's
-  `AddCopyToBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
+  `PutCopyOnBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
   `SetTags` uses the root's `readersCopiesOf`. The root mixes the bookshelf
   use cases and four shared reads (`CopyOnBookshelf`, `ReaderBookshelf`,
   their `…Reads.kt`); the split and its names are Tophe's. First step:
