@@ -1,5 +1,6 @@
 package fr.amory.libris.library.fixture
 
+import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.domain.wish.WishRepository
@@ -9,9 +10,11 @@ class WishesInMemory : WishRepository {
 
   val stored: List<Wish> get() = wishes.toList()
 
-  override fun insert(wish: Wish) {
-    wishes += wish
-  }
+  override fun findOrInsert(wish: Wish): Wish =
+    findByReaderAndEdition(wish.readerId, wish.editionId) ?: wish.also { wishes += it }
+
+  override fun findByReaderAndEdition(readerId: ReaderId, editionId: EditionId): Wish? =
+    wishes.find { it.readerId == readerId && it.editionId == editionId }
 
   override fun findByReader(readerId: ReaderId): List<Wish> =
     wishes.filter { it.readerId == readerId }

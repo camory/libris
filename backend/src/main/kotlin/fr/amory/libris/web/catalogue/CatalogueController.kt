@@ -2,6 +2,7 @@ package fr.amory.libris.web.catalogue
 
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.catalogue.BrowseCatalogue
 import fr.amory.libris.library.application.catalogue.CataloguePage
 import fr.amory.libris.library.application.catalogue.FindCatalogueEdition
@@ -13,10 +14,8 @@ import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
-import fr.amory.libris.library.application.tag.Tag
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
-import fr.amory.libris.library.domain.reading.Reading
 import fr.amory.libris.library.domain.reading.ReadingState
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.web.bookshelf.CopyResponse
@@ -68,7 +67,7 @@ class CatalogueController(
   @GetMapping("/api/v1/editions/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
     when (val result = findCatalogueEdition(reader.id, EditionId(id))) {
-      is Found      -> foundResponseOf(result)
+      is Found      -> ResponseEntity.status(OK).body(AnnotatedEditionResponse.from(result.held, result.readersView))
       NoSuchEdition -> problem(NOT_FOUND, NOT_FOUND_PROBLEM).asResponse()
     }
 
@@ -88,13 +87,6 @@ class CatalogueController(
 
   private fun notATagName(): ProblemDetail =
     validationProblem(listOf(ValidationErrorResponse(field = "tag", code = "not-a-tag-name")))
-
-  private fun foundResponseOf(found: Found): ResponseEntity<Any> {
-    val view = found.readersView
-    return ResponseEntity
-      .status(OK)
-      .body(AnnotatedEditionResponse.from(found.held, view.reading, view.readings, view.tags))
-  }
 
   private fun responseOf(result: SaveEditionResult): ResponseEntity<Any> =
     when (result) {
@@ -177,11 +169,7 @@ data class AnnotatedEditionResponse(
   val myWish: WishResponse?,
   val wishes: List<ReaderWishResponse>) {
   companion object {
-    fun from(
-      held: HeldEdition,
-      readersReading: Reading?,
-      readings: List<ReaderReading>,
-      tags: List<Tag>): AnnotatedEditionResponse =
+    fun from(held: HeldEdition, readersView: ReadersView): AnnotatedEditionResponse =
       AnnotatedEditionResponse(
         id = held.edition.id.value.toString(),
         isbn13 = held.edition.isbn?.digits,
@@ -198,10 +186,10 @@ data class AnnotatedEditionResponse(
         summary = held.edition.summary,
         coverUrl = held.edition.coverName?.let { coverPathOf(it) },
         copies = held.copies.map { CopyResponse.from(it) },
-        myReading = readersReading?.let { ReadingResponse.from(it) },
-        readings = readings.map { ReaderReadingResponse.from(it) },
-        tags = tags.map { TagResponse.from(it) },
-        myWish = null,
+        myReading = readersView.reading?.let { ReadingResponse.from(it) },
+        readings = readersView.readings.map { ReaderReadingResponse.from(it) },
+        tags = readersView.tags.map { TagResponse.from(it) },
+        myWish = readersView.wish?.let { WishResponse.from(it) },
         wishes = emptyList(),
       )
   }

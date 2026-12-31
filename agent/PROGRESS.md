@@ -401,3 +401,17 @@ Format:
   constant and carry `@Suppress("UnusedParameter")`, which T309 and T315
   remove. `myWish` is null and `wishes` empty in the readers' view until
   T307 and T310, `readers` empty on the page until T312.
+
+## 2026-12-31 — T307 an edition sent whole is wished — done
+- Did: `POST /api/v1/me/wishes` holds the edition and makes the wish in
+  one transaction, and wishing again keeps the first instant. The lookup
+  and the photo scan answer `myWish`; S2 with an ISBN and S3 pass.
+- Decided: `ReadersViewOf` takes the reader's copies and answers the wish
+  alone when there are none; `LookupIsbnForReader` and
+  `ScanPhotosForReader` still write the empty view, for an answer Libris
+  does not hold.
+- Deviations from the brief: `CatalogueController`'s `foundResponseOf`,
+  left with one expression, is inlined where it was called.
+- Left over: the ouvrage's page and the add answer `myWish` too, and an
+  add ends no wish until T314. The ouvrage's page of an edition with no
+  copy is still a `404` until T308. `wishes` stays empty until T310.

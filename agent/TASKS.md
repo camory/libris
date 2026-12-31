@@ -41,7 +41,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       edition, one sent whole is held with no wish, the view names nobody.
       Walking skeleton; realises S1; un-skips its backend test.
 
-- [ ] T307 Backend: an edition sent whole is wished.
+- [x] T307 Backend: an edition sent whole is wished.
       The bibliography holds the edition as the add writes it, its cover
       the one chosen, and refuses it as the add does; it gets no copy,
       and the library makes the wish (D02, D12). The lookup and the photo

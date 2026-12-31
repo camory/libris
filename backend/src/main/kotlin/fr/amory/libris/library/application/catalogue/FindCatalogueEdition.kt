@@ -28,7 +28,7 @@ class FindCatalogueEdition(
       .single()
     return Found(
       HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
-      readersViewOf(readerId, editionId),
+      readersViewOf(readerId, editionId, readersCopies),
     )
   }
 }

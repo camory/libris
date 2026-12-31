@@ -24,9 +24,6 @@
   `lookup/BnfSource.kt` and `lookup/OpenLibrarySource.kt`; one copy needs
   a home, `SourceHttp.kt` is at detekt's eleven functions (T304's review,
   2026-12-30).
-- Backend: `ReadersView(null, emptyList(), emptyList())`, the view of a
-  reader with no copy, is written in `LookupIsbnForReader.kt`,
-  `ScanPhotosForReader.kt` and `WishNewEdition.kt` (T306, 2026-12-31).
 
 ## Loop, CI and gate
 

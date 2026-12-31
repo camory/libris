@@ -39,10 +39,7 @@ class AddCopyToBookshelf(
       val edition = holdEdition(newEdition)
       Copy(CopyId.new(), edition.id, bookshelf.id, readerId, clock.instant()).also { copies.insert(it) }
     }
-    return Added(
-      CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER)),
-      copy.editionId,
-      readersViewOf(readerId, copy.editionId),
-    )
+    val copyOnBookshelf = CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, bookshelf.name.value, OWNER))
+    return Added(copyOnBookshelf, copy.editionId, readersViewOf(readerId, copy.editionId, listOf(copyOnBookshelf)))
   }
 }

@@ -7,17 +7,23 @@ import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.reader.ReaderRepository
 import fr.amory.libris.library.domain.reading.ReadingRepository
 import fr.amory.libris.library.domain.tag.ReaderTagsRepository
+import fr.amory.libris.library.domain.wish.WishRepository
 import org.springframework.stereotype.Service
 
 @Service
 class ReadersViewOf(
   private val readings: ReadingRepository,
   private val readers: ReaderRepository,
-  private val readerTagsRepository: ReaderTagsRepository) {
-  operator fun invoke(readerId: ReaderId, editionId: EditionId): ReadersView =
-    ReadersView(
+  private val readerTagsRepository: ReaderTagsRepository,
+  private val wishes: WishRepository) {
+  operator fun invoke(readerId: ReaderId, editionId: EditionId, readersCopies: List<CopyOnBookshelf>): ReadersView {
+    val wish = wishes.findByReaderAndEdition(readerId, editionId)
+    if (readersCopies.isEmpty()) return ReadersView(null, emptyList(), emptyList(), wish)
+    return ReadersView(
       readings.findByReaderAndEdition(readerId, editionId),
       readerReadingsOf(readings, readers, readerId, editionId),
       readersTagsOf(readerTagsRepository, readerId, editionId),
+      wish,
     )
+  }
 }

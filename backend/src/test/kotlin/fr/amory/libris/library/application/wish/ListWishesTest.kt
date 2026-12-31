@@ -39,7 +39,7 @@ class ListWishesTest {
     // Given
     val samsBookshelf = bookshelfOwnedBy(SAM).also { bookshelves.insert(it) }
     copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id))
-    wishes.insert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
 
     // When
     val listed = listWishes(LEA)
@@ -58,7 +58,7 @@ class ListWishesTest {
     // Given
     val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
     val leasCopy = copyOn(leasBookshelf, ROMANCE_DAWN.id).also { copies.insert(it) }
-    wishes.insert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+    wishes.findOrInsert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
 
     // When
     val listed = listWishes(LEA)

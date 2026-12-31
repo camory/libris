@@ -40,6 +40,7 @@ import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -64,6 +65,7 @@ class FindCatalogueEditionTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
     FindCatalogueEdition(
@@ -71,7 +73,7 @@ class FindCatalogueEditionTest {
       copies,
       editions,
       seriesRepository,
-      ReadersViewOf(readings, readers, readerTagsRepository),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
     )
 
   @Test
@@ -91,7 +93,7 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
-      ReadersView(null, emptyList(), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null),
     )
   }
 
@@ -115,6 +117,7 @@ class FindCatalogueEditionTest {
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
+      null,
     )
   }
 

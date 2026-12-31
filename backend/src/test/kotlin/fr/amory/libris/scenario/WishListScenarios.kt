@@ -63,7 +63,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S2 A reader wishes an ouvrage Libris does not hold, with an ISBN`() {
     // When
     val wished = lea.wishes(ONE_PIECE_1).value
@@ -95,7 +94,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S3 Wishing twice keeps the first wish`() {
     // Given
     val edition = lea.hasWished(ONE_PIECE_1)

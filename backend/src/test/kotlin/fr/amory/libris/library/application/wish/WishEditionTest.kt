@@ -14,6 +14,7 @@ import fr.amory.libris.library.fixture.WishesInMemory
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.days
 
 class WishEditionTest {
   private val editions = EditionsInMemory()
@@ -33,6 +34,22 @@ class WishEditionTest {
     val wish = wishes.stored.single()
     wish shouldBe Wish(wish.id, LEA, ROMANCE_DAWN.id, clock.instant())
     result shouldBe Wished(wish)
+  }
+
+  @Test
+  fun `an edition wished yesterday and wished again keeps yesterday's wish`() {
+    // Given
+    editions.insert(ROMANCE_DAWN)
+    wishEdition(LEA, ROMANCE_DAWN.id)
+    val yesterdays = wishes.stored.single()
+    clock.advance(1.days)
+
+    // When
+    val result = wishEdition(LEA, ROMANCE_DAWN.id)
+
+    // Then
+    result shouldBe Wished(yesterdays)
+    wishes.stored shouldBe listOf(yesterdays)
   }
 
   @Test

@@ -44,11 +44,14 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -65,6 +68,7 @@ class LookupIsbnForReaderTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val now = MutableClock().instant()
 
   @Test
@@ -79,7 +83,7 @@ class LookupIsbnForReaderTest {
     result shouldBe IsbnLookup(
       Found(A_PREVIEW.copy(title = "Romance dawn"), CoverCandidates.of(emptyList())),
       emptyList(),
-      ReadersView(null, emptyList(), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null),
     )
   }
 
@@ -92,7 +96,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
   }
 
   @Test
@@ -104,7 +108,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
   }
 
   @Test
@@ -163,6 +167,7 @@ class LookupIsbnForReaderTest {
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
+      null,
     )
   }
 
@@ -182,7 +187,21 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null)
+  }
+
+  @Test
+  fun `an edition the reader wishes and has no copy of is answered with no copy and their wish`() {
+    // Given
+    val leasWish = wishes.findOrInsert(Wish(WishId.new(), lea, ROMANCE_DAWN.id, now))
+    val lookupIsbnForReader = lookupAsking(editions = EditionsInMemory().also { it.insert(ROMANCE_DAWN) })
+
+    // When
+    val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
+
+    // Then
+    result.copies shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish)
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
@@ -198,7 +217,7 @@ class LookupIsbnForReaderTest {
       LookupEditionByIsbn(editions, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
     )
 }
 
