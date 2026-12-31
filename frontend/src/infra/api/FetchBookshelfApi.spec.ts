@@ -3,6 +3,7 @@ import { onePiece1 } from "../../fixture/EditionPreviews";
 import { lea } from "../../fixture/Readers";
 import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
+import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchBookshelfApi } from "./FetchBookshelfApi";
 
 describe("FetchBookshelfApi", () => {
@@ -52,6 +53,22 @@ describe("FetchBookshelfApi", () => {
       others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
+  });
+
+  it("answers the reader's wish and the other readers' beside the copy", async () => {
+    // Given
+    const api = new FetchBookshelfApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.add(
+      lea.defaultBookshelf.id,
+      onePiece1,
+      "inventaire.io",
+    );
+
+    // Then
+    assert(answer.outcome === "added", `the answer is a ${answer.outcome}`);
+    expect(answer.wishes).toEqual({ mine: aWish, others: someReaderWishes });
   });
 
   it("answers the copy of an edition without ISBN", async () => {
@@ -136,6 +153,8 @@ describe("FetchBookshelfApi", () => {
             myReading: null,
             readings: [],
             tags: [],
+            myWish: null,
+            wishes: [],
           }),
           { status: 201 },
         ),
@@ -166,6 +185,8 @@ describe("FetchBookshelfApi", () => {
             myReading: null,
             readings: [],
             tags: [],
+            myWish: null,
+            wishes: [],
           }),
           { status: 201 },
         ),
