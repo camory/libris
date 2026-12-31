@@ -76,8 +76,8 @@ class ListWishesTest {
   @Test
   fun `a reader who shares a bookshelf with the reader is named though they wish nothing, and no one else`() {
     // Given
-    listOf(LEA, TOM, SAM).forEach(readers::insert)
-    bookshelves.insert(bookshelfOwnedBy(LEA).withMember(Membership(TOM.id, VIEWER)))
+    tomIsAGuestOfLea()
+    readers.insert(SAM)
     bookshelves.insert(bookshelfOwnedBy(SAM))
 
     // When
@@ -90,8 +90,7 @@ class ListWishesTest {
   @Test
   fun `the wish of a reader who shares, for an edition the reader does not wish, is listed as theirs alone`() {
     // Given
-    listOf(LEA, TOM).forEach(readers::insert)
-    bookshelves.insert(bookshelfOwnedBy(LEA).withMember(Membership(TOM.id, VIEWER)))
+    tomIsAGuestOfLea()
     wishes.findOrInsert(Wish(WishId.new(), TOM.id, ROMANCE_DAWN.id, WISHED_AT))
 
     // When
@@ -104,6 +103,11 @@ class ListWishesTest {
         listOf(ReaderWish(TOM.id, "Tom", WISHED_AT)),
       ),
     )
+  }
+
+  private fun tomIsAGuestOfLea() {
+    listOf(LEA, TOM).forEach(readers::insert)
+    bookshelves.insert(bookshelfOwnedBy(LEA).withMember(Membership(TOM.id, VIEWER)))
   }
 }
 

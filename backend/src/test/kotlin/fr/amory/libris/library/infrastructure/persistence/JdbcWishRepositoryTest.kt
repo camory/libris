@@ -32,7 +32,7 @@ class JdbcWishRepositoryTest @Autowired constructor(
     wishes.findOrInsert(wish)
 
     // Then
-    wishes.findByReader(lea.id) shouldBe listOf(wish)
+    wishes.findByReaderIds(listOf(lea.id)) shouldBe listOf(wish)
   }
 
   @Test
@@ -48,24 +48,7 @@ class JdbcWishRepositoryTest @Autowired constructor(
 
     // Then
     kept shouldBe first
-    wishes.findByReader(lea.id) shouldBe listOf(first)
-  }
-
-  @Test
-  fun `another reader's wish for the edition is not among the reader's`() {
-    // Given
-    val lea = readerOf("lea", "Léa")
-    val sam = readerOf("sam", "Sam")
-    val edition = romanceDawn()
-    val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
-    wishes.findOrInsert(leas)
-    wishes.findOrInsert(Wish(WishId.new(), sam.id, edition.id, WISHED_AT))
-
-    // When
-    val found = wishes.findByReader(lea.id)
-
-    // Then
-    found shouldBe listOf(leas)
+    wishes.findByReaderIds(listOf(lea.id)) shouldBe listOf(first)
   }
 
   @Test
