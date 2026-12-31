@@ -2848,6 +2848,30 @@ describe("IsbnView", () => {
     expect(screen.getByText("2 exemplaires")).toBeDefined();
   });
 
+  it("adds again the edition as it was sent, with its cover", async () => {
+    // Given
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const screen = open(new FakeIsbnApi(covered), undefined, bookshelfApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Couverture Open Library");
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: "Romance Dawn" },
+    });
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    const sent = {
+      bookshelfId: lea.defaultBookshelf.id,
+      edition: { ...onePiece1, title: "Romance Dawn" },
+      coverSource: "Open Library",
+    };
+    expect(bookshelfApi.asked).toEqual([sent, sent]);
+  });
+
   it("offers the add again on the next card", async () => {
     // Given
     const screen = open(

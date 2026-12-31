@@ -122,11 +122,7 @@ const covers = ref<CoverCandidate[]>([]);
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const coverSource = ref<string | null>(null);
-const sent = ref<EditionPreview<string | null>>();
-const sentCoverSource = ref<string | null>(null);
-const sentCovers = computed(() =>
-  covers.value.filter(({ source }) => source === sentCoverSource.value),
-);
+const addedEditionId = ref<string>();
 const shownIsbn13 = computed(
   () => edition.value?.isbn13 ?? formIsbn13.value,
 );
@@ -174,34 +170,9 @@ const answerAway = computed(() => scanning.value || photosOpen.value);
 const answerShown = computed(() =>
   answerAway.value ? null : answerUnderField.value,
 );
-const answerUnderField = computed(() => {
-  if (addState.value.status === "added" && sent.value) {
-    return "added";
-  }
-  return editing.value || !edition.value ? "form" : "card";
-});
-const cardShown = computed(() => {
-  if (answerShown.value === "added" && sent.value) {
-    return {
-      edition: sent.value,
-      covers: sentCovers.value,
-      wishes: wishes.value,
-    };
-  }
-  if (answerShown.value === "card" && edition.value) {
-    return {
-      edition: edition.value,
-      covers: covers.value,
-      wishes: wishes.value,
-      shownSource: coverSource.value,
-      disabled: adding.value || sendingWish.value,
-      onCoverSource: (source: string | null) => {
-        coverSource.value = source;
-      },
-    };
-  }
-  return null;
-});
+const answerUnderField = computed(() =>
+  editing.value || !edition.value ? "form" : "card",
+);
 const canScan = ref(false);
 const reader = ref<CurrentReader>();
 const camera = useTemplateRef<HTMLVideoElement>("camera");
@@ -305,7 +276,7 @@ function startOver() {
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
   editionOfCard.value = editionHolder();
-  sent.value = undefined;
+  addedEditionId.value = undefined;
   editing.value = false;
   message.value = undefined;
   cameraRefused.value = false;
@@ -404,26 +375,30 @@ function copyRemoval() {
 function dropRemovedCopy(copyId: string) {
   copies.value = shownCopies.value.filter(({ id }) => id !== copyId);
   askingToWish.value = false;
-  if (addState.value.status === "added" && sent.value) {
-    edition.value = sent.value;
-    covers.value = sentCovers.value;
-    editionId.value = addState.value.editionId;
-    editing.value = false;
+  if (addedEditionId.value !== undefined) {
+    editionId.value = addedEditionId.value;
+    addedEditionId.value = undefined;
   }
   if (!adding.value) {
     addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   }
 }
 
-async function send(edition: EditionPreview<string | null>) {
+async function send(sentEdition: EditionPreview<string | null>) {
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
-  sent.value = edition;
-  sentCoverSource.value = coverSource.value;
-  await addition.add(edition, sentCoverSource.value);
+  const sentCoverSource = coverSource.value;
+  await addition.add(sentEdition, sentCoverSource);
   const answer = addition.state.value;
   if (answer.status === "added") {
     heldFromPhotos.value = false;
+    edition.value = sentEdition;
+    editing.value = false;
+    addedEditionId.value = answer.editionId;
+    covers.value = covers.value.filter(
+      ({ source }) => source === sentCoverSource,
+    );
+    coverSource.value = sentCoverSource;
     wishes.value = answer.wishes;
     showOn(card, answer.editionId, answer);
     startPhotosAfresh();
@@ -622,17 +597,22 @@ interface CardAnswer {
           </template>
         </EditionForm>
         <EditionPreviewCard
-          v-else-if="cardShown"
-          :key="`${answerShown}${scans}`"
-          v-bind="cardShown"
-          :held="held"
+          v-else-if="answerShown === 'card' && edition"
+          :key="`${addedEditionId ?? 'card'}${scans}`"
+          :edition="edition"
           :copies="shownCopies"
+          :covers="covers"
+          :held="held"
+          :wishes="wishes"
+          :shown-source="coverSource"
+          :disabled="adding || sendingWish"
           :removing="removing"
           :removal-failed="removalFailed"
+          @cover-source="coverSource = $event"
           @remove="removeCopyFromCard.remove"
         >
           <template
-            v-if="answerShown === 'card' && (!held || shownCopies.length === 0)"
+            v-if="!addedEditionId && (!held || shownCopies.length === 0)"
             #corner
           >
             <IconButton
@@ -669,7 +649,7 @@ interface CardAnswer {
           </template>
         </EditionPreviewCard>
       </KeepAlive>
-      <DockedLine v-if="cardShown && edition && askingToWish">
+      <DockedLine v-if="answerShown === 'card' && edition && askingToWish">
         <WishQuestion
           :busy="sendingWish"
           @cancel="askingToWish = false"
@@ -677,7 +657,7 @@ interface CardAnswer {
         />
       </DockedLine>
       <DockedButton
-        v-else-if="cardShown && edition"
+        v-else-if="answerShown === 'card' && edition"
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
