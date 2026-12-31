@@ -282,6 +282,8 @@ const fr = {
     error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
   },
   wishes: {
+    title: "Souhaits",
+    error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     mine: "Dans mes souhaits",
     by: "Souhaité par {names}",
     me: "moi",
@@ -312,6 +314,7 @@ const fr = {
     home: "Accueil",
     add: "Ajouter",
     catalogue: "Catalogue",
+    wishes: "Souhaits",
   },
   update: {
     available: "Nouvelle version disponible",

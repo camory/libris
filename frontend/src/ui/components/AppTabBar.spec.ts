@@ -1,4 +1,4 @@
-import { House, Library, ScanBarcode } from "@lucide/vue";
+import { Gift, House, Library, ScanBarcode } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -18,14 +18,16 @@ describe("AppTabBar", () => {
 
     // Then
     const tabs = screen.getAllByRole("link");
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     expect(tabs[0]).toBe(screen.getByRole("link", { name: "Accueil" }));
     expect(tabs[1]).toBe(screen.getByRole("link", { name: "Ajouter" }));
     expect(tabs[2]).toBe(screen.getByRole("link", { name: "Catalogue" }));
+    expect(tabs[3]).toBe(screen.getByRole("link", { name: "Souhaits" }));
     expect(tabs.map((tab) => tab.getAttribute("href"))).toEqual([
       "/",
       "/isbn",
       "/catalogue",
+      "/wishes",
     ]);
   });
 
@@ -121,7 +123,29 @@ describe("AppTabBar", () => {
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
-  it("shows a house for Accueil, a barcode for Ajouter and spines for Catalogue", async () => {
+  it("marks Souhaits as the screen shown on the wishes", async () => {
+    // When
+    const { screen } = await open("/wishes");
+
+    // Then
+    expect(screen.getByRole("link", { current: "page" })).toBe(
+      screen.getByRole("link", { name: "Souhaits" }),
+    );
+  });
+
+  it("marks Souhaits as the screen shown on an ouvrage opened from the wishes", async () => {
+    // When
+    const { screen } = await open(
+      "/wishes/editions/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
+    );
+
+    // Then
+    expect(screen.getByRole("link", { current: "page" })).toBe(
+      screen.getByRole("link", { name: "Souhaits" }),
+    );
+  });
+
+  it("shows a house for Accueil, a barcode for Ajouter, spines for Catalogue and a gift for Souhaits", async () => {
     // When
     const { wrapper } = await open("/");
 
@@ -129,6 +153,7 @@ describe("AppTabBar", () => {
     expect(wrapper.findComponent(House).exists()).toBe(true);
     expect(wrapper.findComponent(ScanBarcode).exists()).toBe(true);
     expect(wrapper.findComponent(Library).exists()).toBe(true);
+    expect(wrapper.findComponent(Gift).exists()).toBe(true);
   });
 
   async function open(path: string) {

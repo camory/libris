@@ -5,11 +5,11 @@ export interface WishesResponse {
   wishes: ReaderWishResponse[];
 }
 
-interface WishResponse {
+export interface WishResponse {
   wishedAt: string;
 }
 
-interface ReaderWishResponse extends WishResponse {
+export interface ReaderWishResponse extends WishResponse {
   reader: { id: string; displayName: string };
 }
 
@@ -20,11 +20,11 @@ export function wishesOf(body: WishesResponse): EditionWishes {
   };
 }
 
-function wishOf(wish: WishResponse): Wish {
+export function wishOf(wish: WishResponse): Wish {
   return { wishedAt: new Date(wish.wishedAt) };
 }
 
-function readerWishOf(wish: ReaderWishResponse): ReaderWish {
+export function readerWishOf(wish: ReaderWishResponse): ReaderWish {
   return {
     ...wishOf(wish),
     reader: { id: wish.reader.id, displayName: wish.reader.displayName },

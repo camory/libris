@@ -533,14 +533,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   a link to a path no route declares is never current, whatever the
   location, so an active-tab case needs the route first. A test reads it
   with `getByRole("link", { current: "page" })`, a template styles it with
-  `exact-active-class`. *Accueil* (since T082) and *Catalogue* (since T096)
-  are the exceptions: `/` is a component-less parent of `""` (`HomeView`)
-  and `bookshelves/:id`, `/catalogue` one of `""` (`CatalogueView`) and
-  `series` (`SeriesView`), and each tab is a `RouterLink` `custom` slot
-  writing `aria-current` and `text-accent` from `isActive`, so every screen
-  nested under its parent marks it, while `/isbn` marks neither. A screen
-  below the home page or the catalogue goes under that parent's
-  `children`, or its tab stops being current there.
+  `exact-active-class`. The tab bar is the exception: each tab is a
+  `RouterLink` `custom` slot writing `aria-current` and `text-accent` from
+  `isActive`, and three of them lead to a component-less parent: `/` of
+  `""` (`HomeView`) and `bookshelves/:id`, `/catalogue` of `""`
+  (`CatalogueView`), `series` (`SeriesView`), `series/:id` and
+  `editions/:id`, `/wishes` of `""` (`WishesView`) and `editions/:id`
+  (since T321). Every screen nested under its parent marks its tab and no
+  other. A screen below the home page, the catalogue or the wishes goes
+  under that parent's `children`, or its tab stops being current there: a
+  flat route beside it marks none.
 - A plain `RouterLink`, no `custom`, to a component-less parent's `""` child
   is active but not exactly active on a sibling child: at
   `/catalogue/series` the link to `/catalogue` carries `router-link-active`
@@ -859,9 +861,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `aria-hidden`, so the link's text holds both and its accessible name the
   whole one.
 - The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
-  given by no client in `bootstrap` until T321), domain `domain/Wish.ts`,
-  use cases `useWishEdition` (whole), `useWishHeldEdition` (by its id) and
-  `useTakeBackWish`, fake `FakeWishesApi`,
+  so one left out of `bootstrap` reds nothing; `FetchWishesApi`), domain
+  `domain/Wish.ts`, use cases `useWishEdition` (whole),
+  `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`,
+  held by `WishesView` at `/wishes`, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).

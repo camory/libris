@@ -150,7 +150,7 @@ add by the edition's id.
       the page stays as today. Realises S1 from the page, S4 from the
       page; un-skips those two frontend tests.
 
-- [ ] T321 Frontend: four tabs, and the wishes' page.
+- [x] T321 Frontend: four tabs, and the wishes' page.
       The tab bar shows home, the scan, the catalogue and the wishes, no
       circle, the one of the screen shown in `accent` (U03, U07);
       unit-tested, one case per tab. `/wishes` shows its title and asks
