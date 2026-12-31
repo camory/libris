@@ -1,6 +1,30 @@
 import { describe, expect, it } from "vitest";
+import { chloe, lea } from "../fixture/Readers";
 import type { Reader } from "./Reader";
-import { readersWishing, type ReaderWish } from "./Wish";
+import { readersWishing, wishesSeenBy, type ReaderWish } from "./Wish";
+
+describe("wishesSeenBy", () => {
+  it("tells the reader's own wish from the others'", () => {
+    // Given
+    const leasWish = {
+      reader: lea,
+      wishedAt: new Date("2026-12-30T09:30:00Z"),
+    };
+    const chloesWish = {
+      reader: chloe,
+      wishedAt: new Date("2026-12-29T18:30:00Z"),
+    };
+
+    // When
+    const wishes = wishesSeenBy(lea.id, [leasWish, chloesWish]);
+
+    // Then
+    expect(wishes).toEqual({
+      mine: { wishedAt: new Date("2026-12-30T09:30:00Z") },
+      others: [chloesWish],
+    });
+  });
+});
 
 describe("readersWishing", () => {
   it("answers the readers by their display name, ignoring case and accents", () => {
