@@ -22,13 +22,11 @@ class FindCatalogueEdition(
   private val readersViewOf: ReadersViewOf) {
   operator fun invoke(readerId: ReaderId, editionId: EditionId): FindCatalogueEditionResult {
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
-    if (readersCopies.isEmpty()) return NoSuchEdition
+    val readersView = readersViewOf(readerId, editionId, readersCopies)
+    if (readersCopies.isEmpty() && readersView.wish == null) return NoSuchEdition
     val edition = editions
       .findByIds(listOf(editionId))
       .single()
-    return Found(
-      HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies),
-      readersViewOf(readerId, editionId, readersCopies),
-    )
+    return Found(HeldEdition(edition, seriesEntryOf(seriesRepository, edition), readersCopies), readersView)
   }
 }

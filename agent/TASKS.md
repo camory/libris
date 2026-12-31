@@ -49,7 +49,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       `id`. Wishing again, by either way, keeps the first instant.
       Realises S2 with an ISBN, S3; un-skips those two backend tests.
 
-- [ ] T308 Backend: the ouvrage's page opens through the reader's own wish.
+- [x] T308 Backend: the ouvrage's page opens through the reader's own wish.
       An edition the reader wishes and has no copy of is answered with
       `myWish`, no copy, no reading and no tag; with neither, not found
       as today (D12). Setting a reading or a tag still asks for a copy.

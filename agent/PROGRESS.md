@@ -415,3 +415,13 @@ Format:
 - Left over: the ouvrage's page and the add answer `myWish` too, and an
   add ends no wish until T314. The ouvrage's page of an edition with no
   copy is still a `404` until T308. `wishes` stays empty until T310.
+
+## 2026-12-31 — T308 the ouvrage's page opens through the reader's own wish — done
+- Did: `GET /api/v1/editions/{id}` answers an edition the reader wishes
+  and has no copy of, with its series and `myWish`, no copy, no reading
+  and no tag. S10 the reader's wish and S2 without ISBN pass.
+- Decided: nothing; `FindCatalogueEdition` decides on the copies and on
+  the wish of `ReadersViewOf`'s view, as the brief says.
+- Deviations from the brief: none.
+- Left over: another reader's wish opens nothing until T311, and `wishes`
+  stays empty on the page until T310.
