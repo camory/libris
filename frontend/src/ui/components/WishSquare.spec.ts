@@ -17,6 +17,19 @@ describe("WishSquare", () => {
       }),
     ).toBeDefined();
   });
+
+  it("names the way back, pressed, once wished", () => {
+    // When
+    const square = mountSquare({ wished: true });
+
+    // Then
+    expect(
+      screenOf(square).getByRole("button", {
+        name: "Retirer de mes souhaits",
+        pressed: true,
+      }),
+    ).toBeDefined();
+  });
 });
 
 function mountSquare({ wished = false, busy = false }) {
