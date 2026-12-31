@@ -418,6 +418,11 @@ function dropRemovedCopy(copyId: string) {
     addedEditionId.value = undefined;
   }
   if (!adding.value) forgetAdd();
+  forgetFailedWish();
+}
+
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
@@ -442,10 +447,6 @@ async function send(sentEdition: EditionPreview<string | null>) {
     startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);
   }
-}
-
-function forgetFailedWish() {
-  if (wishFailed.value) forgetWish();
 }
 
 async function addCopy(
