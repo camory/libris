@@ -304,7 +304,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S10 The ouvrage's page opens through a wish, the wish of a reader who does not`() {
     // Given
     val edition = tom.hasWished(ONE_PIECE_1)
