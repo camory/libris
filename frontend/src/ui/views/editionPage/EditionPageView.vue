@@ -272,7 +272,7 @@ const withNoCopy = computed(
         @remove="remove"
       >
         <template #corner>
-          <IconButton :label="t('isbn.edit')" @click="edit">
+          <IconButton :label="t('isbn.edit')" :disabled="adding" @click="edit">
             <Pencil :size="22" class="shrink-0" />
           </IconButton>
         </template>

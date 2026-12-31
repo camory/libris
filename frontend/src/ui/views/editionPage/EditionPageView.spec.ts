@@ -1689,6 +1689,20 @@ describe("EditionPageView", () => {
       square.contains(wrapper.findComponent(Gift).element),
     ]).toEqual([true, true]);
   });
+
+  it("accepts nothing on the pencil while the add runs", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      bookshelfApi: new FakeBookshelfApi(neverAdded),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    const pencil = screen.getByRole("button", { name: "Modifier" });
+    expect(pencil.hasAttribute("disabled")).toBe(true);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
