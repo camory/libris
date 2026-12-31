@@ -3281,6 +3281,22 @@ describe("IsbnView", () => {
     expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
+  it("wishes the edition with the cover the card shows", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(covered), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Couverture Open Library");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toEqual([
+      { wishEdition: onePiece1, coverSource: "Open Library" },
+    ]);
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
