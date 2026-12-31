@@ -73,7 +73,11 @@ const sendingWish = computed(
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
 );
-const wishFailed = computed(() => wishState.value.status === "notWished");
+const wishFailed = computed(
+  () =>
+    wishState.value.status === "notWished" ||
+    takeBackState.value.status === "notTakenBack",
+);
 const editing = ref(false);
 const {
   state: saveState,

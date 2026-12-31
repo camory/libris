@@ -1478,6 +1478,7 @@ describe("EditionPageView", () => {
       name: "Retirer de mes souhaits",
       pressed: true,
     });
+    screen.getByText(wishFailedSentence);
   });
 
   it("names nobody and draws no square on the page of an ouvrage with a copy", async () => {
