@@ -3320,6 +3320,23 @@ describe("IsbnView", () => {
     ).toBe("https://covers.openlibrary.org/b/id/1-L.jpg");
   });
 
+  it("spins in the square while the wish is sent", async () => {
+    // Given
+    const view = mountToWish(new FakeIsbnApi(found), wishNotAnswered());
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(BusySpinner).element)).toBe(true);
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -3860,18 +3877,24 @@ describe("IsbnView", () => {
   }
 
   function openToWish(isbnApi: IsbnApi, wishesApi: WishesApi) {
-    return within(
-      mountView(
-        isbnApi,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        { wishesApi },
-      ).element as HTMLElement,
+    return within(mountToWish(isbnApi, wishesApi).element as HTMLElement);
+  }
+
+  function mountToWish(isbnApi: IsbnApi, wishesApi: WishesApi) {
+    return mountView(
+      isbnApi,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { wishesApi },
     );
+  }
+
+  function wishNotAnswered() {
+    return new FakeWishesApi(lea).answersAfter(new Promise<void>(() => {}));
   }
 
   function openCard(

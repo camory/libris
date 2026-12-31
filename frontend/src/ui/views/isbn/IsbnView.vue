@@ -150,6 +150,7 @@ const removalFailed = computed(
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const { state: wishState, wish } = useWishEdition(wishesApi);
+const wishing = computed(() => wishState.value.status === "wishing");
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -638,7 +639,7 @@ interface CardAnswer {
         <WishSquare
           v-if="shownCopies.length === 0"
           :wished="wished"
-          :busy="false"
+          :busy="wishing"
           @press="sendWish(edition)"
         />
       </DockedButton>
