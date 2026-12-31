@@ -2912,6 +2912,28 @@ describe("IsbnView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
   });
 
+  it("keeps the copy it added on the card when a second add fails", async () => {
+    // Given
+    const answers = [added, new TypeError("Failed to fetch")];
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi(() => answers.shift()!),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Modifier");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(
+      screen.getByText("Erreur lors de l'ajout, veuillez réessayer plus tard."),
+    ).toBeDefined();
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+  });
+
   it("offers the add again on the next card", async () => {
     // Given
     const screen = open(
