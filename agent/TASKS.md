@@ -169,7 +169,7 @@ add by the edition's id.
       clock (U08). Three skeletons while loading (U05). Realises S11;
       un-skips its frontend test.
 
-- [ ] T323 Frontend: a row says the ouvrage is in the catalogue.
+- [x] T323 Frontend: a row says the ouvrage is in the catalogue.
       Under who wishes it, one line per bookshelf of the reader's holding
       a copy, by name, the book and *Dans Bibliothèque de Léa*; nothing on
       the other rows (U06). Realises S13; un-skips its frontend test.

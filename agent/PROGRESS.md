@@ -611,3 +611,13 @@ Format:
   left open past midnight keeps its words until it is opened again. The
   row, the gift against a line that wraps and the skeletons, light and
   dark, wait for Tophe's eye.
+
+## 2026-12-31 — T323 a row says the ouvrage is in the catalogue — done
+- Did: under who wishes it, a row of `/wishes` says *Dans* and the name of
+  each bookshelf of the reader's holding a copy, by name, the book before
+  the words; a row with no copy says nothing of it. S13 passes.
+- Decided: nothing.
+- Deviations from the brief: none.
+- Left over: the reader's line and the rows of one reader are T324, the
+  empty state T325. The lines, light and dark, and a long bookshelf's name
+  that wraps wait for Tophe's eye.
