@@ -3232,6 +3232,22 @@ describe("IsbnView", () => {
     ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
   });
 
+  it("shows the square as wished when the lookup answers the reader's wish", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }));
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByRole("button", {
+        name: "Retirer de mes souhaits",
+        pressed: true,
+      }),
+    ).toBeDefined();
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(

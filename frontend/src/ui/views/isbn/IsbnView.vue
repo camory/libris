@@ -113,6 +113,7 @@ const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
 const wishes = ref<EditionWishes>();
+const wished = computed(() => !!wishes.value?.mine);
 const coverSource = ref<string | null>(null);
 const sent = ref<EditionPreview<string | null>>();
 const sentCoverSource = ref<string | null>(null);
@@ -622,7 +623,7 @@ interface CardAnswer {
         :failed="failed"
         @press="send(edition)"
       >
-        <WishSquare :wished="false" :busy="false" />
+        <WishSquare :wished="wished" :busy="false" />
       </DockedButton>
     </div>
 
