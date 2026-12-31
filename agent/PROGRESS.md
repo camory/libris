@@ -587,3 +587,14 @@ Format:
   they have come, until T322 draws the rows and their skeletons and T325
   the empty state. The four columns and `accent` against `muted`, light
   and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T321 four tabs, and the wishes' page — reworked
+- Did: `FetchWishesApi.spec.ts` covers the `400` of the wish by the id, the
+  last response of its operations with no case; `AppTabBar` draws its four
+  tabs from one list and one `v-for`.
+- Decided: nothing of ours. The reviewer's verdict on #747 held that every
+  response an operation declares has its case, the shared `problemOf` or
+  not, where the brief had left that `400` out; the gate counts 1649.
+- Deviations from the brief: that case, which its *Not to be written*
+  excluded; green at once, proven by a mutation.
+- Left over: nothing new.
