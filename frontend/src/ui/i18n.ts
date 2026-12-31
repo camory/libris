@@ -289,6 +289,10 @@ const fr = {
     me: "moi",
     wish: "Ajouter à mes souhaits",
     takeBack: "Retirer de mes souhaits",
+    row: "{names} · {since}",
+  },
+  since: {
+    today: "aujourd'hui",
   },
   role: {
     BOOK: {
