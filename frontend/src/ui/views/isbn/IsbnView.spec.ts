@@ -3387,6 +3387,28 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("puts the buttons back when Libris does not answer the wish the check sent", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("names the others alone once the reader's wish is taken back", async () => {
     // Given
     const screen = openToWish(
