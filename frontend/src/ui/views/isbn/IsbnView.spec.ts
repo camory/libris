@@ -3093,6 +3093,29 @@ describe("IsbnView", () => {
     expect(screen.queryByText(/souhait/i)).toBeNull();
   });
 
+  it("still says who else wishes the edition once the copy it added is removed", async () => {
+    // Given
+    const screen = open(
+      new FakeIsbnApi(found),
+      undefined,
+      new FakeBookshelfApi({
+        ...added,
+        wishes: { mine: null, others: tomsWishAndMine.others },
+      }),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
+    expect(screen.getByText("Souhaité par Tom")).toBeDefined();
+  });
+
   it("shows the card as Libris holds it once the copy it added is removed", async () => {
     // Given
     const screen = open(
