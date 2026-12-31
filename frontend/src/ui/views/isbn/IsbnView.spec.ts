@@ -3369,6 +3369,30 @@ describe("IsbnView", () => {
     expect(wishesApi.asked).toHaveLength(1);
   });
 
+  it("offers to wish again once the copy added after the wish is removed", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+      new FakeBookshelfApi(added),
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+    await press(screen, "Ajouter à ma bibliothèque");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -3908,17 +3932,30 @@ describe("IsbnView", () => {
     return screen;
   }
 
-  function openToWish(isbnApi: IsbnApi, wishesApi: WishesApi) {
-    return within(mountToWish(isbnApi, wishesApi).element as HTMLElement);
+  function openToWish(
+    isbnApi: IsbnApi,
+    wishesApi: WishesApi,
+    bookshelfApi?: FakeBookshelfApi,
+    copiesApi?: CopiesApi,
+  ) {
+    return within(
+      mountToWish(isbnApi, wishesApi, bookshelfApi, copiesApi)
+        .element as HTMLElement,
+    );
   }
 
-  function mountToWish(isbnApi: IsbnApi, wishesApi: WishesApi) {
+  function mountToWish(
+    isbnApi: IsbnApi,
+    wishesApi: WishesApi,
+    bookshelfApi?: FakeBookshelfApi,
+    copiesApi?: CopiesApi,
+  ) {
     return mountView(
       isbnApi,
       undefined,
+      bookshelfApi,
       undefined,
-      undefined,
-      undefined,
+      copiesApi,
       undefined,
       undefined,
       { wishesApi },
