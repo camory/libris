@@ -9,6 +9,7 @@ defineProps<{
   action: "add" | "save";
   bookshelfName?: string;
   busy: boolean;
+  disabled?: boolean;
   failed: boolean;
   wishFailed?: boolean;
 }>();
@@ -29,13 +30,14 @@ const { t } = useI18n();
     <div class="flex gap-2">
       <button
         type="button"
-        :disabled="busy"
+        :disabled="busy || disabled"
         :aria-label="
           bookshelfName && !busy
             ? t('isbn.addTo', { bookshelf: bookshelfName })
             : undefined
         "
-        class="flex h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-3 text-button text-white active:bg-accent-pressed disabled:opacity-70"
+        class="flex h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-3 text-button text-white active:bg-accent-pressed"
+        :class="{ 'opacity-70': busy }"
         @click="emit('press')"
       >
         <template v-if="busy">

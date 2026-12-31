@@ -48,6 +48,18 @@ describe("DockedButton", () => {
     expect(button.findComponent(Library).exists()).toBe(false);
   });
 
+  it("keeps the bookshelf's name while held for another action", () => {
+    // When
+    const button = mountAdd({ bookshelfName: "Salon", disabled: true });
+
+    // Then
+    expect(
+      screenOf(button).getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à Salon",
+      }).disabled,
+    ).toBe(true);
+  });
+
   it("says the wish failed over the buttons", () => {
     // When
     const screen = screenOf(
@@ -70,14 +82,23 @@ describe("DockedButton", () => {
 function mountAdd({
   bookshelfName,
   busy = false,
+  disabled = false,
   wishFailed = false,
 }: {
   bookshelfName: string;
   busy?: boolean;
+  disabled?: boolean;
   wishFailed?: boolean;
 }) {
   return mount(DockedButton, {
-    props: { action: "add", bookshelfName, busy, failed: false, wishFailed },
+    props: {
+      action: "add",
+      bookshelfName,
+      busy,
+      disabled,
+      failed: false,
+      wishFailed,
+    },
     global: { plugins: [createLibrisI18n()] },
   });
 }
