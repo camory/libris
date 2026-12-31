@@ -17,6 +17,18 @@ describe("WishQuestion", () => {
       ),
     ).toBeDefined();
   });
+
+  it("offers the cross, then the check named as the square it stands for", () => {
+    // When
+    const question = mountQuestion();
+
+    // Then
+    expect(
+      screenOf(question)
+        .getAllByRole("button")
+        .map((button) => button.ariaLabel),
+    ).toEqual(["Annuler", "Ajouter à mes souhaits"]);
+  });
 });
 
 function mountQuestion() {
