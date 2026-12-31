@@ -249,13 +249,14 @@ add by the edition's id.
       the page and its form; un-skips those three frontend tests.
 
 - [ ] T348 Frontend: what follows a wish from the lookup is the same ouvrage.
-      Once a wish has made Libris hold the edition, the lookup's card
-      stands for it, with or without an ISBN: the add from that card asks
-      for a copy by the edition's id, and a wish taken back then made
-      again is asked by the same id, nothing of the edition sent again.
-      The first wish still sends the edition whole (S1, S2). The card
-      then shows the copy, the square as before a wish. Realises S20;
-      un-skips its two frontend tests.
+      Once a wish or an add has made Libris hold the edition, the
+      lookup's card stands for it, with or without an ISBN: the add from
+      that card asks for a copy by the edition's id, a wish taken back
+      then made again is asked by the same id, and so is a wish after an
+      add, once its question is answered (S5), nothing of the edition
+      sent again. The card has lost its pencil. A wish or an add from a
+      card the lookup answered still sends the edition whole (S1, S2,
+      S5). Realises S20; un-skips its four frontend tests.
 
 - [ ] T334 Frontend: a row opens the ouvrage's page.
       From a row, the page shows with the wishes' tab in `accent` (U03):
@@ -532,14 +533,3 @@ held once. And the add's name cut, with* Bibliothèque de Christophe *at
   an edition's cover, a link from the edition page to its series,
   changing a member's role, renaming a series, the camera opening again
   after an add.
-
-- **The form reopened after a wish** (wish-list S20). After a wish from
-  the lookup, the pencil can still open the form, and S20 speaks of the
-  card alone. For a book with no ISBN, an add or a wish sent whole from
-  that form makes a second edition; asked by the edition's id, it loses
-  the corrections. Which should it do? T348 leaves the form as it is.
-
-- **A wish after an add** (wish-list S6, S20). From T329 the square stays
-  under the card of an ouvrage just added. For a book with no ISBN, a
-  wish there, sent whole, makes a second edition, and S20 covers only
-  what follows a wish. Should it go by the edition's id too?

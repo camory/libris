@@ -839,6 +839,41 @@ describe("Wish list", () => {
     ]);
   });
 
+  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the wish after an add", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea);
+    const adds = theAddAnswers(
+      { mine: null, others: [] },
+      leCadeauDeCesarWithNoCopy.id,
+    );
+    const screen = await theFormOfPhotosWithNoIsbn(wishes, adds);
+    await fireEvent.click(screen.getByRole("button", { name: add }));
+    await screen.findByText("Dans Bibliothèque de Léa");
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+    await screen.findByText(question);
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+
+    // Then
+    await wished(screen);
+    expect(wishes.asked).toEqual([{ wish: leCadeauDeCesarWithNoCopy.id }]);
+  });
+
+  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the pencil", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);
+    const screen = await theCardOf({ id: null }, wishes);
+    screen.getByRole("button", { name: "Modifier" });
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: wish }));
+
+    // Then
+    await wished(screen);
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+  });
+
   function theFamilyWishes() {
     return new FakeWishesApi(lea)
       .sharingReadersAre([camille, david])
