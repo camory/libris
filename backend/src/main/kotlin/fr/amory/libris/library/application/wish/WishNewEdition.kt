@@ -24,7 +24,7 @@ class WishNewEdition(
 
   private fun viewOf(readerId: ReaderId, editionId: EditionId): ReadersView =
     if (readersCopiesOf(bookshelves, copies, readerId, editionId).isEmpty()) {
-      ReadersView(null, emptyList(), emptyList())
+      ReadersView(null, emptyList(), emptyList(), null)
     } else {
       readersViewOf(readerId, editionId)
     }

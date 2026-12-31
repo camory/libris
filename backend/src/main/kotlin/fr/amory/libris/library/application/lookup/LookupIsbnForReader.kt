@@ -30,5 +30,5 @@ class LookupIsbnForReader(
     if (answer is Held) readersCopiesOf(bookshelves, copies, readerId, answer.heldPreview.id) else emptyList()
 
   private fun withoutCopy(answer: EditionLookupResult): IsbnLookup =
-    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
 }

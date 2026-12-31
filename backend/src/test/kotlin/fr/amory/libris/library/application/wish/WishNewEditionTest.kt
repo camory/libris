@@ -30,6 +30,7 @@ import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -48,6 +49,7 @@ class WishNewEditionTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val holdEdition =
     HoldEdition(
       editions,
@@ -58,7 +60,7 @@ class WishNewEditionTest {
       EditEdition(editions, seriesRepository, withoutTransaction()),
     )
   private val wishNewEdition =
-    WishNewEdition(holdEdition, copies, bookshelves, ReadersViewOf(readings, readers, readerTagsRepository))
+    WishNewEdition(holdEdition, copies, bookshelves, ReadersViewOf(readings, readers, readerTagsRepository, wishes))
 
   @Test
   fun `an edition Libris lacks is held with no copy, and comes with no reading and no tag`() {
@@ -69,7 +71,7 @@ class WishNewEditionTest {
     val edition = editions.stored.single()
     edition.isbn shouldBe ROMANCE_DAWN.isbn
     copies.stored.shouldBeEmpty()
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList()))
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), null))
   }
 
   @Test
@@ -90,6 +92,7 @@ class WishNewEditionTest {
         leasReading,
         listOf(ReaderReading(SAM.id, "Sam", FINISHED, null)),
         listOf(Tag(PIRATES_TAG, mine = false)),
+        null,
       ),
     )
   }
@@ -106,7 +109,7 @@ class WishNewEditionTest {
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
 
     // Then
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList()))
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), null))
   }
 
   private fun leasReadingBesideSamsReadingAndTag(editionId: EditionId): Reading {

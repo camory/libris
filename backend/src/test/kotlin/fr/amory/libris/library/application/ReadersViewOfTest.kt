@@ -13,9 +13,12 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -26,7 +29,8 @@ class ReadersViewOfTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
-  private val readersViewOf = ReadersViewOf(readings, readers, readerTagsRepository)
+  private val wishes = WishesInMemory()
+  private val readersViewOf = ReadersViewOf(readings, readers, readerTagsRepository, wishes)
 
   @Test
   fun `the reader's reading of the edition is theirs in the view`() {
@@ -40,7 +44,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(reading, emptyList(), emptyList())
+    view shouldBe ReadersView(reading, emptyList(), emptyList(), null)
   }
 
   @Test
@@ -55,7 +59,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(null, listOf(ReaderReading(tom.id, "Tom", FINISHED, null)), emptyList())
+    view shouldBe ReadersView(null, listOf(ReaderReading(tom.id, "Tom", FINISHED, null)), emptyList(), null)
   }
 
   @Test
@@ -72,7 +76,7 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea.id, onePiece)
 
     // Then
-    view shouldBe ReadersView(leasReading, listOf(ReaderReading(tom.id, "Tom", READING, null)), emptyList())
+    view shouldBe ReadersView(leasReading, listOf(ReaderReading(tom.id, "Tom", READING, null)), emptyList(), null)
   }
 
   @Test
@@ -92,6 +96,7 @@ class ReadersViewOfTest {
       null,
       emptyList(),
       listOf(Tag(TagName("pirates"), mine = true), Tag(TagName("aventure"), mine = false)),
+      null,
     )
   }
 
@@ -108,7 +113,21 @@ class ReadersViewOfTest {
     val view = readersViewOf(lea, onePiece)
 
     // Then
-    view shouldBe ReadersView(null, emptyList(), listOf(Tag(TagName("manga"), mine = true)))
+    view shouldBe ReadersView(null, emptyList(), listOf(Tag(TagName("manga"), mine = true)), null)
+  }
+
+  @Test
+  fun `the reader's wish for the edition is theirs in the view`() {
+    // Given
+    val lea = ReaderId.new()
+    val onePiece = EditionId.new()
+    val wish = wishes.findOrInsert(Wish(WishId.new(), lea, onePiece, NOW))
+
+    // When
+    val view = readersViewOf(lea, onePiece)
+
+    // Then
+    view shouldBe ReadersView(null, emptyList(), emptyList(), wish)
   }
 
   private fun namesOf(name: String): TagNames =

@@ -29,5 +29,5 @@ class ScanPhotosForReader(
     if (answer is Held) readersCopiesOf(bookshelves, copies, readerId, answer.heldPreview.id) else emptyList()
 
   private fun withoutCopy(answer: PhotoScanResult): PhotoScan =
-    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
 }

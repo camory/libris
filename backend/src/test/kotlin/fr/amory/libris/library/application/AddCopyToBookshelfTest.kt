@@ -41,6 +41,7 @@ import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -60,6 +61,7 @@ class AddCopyToBookshelfTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val clock = MutableClock()
   private val editEdition = EditEdition(editions, seriesRepository, withoutTransaction())
   private val holdEdition =
@@ -69,7 +71,7 @@ class AddCopyToBookshelfTest {
       holdEdition,
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
       withoutTransaction(),
       clock,
     )
@@ -91,7 +93,7 @@ class AddCopyToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
-      ReadersView(null, emptyList(), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null),
     )
   }
 
@@ -153,6 +155,7 @@ class AddCopyToBookshelfTest {
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
+      null,
     )
   }
 
@@ -221,7 +224,7 @@ class AddCopyToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository),
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
         transactions,
         clock,
       )

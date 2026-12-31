@@ -220,7 +220,7 @@ class ApiContractTest @Autowired constructor(
         IsbnLookup(
           Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
   }
@@ -231,7 +231,7 @@ class ApiContractTest @Autowired constructor(
         Added(
           CONTRACTEER_COPY,
           EditionId.new(),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
     given(addCopyToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
@@ -304,7 +304,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         FindCatalogueEditionResult.Found(
           ASTERIX_1_HELD,
-          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
@@ -372,7 +372,7 @@ class ApiContractTest @Autowired constructor(
         PhotoScan(
           PhotoScanResult.Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
     given(scanPhotosForReader(contracteerId(), photosReading("scanned")))
@@ -394,7 +394,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         WishedEdition(
           EditionId.new(),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
   }
@@ -410,7 +410,7 @@ class ApiContractTest @Autowired constructor(
         Added(
           CONTRACTEER_COPY,
           ONE_PIECE_2,
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS),
+          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, null),
         ),
       )
     given(addCopyOfHeldEdition(CONTRACTEER.id, NOT_MINE, ONE_PIECE_2)).willReturn(AddCopyResult.NoSuchBookshelf)
@@ -419,7 +419,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun noCopy(answer: EditionLookupResult) =
-    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
 
   private fun contracteerId(): ReaderId =
     ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
@@ -428,7 +428,7 @@ class ApiContractTest @Autowired constructor(
     argThat<List<ByteArray>> { photos -> photos.map { String(it) } == texts.toList() } ?: emptyList()
 
   private fun noCopy(answer: PhotoScanResult) =
-    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
+    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
 
   @TestConfiguration
   class FixedReaderHeaders {
