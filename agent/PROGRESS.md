@@ -649,3 +649,16 @@ Format:
   question for Tophe in the pull request. The markup of the empty state,
   written a third time, is in `agent/PROPOSED.md`. The gift and the
   sentence on two lines, light and dark, wait for Tophe's eye.
+
+## 2026-12-31 — T326 the reader chooses in the list — done
+- Did: the line *Lecteur* opens over the rows the list of readers, *Tous
+  les lecteurs*, *Moi*, then those who share by name, the chosen one
+  checked; a tap chooses and writes the address. S12 passes whole.
+- Decided: a name too long for its row is cut with an ellipsis, as on the
+  line; no document says it.
+- Deviations from the brief: none.
+- Left over: what a row of the wishes opens and the wishes asked anew on
+  the way back are T334. U07 does not name this list among the uses of 22:
+  words are proposed in the pull request. The list over the rows, its
+  scroll past eight readers, a long name, the outline and the chevron,
+  light and dark, wait for Tophe's eye.

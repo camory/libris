@@ -869,7 +869,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`
   (the reader through `MeApi`, beside the wishes), held by `WishesView` at
   `/wishes`, whose `readerId` prop `router.ts` reads from `?reader=`
-  (since T324) and which draws a `WishRow` per edition, fake `FakeWishesApi`,
+  (since T324) and which it writes with `router.replace` when a reader is
+  chosen in the list `ReaderLine` holds (since T326), and which draws a
+  `WishRow` per edition, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
