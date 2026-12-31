@@ -669,7 +669,7 @@ interface CardAnswer {
           </template>
         </EditionPreviewCard>
       </KeepAlive>
-      <DockedLine v-if="answerShown === 'card' && edition && askingToWish">
+      <DockedLine v-if="cardShown && edition && askingToWish">
         <WishQuestion
           :busy="sendingWish"
           @cancel="askingToWish = false"

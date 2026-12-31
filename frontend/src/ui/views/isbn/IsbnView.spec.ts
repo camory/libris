@@ -3442,6 +3442,25 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("asks before wishing the edition it just added", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea);
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      wishesApi,
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText(wishQuestion)).toBeDefined();
+    expect(wishesApi.asked).toEqual([]);
+  });
+
   it("takes back at once the wish for an edition the reader has a copy of", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea);
