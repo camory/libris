@@ -336,7 +336,7 @@ const withNoCopy = computed(
         <WishSquare
           class="self-end"
           wished
-          :busy="false"
+          :busy="sendingWish"
           @press="takeWishBack"
         />
       </DockedLine>

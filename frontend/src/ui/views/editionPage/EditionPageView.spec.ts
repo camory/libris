@@ -1557,6 +1557,31 @@ describe("EditionPageView", () => {
     expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
   });
 
+  it("accepts nothing on the square alone while the take-back is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixLeGaulois },
+      asterixLeGaulois.id,
+      { wishesApi: tomAndTheReaderWish(asterixLeGaulois).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
+
   it("draws no square while the form shows", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
