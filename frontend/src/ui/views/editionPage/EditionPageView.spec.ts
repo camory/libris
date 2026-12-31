@@ -1490,6 +1490,19 @@ describe("EditionPageView", () => {
       screen.queryByRole("button", { name: /mes souhaits$/ }),
     ]).toEqual([null, null]);
   });
+
+  it("draws no square while the form shows", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapPencil(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Enregistrer" });
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
