@@ -1485,21 +1485,7 @@ describe("EditionPageView", () => {
   it("forgets the failed take-back on the page of another ouvrage", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer();
-    const wrapper = mountEditionPageView(
-      new FakeCatalogueApi(
-        [],
-        [
-          { outcome: "found", edition: asterixWithNoCopy },
-          { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
-        ],
-        undefined,
-        undefined,
-        wishesApi,
-      ),
-      asterixWithNoCopy.id,
-      { wishesApi },
-    );
-    await flushPromises();
+    const wrapper = await pageBeforeAnother(wishesApi);
     const screen = within(wrapper.element as HTMLElement);
     await tapSquare(screen, "Retirer de mes souhaits");
 
@@ -1516,21 +1502,7 @@ describe("EditionPageView", () => {
     // Given
     const wishing = later<void>();
     const wishesApi = new FakeWishesApi(lea).answersAfter(wishing.answer);
-    const wrapper = mountEditionPageView(
-      new FakeCatalogueApi(
-        [],
-        [
-          { outcome: "found", edition: asterixWithNoCopy },
-          { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
-        ],
-        undefined,
-        undefined,
-        wishesApi,
-      ),
-      asterixWithNoCopy.id,
-      { wishesApi },
-    );
-    await flushPromises();
+    const wrapper = await pageBeforeAnother(wishesApi);
     const screen = within(wrapper.element as HTMLElement);
     await tapSquare(screen, "Ajouter à mes souhaits");
     await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
@@ -1823,6 +1795,25 @@ function wishLine(screen: ReturnType<typeof within>) {
 async function tapSquare(screen: ReturnType<typeof within>, name: string) {
   await fireEvent.click(screen.getByRole("button", { name }));
   await flushPromises();
+}
+
+async function pageBeforeAnother(wishesApi: FakeWishesApi) {
+  const wrapper = mountEditionPageView(
+    new FakeCatalogueApi(
+      [],
+      [
+        { outcome: "found", edition: asterixWithNoCopy },
+        { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
+      ],
+      undefined,
+      undefined,
+      wishesApi,
+    ),
+    asterixWithNoCopy.id,
+    { wishesApi },
+  );
+  await flushPromises();
+  return wrapper;
 }
 
 const tom: Reader = {
