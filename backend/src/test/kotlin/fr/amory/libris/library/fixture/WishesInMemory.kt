@@ -3,6 +3,7 @@ package fr.amory.libris.library.fixture
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.domain.wish.WishRepository
 
 class WishesInMemory : WishRepository {
@@ -18,4 +19,8 @@ class WishesInMemory : WishRepository {
 
   override fun findByReader(readerId: ReaderId): List<Wish> =
     wishes.filter { it.readerId == readerId }
+
+  override fun delete(id: WishId) {
+    wishes.removeIf { it.id == id }
+  }
 }

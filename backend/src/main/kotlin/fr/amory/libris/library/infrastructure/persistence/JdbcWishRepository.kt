@@ -36,6 +36,12 @@ private const val FIND_WISHES_BY_READER =
     WHERE wish.reader_id = :readerId
     """
 
+private const val DELETE_WISH =
+  """
+    DELETE FROM wish
+    WHERE wish.id = :id
+    """
+
 @Repository
 class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
   override fun findOrInsert(wish: Wish): Wish =
@@ -63,6 +69,13 @@ class JdbcWishRepository(private val jdbcClient: JdbcClient) : WishRepository {
       .param("readerId", readerId.value)
       .query { rs, _ -> wishOf(rs) }
       .list()
+
+  override fun delete(id: WishId) {
+    jdbcClient
+      .sql(DELETE_WISH)
+      .param("id", id.value)
+      .update()
+  }
 
   private fun wishOf(rs: ResultSet): Wish =
     Wish(
