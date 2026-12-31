@@ -45,7 +45,16 @@ export function createLibrisRouter() {
       {
         path: "/wishes",
         children: [
-          { path: "", component: WishesView },
+          {
+            path: "",
+            component: WishesView,
+            props: (route) => ({
+              readerId:
+                typeof route.query.reader === "string"
+                  ? route.query.reader
+                  : "",
+            }),
+          },
           { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
