@@ -860,6 +860,34 @@ describe("Wish list", () => {
     expect(wishes.asked).toEqual([{ wish: leCadeauDeCesarWithNoCopy.id }]);
   });
 
+  it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the add after an add", async () => {
+    // Given
+    const adds = theAddAnswers(
+      { mine: null, others: [] },
+      leCadeauDeCesarWithNoCopy.id,
+    );
+    const screen = await theFormOfPhotosWithNoIsbn(
+      new FakeWishesApi(lea),
+      adds,
+    );
+    await fireEvent.click(screen.getByRole("button", { name: add }));
+    await screen.findByText("Dans Bibliothèque de Léa");
+
+    // When
+    await fireEvent.click(screen.getByRole("button", { name: add }));
+
+    // Then
+    await waitFor(() =>
+      expect(adds.askedHeld).toEqual([
+        {
+          bookshelfId: lea.defaultBookshelf.id,
+          editionId: leCadeauDeCesarWithNoCopy.id,
+        },
+      ]),
+    );
+    expect(adds.asked).toHaveLength(1);
+  });
+
   it.skip("S20 A wish from the lookup and what follows it are one ouvrage, the pencil", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).theWishStores(romanceDawnWithNoCopy);

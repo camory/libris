@@ -251,12 +251,13 @@ add by the edition's id.
 - [ ] T348 Frontend: what follows a wish from the lookup is the same ouvrage.
       Once a wish or an add has made Libris hold the edition, the
       lookup's card stands for it, with or without an ISBN: the add from
-      that card asks for a copy by the edition's id, a wish taken back
-      then made again is asked by the same id, and so is a wish after an
-      add, once its question is answered (S5), nothing of the edition
-      sent again. The card has lost its pencil. A wish or an add from a
-      card the lookup answered still sends the edition whole (S1, S2,
-      S5). Realises S20; un-skips its four frontend tests.
+      that card asks for a copy by the edition's id, after a wish or
+      after an add, a wish taken back then made again is asked by the
+      same id, and so is a wish after an add, once its question is
+      answered (S5), nothing of the edition sent again. The card has lost
+      its pencil. A wish or an add from a card the lookup answered still
+      sends the edition whole (S1, S2, S5). Realises S20; un-skips its
+      five frontend tests.
 
 - [ ] T334 Frontend: a row opens the ouvrage's page.
       From a row, the page shows with the wishes' tab in `accent` (U03):

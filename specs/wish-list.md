@@ -448,10 +448,11 @@ Then Libris is asked for a copy of the edition it holds, by its id
 	And the card shows the copy, the square as before a wish
 ```
 
-Four cases: the add; the wish taken back then made again from the card,
+Five cases: the add; the wish taken back then made again from the card,
 asked by the edition's id as from the ouvrage's page (S1); the wish after
 an add, asked by the id the add answered, once the question of S5 is
-answered; and the pencil, which the card loses. Once a wish or an add has
+answered; the add after an add, a second copy of the one edition, asked
+by that id too; and the pencil, which the card loses. Once a wish or an add has
 made Libris hold the edition, the card stands for that edition: sent
 whole a second time, a book with no ISBN would be held twice, its wish
 left on the first. The same holds with an ISBN, where it changes nothing
