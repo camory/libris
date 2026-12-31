@@ -16,8 +16,11 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { EditionPreview } from "../../../domain/EditionPreview";
+import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedLine from "../../components/DockedLine.vue";
@@ -58,6 +61,9 @@ const {
   put: putTag,
   remove: removeTag,
 } = useSetTags(tagsApi);
+const wishes = ref<EditionWishes>();
+const wished = computed(() => !!wishes.value?.mine);
+const { state: wishState, wish } = useWishHeldEdition(inject(wishesApiKey)!);
 const editing = ref(false);
 const {
   state: saveState,
@@ -110,6 +116,15 @@ async function saveEdits(edition: EditionPreview<string | null>) {
   editing.value = false;
 }
 
+async function sendWish() {
+  await wish(props.id);
+  if (wishState.value.status !== "wished") return;
+  wishes.value = {
+    mine: wishState.value.wish,
+    others: wishes.value?.others ?? [],
+  };
+}
+
 watch(
   () => props.id,
   (id) => void find(id),
@@ -127,6 +142,13 @@ watch(
   () => (state.value.status === "found" ? state.value.tags : null),
   (found) => {
     if (found) showTags(found);
+  },
+);
+
+watch(
+  () => (state.value.status === "found" ? state.value.wishes : undefined),
+  (found) => {
+    wishes.value = found;
   },
 );
 
@@ -180,7 +202,7 @@ const withNoCopy = computed(
         page-title
         :removing="removal.status === 'removing'"
         :removal-failed="removal.status === 'unavailable'"
-        :wishes="withNoCopy ? state.wishes : undefined"
+        :wishes="withNoCopy ? wishes : undefined"
         @remove="remove"
       >
         <template #corner>
@@ -214,8 +236,9 @@ const withNoCopy = computed(
       <DockedLine v-if="withNoCopy">
         <WishSquare
           class="self-end"
-          :wished="!!state.wishes?.mine"
+          :wished="wished"
           :busy="false"
+          @press="sendWish"
         />
       </DockedLine>
     </template>
