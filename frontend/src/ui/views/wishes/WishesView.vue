@@ -79,6 +79,7 @@ void list();
       v-if="state.status !== 'unavailable'"
       class="mb-5"
       :chosen="words"
+      :choices="[]"
     />
     <div
       v-if="state.status === 'loading'"

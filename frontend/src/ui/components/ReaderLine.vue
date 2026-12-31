@@ -1,20 +1,50 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps<{ chosen: string }>();
+defineProps<{
+  chosen: string;
+  choices: { readerId: string; words: string; chosen: boolean }[];
+}>();
 
 const { t } = useI18n();
+
+const open = ref(false);
 </script>
 
 <template>
-  <button
-    type="button"
-    aria-expanded="false"
-    :aria-label="t('wishes.reader')"
-    class="flex h-12.5 w-full items-center gap-2 rounded-xl border-[1.5px] border-border bg-surface px-3.5 text-left"
-  >
-    <span class="min-w-0 flex-1 truncate text-row-title">{{ chosen }}</span>
-    <ChevronDown :size="22" class="shrink-0 text-muted" />
-  </button>
+  <div class="relative">
+    <button
+      type="button"
+      :aria-expanded="open"
+      :aria-label="t('wishes.reader')"
+      class="flex h-12.5 w-full items-center gap-2 rounded-xl border-[1.5px] bg-surface px-3.5 text-left"
+      :class="open ? 'border-accent' : 'border-border'"
+      @click="open = !open"
+    >
+      <span class="min-w-0 flex-1 truncate text-row-title">{{ chosen }}</span>
+      <ChevronDown
+        :size="22"
+        class="shrink-0 text-muted"
+        :class="{ 'rotate-180': open }"
+      />
+    </button>
+    <div
+      v-if="open"
+      role="radiogroup"
+      :aria-label="t('wishes.reader')"
+      class="absolute inset-x-0 top-full z-10 mt-1 flex max-h-94.25 flex-col divide-y divide-border overflow-y-auto rounded-xl border-[1.5px] border-border bg-surface"
+    >
+      <button
+        v-for="choice in choices"
+        :key="choice.readerId"
+        type="button"
+        role="radio"
+        class="mx-3.5 flex h-11 shrink-0 items-center gap-2 text-left text-field"
+      >
+        <span class="min-w-0 flex-1 truncate">{{ choice.words }}</span>
+      </button>
+    </div>
+  </div>
 </template>
