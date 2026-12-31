@@ -70,6 +70,18 @@ describe("WishesView", () => {
     expect(readersLine(wrapper).textContent).toBe("");
   });
 
+  it("shows everyone's wishes for a reader who does not share with them", async () => {
+    // Given
+    const stranger = "0199c0de-1000-7000-8000-000000000009";
+
+    // When
+    const wrapper = await open(theWishesOfLeaAndChloe(), stranger);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
+    expect(rowsOf(wrapper)).toHaveLength(3);
+  });
+
   it("shows no message once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
