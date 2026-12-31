@@ -295,6 +295,7 @@ const fr = {
     today: "aujourd'hui",
     yesterday: "hier",
     days: "il y a {count} jours",
+    weeks: "il y a {count} semaine",
   },
   role: {
     BOOK: {
