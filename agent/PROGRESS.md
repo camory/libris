@@ -436,3 +436,17 @@ Format:
 - Left over: an add ends its reader's wish with T314, through the same
   `WishRepository.delete`. `AddCopyOfHeldEdition` keeps its `@Suppress`
   until T315.
+
+## 2026-12-31 — T310 the readers' view names the others who wish — done
+- Did: `ReadersView` carries the wishes of the other readers who share a
+  bookshelf with the reader, whatever the roles, with or without a copy;
+  the lookup, the photo scan, the page, the add and the wish made send
+  them. S8 with a copy passes.
+- Decided: `ReadersViewOf` reads the edition's wishes and keeps the
+  others' in one private function; the reader's own is read apart.
+- Deviations from the brief: `EVES_WISH` in `ApiContractTest` sits below
+  `CONTRACTEERS_WISH`, not beside `EVES_READING`: it is reached there, and
+  it reads `WISHED_AT`, declared in between.
+- Left over: the page is still not found for a reader with neither a copy
+  nor a wish of their own until T311. `readers` and the others' wishes on
+  the wishes' page wait for T312.
