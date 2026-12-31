@@ -642,7 +642,7 @@ describe("Wish list", () => {
     },
   );
 
-  it.skip.each([
+  it.each([
     {
       case: "everyone",
       address: "/wishes",
