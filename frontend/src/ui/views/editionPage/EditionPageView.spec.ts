@@ -1753,6 +1753,22 @@ describe("EditionPageView", () => {
     screen.getByText(wishFailedSentence);
     expect(screen.queryByText(addFailedSentence)).toBeNull();
   });
+
+  it("forgets the failed add once the take-back is asked", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer(),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapAdd(screen);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    screen.getByText(wishFailedSentence);
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

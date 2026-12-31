@@ -190,6 +190,7 @@ function forgetFailedAdd() {
 }
 
 async function takeWishBack() {
+  forgetFailedAdd();
   const takingBack = takeBackWish.value;
   await takingBack.takeBack(props.id);
   if (takingBack.state.value.status !== "takenBack" || !wishes.value) return;
