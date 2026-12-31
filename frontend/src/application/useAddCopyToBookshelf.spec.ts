@@ -1,6 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import type { Copy } from "../domain/Copy";
+import type { EditionWishes } from "../domain/Wish";
 import { onePiece1 } from "../fixture/EditionPreviews";
 import { FakeBookshelfApi } from "../fixture/FakeBookshelfApi";
 import { FakeMeApi } from "../fixture/FakeMeApi";
@@ -14,12 +15,26 @@ const copy: Copy = {
   bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
 };
 
+const tomsWish: EditionWishes = {
+  mine: null,
+  others: [
+    {
+      reader: {
+        id: "0199c0de-1000-7000-8000-000000000007",
+        displayName: "Tom",
+      },
+      wishedAt: new Date("2026-12-30T09:30:00Z"),
+    },
+  ],
+};
+
 const added: AddAnswer = {
   outcome: "added",
   copy,
   editionId: "0199c0de-2000-7000-8000-0000000000b1",
   readings: { mine: { state: "READING", rating: 4 }, others: [] },
   tags: [{ name: "manga", mine: true }],
+  wishes: tomsWish,
 };
 
 describe("useAddCopyToBookshelf", () => {
@@ -84,6 +99,7 @@ describe("useAddCopyToBookshelf", () => {
       editionId: "0199c0de-2000-7000-8000-0000000000b1",
       readings: { mine: { state: "READING", rating: 4 }, others: [] },
       tags: [{ name: "manga", mine: true }],
+      wishes: tomsWish,
     });
   });
 
