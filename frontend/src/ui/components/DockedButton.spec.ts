@@ -49,7 +49,13 @@ describe("DockedButton", () => {
   });
 });
 
-function mountAdd({ bookshelfName = "Salon", busy = false }) {
+function mountAdd({
+  bookshelfName,
+  busy = false,
+}: {
+  bookshelfName: string;
+  busy?: boolean;
+}) {
   return mount(DockedButton, {
     props: { action: "add", bookshelfName, busy, failed: false },
     global: { plugins: [createLibrisI18n()] },
