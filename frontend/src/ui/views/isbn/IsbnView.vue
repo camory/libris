@@ -112,7 +112,7 @@ const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const formIsbn13 = ref<string>();
 const editionId = ref<string | null>(null);
-const held = ref(false);
+const held = computed(() => editionId.value !== null);
 const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
@@ -322,7 +322,7 @@ async function readPhotos() {
     typed.value = answer.scan.isbn13 ?? "";
   formIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
-  held.value = false;
+  editionId.value = null;
   covers.value = answer.covers;
   startPhotosAfresh();
   listNames();
@@ -353,7 +353,6 @@ function cardHolders() {
 function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
   edition.value = answer.edition;
   editionId.value = answer.id;
-  held.value = answer.id !== null;
   copies.value = answer.copies;
   covers.value = answer.covers;
   wishes.value = answer.wishes;
@@ -395,7 +394,7 @@ function dropRemovedCopy(copyId: string) {
   if (addState.value.status === "added" && sent.value) {
     edition.value = sent.value;
     covers.value = sentCovers.value;
-    held.value = true;
+    editionId.value = addState.value.editionId;
     editing.value = false;
   }
   if (!adding.value) {
@@ -423,7 +422,6 @@ async function sendWish(edition: EditionPreview<string | null>) {
   await wish(edition, coverSource.value);
   if (wishState.value.status === "wished") {
     editionId.value = wishState.value.editionId;
-    held.value = true;
     wishes.value = wishState.value.wishes;
   }
 }
