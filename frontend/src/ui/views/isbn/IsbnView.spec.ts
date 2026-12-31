@@ -32,7 +32,7 @@ import {
   phoneCameraKey,
   type PhoneCamera,
 } from "../../../application/PhoneCamera";
-import { meApiKey } from "../../../application/MeApi";
+import { meApiKey, type MeApi } from "../../../application/MeApi";
 import {
   photoScanApiKey,
   type PhotoScanAnswer,
@@ -286,6 +286,30 @@ describe("IsbnView", () => {
     expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
     expect(
       screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
+    ).toBeDefined();
+  });
+
+  it("keeps the add under the card as long as the reader is not known", async () => {
+    // Given
+    const screen = within(
+      mountView(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { meApi: { currentReader: () => later<CurrentReader>().answer } },
+      ).element as HTMLElement,
+    );
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
     ).toBeDefined();
   });
 
@@ -4213,6 +4237,7 @@ describe("IsbnView", () => {
       readingsApi = new FakeReadingsApi(),
       tagsApi = new FakeTagsApi(),
       reader = lea,
+      meApi = new FakeMeApi(reader),
       phoneCamera = new FakePhoneCamera(),
       photoScanApi = new FakePhotoScanApi(
         new Error("no photo scan in this case"),
@@ -4222,6 +4247,7 @@ describe("IsbnView", () => {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
+      meApi?: MeApi;
       phoneCamera?: PhoneCamera;
       photoScanApi?: PhotoScanApi;
       wishesApi?: WishesApi;
@@ -4233,7 +4259,7 @@ describe("IsbnView", () => {
         provide: {
           [isbnApiKey]: api,
           [barcodeScannerKey]: scanner,
-          [meApiKey]: new FakeMeApi(reader),
+          [meApiKey]: meApi,
           [bookshelfApiKey]: bookshelfApi,
           [seriesApiKey]: seriesApi,
           [copiesApiKey]: copiesApi,
