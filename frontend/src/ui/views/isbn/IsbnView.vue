@@ -123,6 +123,7 @@ const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const coverSource = ref<string | null>(null);
 const addedEditionId = ref<string>();
+const storedEditionId = ref<string>();
 const shownIsbn13 = computed(
   () => edition.value?.isbn13 ?? formIsbn13.value,
 );
@@ -405,6 +406,7 @@ async function send(sentEdition: EditionPreview<string | null>) {
     edition.value = sentEdition;
     editing.value = false;
     addedEditionId.value = answer.editionId;
+    storedEditionId.value = answer.editionId;
     copies.value = [...copies.value, answer.copy];
     covers.value = covers.value.filter(
       ({ source }) => source === sentCoverSource,
@@ -433,6 +435,7 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
     edition.value = sentEdition;
     editing.value = false;
     editionId.value = answer.editionId;
+    storedEditionId.value = answer.editionId;
     wishes.value = answer.wishes;
   }
 }
@@ -641,7 +644,7 @@ interface CardAnswer {
           @remove="removeCopyFromCard.remove"
         >
           <template
-            v-if="!addedEditionId && (!held || copies.length === 0)"
+            v-if="!storedEditionId && (!held || copies.length === 0)"
             #corner
           >
             <IconButton

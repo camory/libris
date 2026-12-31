@@ -1531,7 +1531,7 @@ describe("IsbnView", () => {
     await removeCopy(screen);
 
     // Then
-    expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+    expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
     expect(screen.queryByText(heldSentence)).toBeNull();
   });
 
@@ -3136,7 +3136,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Couverture inventaire.io" }),
     ).toBeNull();
