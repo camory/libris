@@ -513,3 +513,20 @@ Format:
 - Deviations from the brief: none.
 - Left over: how the line looks, in light and in dark, is not seen in the
   sandbox and waits for Tophe's eye. The card has no way yet to wish.
+
+## 2026-12-31 — T317 a wish from the lookup's card — done
+- Did: under the lookup's card of an ouvrage the reader has no copy of, a
+  square beside the add wishes the edition whole; the card then stands for
+  a held edition, says the wishes answered and shows the square as wished.
+  S1 and S2 from the card pass.
+- Decided: `IsbnView` holds one `useWishEdition` for the screen, not one
+  per lookup as the add's: nothing shown is read from its state but the
+  spinner.
+- Deviations from the brief: step 16, a guard there, was a red of its own,
+  step 15 having sent no cover's source first; the red is the one its
+  mutation gives.
+- Left over: a tap on the square as wished does nothing until T318; the
+  running app has no client for the wish until T321, a tap there fails in
+  silence until T330 gives it its sentence. A lookup started while a wish
+  is sent can receive its answer until T331. The look of the square, light
+  and dark, waits for Tophe's eye.
