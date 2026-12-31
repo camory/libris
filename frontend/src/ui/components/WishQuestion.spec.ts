@@ -3,6 +3,7 @@ import { within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { createLibrisI18n } from "../i18n";
+import BusySpinner from "./BusySpinner.vue";
 import IconButton from "./IconButton.vue";
 import WishQuestion from "./WishQuestion.vue";
 
@@ -44,10 +45,30 @@ describe("WishQuestion", () => {
       "stroke-width": "3",
     });
   });
+
+  it("spins in place of the check and accepts nothing while busy", () => {
+    // When
+    const question = mountQuestion({ busy: true });
+
+    // Then
+    const screen = screenOf(question);
+    expect(
+      screen
+        .getAllByRole<HTMLButtonElement>("button")
+        .map((button) => button.disabled),
+    ).toEqual([true, true]);
+    expect(
+      screen
+        .getByRole("button", { name: "Ajouter à mes souhaits" })
+        .contains(question.findComponent(BusySpinner).element),
+    ).toBe(true);
+    expect(question.findComponent(Check).exists()).toBe(false);
+  });
 });
 
-function mountQuestion() {
+function mountQuestion({ busy = false } = {}) {
   return mount(WishQuestion, {
+    props: { busy },
     global: { plugins: [createLibrisI18n()] },
   });
 }
