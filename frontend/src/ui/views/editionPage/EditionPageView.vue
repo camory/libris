@@ -173,6 +173,7 @@ async function sendAdd() {
 }
 
 async function sendWish() {
+  forgetFailedAdd();
   const wishing = wishHeldEdition.value;
   await wishing.wish(props.id);
   const answer = wishing.state.value;
@@ -181,6 +182,11 @@ async function sendWish() {
     mine: answer.wish,
     others: wishes.value?.others ?? [],
   };
+}
+
+function forgetFailedAdd() {
+  if (addFailed.value)
+    addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function takeWishBack() {
