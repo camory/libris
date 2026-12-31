@@ -1,18 +1,23 @@
 import type {
   WishAnswer,
   WishEditionAnswer,
+  WishesApi,
 } from "../../application/WishesApi";
 import type { EditionPreview } from "../../domain/EditionPreview";
+import type { WishedEdition, Wishes } from "../../domain/Wish";
+import { editionOf, type EditionResponse } from "./editionOf";
 import { newEditionOf } from "./newEditionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import {
+  readerWishOf,
   wishesOf,
   wishOf,
+  type ReaderWishResponse,
   type WishesResponse,
   type WishResponse,
 } from "./wishesOf";
 
-export class FetchWishesApi {
+export class FetchWishesApi implements WishesApi {
   constructor(private readonly baseUrl: string) {}
 
   async wish(editionId: string): Promise<WishAnswer> {
@@ -70,8 +75,35 @@ export class FetchWishesApi {
       throw Error(`The wish taken back answered ${response.status}`);
     }
   }
+
+  async wishes(): Promise<Wishes> {
+    const response = await fetch(`${this.baseUrl}/api/v1/wishes`, {
+      headers: { Accept: "application/json, application/problem+json" },
+    });
+    const body = (await response.json()) as EveryWishResponse;
+    return {
+      readers: body.readers.map(({ id, displayName }) => ({ id, displayName })),
+      editions: body.editions.map(wishedEditionOf),
+    };
+  }
 }
 
 interface WishedEditionResponse extends WishesResponse {
   editionId: string;
+}
+
+interface EveryWishResponse {
+  readers: { id: string; displayName: string }[];
+  editions: WishedByResponse[];
+}
+
+interface WishedByResponse extends EditionResponse {
+  wishes: ReaderWishResponse[];
+}
+
+function wishedEditionOf(edition: WishedByResponse): WishedEdition {
+  return {
+    edition: editionOf(edition),
+    wishes: edition.wishes.map(readerWishOf),
+  };
 }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { onePiece1 } from "../../fixture/EditionPreviews";
+import { anEdition } from "../../fixture/EditionShapes";
 import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchWishesApi } from "./FetchWishesApi";
 
@@ -150,5 +151,26 @@ describe("FetchWishesApi", () => {
       method: "DELETE",
       headers: { "X-Requested-With": "XMLHttpRequest" },
     });
+  });
+
+  it("answers the readers who share and every edition wished", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const wishes = await api.wishes();
+
+    // Then
+    expect(wishes.readers.length).toBeGreaterThan(0);
+    for (const reader of wishes.readers) {
+      expect(reader).toEqual({
+        id: expect.any(String),
+        displayName: expect.any(String),
+      });
+    }
+    expect(wishes.editions.length).toBeGreaterThan(0);
+    for (const wished of wishes.editions) {
+      expect(wished).toEqual({ edition: anEdition, wishes: someReaderWishes });
+    }
   });
 });
