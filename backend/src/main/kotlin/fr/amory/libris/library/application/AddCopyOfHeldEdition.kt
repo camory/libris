@@ -4,6 +4,7 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
@@ -21,6 +22,7 @@ class AddCopyOfHeldEdition(
     val bookshelf = bookshelves.findById(bookshelfId)?.takeIf { it.hasMember(readerId) }
     return when {
       bookshelf == null                               -> NoSuchBookshelf
+      !bookshelf.isOwnedBy(readerId)                  -> NotAnOwner
       editions.findByIds(listOf(editionId)).isEmpty() -> NoSuchEdition
       else                                            -> added(readerId, bookshelf, editionId)
     }

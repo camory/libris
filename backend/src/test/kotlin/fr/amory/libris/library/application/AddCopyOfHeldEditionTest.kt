@@ -9,8 +9,11 @@ import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
+import fr.amory.libris.library.application.AddCopyResult.NotAnOwner
 import fr.amory.libris.library.application.wish.TakeBackWish
+import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
@@ -94,6 +97,22 @@ class AddCopyOfHeldEditionTest {
 
     // Then
     result shouldBe NoSuchBookshelf
+    copies.stored.shouldBeEmpty()
+  }
+
+  @Test
+  fun `a viewer of the bookshelf cannot add to it`() {
+    // Given
+    val juliette = readerNamed("juliette", "Juliette")
+    val leasBookshelf = bookshelfOwnedBy(readerNamed("lea", "Léa")).withMember(Membership(juliette.id, VIEWER))
+    bookshelves.insert(leasBookshelf)
+    editions.insert(LE_CADEAU_DE_CESAR)
+
+    // When
+    val result = addCopyOfHeldEdition(juliette.id, leasBookshelf.id, LE_CADEAU_DE_CESAR.id)
+
+    // Then
+    result shouldBe NotAnOwner
     copies.stored.shouldBeEmpty()
   }
 }
