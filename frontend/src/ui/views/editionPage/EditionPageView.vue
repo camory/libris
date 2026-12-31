@@ -29,8 +29,10 @@ import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
+import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
+import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
@@ -109,9 +111,19 @@ meApi.currentReader().then((current) => {
 });
 
 async function afterRemoval(copyId: string) {
+  forgetFailedWish();
   if (copiesLeft(copyId).length > 0) await refresh(props.id);
   else if (openedFromAnotherScreen()) await back();
   else await router.replace("/catalogue");
+}
+
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
+}
+
+function forgetWish() {
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 function copiesLeft(copyId: string) {
@@ -141,15 +153,6 @@ function edit() {
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
-}
-
-function forgetFailedWish() {
-  if (wishFailed.value) forgetWish();
-}
-
-function forgetWish() {
-  wishHeldEdition.value = useWishHeldEdition(wishesApi);
-  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 function forgetFailedAdd() {
@@ -331,6 +334,15 @@ const withNoCopy = computed(
           @press="wished ? takeWishBack() : sendWish()"
         />
       </DockedButton>
+      <DockedLine v-else-if="wished">
+        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
+        <WishSquare
+          class="self-end"
+          wished
+          :busy="sendingWish"
+          @press="takeWishBack"
+        />
+      </DockedLine>
     </template>
     <FindFailureMessage
       v-else

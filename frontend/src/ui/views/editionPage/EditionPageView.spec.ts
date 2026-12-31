@@ -1528,7 +1528,7 @@ describe("EditionPageView", () => {
     expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
-  it("names who wishes and draws no button under the card of an ouvrage with a copy", async () => {
+  it("names who wishes and draws the square alone under the card of an ouvrage with a copy", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
 
@@ -1536,11 +1536,102 @@ describe("EditionPageView", () => {
     const screen = await pageOf(asterixLeGaulois, { wishesApi });
 
     // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    expect(screen.queryByRole("button", { name: /^Ajouter à / })).toBeNull();
+  });
+
+  it("draws no button and names the others alone once the wish beside a copy is taken back", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
+  it("accepts nothing on the square alone while the take-back is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixLeGaulois },
+      asterixLeGaulois.id,
+      { wishesApi: tomAndTheReaderWish(asterixLeGaulois).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+    });
     expect([
-      wishLine(screen),
-      screen.queryByRole("button", { name: /mes souhaits$/ }),
-      screen.queryByRole("button", { name: /^Ajouter à / }),
-    ]).toEqual(["Souhaité par Tom et moi", null, null]);
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
+
+  it("says over the square alone that the take-back failed, the card as it was", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois).doesNotAnswer();
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    expect(
+      screen.getByText(wishFailedSentence).compareDocumentPosition(square),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("forgets the failed take-back once a copy is removed", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(romanceDawnTwiceOnLea);
+    const wrapper = mountEditionPageView(
+      new FakeCatalogueApi(
+        [],
+        [
+          { outcome: "found", edition: romanceDawnTwiceOnLea },
+          { outcome: "found", edition: romanceDawnOnceOnLea },
+        ],
+        undefined,
+        undefined,
+        wishesApi.doesNotAnswer(),
+      ),
+      romanceDawn.id,
+      { wishesApi, copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Retirer de mes souhaits");
+    screen.getByText(wishFailedSentence);
+    screen.getByRole("button", { name: "Retirer un exemplaire" }).click();
+    await flushPromises();
+
+    // When
+    screen.getByRole("button", { name: "Retirer" }).click();
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Retirer de mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
   });
 
   it("draws no square while the form shows", async () => {

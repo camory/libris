@@ -892,8 +892,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
   with or without a copy, the card just added too (T329),
-  `EditionPageView` beside the add with no copy of the reader's, nothing
-  with one, its card naming who wishes either way; there the add is asked
+  `EditionPageView` beside the add with no copy of the reader's, alone in
+  a `DockedLine` with a copy and the reader's wish, nothing with a copy and
+  no wish (T334), its card naming who wishes each time; there the add is asked
   by the edition's id, `useAddCopyOfHeldEdition` (`BookshelfApi.addHeld`),
   and its answer is shown by `useFindCatalogueEdition`'s
   `show(edition, view)` (T332). `IsbnView` holds both adds and both wishes,
@@ -903,9 +904,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).
   A wish that fails is said over the line of buttons by `DockedButton`
   (`wishFailed`, which `EditionForm` fills from its `wish`'s `failed`,
-  T330): a view that draws its own message says it twice. Each view
+  T330): a view that draws its own message beside it says it twice. The
+  square alone has no `DockedButton`, and `EditionPageView` draws the
+  message on its line itself (T334). Each view
   holds its wish use cases in `shallowRef`s: a lookup, or another id,
-  builds them afresh, and the add, a copy removed from `IsbnView`'s card,
+  builds them afresh, and the add, a copy removed from the card,
   the page's pencil and its save once answered do so for a failure alone,
   since one built afresh while it is sent frees its button. The page's
   pencil is held while the add runs and not while a wish is sent, so the

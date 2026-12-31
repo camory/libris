@@ -41,6 +41,18 @@ describe("WishesView", () => {
     expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
+  it("asks the wishes on each arrival", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea);
+    (await open(wishes)).unmount();
+
+    // When
+    await open(wishes);
+
+    // Then
+    expect(wishes.listed).toBe(2);
+  });
+
   it("shows the wishes of the reader chosen alone, their latest first", async () => {
     // When
     const wrapper = await open(theWishesOfLeaAndChloe(), chloe.id);
