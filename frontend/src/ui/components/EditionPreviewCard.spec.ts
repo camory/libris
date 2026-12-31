@@ -959,6 +959,24 @@ describe("EditionPreviewCard", () => {
     expect(precedes(wrapper.findComponent(Gift).element, words)).toBe(true);
   });
 
+  it("says who wishes the edition under the bookshelves, over the reading", () => {
+    // When
+    const wrapper = card(onePiece1, [onLea], [], false, false, {
+      reading: "<p>Lecture du lecteur</p>",
+      wishes: { mine: readersWish, others: [] },
+    });
+
+    // Then
+    const text = wrapper.text().replace(/\s+/g, " ");
+    const positions = [
+      "Dans Bibliothèque de Léa",
+      "Dans mes souhaits",
+      "Lecture du lecteur",
+    ].map((part) => text.indexOf(part));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   it("carries the trash on the row of a bookshelf the reader owns", () => {
     // When
     const wrapper = card(onePiece1, [onLea]);
