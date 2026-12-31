@@ -7,11 +7,12 @@ import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
+import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import WishesView from "./WishesView.vue";
 
 describe("WishesView", () => {
-  it("shows its title alone while the wishes are coming", async () => {
+  it("shows its title over three skeleton rows while the wishes are coming", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).answersAfter(later<void>().answer);
 
@@ -20,6 +21,7 @@ describe("WishesView", () => {
 
     // Then
     expect(wrapper.text()).toBe("Souhaits");
+    expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
   });
 
   it("shows no message once the wishes have come", async () => {
