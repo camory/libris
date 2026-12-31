@@ -857,6 +857,21 @@ describe("EditionForm", () => {
     expect(wrapper.emitted("send")).toBeUndefined();
   });
 
+  it("wishes nothing while the title is missing", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).toContain("Titre manquant");
+    expect(isRefused(screen, "Titre")).toBe(true);
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);

@@ -181,27 +181,29 @@ const authorBoxes = new Map<number, InstanceType<typeof AuthorBox>>();
 let addAuthorButton = null as HTMLButtonElement | null;
 
 function send() {
-  const draft = draftTyped();
-  refusals.value = refusalsOf(draft, locale.value);
-  const refused = authorRefusalsOf(draft.authors, locale.value);
-  authorRefusals.value = new Map(
-    authors.value.map(({ key }, index) => [key, refused[index] ?? null]),
-  );
-  if (focusFirstRefused(refused)) return;
-  emit("send", editionOf(props.isbn13, draft, locale.value));
+  const edition = checkedEdition();
+  if (edition) emit("send", edition);
 }
 
-function draftTyped(): EditionDraft {
-  return {
+function sendWish() {
+  const edition = checkedEdition();
+  if (edition) emit("wish", edition);
+}
+
+function checkedEdition() {
+  const draft: EditionDraft = {
     kind: kind.value,
     ...values,
     summary: summary.value,
     authors: authors.value.map(({ name, roles }) => ({ name, roles })),
   };
-}
-
-function sendWish() {
-  emit("wish", editionOf(props.isbn13, draftTyped(), locale.value));
+  refusals.value = refusalsOf(draft, locale.value);
+  const refused = authorRefusalsOf(draft.authors, locale.value);
+  authorRefusals.value = new Map(
+    authors.value.map(({ key }, index) => [key, refused[index] ?? null]),
+  );
+  if (focusFirstRefused(refused)) return null;
+  return editionOf(props.isbn13, draft, locale.value);
 }
 
 function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
