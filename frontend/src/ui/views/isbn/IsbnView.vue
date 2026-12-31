@@ -75,7 +75,6 @@ const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
 const tagsApi = inject(tagsApiKey)!;
-const wishesApi = inject(wishesApiKey)!;
 const { names: tagNames, list: listTagNames } = useListNames(() =>
   tagsApi.names(),
 );
@@ -87,6 +86,7 @@ const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
+const wishesApi = inject(wishesApiKey)!;
 const phoneCamera = inject(phoneCameraKey)!;
 const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
