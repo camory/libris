@@ -6,6 +6,8 @@ import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.fixture.Transaction
+import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.AddCopyResult.Added
 import fr.amory.libris.library.application.AddCopyResult.NoSuchBookshelf
 import fr.amory.libris.library.application.AddCopyResult.NoSuchEdition
@@ -15,6 +17,8 @@ import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.Copy
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -114,6 +118,24 @@ class AddCopyOfHeldEditionTest {
     // Then
     result shouldBe NotAnOwner
     copies.stored.shouldBeEmpty()
+  }
+
+  @Test
+  fun `the copy lands and the reader's wish ends in one transaction`() {
+    // Given
+    val lea = readerNamed("lea", "Léa")
+    val bookshelf = bookshelfOwnedBy(lea)
+    bookshelves.insert(bookshelf)
+    editions.insert(LE_CADEAU_DE_CESAR)
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, LE_CADEAU_DE_CESAR.id, clock.instant()))
+    val transactions = TransactionsObserving { copies.stored.size to wishes.stored.size }
+    val addCopyOfHeldEdition = AddCopyOfHeldEdition(editions, bookshelves, putCopyOnBookshelf, transactions)
+
+    // When
+    addCopyOfHeldEdition(lea.id, bookshelf.id, LE_CADEAU_DE_CESAR.id)
+
+    // Then
+    transactions.recorded shouldBe listOf(Transaction(before = 0 to 1, after = 1 to 0))
   }
 }
 
