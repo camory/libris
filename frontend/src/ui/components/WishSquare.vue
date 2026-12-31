@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Gift, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 defineProps<{ wished: boolean; busy: boolean }>();
@@ -17,5 +18,10 @@ const { t } = useI18n();
         ? 'border-[1.5px] border-accent bg-accent/12 text-accent'
         : 'bg-accent text-white active:bg-accent-pressed'
     "
-  ></button>
+  >
+    <span class="relative">
+      <Gift :size="22" />
+      <Plus :size="11" :stroke-width="3" class="absolute -top-1 -right-1.75" />
+    </span>
+  </button>
 </template>
