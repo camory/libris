@@ -561,7 +561,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe("");
   });
 
-  it.skip("S12 The reader chooses whose wishes show, the tab tapped again", async () => {
+  it("S12 The reader chooses whose wishes show, the tab tapped again", async () => {
     // Given
     const screen = await theWishesOf(
       `/wishes?reader=${camille.id}`,
