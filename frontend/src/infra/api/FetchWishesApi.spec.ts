@@ -31,6 +31,20 @@ describe("FetchWishesApi", () => {
     expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
   });
 
+  it("answers a problem when the id of the edition wished is not one", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.wish("not-a-uuid");
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  });
+
   it("says the wish by the id comes from the application", async () => {
     // Given
     const api = new FetchWishesApi("http://libris.invalid");
