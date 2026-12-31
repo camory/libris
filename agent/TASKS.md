@@ -223,7 +223,7 @@ add by the edition's id.
       rewritten with Tophe to the add staying, are skipped until this
       task (D07). Realises S6; un-skips its frontend test and those two.
 
-- [ ] T330 Frontend: a wish Libris does not answer.
+- [x] T330 Frontend: a wish Libris does not answer.
       A wish or a wish taken back that fails, from the card, the form or
       the page, says *Erreur lors de l'enregistrement, veuillez réessayer
       plus tard.* over the line of buttons (U05); the square and the

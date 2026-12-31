@@ -706,3 +706,18 @@ Format:
   for Tophe with the question *A wish after an add* of `agent/TASKS.md`.
   The sentence of a wish that fails is T330, the buttons held while the
   other is sent T331. The card, light and dark, waits for Tophe's eye.
+
+## 2026-12-31 — T330 a wish Libris does not answer — done
+- Did: a wish or a wish taken back that fails says *Erreur lors de
+  l'enregistrement, veuillez réessayer plus tard.* over the buttons, on the
+  lookup's card, in its form and on the ouvrage's page, the square as it
+  was. S16 a wish, a wish taken back pass.
+- Decided: on the page the pencil forgets a failed take-back as it does a
+  failed wish, by the one function the page of another ouvrage calls.
+- Deviations from the brief: none.
+- Left over: U05 says a screen answers under the control that asked, and
+  the wish's sentence stands over it: words are proposed in the pull
+  request. An add and a wish tapped while the other is sent may still both
+  fail and show two sentences, until T331 holds the buttons. The sentence
+  at 360, light and dark, on the card, in the form and on the page, waits
+  for Tophe's eye.
