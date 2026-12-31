@@ -34,6 +34,17 @@ describe("WishRow", () => {
     );
   });
 
+  it("names the reader alone when no one else wishes it", async () => {
+    // When
+    const screen = await show({
+      wishes: { mine: { wishedAt: daysAgo(0) }, others: [] },
+      wishedAt: daysAgo(0),
+    });
+
+    // Then
+    expect(screen.getByText("moi · aujourd'hui")).toBeDefined();
+  });
+
   async function show(wished: { wishes: EditionWishes; wishedAt: Date }) {
     const router = createLibrisRouter();
     await router.push("/wishes");
