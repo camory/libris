@@ -123,6 +123,16 @@ describe("AppTabBar", () => {
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
   });
 
+  it("marks Souhaits as the screen shown on the wishes", async () => {
+    // When
+    const { screen } = await open("/wishes");
+
+    // Then
+    expect(screen.getByRole("link", { current: "page" })).toBe(
+      screen.getByRole("link", { name: "Souhaits" }),
+    );
+  });
+
   it("shows a house for Accueil, a barcode for Ajouter, spines for Catalogue and a gift for Souhaits", async () => {
     // When
     const { wrapper } = await open("/");
