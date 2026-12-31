@@ -2,7 +2,10 @@ import { ref, type Ref } from "vue";
 import type { WishesApi } from "./WishesApi";
 
 export type TakeBackState =
-  { status: "ready" } | { status: "takingBack" } | { status: "takenBack" };
+  | { status: "ready" }
+  | { status: "takingBack" }
+  | { status: "takenBack" }
+  | { status: "notTakenBack" };
 
 export function useTakeBackWish(wishesApi: WishesApi): {
   state: Ref<TakeBackState>;
@@ -12,8 +15,12 @@ export function useTakeBackWish(wishesApi: WishesApi): {
 
   async function takeBack(editionId: string) {
     state.value = { status: "takingBack" };
-    await wishesApi.takeBack(editionId);
-    state.value = { status: "takenBack" };
+    try {
+      await wishesApi.takeBack(editionId);
+      state.value = { status: "takenBack" };
+    } catch {
+      state.value = { status: "notTakenBack" };
+    }
   }
 
   return { state, takeBack };
