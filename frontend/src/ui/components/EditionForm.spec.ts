@@ -841,6 +841,22 @@ describe("EditionForm", () => {
     ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
   });
 
+  it("hands up the wish with the fields as the reader left them", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "Romance Dawn");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toEqual([
+      [{ ...onePiece1, title: "Romance Dawn" }],
+    ]);
+    expect(wrapper.emitted("send")).toBeUndefined();
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
@@ -1489,6 +1505,12 @@ describe("EditionForm", () => {
   async function tapAdd(fields: ReturnType<typeof screen>) {
     await fireEvent.click(
       fields.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    );
+  }
+
+  async function tapWish(fields: ReturnType<typeof screen>) {
+    await fireEvent.click(
+      fields.getByRole("button", { name: "Ajouter à mes souhaits" }),
     );
   }
 

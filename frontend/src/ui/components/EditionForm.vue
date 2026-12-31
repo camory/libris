@@ -50,6 +50,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   coverSource: [source: string | null];
   send: [edition: EditionPreview<string | null>];
+  wish: [edition: EditionPreview<string | null>];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();
@@ -180,12 +181,7 @@ const authorBoxes = new Map<number, InstanceType<typeof AuthorBox>>();
 let addAuthorButton = null as HTMLButtonElement | null;
 
 function send() {
-  const draft: EditionDraft = {
-    kind: kind.value,
-    ...values,
-    summary: summary.value,
-    authors: authors.value.map(({ name, roles }) => ({ name, roles })),
-  };
+  const draft = draftTyped();
   refusals.value = refusalsOf(draft, locale.value);
   const refused = authorRefusalsOf(draft.authors, locale.value);
   authorRefusals.value = new Map(
@@ -193,6 +189,19 @@ function send() {
   );
   if (focusFirstRefused(refused)) return;
   emit("send", editionOf(props.isbn13, draft, locale.value));
+}
+
+function draftTyped(): EditionDraft {
+  return {
+    kind: kind.value,
+    ...values,
+    summary: summary.value,
+    authors: authors.value.map(({ name, roles }) => ({ name, roles })),
+  };
+}
+
+function sendWish() {
+  emit("wish", editionOf(props.isbn13, draftTyped(), locale.value));
 }
 
 function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
@@ -350,7 +359,12 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
       :failed="failed"
       @press="send"
     >
-      <WishSquare v-if="wish" :wished="wish.wished" :busy="wish.sending" />
+      <WishSquare
+        v-if="wish"
+        :wished="wish.wished"
+        :busy="wish.sending"
+        @press="sendWish"
+      />
     </DockedButton>
   </div>
 </template>
