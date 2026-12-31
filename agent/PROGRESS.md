@@ -776,5 +776,16 @@ Format:
   gathers what forgets a wish.
 - Left over: the pencil no longer comes back when the copy just added is
   removed, where two cases of `IsbnView.spec.ts` expected it: for Tophe's
-  eye. A wish that fails, whole or by id, keeps its sentence when a copy is
-  then removed, as before this task: only a failed add is forgotten there.
+  eye.
+
+## 2026-12-31 — T348 what follows a lookup's wish is the same ouvrage — reworked
+- Did: on `/isbn`, a wish or a take-back that failed, whole or by id, is
+  forgotten once a copy is removed from the card, as a failed add was.
+- Decided: nothing of ours. The reviewer's verdict on #759 amends nothing:
+  the brief's criterion on failures already named the removed copy for the
+  wish too, where its test plan tried it on the add alone.
+- Deviations from the brief: one case more than its plan, *forgets the
+  failed wish for the edition it added once that copy is removed*; the gate
+  counts 1805.
+- Left over: nothing new. The entry above no longer says that the wish's
+  sentence stays.

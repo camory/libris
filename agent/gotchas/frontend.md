@@ -905,11 +905,12 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`wishFailed`, which `EditionForm` fills from its `wish`'s `failed`,
   T330): a view that draws its own message says it twice. Each view
   holds its wish use cases in `shallowRef`s: a lookup, or another id,
-  builds them afresh, and the add, the page's pencil and its save once
-  answered do so for a failure alone, since one built afresh while it is
-  sent frees its button. The page's pencil is held while the add runs and
-  not while a wish is sent, so the wish may fail behind the form: the
-  pencil and the save both forget it, the pencil alone a failed add.
+  builds them afresh, and the add, a copy removed from `IsbnView`'s card,
+  the page's pencil and its save once answered do so for a failure alone,
+  since one built afresh while it is sent frees its button. The page's
+  pencil is held while the add runs and not while a wish is sent, so the
+  wish may fail behind the form: the pencil and the save both forget it,
+  the pencil alone a failed add.
   `DockedButton` and `WishSquare` take `busy` for their own action, which
   spins, and `disabled` while the other's is sent, their look kept (T331).
 - The specs run in worker threads, where `process.env.TZ` or
