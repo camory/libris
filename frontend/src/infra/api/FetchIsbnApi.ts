@@ -3,6 +3,7 @@ import type { ContributionRole, Kind } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
 import { problemOf } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
+import { wishesOf } from "./wishesOf";
 
 interface IsbnLookupResponse extends ReadersViewResponse {
   id: string | null;
@@ -68,6 +69,7 @@ export class FetchIsbnApi implements IsbnApi {
         })),
         readings: readingsOf(body),
         tags: body.tags,
+        wishes: wishesOf(body),
       };
     }
     return problemOf(response, problems);
