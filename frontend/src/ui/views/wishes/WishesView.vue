@@ -58,6 +58,15 @@ const rows = computed(() => {
   }));
 });
 
+const emptySentence = computed(() => {
+  if (state.value.status !== "listed" || chosen.value === null) {
+    return t("wishes.empty.everyone");
+  }
+  return chosen.value.id === state.value.reader.id
+    ? t("wishes.empty.myself")
+    : "";
+});
+
 void list();
 </script>
 
@@ -91,7 +100,7 @@ void list();
     </ul>
     <div v-else class="flex flex-col items-center gap-3 p-7 text-center">
       <Gift :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("wishes.empty.everyone") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
   </main>
 </template>
