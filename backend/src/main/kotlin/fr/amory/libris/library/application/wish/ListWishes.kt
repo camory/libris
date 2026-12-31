@@ -31,16 +31,20 @@ class ListWishes(
     val readersById = wishingReaders.associateBy { it.id }
     val wishesByEdition = wishes
       .findByReaderIds(wishingReaders.map { it.id })
-      .associateBy { it.editionId }
+      .groupBy { it.editionId }
     return heldEditionsWithOrWithoutCopyOf(
       editions,
       seriesRepository,
       copies,
       readersBookshelvesOf(bookshelves, readerId),
       wishesByEdition.keys.toList(),
-    ).map {
-      val wish = wishesByEdition.getValue(it.edition.id)
-      WishedBy(it, listOf(readerWishOf(readersById.getValue(wish.readerId), wish)))
+    ).map { held ->
+      WishedBy(
+        held,
+        wishesByEdition
+          .getValue(held.edition.id)
+          .map { readerWishOf(readersById.getValue(it.readerId), it) },
+      )
     }
   }
 
