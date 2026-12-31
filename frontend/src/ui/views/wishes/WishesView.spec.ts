@@ -174,6 +174,17 @@ describe("WishesView", () => {
     expect(checkedIn(wrapper)).toEqual(["Chloé"]);
   });
 
+  it("checks everyone for a reader who does not share with them", async () => {
+    // Given
+    const wrapper = await open(theWishesOfLeaAndChloe(), strangerId);
+
+    // When
+    await fireEvent.click(readersLine(wrapper));
+
+    // Then
+    expect(checkedIn(wrapper)).toEqual(["Tous les lecteurs"]);
+  });
+
   async function open(wishes: FakeWishesApi, readerId = "") {
     const router = createLibrisRouter();
     await router.push("/wishes");
