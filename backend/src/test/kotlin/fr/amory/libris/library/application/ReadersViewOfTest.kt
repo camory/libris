@@ -29,7 +29,9 @@ import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
 import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
+import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -41,7 +43,7 @@ class ReadersViewOfTest {
   private val readerTagsRepository = ReaderTagsInMemory()
   private val wishes = WishesInMemory()
   private val bookshelves = BookshelvesInMemory()
-  private val readersViewOf = ReadersViewOf(readings, readers, readerTagsRepository, wishes)
+  private val readersViewOf = ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves)
 
   @Test
   fun `the reader's reading of the edition is theirs in the view`() {
@@ -186,6 +188,22 @@ class ReadersViewOfTest {
     // Then
     view.wish shouldBe leasWish
     view.wishes shouldBe listOf(ReaderWish(tom.id, "Tom", NOW))
+  }
+
+  @Test
+  fun `the wish of a reader who shares no bookshelf with the reader is not in the view`() {
+    // Given
+    val lea = readerNamed("lea", "Léa").also { bookshelves.insert(bookshelfOwnedBy(it)) }
+    val sam = readerNamed("sam", "Sam").also { readers.insert(it) }
+    bookshelves.insert(bookshelfOwnedBy(sam))
+    val onePiece = EditionId.new()
+    wishes.findOrInsert(Wish(WishId.new(), sam.id, onePiece, NOW))
+
+    // When
+    val view = readersViewOf(lea.id, onePiece, ONE_COPY)
+
+    // Then
+    view.wishes.shouldBeEmpty()
   }
 
   @Test

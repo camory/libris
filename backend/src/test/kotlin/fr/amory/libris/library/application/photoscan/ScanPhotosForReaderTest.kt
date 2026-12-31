@@ -68,7 +68,7 @@ class ScanPhotosForReaderTest {
     ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, SeriesInMemory(), CoverLookupAnswering(null)),
     copies,
     bookshelves,
-    ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+    ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
   )
 
   @Test

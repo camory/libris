@@ -72,7 +72,7 @@ class WishNewEditionTest {
       wishEdition,
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       withoutTransaction(),
     )
 
@@ -144,7 +144,7 @@ class WishNewEditionTest {
         wishEdition,
         copies,
         bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
         transactions,
       )
 

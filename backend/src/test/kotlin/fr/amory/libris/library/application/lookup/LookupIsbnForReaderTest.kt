@@ -222,7 +222,7 @@ class LookupIsbnForReaderTest {
       LookupEditionByIsbn(editions, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
     )
 }
 

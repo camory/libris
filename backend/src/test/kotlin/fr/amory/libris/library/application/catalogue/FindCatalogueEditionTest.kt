@@ -75,7 +75,7 @@ class FindCatalogueEditionTest {
       copies,
       editions,
       seriesRepository,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
     )
 
   @Test

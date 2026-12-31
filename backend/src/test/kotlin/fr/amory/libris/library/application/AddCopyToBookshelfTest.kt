@@ -71,7 +71,7 @@ class AddCopyToBookshelfTest {
       holdEdition,
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       withoutTransaction(),
       clock,
     )
@@ -225,7 +225,7 @@ class AddCopyToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
         transactions,
         clock,
       )
