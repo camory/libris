@@ -293,6 +293,10 @@ const fr = {
     wish: "Ajouter à mes souhaits",
     takeBack: "Retirer de mes souhaits",
     row: "{names} · {since}",
+    empty: {
+      everyone:
+        "Les souhaits des lecteurs de vos bibliothèques apparaîtront ici.",
+    },
   },
   since: {
     today: "aujourd'hui",
