@@ -2683,9 +2683,6 @@ describe("IsbnView", () => {
       },
     ]);
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
   });
 
   it("adds the cover the card shows", async () => {
@@ -2704,7 +2701,7 @@ describe("IsbnView", () => {
     ]);
   });
 
-  it("shows the copy it added and offers no more to add", async () => {
+  it("shows the copy it added and still offers the add", async () => {
     // Given
     const screen = open(
       new FakeIsbnApi(found),
@@ -2720,8 +2717,8 @@ describe("IsbnView", () => {
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.queryByText("Dans aucune de vos bibliothèques")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
+    ).toBeDefined();
     expect(
       screen.queryByRole("button", { name: "Ajout en cours…" }),
     ).toBeNull();
@@ -2763,9 +2760,6 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByRole("heading", { name: "Romance Dawn" })).toBeDefined();
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
   });
 
@@ -3239,9 +3233,6 @@ describe("IsbnView", () => {
 
     // Then
     expect(screen.getByText("2 exemplaires")).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
-    ).toBeNull();
   });
 
   it("offers to wish the edition at the right of the add", async () => {

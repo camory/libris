@@ -182,7 +182,11 @@ const answerUnderField = computed(() => {
 });
 const cardShown = computed(() => {
   if (answerShown.value === "added" && sent.value) {
-    return { edition: sent.value, covers: sentCovers.value };
+    return {
+      edition: sent.value,
+      covers: sentCovers.value,
+      wishes: wishes.value,
+    };
   }
   if (answerShown.value === "card" && edition.value) {
     return {
@@ -420,7 +424,7 @@ async function send(edition: EditionPreview<string | null>) {
   const answer = addition.state.value;
   if (answer.status === "added") {
     heldFromPhotos.value = false;
-    wishes.value = undefined;
+    wishes.value = answer.wishes;
     showOn(card, answer.editionId, answer);
     startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);
@@ -673,7 +677,7 @@ interface CardAnswer {
         />
       </DockedLine>
       <DockedButton
-        v-else-if="answerShown === 'card' && edition"
+        v-else-if="cardShown && edition"
         action="add"
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
