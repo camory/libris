@@ -13,6 +13,8 @@ import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
 import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.fixture.MutableClock
+import fr.amory.libris.fixture.Transaction
+import fr.amory.libris.fixture.TransactionsObserving
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.ReaderReading
@@ -46,6 +48,7 @@ import java.time.Instant
 class WishNewEditionTest {
   private val editions = EditionsInMemory()
   private val seriesRepository = SeriesInMemory()
+  private val awaitedCovers = AwaitedCoversInMemory()
   private val copies = CopiesInMemory()
   private val bookshelves = BookshelvesInMemory()
   private val readings = ReadingsInMemory()
@@ -57,18 +60,20 @@ class WishNewEditionTest {
     HoldEdition(
       editions,
       seriesRepository,
-      AwaitedCoversInMemory(),
+      awaitedCovers,
       CoverWorkerObserving {},
       withoutTransaction(),
       EditEdition(editions, seriesRepository, withoutTransaction()),
     )
+  private val wishEdition = WishEdition(editions, wishes, clock)
   private val wishNewEdition =
     WishNewEdition(
       holdEdition,
-      WishEdition(editions, wishes, clock),
+      wishEdition,
       copies,
       bookshelves,
       ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      withoutTransaction(),
     )
 
   @Test
@@ -121,6 +126,29 @@ class WishNewEditionTest {
 
     // Then
     wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wishes.stored.single()))
+  }
+
+  @Test
+  fun `the edition, its awaited cover and the wish land in one transaction`() {
+    // Given
+    val transactions = TransactionsObserving {
+      Triple(editions.stored.size, awaitedCovers.stored.size, wishes.stored.size)
+    }
+    val wishNewEdition =
+      WishNewEdition(
+        holdEdition,
+        wishEdition,
+        copies,
+        bookshelves,
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+        transactions,
+      )
+
+    // When
+    wishNewEdition(LEA.id, ROMANCE_DAWN)
+
+    // Then
+    transactions.recorded shouldBe listOf(Transaction(before = Triple(0, 0, 0), after = Triple(1, 1, 1)))
   }
 
   private fun leasReadingBesideSamsReadingAndTag(editionId: EditionId): Reading {

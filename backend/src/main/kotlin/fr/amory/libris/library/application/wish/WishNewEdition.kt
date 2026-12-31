@@ -10,6 +10,7 @@ import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.wish.Wish
 import org.springframework.stereotype.Service
+import org.springframework.transaction.support.TransactionOperations
 
 @Service
 class WishNewEdition(
@@ -17,9 +18,10 @@ class WishNewEdition(
   private val wishEdition: WishEdition,
   private val copies: CopyRepository,
   private val bookshelves: BookshelfRepository,
-  private val readersViewOf: ReadersViewOf) {
+  private val readersViewOf: ReadersViewOf,
+  private val transactions: TransactionOperations) {
   operator fun invoke(readerId: ReaderId, newEdition: NewEdition): WishedEdition {
-    val editionId = wished(readerId, newEdition).editionId
+    val editionId = transactions.execute { wished(readerId, newEdition) }.editionId
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     return WishedEdition(editionId, readersViewOf(readerId, editionId, readersCopies))
   }
