@@ -184,8 +184,6 @@ const fr = {
     title: "Parcourir le catalogue",
     hint: "Les ouvrages de toutes vos bibliothèques.",
     empty: "Les ouvrages de vos bibliothèques apparaîtront ici.",
-    myself: "Vos souhaits apparaîtront ici.",
-    reader: "Les souhaits de {name} apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     switch: {
       name: "Vue du catalogue",
@@ -219,8 +217,6 @@ const fr = {
   },
   series: {
     empty: "Les séries de vos bibliothèques apparaîtront ici.",
-    myself: "Vos souhaits apparaîtront ici.",
-    reader: "Les souhaits de {name} apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     cover: "Couverture de {name}",
     search: {
