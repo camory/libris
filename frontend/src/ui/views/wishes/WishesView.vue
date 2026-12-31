@@ -88,7 +88,10 @@ const emptySentence = computed(() => {
 void list();
 
 function choose(readerId: string) {
-  void router.replace({ path: "/wishes", query: { reader: readerId } });
+  void router.replace({
+    path: "/wishes",
+    query: readerId === "" ? {} : { reader: readerId },
+  });
 }
 </script>
 
