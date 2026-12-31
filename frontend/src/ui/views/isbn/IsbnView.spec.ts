@@ -3427,6 +3427,30 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("drops the question once the copy it speaks of is removed", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(heldOnChambre),
+      new FakeWishesApi(lea),
+      undefined,
+      new FakeCopiesApi({ outcome: "removed" }),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await removeCopy(screen);
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("names the others alone once the reader's wish is taken back", async () => {
     // Given
     const screen = openToWish(

@@ -399,6 +399,7 @@ function copyRemoval() {
 
 function dropRemovedCopy(copyId: string) {
   copies.value = shownCopies.value.filter(({ id }) => id !== copyId);
+  askingToWish.value = false;
   if (addState.value.status === "added" && sent.value) {
     edition.value = sent.value;
     covers.value = sentCovers.value;
