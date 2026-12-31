@@ -25,6 +25,44 @@ describe("useAddCopyOfHeldEdition", () => {
       { status: "adding" },
     ]);
   });
+
+  it("asks for a copy on the reader's default bookshelf by the edition's id", async () => {
+    // Given
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const { add } = useAddCopyOfHeldEdition(new FakeMeApi(lea), bookshelfApi);
+
+    // When
+    await add(editionId);
+
+    // Then
+    expect(bookshelfApi.askedHeld).toEqual([
+      { bookshelfId: lea.defaultBookshelf.id, editionId },
+    ]);
+    expect(bookshelfApi.asked).toEqual([]);
+  });
 });
 
 const editionId = "0199c0de-2000-7000-8000-0000000000b1";
+
+const added: AddAnswer = {
+  outcome: "added",
+  copy: {
+    id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+    bookshelf: { ...lea.defaultBookshelf, role: "OWNER" },
+  },
+  editionId,
+  readings: { mine: { state: "READING", rating: 4 }, others: [] },
+  tags: [{ name: "manga", mine: true }],
+  wishes: {
+    mine: null,
+    others: [
+      {
+        reader: {
+          id: "0199c0de-1000-7000-8000-000000000007",
+          displayName: "Tom",
+        },
+        wishedAt: new Date("2026-12-30T09:30:00Z"),
+      },
+    ],
+  },
+};
