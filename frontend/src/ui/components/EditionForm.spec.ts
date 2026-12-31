@@ -894,6 +894,20 @@ describe("EditionForm", () => {
     ).toBeDefined();
   });
 
+  it("holds the add while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [], {
+      wish: { wished: false, sending: true, failed: false },
+    });
+
+    // Then
+    expect(
+      fields.getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à ma bibliothèque",
+      }).disabled,
+    ).toBe(true);
+  });
+
   it("says the wish failed", () => {
     // When
     const fields = screen(onePiece1, [], [], {

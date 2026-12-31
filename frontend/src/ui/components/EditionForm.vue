@@ -363,6 +363,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
       :action="action"
       :bookshelf-name="bookshelfName"
       :busy="busy"
+      :disabled="wish?.sending"
       :failed="failed"
       :wish-failed="wish?.failed"
       @press="send"
