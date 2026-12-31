@@ -23,7 +23,8 @@ class FindCatalogueEdition(
   operator fun invoke(readerId: ReaderId, editionId: EditionId): FindCatalogueEditionResult {
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     val readersView = readersViewOf(readerId, editionId, readersCopies)
-    if (readersCopies.isEmpty() && readersView.wish == null) return NoSuchEdition
+    val nobodyWishes = readersView.wish == null && readersView.wishes.isEmpty()
+    if (readersCopies.isEmpty() && nobodyWishes) return NoSuchEdition
     val edition = editions
       .findByIds(listOf(editionId))
       .single()

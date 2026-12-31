@@ -19,6 +19,7 @@ import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.tag.Tag
+import fr.amory.libris.library.application.wish.ReaderWish
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -136,6 +137,23 @@ class FindCatalogueEditionTest {
     result shouldBe Found(
       HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
       ReadersView(null, emptyList(), emptyList(), wish, emptyList()),
+    )
+  }
+
+  @Test
+  fun `an edition a reader who shares wishes and the reader has no copy of is found with its series and that wish`() {
+    // Given
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
+    wishes.findOrInsert(Wish(WishId.new(), tom.id, ASTERIX_LE_GAULOIS.id, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result shouldBe Found(
+      HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null, listOf(ReaderWish(tom.id, "Tom", now))),
     )
   }
 
