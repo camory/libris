@@ -282,6 +282,7 @@ const fr = {
     error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
   },
   wishes: {
+    title: "Souhaits",
     mine: "Dans mes souhaits",
     by: "Souhaité par {names}",
     me: "moi",

@@ -1,0 +1,32 @@
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { wishesApiKey } from "../../../application/WishesApi";
+import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
+import { later } from "../../../fixture/later";
+import { lea } from "../../../fixture/Readers";
+import { createLibrisI18n } from "../../i18n";
+import WishesView from "./WishesView.vue";
+
+describe("WishesView", () => {
+  it("shows its title alone while the wishes are coming", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea).answersAfter(later<void>().answer);
+
+    // When
+    const wrapper = await open(wishes);
+
+    // Then
+    expect(wrapper.text()).toBe("Souhaits");
+  });
+
+  async function open(wishes: FakeWishesApi) {
+    const wrapper = mount(WishesView, {
+      global: {
+        plugins: [createLibrisI18n()],
+        provide: { [wishesApiKey as symbol]: wishes },
+      },
+    });
+    await flushPromises();
+    return wrapper;
+  }
+});
