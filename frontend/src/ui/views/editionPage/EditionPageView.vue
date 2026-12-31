@@ -152,6 +152,14 @@ function forgetWish() {
   takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
+function forgetFailedAdd() {
+  if (addFailed.value) forgetAdd();
+}
+
+function forgetAdd() {
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+}
+
 async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
@@ -184,14 +192,6 @@ async function sendWish() {
     mine: answer.wish,
     others: wishes.value?.others ?? [],
   };
-}
-
-function forgetFailedAdd() {
-  if (addFailed.value) forgetAdd();
-}
-
-function forgetAdd() {
-  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function takeWishBack() {

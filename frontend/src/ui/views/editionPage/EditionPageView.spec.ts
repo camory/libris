@@ -2001,11 +2001,6 @@ async function tapSquare(screen: ReturnType<typeof within>, name: string) {
   await flushPromises();
 }
 
-async function tapAdd(screen: ReturnType<typeof within>) {
-  await fireEvent.click(screen.getByRole("button", { name: addName }));
-  await flushPromises();
-}
-
 async function pageBeforeAnother(
   wishesApi: FakeWishesApi,
   bookshelfApi?: FakeBookshelfApi,
@@ -2026,6 +2021,11 @@ async function pageBeforeAnother(
   );
   await flushPromises();
   return wrapper;
+}
+
+async function tapAdd(screen: ReturnType<typeof within>) {
+  await fireEvent.click(screen.getByRole("button", { name: addName }));
+  await flushPromises();
 }
 
 const tom: Reader = {
@@ -2102,8 +2102,6 @@ const asterixEtSesAmisWithNoCopy: Edition = {
   copies: [],
 };
 
-const addName = "Ajouter à Bibliothèque de Léa";
-
 const asterixAdded: AddAnswer = {
   outcome: "added",
   copy: {
@@ -2118,6 +2116,8 @@ const asterixAdded: AddAnswer = {
   tags: [{ name: "bd", mine: true }],
   wishes: { mine: null, others: [] },
 };
+
+const addName = "Ajouter à Bibliothèque de Léa";
 
 const neverAdded = new Promise<AddAnswer>(() => {});
 
