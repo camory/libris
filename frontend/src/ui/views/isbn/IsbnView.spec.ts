@@ -4279,12 +4279,6 @@ describe("IsbnView", () => {
     await flushPromises();
   }
 
-  async function typeTitle(screen: Screen, text: string) {
-    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
-      target: { value: text },
-    });
-  }
-
   async function typeInSeries(screen: Screen, text: string) {
     const series = screen.getByRole("textbox", { name: "Série" });
     await fireEvent.focus(series);
@@ -4320,6 +4314,12 @@ describe("IsbnView", () => {
 
   function idsOf(answer: IsbnAnswer) {
     return answer.outcome === "found" ? answer.copies.map(({ id }) => id) : [];
+  }
+
+  async function typeTitle(screen: Screen, text: string) {
+    await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
+      target: { value: text },
+    });
   }
 
   async function tapState(screen: Screen, state: string) {

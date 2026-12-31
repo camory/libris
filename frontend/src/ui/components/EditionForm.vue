@@ -358,12 +358,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
         ></textarea>
       </div>
     </form>
-    <DockedButton
-      :action="action"
-      :busy="busy"
-      :failed="failed"
-      @press="send"
-    >
+    <DockedButton :action="action" :busy="busy" :failed="failed" @press="send">
       <WishSquare
         v-if="wish"
         :wished="wish.wished"
