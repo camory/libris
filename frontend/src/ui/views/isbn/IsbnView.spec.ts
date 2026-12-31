@@ -3440,6 +3440,27 @@ describe("IsbnView", () => {
     ).toBe(true);
   });
 
+  it("offers no other cover once the wish is taken back", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(covered),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    ).toBeDefined();
+    expect(screen.queryAllByRole("button", { name: /^Couverture / })).toEqual(
+      [],
+    );
+  });
+
   it("offers to wish again once the copy added after the wish is removed", async () => {
     // Given
     const screen = openToWish(
