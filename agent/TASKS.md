@@ -91,7 +91,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       copies on the reader's bookshelves alone, none when they have none.
       Realises S11, S13; un-skips their two backend tests.
 
-- [ ] T314 Backend: an add ends its reader's wish.
+- [x] T314 Backend: an add ends its reader's wish.
       Adding a copy, on the default bookshelf or on another the reader
       owns, removes that reader's wish for the edition in the same
       transaction (D12), and the add answers `myWish` null; the others'
