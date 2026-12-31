@@ -3822,6 +3822,25 @@ describe("IsbnView", () => {
     expect(screen.getByText(wishFailedSentence)).toBeDefined();
   });
 
+  it("forgets the failed wish on the next card", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).doesNotAnswer(),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
+    expect(
+      screen.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    ).toBeDefined();
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);

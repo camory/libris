@@ -144,7 +144,8 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
-const { state: wishState, wish } = useWishEdition(wishesApi);
+const wishEdition = shallowRef(useWishEdition(wishesApi));
+const wishState = computed(() => wishEdition.value.state.value);
 const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
 const sendingWish = computed(
   () =>
@@ -275,6 +276,7 @@ function startOver() {
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
+  wishEdition.value = useWishEdition(wishesApi);
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;
   editing.value = false;
@@ -408,12 +410,14 @@ async function send(sentEdition: EditionPreview<string | null>) {
 }
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {
-  await wish(sentEdition, coverSource.value);
-  if (wishState.value.status === "wished") {
+  const wishing = wishEdition.value;
+  await wishing.wish(sentEdition, coverSource.value);
+  const answer = wishing.state.value;
+  if (answer.status === "wished") {
     edition.value = sentEdition;
     editing.value = false;
-    editionId.value = wishState.value.editionId;
-    wishes.value = wishState.value.wishes;
+    editionId.value = answer.editionId;
+    wishes.value = answer.wishes;
   }
 }
 
