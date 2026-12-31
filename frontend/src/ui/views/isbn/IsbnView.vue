@@ -36,6 +36,8 @@ import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
 import { useTakePhotos } from "../../../application/useTakePhotos";
+import { useWishEdition } from "../../../application/useWishEdition";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { CurrentReader } from "../../../domain/CurrentReader";
@@ -73,6 +75,7 @@ const bookshelfApi = inject(bookshelfApiKey)!;
 const copiesApi = inject(copiesApiKey)!;
 const readingsApi = inject(readingsApiKey)!;
 const tagsApi = inject(tagsApiKey)!;
+const wishesApi = inject(wishesApiKey)!;
 const { names: tagNames, list: listTagNames } = useListNames(() =>
   tagsApi.names(),
 );
@@ -146,6 +149,7 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
+const { state: wishState, wish } = useWishEdition(wishesApi);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -410,6 +414,13 @@ async function send(edition: EditionPreview<string | null>) {
   }
 }
 
+async function sendWish(edition: EditionPreview<string | null>) {
+  await wish(edition, null);
+  if (wishState.value.status === "wished") {
+    wishes.value = wishState.value.wishes;
+  }
+}
+
 interface EditionOfCard {
   id: string;
   others: ReaderReading[];
@@ -627,6 +638,7 @@ interface CardAnswer {
           v-if="shownCopies.length === 0"
           :wished="wished"
           :busy="false"
+          @press="sendWish(edition)"
         />
       </DockedButton>
     </div>

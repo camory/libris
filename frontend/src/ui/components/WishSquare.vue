@@ -5,6 +5,8 @@ import BusySpinner from "./BusySpinner.vue";
 
 defineProps<{ wished: boolean; busy: boolean }>();
 
+const emit = defineEmits<{ press: [] }>();
+
 const { t } = useI18n();
 </script>
 
@@ -20,6 +22,7 @@ const { t } = useI18n();
         ? 'border-[1.5px] border-accent bg-accent/12 text-accent'
         : 'bg-accent text-white active:bg-accent-pressed'
     "
+    @click="emit('press')"
   >
     <BusySpinner v-if="busy" class="size-5.5" />
     <span v-else class="relative">

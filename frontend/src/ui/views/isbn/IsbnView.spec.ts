@@ -44,6 +44,7 @@ import {
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type TagsApi } from "../../../application/TagsApi";
+import { wishesApiKey, type WishesApi } from "../../../application/WishesApi";
 import { onePiece1, onePiece2 } from "../../../fixture/EditionPreviews";
 import { romanceDawn } from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
@@ -59,6 +60,7 @@ import { FakePhotoScanApi } from "../../../fixture/FakePhotoScanApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { putTheTag } from "../../../fixture/putTheTag";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
@@ -3262,6 +3264,23 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
   });
 
+  it("wishes the edition of the card and says who wishes it", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea)
+        .theWishStores(romanceDawn)
+        .anotherReaderHasWished(romanceDawn, tomsWishAndMine.others),
+    );
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(
@@ -3801,6 +3820,21 @@ describe("IsbnView", () => {
     return screen;
   }
 
+  function openToWish(isbnApi: IsbnApi, wishesApi: WishesApi) {
+    return within(
+      mountView(
+        isbnApi,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { wishesApi },
+      ).element as HTMLElement,
+    );
+  }
+
   function openCard(
     isbnApi: IsbnApi,
     {
@@ -3861,12 +3895,14 @@ describe("IsbnView", () => {
       photoScanApi = new FakePhotoScanApi(
         new Error("no photo scan in this case"),
       ),
+      wishesApi = new FakeWishesApi(lea),
     }: {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
       phoneCamera?: PhoneCamera;
       photoScanApi?: PhotoScanApi;
+      wishesApi?: WishesApi;
     } = {},
   ) {
     return mount(IsbnView, {
@@ -3886,6 +3922,7 @@ describe("IsbnView", () => {
           [tagsApiKey]: tagsApi,
           [phoneCameraKey]: phoneCamera,
           [photoScanApiKey]: photoScanApi,
+          [wishesApiKey]: wishesApi,
         },
       },
     });
