@@ -42,11 +42,12 @@ export function createLibrisRouter() {
           { path: "editions/:id", component: EditionPageView, props: true },
         ],
       },
-      { path: "/wishes", component: WishesView },
       {
-        path: "/wishes/editions/:id",
-        component: EditionPageView,
-        props: true,
+        path: "/wishes",
+        children: [
+          { path: "", component: WishesView },
+          { path: "editions/:id", component: EditionPageView, props: true },
+        ],
       },
     ],
   });

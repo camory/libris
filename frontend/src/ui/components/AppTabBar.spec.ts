@@ -133,6 +133,18 @@ describe("AppTabBar", () => {
     );
   });
 
+  it("marks Souhaits as the screen shown on an ouvrage opened from the wishes", async () => {
+    // When
+    const { screen } = await open(
+      "/wishes/editions/6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
+    );
+
+    // Then
+    expect(screen.getByRole("link", { current: "page" })).toBe(
+      screen.getByRole("link", { name: "Souhaits" }),
+    );
+  });
+
   it("shows a house for Accueil, a barcode for Ajouter, spines for Catalogue and a gift for Souhaits", async () => {
     // When
     const { wrapper } = await open("/");
