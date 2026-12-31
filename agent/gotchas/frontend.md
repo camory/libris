@@ -519,7 +519,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   index it had in the longer list of covers, and Covers S3 reds
   (T232). The form is keyed by `scans`, a counter each `scanned` or
   `held` answer of the photos bumps and nothing else, and the card by
-  `` `${addedEditionId ?? 'card'}${scans}` ``, so a scan's answer builds its form or its
+  `` `${addedEditionId ?? 'card'}${scans}` ``, so a scan's
+  answer builds its form or its
   card afresh while the camera and the block bring it back as left (T283,
   T285). A `:max` above 1, or an `include`/`exclude` keeping the card out
   of the cache, reds S13; one keeping the form out reds S14.
@@ -885,7 +886,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
   gives it a `wish`; under a card the view does: `IsbnView` beside the add,
-  with or without a copy, the card just added too (T329), `EditionPageView` in a `DockedLine`, with no copy
+  with or without a copy, the card just added too (T329),
+  `EditionPageView` in a `DockedLine`, with no copy
   of the reader's alone. With a copy, `IsbnView` asks first: `WishQuestion`
   takes the dock's place, and its check has the name of the square not
   pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).
