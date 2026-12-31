@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { inject } from "vue";
 import { useI18n } from "vue-i18n";
+import { meApiKey } from "../../../application/MeApi";
 import { useListWishes } from "../../../application/useListWishes";
 import { wishesApiKey } from "../../../application/WishesApi";
 import FailureMessage from "../../components/FailureMessage.vue";
 
 const { t } = useI18n();
-const { state, list } = useListWishes(inject(wishesApiKey)!);
+const { state, list } = useListWishes(inject(meApiKey)!, inject(wishesApiKey)!);
 
 void list();
 </script>

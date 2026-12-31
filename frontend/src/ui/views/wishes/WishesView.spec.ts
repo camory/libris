@@ -1,7 +1,9 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
 import { asterixLeGaulois } from "../../../fixture/Editions";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
 import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
@@ -38,7 +40,10 @@ describe("WishesView", () => {
     const wrapper = mount(WishesView, {
       global: {
         plugins: [createLibrisI18n()],
-        provide: { [wishesApiKey as symbol]: wishes },
+        provide: {
+          [meApiKey as symbol]: new FakeMeApi(lea),
+          [wishesApiKey as symbol]: wishes,
+        },
       },
     });
     await flushPromises();

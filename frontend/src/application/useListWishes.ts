@@ -1,13 +1,18 @@
 import { ref, type Ref } from "vue";
+import type { CurrentReader } from "../domain/CurrentReader";
 import type { Wishes } from "../domain/Wish";
+import type { MeApi } from "./MeApi";
 import type { WishesApi } from "./WishesApi";
 
 export type WishesState =
   | { status: "loading" }
-  | { status: "listed"; wishes: Wishes }
+  | { status: "listed"; reader: CurrentReader; wishes: Wishes }
   | { status: "unavailable" };
 
-export function useListWishes(wishesApi: WishesApi): {
+export function useListWishes(
+  meApi: MeApi,
+  wishesApi: WishesApi,
+): {
   state: Ref<WishesState>;
   list: () => Promise<void>;
 } {
@@ -15,7 +20,11 @@ export function useListWishes(wishesApi: WishesApi): {
 
   async function list() {
     try {
-      state.value = { status: "listed", wishes: await wishesApi.wishes() };
+      const [reader, wishes] = await Promise.all([
+        meApi.currentReader(),
+        wishesApi.wishes(),
+      ]);
+      state.value = { status: "listed", reader, wishes };
     } catch {
       state.value = { status: "unavailable" };
     }
