@@ -37,6 +37,8 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
@@ -129,6 +131,20 @@ class ScanPhotosForReaderTest {
     result.answer.shouldBeInstanceOf<Held>().heldPreview.id shouldBe MURENA_14.id
     result.copies shouldBe emptyList()
     result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null)
+  }
+
+  @Test
+  fun `a held edition the reader wishes and has no copy of is answered with no copy and their wish`() {
+    // Given
+    editions.insert(MURENA_14)
+    val leasWish = wishes.findOrInsert(Wish(WishId.new(), lea, MURENA_14.id, now))
+
+    // When
+    val result = scanPhotosForReader(lea, listOf(A_PHOTO))
+
+    // Then
+    result.copies shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish)
   }
 
   @Test
