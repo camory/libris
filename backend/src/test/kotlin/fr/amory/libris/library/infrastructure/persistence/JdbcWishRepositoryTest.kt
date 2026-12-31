@@ -10,6 +10,7 @@ import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -80,6 +81,21 @@ class JdbcWishRepositoryTest @Autowired constructor(
 
     // Then
     found shouldBe wish
+  }
+
+  @Test
+  fun `a reader finds no wish for an edition another reader wishes`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, edition.id, WISHED_AT))
+
+    // When
+    val found = wishes.findByReaderAndEdition(sam.id, edition.id)
+
+    // Then
+    found.shouldBeNull()
   }
 
   private fun readerOf(username: String, displayName: String): Reader =
