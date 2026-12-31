@@ -1423,6 +1423,18 @@ describe("EditionPageView", () => {
       pressed: false,
     });
   });
+
+  it("leaves the others named once the reader's wish is taken back", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {

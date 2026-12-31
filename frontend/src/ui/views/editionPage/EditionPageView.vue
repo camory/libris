@@ -16,6 +16,7 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
 import { wishesApiKey } from "../../../application/WishesApi";
 import type { CoverCandidate } from "../../../domain/Cover";
@@ -63,7 +64,9 @@ const {
 } = useSetTags(tagsApi);
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
-const { state: wishState, wish } = useWishHeldEdition(inject(wishesApiKey)!);
+const wishesApi = inject(wishesApiKey)!;
+const { state: wishState, wish } = useWishHeldEdition(wishesApi);
+const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
 const sendingWish = computed(() => wishState.value.status === "wishing");
 const editing = ref(false);
 const {
@@ -124,6 +127,12 @@ async function sendWish() {
     mine: wishState.value.wish,
     others: wishes.value?.others ?? [],
   };
+}
+
+async function takeWishBack() {
+  await takeBack(props.id);
+  if (takeBackState.value.status !== "takenBack" || !wishes.value) return;
+  wishes.value = { ...wishes.value, mine: null };
 }
 
 watch(
@@ -239,7 +248,7 @@ const withNoCopy = computed(
           class="self-end"
           :wished="wished"
           :busy="sendingWish"
-          @press="sendWish"
+          @press="wished ? takeWishBack() : sendWish()"
         />
       </DockedLine>
     </template>
