@@ -15,7 +15,19 @@ export function useAddCopyOfHeldEdition(
   async function add(editionId: string) {
     state.value = { status: "adding" };
     const reader = await meApi.currentReader();
-    await bookshelfApi.addHeld(reader.defaultBookshelf.id, editionId);
+    const answer = await bookshelfApi.addHeld(
+      reader.defaultBookshelf.id,
+      editionId,
+    );
+    if (answer.outcome === "added")
+      state.value = {
+        status: "added",
+        copy: answer.copy,
+        editionId: answer.editionId,
+        readings: answer.readings,
+        tags: answer.tags,
+        wishes: answer.wishes,
+      };
   }
 
   return { state, add };

@@ -40,11 +40,32 @@ describe("useAddCopyOfHeldEdition", () => {
     ]);
     expect(bookshelfApi.asked).toEqual([]);
   });
+
+  it("is added with the copy, the readings, the tags and the wishes Libris answered", async () => {
+    // Given
+    const { state, add } = useAddCopyOfHeldEdition(
+      new FakeMeApi(lea),
+      new FakeBookshelfApi(added),
+    );
+
+    // When
+    await add(editionId);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "added",
+      copy: added.copy,
+      editionId,
+      readings: added.readings,
+      tags: added.tags,
+      wishes: added.wishes,
+    });
+  });
 });
 
 const editionId = "0199c0de-2000-7000-8000-0000000000b1";
 
-const added: AddAnswer = {
+const added = {
   outcome: "added",
   copy: {
     id: "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
@@ -65,4 +86,4 @@ const added: AddAnswer = {
       },
     ],
   },
-};
+} satisfies AddAnswer;
