@@ -4,7 +4,8 @@ import type { ReaderReading, Reading } from "../domain/Reading";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { FakeReadingsApi } from "../fixture/FakeReadingsApi";
 import { FakeTagsApi } from "../fixture/FakeTagsApi";
-import { chloe } from "../fixture/Readers";
+import { FakeWishesApi } from "../fixture/FakeWishesApi";
+import { chloe, lea } from "../fixture/Readers";
 import { useFindCatalogueEdition } from "./useFindCatalogueEdition";
 
 describe("useFindCatalogueEdition", () => {
@@ -70,6 +71,36 @@ describe("useFindCatalogueEdition", () => {
     // Then
     expect(state.value).toMatchObject({
       tags: [{ name: "manga", mine: true }],
+    });
+  });
+
+  it("holds the edition's wishes once found", async () => {
+    // Given
+    const chloesWish = {
+      reader: { id: chloe.id, displayName: chloe.displayName },
+      wishedAt: new Date(2026, 11, 28),
+    };
+    const { state, find } = useFindCatalogueEdition(
+      new FakeCatalogueApi(
+        [],
+        { outcome: "found", edition: asterixLeGaulois },
+        new FakeReadingsApi(),
+        new FakeTagsApi(),
+        new FakeWishesApi(lea)
+          .readerHasWished(asterixLeGaulois, new Date(2026, 11, 30))
+          .anotherReaderHasWished(asterixLeGaulois, [chloesWish]),
+      ),
+    );
+
+    // When
+    await find(asterixLeGaulois.id);
+
+    // Then
+    expect(state.value).toMatchObject({
+      wishes: {
+        mine: { wishedAt: new Date(2026, 11, 30) },
+        others: [chloesWish],
+      },
     });
   });
 

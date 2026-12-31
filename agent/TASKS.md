@@ -140,7 +140,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       place. Realises S2 from the form, S2 from a form with no ISBN;
       un-skips those two frontend tests.
 
-- [ ] T320 Frontend: the wish on the page of an ouvrage with no copy.
+- [x] T320 Frontend: the wish on the page of an ouvrage with no copy.
       `/wishes/editions/{id}` shows the same page as the catalogue's
       address. With no copy of the reader's it shows the card, who wishes
       it, and the square, docked (U03, U06), with no reading and no tag;

@@ -2,6 +2,7 @@ import { ref, type Ref } from "vue";
 import type { Edition } from "../domain/Edition";
 import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
+import type { EditionWishes } from "../domain/Wish";
 import type { CatalogueApi, FindEditionAnswer } from "./CatalogueApi";
 import { findFailureOf, type FindFailure } from "./FindFailure";
 
@@ -12,6 +13,7 @@ export type FoundEditionState =
       edition: Edition;
       readings: EditionReadings;
       tags: Tag[];
+      wishes?: EditionWishes;
     }
   | FindFailure;
 
@@ -51,6 +53,7 @@ function stateOf(answer: FindEditionAnswer): FoundEditionState {
       edition: answer.edition,
       readings: answer.readings,
       tags: answer.tags,
+      wishes: answer.wishes,
     };
   return findFailureOf(answer.type);
 }

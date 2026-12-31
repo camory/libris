@@ -16,15 +16,21 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useSaveEdition } from "../../../application/useSaveEdition";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakeBackWish } from "../../../application/useTakeBackWish";
+import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { EditionPreview } from "../../../domain/EditionPreview";
+import type { EditionWishes } from "../../../domain/Wish";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
+import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
+import WishSquare from "../../components/WishSquare.vue";
 
 const props = defineProps<{ id: string }>();
 
@@ -56,6 +62,16 @@ const {
   put: putTag,
   remove: removeTag,
 } = useSetTags(tagsApi);
+const wishes = ref<EditionWishes>();
+const wished = computed(() => !!wishes.value?.mine);
+const wishesApi = inject(wishesApiKey)!;
+const { state: wishState, wish } = useWishHeldEdition(wishesApi);
+const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const sendingWish = computed(
+  () =>
+    wishState.value.status === "wishing" ||
+    takeBackState.value.status === "takingBack",
+);
 const editing = ref(false);
 const {
   state: saveState,
@@ -108,6 +124,21 @@ async function saveEdits(edition: EditionPreview<string | null>) {
   editing.value = false;
 }
 
+async function sendWish() {
+  await wish(props.id);
+  if (wishState.value.status !== "wished") return;
+  wishes.value = {
+    mine: wishState.value.wish,
+    others: wishes.value?.others ?? [],
+  };
+}
+
+async function takeWishBack() {
+  await takeBack(props.id);
+  if (takeBackState.value.status !== "takenBack" || !wishes.value) return;
+  wishes.value = { ...wishes.value, mine: null };
+}
+
 watch(
   () => props.id,
   (id) => void find(id),
@@ -128,11 +159,23 @@ watch(
   },
 );
 
+watch(
+  () => (state.value.status === "found" ? state.value.wishes : undefined),
+  (found) => {
+    wishes.value = found;
+  },
+);
+
 const covers = computed<CoverCandidate[]>(() => {
   const coverUrl =
     state.value.status === "found" && state.value.edition.coverUrl;
   return coverUrl ? [{ source: "Libris", url: coverUrl }] : [];
 });
+
+const withNoCopy = computed(
+  () =>
+    state.value.status === "found" && state.value.edition.copies.length === 0,
+);
 </script>
 
 <template>
@@ -164,45 +207,55 @@ const covers = computed<CoverCandidate[]>(() => {
         </template>
       </EditionForm>
     </template>
-    <EditionPreviewCard
-      v-else-if="state.status === 'found'"
-      :edition="state.edition"
-      :copies="state.edition.copies"
-      :covers="covers"
-      held
-      page-title
-      :removing="removal.status === 'removing'"
-      :removal-failed="removal.status === 'unavailable'"
-      @remove="remove"
-    >
-      <template #corner>
-        <IconButton :label="t('isbn.edit')" @click="edit">
-          <Pencil :size="22" class="shrink-0" />
-        </IconButton>
-      </template>
-      <template v-if="reading" #reading>
-        <CardReading
-          :reading="reading.reading"
-          :choosing="reading.choosing"
-          :giving="reading.giving"
-          :failed="reading.failed"
-          :others="state.readings.others"
-          @choose="setReading(id, { state: $event })"
-          @rate="setReading(id, { rating: $event })"
+    <template v-else-if="state.status === 'found'">
+      <EditionPreviewCard
+        :edition="state.edition"
+        :copies="state.edition.copies"
+        :covers="covers"
+        held
+        page-title
+        :removing="removal.status === 'removing'"
+        :removal-failed="removal.status === 'unavailable'"
+        :wishes="withNoCopy ? wishes : undefined"
+        @remove="remove"
+      >
+        <template #corner>
+          <IconButton :label="t('isbn.edit')" @click="edit">
+            <Pencil :size="22" class="shrink-0" />
+          </IconButton>
+        </template>
+        <template v-if="reading && !withNoCopy" #reading>
+          <CardReading
+            :reading="reading.reading"
+            :choosing="reading.choosing"
+            :giving="reading.giving"
+            :failed="reading.failed"
+            :others="state.readings.others"
+            @choose="setReading(id, { state: $event })"
+            @rate="setReading(id, { rating: $event })"
+          />
+          <CardTags
+            v-if="tags"
+            :tags="tags.tags"
+            :putting="tags.putting"
+            :removing="tags.removing"
+            :failed="tags.failed"
+            :names="tagNames"
+            @put="putTag(id, $event)"
+            @remove="removeTag(id, $event)"
+            @open="listTagNames"
+          />
+        </template>
+      </EditionPreviewCard>
+      <DockedLine v-if="withNoCopy">
+        <WishSquare
+          class="self-end"
+          :wished="wished"
+          :busy="sendingWish"
+          @press="wished ? takeWishBack() : sendWish()"
         />
-        <CardTags
-          v-if="tags"
-          :tags="tags.tags"
-          :putting="tags.putting"
-          :removing="tags.removing"
-          :failed="tags.failed"
-          :names="tagNames"
-          @put="putTag(id, $event)"
-          @remove="removeTag(id, $event)"
-          @open="listTagNames"
-        />
-      </template>
-    </EditionPreviewCard>
+      </DockedLine>
+    </template>
     <FindFailureMessage
       v-else
       :status="state.status"
