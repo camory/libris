@@ -578,7 +578,7 @@ describe("Wish list", () => {
     expect(window.location.search).toBe("");
   });
 
-  it.skip("S13 A row says the ouvrage is in the catalogue", async () => {
+  it("S13 A row says the ouvrage is in the catalogue", async () => {
     // Given
     const wishes = new FakeWishesApi(lea)
       .sharingReadersAre([camille])

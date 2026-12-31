@@ -30,7 +30,7 @@ describe("WishRow", () => {
       `/wishes/editions/${romanceDawn.id}`,
     );
     expect(normalised(link)).toBe(
-      "One piece · tome 1 Romance dawn Eiichirō Oda Chloé et moi · aujourd'hui",
+      "One piece · tome 1 Romance dawn Eiichirō Oda Chloé et moi · aujourd'hui Dans Bibliothèque de Léa Dans Salon",
     );
   });
 

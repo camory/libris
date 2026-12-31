@@ -349,8 +349,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   parts by their positions in the normalised text, or query with
   `@testing-library/dom`, whose default matcher reads an element's own text
   nodes only. Between block parts that must read apart, `EditionRow` (the
-  row of the catalogue and of the wishes, before its slot too) and
-  `EditionPreviewCard` (its overline `<p>` and its heading, since T114) write
+  row of the catalogue and of the wishes, before its slot too), `WishRow`
+  (before each of its bookshelves, since T323) and `EditionPreviewCard`
+  (its overline `<p>` and its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
