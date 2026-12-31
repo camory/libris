@@ -10,7 +10,10 @@ import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
 import fr.amory.libris.bibliography.fixture.EditionsInMemory
 import fr.amory.libris.bibliography.fixture.SeriesInMemory
+import fr.amory.libris.library.application.CopyOnBookshelf
+import fr.amory.libris.library.application.ReaderBookshelf
 import fr.amory.libris.library.application.catalogue.HeldEdition
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
@@ -47,6 +50,22 @@ class ListWishesTest {
         HeldEdition(ROMANCE_DAWN, SeriesEntry("One piece", 1), emptyList()),
         listOf(ReaderWish(LEA.id, "Léa", WISHED_AT)),
       ),
+    )
+  }
+
+  @Test
+  fun `a wish for an edition the reader has a copy of is listed with that copy and its bookshelf`() {
+    // Given
+    val leasBookshelf = bookshelfOwnedBy(LEA).also { bookshelves.insert(it) }
+    val leasCopy = copyOn(leasBookshelf, ROMANCE_DAWN.id).also { copies.insert(it) }
+    wishes.insert(Wish(WishId.new(), LEA.id, ROMANCE_DAWN.id, WISHED_AT))
+
+    // When
+    val listed = listWishes(LEA)
+
+    // Then
+    listed.single().edition.copies shouldBe listOf(
+      CopyOnBookshelf(leasCopy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER)),
     )
   }
 }
