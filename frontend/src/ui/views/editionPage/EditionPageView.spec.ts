@@ -1435,6 +1435,31 @@ describe("EditionPageView", () => {
     // Then
     expect(wishLine(screen)).toBe("Souhaité par Tom");
   });
+
+  it("accepts nothing on the wish's square while the take-back is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { wishesApi: tomAndTheReaderWish(asterixWithNoCopy).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
