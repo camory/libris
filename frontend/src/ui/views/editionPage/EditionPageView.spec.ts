@@ -1544,6 +1544,19 @@ describe("EditionPageView", () => {
     expect(screen.queryByRole("button", { name: /^Ajouter à / })).toBeNull();
   });
 
+  it("draws no button and names the others alone once the wish beside a copy is taken back", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
   it("draws no square while the form shows", async () => {
     // Given
     const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);

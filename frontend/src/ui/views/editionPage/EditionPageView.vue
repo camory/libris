@@ -333,7 +333,12 @@ const withNoCopy = computed(
         />
       </DockedButton>
       <DockedLine v-else-if="wished">
-        <WishSquare class="self-end" wished :busy="false" />
+        <WishSquare
+          class="self-end"
+          wished
+          :busy="false"
+          @press="takeWishBack"
+        />
       </DockedLine>
     </template>
     <FindFailureMessage
