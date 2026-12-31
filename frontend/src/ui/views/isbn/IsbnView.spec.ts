@@ -3901,6 +3901,24 @@ describe("IsbnView", () => {
     ]);
   });
 
+  it("forgets the failed take-back once the add is answered", async () => {
+    // Given
+    const screen = openToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      new FakeWishesApi(lea).doesNotAnswer(),
+      new FakeBookshelfApi(added),
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Retirer de mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
+    expect(errorsOn(screen)).toEqual([]);
+  });
+
   it("wishes the edition with the cover chosen in the form", async () => {
     // Given
     const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);

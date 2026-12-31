@@ -415,6 +415,8 @@ async function send(sentEdition: EditionPreview<string | null>) {
 function forgetFailedWish() {
   if (wishState.value.status === "notWished")
     wishEdition.value = useWishEdition(wishesApi);
+  if (takeBackState.value.status === "notTakenBack")
+    takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 async function sendWish(sentEdition: EditionPreview<string | null>) {
