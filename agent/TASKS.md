@@ -69,7 +69,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       the view does: the lookup, the photo scan, the page and the add.
       Realises S8 with a copy; un-skips that backend test.
 
-- [ ] T311 Backend: the ouvrage's page opens through the wish of a reader who shares.
+- [x] T311 Backend: the ouvrage's page opens through the wish of a reader who shares.
       With no copy and no wish of the reader's, the edition is answered,
       with no copy, no reading and no tag, when a reader who shares with
       them wishes it, and is not found when only others do (D12).
