@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Pencil, X } from "@lucide/vue";
-import { computed, inject, ref, watch } from "vue";
+import { computed, inject, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { authorsApiKey } from "../../../application/AuthorsApi";
@@ -27,6 +27,7 @@ import CardTags from "../../components/CardTags.vue";
 import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
+import FailureMessage from "../../components/FailureMessage.vue";
 import FindFailureMessage from "../../components/FindFailureMessage.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
 import IconButton from "../../components/IconButton.vue";
@@ -65,12 +66,19 @@ const {
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const wishesApi = inject(wishesApiKey)!;
-const { state: wishState, wish } = useWishHeldEdition(wishesApi);
-const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const wishHeldEdition = shallowRef(useWishHeldEdition(wishesApi));
+const wishState = computed(() => wishHeldEdition.value.state.value);
+const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
+const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
   () =>
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
+);
+const wishFailed = computed(
+  () =>
+    wishState.value.status === "notWished" ||
+    takeBackState.value.status === "notTakenBack",
 );
 const editing = ref(false);
 const {
@@ -112,36 +120,53 @@ function back() {
 
 function edit() {
   forgetSave();
+  forgetFailedWish();
   editing.value = true;
   void listSeriesNames();
   void listAuthorNames();
 }
 
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
+}
+
+function forgetWish() {
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
+}
+
 async function saveEdits(edition: EditionPreview<string | null>) {
   await save(props.id, edition);
   if (saveState.value.status !== "saved") return;
+  forgetFailedWish();
   show(saveState.value.edition);
   editing.value = false;
 }
 
 async function sendWish() {
-  await wish(props.id);
-  if (wishState.value.status !== "wished") return;
+  const wishing = wishHeldEdition.value;
+  await wishing.wish(props.id);
+  const answer = wishing.state.value;
+  if (answer.status !== "wished") return;
   wishes.value = {
-    mine: wishState.value.wish,
+    mine: answer.wish,
     others: wishes.value?.others ?? [],
   };
 }
 
 async function takeWishBack() {
-  await takeBack(props.id);
-  if (takeBackState.value.status !== "takenBack" || !wishes.value) return;
+  const takingBack = takeBackWish.value;
+  await takingBack.takeBack(props.id);
+  if (takingBack.state.value.status !== "takenBack" || !wishes.value) return;
   wishes.value = { ...wishes.value, mine: null };
 }
 
 watch(
   () => props.id,
-  (id) => void find(id),
+  (id) => {
+    forgetWish();
+    void find(id);
+  },
   { immediate: true },
 );
 
@@ -248,6 +273,7 @@ const withNoCopy = computed(
         </template>
       </EditionPreviewCard>
       <DockedLine v-if="withNoCopy">
+        <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
         <WishSquare
           class="self-end"
           :wished="wished"

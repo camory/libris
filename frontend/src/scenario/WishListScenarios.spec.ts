@@ -686,7 +686,7 @@ describe("Wish list", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S16 Libris does not answer, a wish", async () => {
+  it("S16 Libris does not answer, a wish", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).doesNotAnswer();
     const screen = await theCardOf({ id: romanceDawnWithNoCopy.id }, wishes);
@@ -701,7 +701,7 @@ describe("Wish list", () => {
     expect(wishLine(screen)).toBeNull();
   });
 
-  it.skip("S16 Libris does not answer, a wish taken back", async () => {
+  it("S16 Libris does not answer, a wish taken back", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).doesNotAnswer();
     const screen = await theCardOf(

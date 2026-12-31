@@ -144,12 +144,19 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
-const { state: wishState, wish } = useWishEdition(wishesApi);
-const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const wishEdition = shallowRef(useWishEdition(wishesApi));
+const wishState = computed(() => wishEdition.value.state.value);
+const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
+const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
   () =>
     wishState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
+);
+const wishFailed = computed(
+  () =>
+    wishState.value.status === "notWished" ||
+    takeBackState.value.status === "notTakenBack",
 );
 const askingToWish = ref(false);
 const editionOfCard = shallowRef(editionHolder());
@@ -270,6 +277,8 @@ function startOver() {
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
+  wishEdition.value = useWishEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;
   editing.value = false;
@@ -380,6 +389,7 @@ function dropRemovedCopy(copyId: string) {
 }
 
 async function send(sentEdition: EditionPreview<string | null>) {
+  forgetFailedWish();
   const addition = addCopyToBookshelf.value;
   const card = cardHolders();
   const sentCoverSource = coverSource.value;
@@ -402,19 +412,36 @@ async function send(sentEdition: EditionPreview<string | null>) {
   }
 }
 
+function forgetFailedWish() {
+  if (wishState.value.status === "notWished")
+    wishEdition.value = useWishEdition(wishesApi);
+  if (takeBackState.value.status === "notTakenBack")
+    takeBackWish.value = useTakeBackWish(wishesApi);
+}
+
 async function sendWish(sentEdition: EditionPreview<string | null>) {
-  await wish(sentEdition, coverSource.value);
-  if (wishState.value.status === "wished") {
+  forgetFailedAdd();
+  const wishing = wishEdition.value;
+  await wishing.wish(sentEdition, coverSource.value);
+  const answer = wishing.state.value;
+  if (answer.status === "wished") {
     edition.value = sentEdition;
     editing.value = false;
-    editionId.value = wishState.value.editionId;
-    wishes.value = wishState.value.wishes;
+    editionId.value = answer.editionId;
+    wishes.value = answer.wishes;
   }
 }
 
+function forgetFailedAdd() {
+  if (failed.value)
+    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+}
+
 async function takeWishBack() {
-  await takeBack(editionId.value!);
-  if (takeBackState.value.status === "takenBack" && wishes.value) {
+  forgetFailedAdd();
+  const takingBack = takeBackWish.value;
+  await takingBack.takeBack(editionId.value!);
+  if (takingBack.state.value.status === "takenBack" && wishes.value) {
     wishes.value = { ...wishes.value, mine: null };
   }
 }
@@ -576,7 +603,7 @@ interface CardAnswer {
           :failed="failed"
           :series-names="seriesNames"
           :author-names="authorNames"
-          :wish="{ wished, sending: sendingWish }"
+          :wish="{ wished, sending: sendingWish, failed: wishFailed }"
           @cover-source="coverSource = $event"
           @send="send($event)"
           @wish="sendWish($event)"
@@ -658,6 +685,7 @@ interface CardAnswer {
         :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
         :failed="failed"
+        :wish-failed="wishFailed"
         @press="send(edition)"
       >
         <WishSquare

@@ -10,6 +10,7 @@ defineProps<{
   bookshelfName?: string;
   busy: boolean;
   failed: boolean;
+  wishFailed?: boolean;
 }>();
 
 const emit = defineEmits<{ press: [] }>();
@@ -24,6 +25,7 @@ const { t } = useI18n();
 
 <template>
   <DockedLine>
+    <FailureMessage v-if="wishFailed" :sentence="t('wishes.saveError')" />
     <div class="flex gap-2">
       <button
         type="button"

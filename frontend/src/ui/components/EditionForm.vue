@@ -45,7 +45,7 @@ const props = defineProps<{
   shownSource?: string | null;
   seriesNames: string[] | null;
   authorNames: string[] | null;
-  wish?: { wished: boolean; sending: boolean };
+  wish?: { wished: boolean; sending: boolean; failed: boolean };
 }>();
 
 const emit = defineEmits<{
@@ -364,6 +364,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
       :bookshelf-name="bookshelfName"
       :busy="busy"
       :failed="failed"
+      :wish-failed="wish?.failed"
       @press="send"
     >
       <WishSquare

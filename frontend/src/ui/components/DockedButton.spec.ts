@@ -47,17 +47,37 @@ describe("DockedButton", () => {
     expect(button.findComponent(BusySpinner).exists()).toBe(true);
     expect(button.findComponent(Library).exists()).toBe(false);
   });
+
+  it("says the wish failed over the buttons", () => {
+    // When
+    const screen = screenOf(
+      mountAdd({ bookshelfName: "Salon", wishFailed: true }),
+    );
+
+    // Then
+    expect(
+      screen
+        .getByText(
+          "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+        )
+        .compareDocumentPosition(
+          screen.getByRole("button", { name: "Ajouter à Salon" }),
+        ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
 
 function mountAdd({
   bookshelfName,
   busy = false,
+  wishFailed = false,
 }: {
   bookshelfName: string;
   busy?: boolean;
+  wishFailed?: boolean;
 }) {
   return mount(DockedButton, {
-    props: { action: "add", bookshelfName, busy, failed: false },
+    props: { action: "add", bookshelfName, busy, failed: false, wishFailed },
     global: { plugins: [createLibrisI18n()] },
   });
 }
