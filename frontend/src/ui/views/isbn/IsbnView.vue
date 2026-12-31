@@ -294,6 +294,7 @@ function startOver() {
   copies.value = [];
   covers.value = [];
   wishes.value = undefined;
+  askingToWish.value = false;
   coverSource.value = null;
   addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
   removeCopyFromCard.value = copyRemoval();

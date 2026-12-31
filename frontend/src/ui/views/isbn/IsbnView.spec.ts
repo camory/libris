@@ -3408,6 +3408,25 @@ describe("IsbnView", () => {
     ).toBeDefined();
   });
 
+  it("drops the question with the card it was asked under", async () => {
+    // Given
+    const screen = open(new FakeIsbnApi([heldOnChambre, onLeasBookshelf]));
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await ask(screen, "9782723489898");
+
+    // Then
+    expect(screen.queryByText(wishQuestion)).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "Ajouter à mes souhaits",
+        pressed: false,
+      }),
+    ).toBeDefined();
+  });
+
   it("names the others alone once the reader's wish is taken back", async () => {
     // Given
     const screen = openToWish(
