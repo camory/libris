@@ -579,6 +579,7 @@ interface CardAnswer {
           :covers="covers"
           :held="held"
           action="add"
+          :bookshelf-name="reader?.defaultBookshelf.name"
           :shown-source="coverSource"
           :busy="adding"
           :failed="failed"
