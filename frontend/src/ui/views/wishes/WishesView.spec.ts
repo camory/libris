@@ -36,6 +36,7 @@ describe("WishesView", () => {
     screen.getByRole("heading", { level: 1, name: "Souhaits" });
     expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
+    expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
   it("shows the wishes of the reader chosen alone, their latest first", async () => {
