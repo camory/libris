@@ -558,3 +558,20 @@ Format:
   T331. On the lookup's card of a held edition with no ISBN, an add or a
   new wish sends the edition whole and Libris holds it twice: a question
   for Tophe, in the pull request.
+
+## 2026-12-31 — T320 the wish on the page of an ouvrage with no copy — done
+- Did: the page answers at `/wishes/editions/{id}` too. With no copy of
+  the reader's it names who wishes, shows neither reading nor tags, and
+  docks a square that wishes the edition by its id and takes the wish
+  back. S1 and S4 from the page pass.
+- Decided: nothing; the page keeps the wishes it found in a ref of its own
+  and changes it on an answer, so a save leaves them as they are.
+- Deviations from the brief: steps 5 and 6 are one commit. Step 17's commit
+  holds its test alone: two shell batches ran at once and the `git checkout`
+  of a mutation took its implementation away; it is the `fix` commit after
+  the guards. The branch was red on that one test in between.
+- Left over: the running app has no client for the wishes until T321; a
+  wish that fails says nothing until T330; nothing else is held while one
+  is sent until T331; the add beside the square is T332. With a copy the
+  page has neither line nor square, T334. The place of the square and its
+  hairline wait for Tophe's eye.

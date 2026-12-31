@@ -675,7 +675,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   *akan*, and reads a code it has no word for (`qq`) as itself.
 - The form's primary button is `DockedButton`, drawn in `EditionForm`'s
   root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
-  caches one component and no fragment.
+  caches one component and no fragment. Its place is `DockedLine`
+  (`ui/components`, one default slot, no prop), which docks anything else.
 - The dock's hairline comes from a `scroll-state(stuck: bottom)` container
   query: it styles the container's descendants, never the container
   itself, and its proof is the rule in `dist/assets` after `npm run
@@ -859,9 +860,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   whole one.
 - The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
   given by no client in `bootstrap` until T321), domain `domain/Wish.ts`,
-  use cases `useWishEdition` and `useTakeBackWish`, fake `FakeWishesApi`,
+  use cases `useWishEdition` (whole), `useWishHeldEdition` (by its id) and
+  `useTakeBackWish`, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that
   failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
   Under a form it is `EditionForm` that draws the square, when its view
-  gives it a `wish`; under a card the view does (T319).
+  gives it a `wish`; under a card the view does: `IsbnView` beside the add,
+  `EditionPageView` in a `DockedLine`, with no copy of the reader's alone.
