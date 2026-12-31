@@ -894,6 +894,25 @@ describe("EditionForm", () => {
     ).toBeDefined();
   });
 
+  it("hands up the take-back of a wish without checking the fields", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], {
+      wish: { wished: true, sending: false },
+    });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer de mes souhaits" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("takeBack")).toEqual([[]]);
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).not.toContain("Titre manquant");
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);

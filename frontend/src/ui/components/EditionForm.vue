@@ -51,6 +51,7 @@ const emit = defineEmits<{
   coverSource: [source: string | null];
   send: [edition: EditionPreview<string | null>];
   wish: [edition: EditionPreview<string | null>];
+  takeBack: [];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();
@@ -367,7 +368,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
         v-if="wish"
         :wished="wish.wished"
         :busy="wish.sending"
-        @press="sendWish"
+        @press="wish.wished ? emit('takeBack') : sendWish()"
       />
     </DockedButton>
   </div>
