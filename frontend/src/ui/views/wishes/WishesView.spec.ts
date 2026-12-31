@@ -1,3 +1,4 @@
+import { Gift } from "@lucide/vue";
 import { within } from "@testing-library/dom";
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -35,6 +36,7 @@ describe("WishesView", () => {
     screen.getByRole("heading", { level: 1, name: "Souhaits" });
     expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(3);
+    expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
   it("shows the wishes of the reader chosen alone, their latest first", async () => {
@@ -71,18 +73,15 @@ describe("WishesView", () => {
   });
 
   it("shows everyone's wishes for a reader who does not share with them", async () => {
-    // Given
-    const stranger = "0199c0de-1000-7000-8000-000000000009";
-
     // When
-    const wrapper = await open(theWishesOfLeaAndChloe(), stranger);
+    const wrapper = await open(theWishesOfLeaAndChloe(), strangerId);
 
     // Then
     expect(readersLine(wrapper).textContent).toBe("Tous les lecteurs");
     expect(rowsOf(wrapper)).toHaveLength(3);
   });
 
-  it("shows neither message nor skeleton once the wishes have come", async () => {
+  it("shows the rows alone once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(
       asterixLeGaulois,
@@ -95,14 +94,50 @@ describe("WishesView", () => {
     // Then
     expect(wrapper.text()).not.toContain("Erreur lors du chargement");
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
+    expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
-  it("draws no list when nobody wishes anything", async () => {
+  it("shows the gift and no list when nobody wishes anything", async () => {
     // When
     const wrapper = await open(new FakeWishesApi(lea));
 
     // Then
+    expect(wrapper.findAllComponents(Gift)).toHaveLength(1);
     expect(within(wrapper.element).queryByRole("list")).toBeNull();
+  });
+
+  it("says a chosen reader's wishes will come while others have some", async () => {
+    // Given
+    const wishes = new FakeWishesApi(lea)
+      .sharingReadersAre([chloe])
+      .readerHasWished(romanceDawn, today);
+
+    // When
+    const wrapper = await open(wishes, chloe.id);
+
+    // Then
+    const screen = within(wrapper.element);
+    screen.getByText("Les souhaits de Chloé apparaîtront ici.");
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
+  it("says everyone's wishes will come for a reader who does not share with them", async () => {
+    // When
+    const wrapper = await open(new FakeWishesApi(lea), strangerId);
+
+    // Then
+    within(wrapper.element).getByText(
+      "Les souhaits des lecteurs de vos bibliothèques apparaîtront ici.",
+    );
+  });
+
+  it("shows its message alone when Libris does not answer", async () => {
+    // When
+    const wrapper = await open(new FakeWishesApi(lea).doesNotAnswer());
+
+    // Then
+    expect(wrapper.text()).toContain("Erreur lors du chargement");
+    expect(wrapper.text()).not.toContain("apparaîtront ici");
   });
 
   async function open(wishes: FakeWishesApi, readerId = "") {
@@ -150,6 +185,8 @@ describe("WishesView", () => {
       .map((row: HTMLElement) => row.textContent);
   }
 });
+
+const strangerId = "0199c0de-1000-7000-8000-000000000009";
 
 const today = new Date(2026, 11, 30, 12);
 

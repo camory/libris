@@ -182,7 +182,7 @@ add by the edition's id.
       made it, still naming everyone. The tab opens on everyone each time.
       Realises S12 the tab tapped again; un-skips that frontend test.
 
-- [ ] T325 Frontend: no wish to show.
+- [x] T325 Frontend: no wish to show.
       The reader's line stays, and under it the gift and the sentence of
       the case, for everyone, *Moi* or the reader chosen by name (U05).
       Realises S15; un-skips its three frontend tests.

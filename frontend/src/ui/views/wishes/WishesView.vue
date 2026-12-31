@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Gift } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { meApiKey } from "../../../application/MeApi";
@@ -57,6 +58,15 @@ const rows = computed(() => {
   }));
 });
 
+const emptySentence = computed(() => {
+  if (state.value.status !== "listed" || chosen.value === null) {
+    return t("wishes.empty.everyone");
+  }
+  return chosen.value.id === state.value.reader.id
+    ? t("wishes.empty.myself")
+    : t("wishes.empty.reader", { name: chosen.value.displayName });
+});
+
 void list();
 </script>
 
@@ -88,5 +98,9 @@ void list();
         <WishRow v-bind="row" :now="now" />
       </li>
     </ul>
+    <div v-else class="flex flex-col items-center gap-3 p-7 text-center">
+      <Gift :size="48" class="shrink-0 text-muted opacity-60" />
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
+    </div>
   </main>
 </template>
