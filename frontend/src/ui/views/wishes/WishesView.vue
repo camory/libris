@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { inject } from "vue";
+import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { meApiKey } from "../../../application/MeApi";
 import { useListWishes } from "../../../application/useListWishes";
 import { wishesApiKey } from "../../../application/WishesApi";
+import { wishesSeenBy } from "../../../domain/Wish";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
+import WishRow from "../../components/WishRow.vue";
 
 const { t } = useI18n();
+const now = new Date();
 const { state, list } = useListWishes(inject(meApiKey)!, inject(wishesApiKey)!);
+
+const rows = computed(() => {
+  if (state.value.status !== "listed") {
+    return [];
+  }
+  const { reader, wishes } = state.value;
+  return wishes.editions.map((wished) => ({
+    edition: wished.edition,
+    wishes: wishesSeenBy(reader.id, wished.wishes),
+    wishedAt: wished.wishes[0].wishedAt,
+  }));
+});
 
 void list();
 </script>
@@ -28,5 +43,13 @@ void list();
       v-else-if="state.status === 'unavailable'"
       :sentence="t('wishes.error')"
     />
+    <ul
+      v-else
+      class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
+    >
+      <li v-for="row in rows" :key="row.edition.id">
+        <WishRow v-bind="row" :now="now" />
+      </li>
+    </ul>
   </main>
 </template>

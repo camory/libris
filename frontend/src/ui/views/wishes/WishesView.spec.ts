@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { meApiKey } from "../../../application/MeApi";
 import { wishesApiKey } from "../../../application/WishesApi";
 import { asterixLeGaulois } from "../../../fixture/Editions";
@@ -9,9 +9,14 @@ import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
+import { createLibrisRouter } from "../../router";
 import WishesView from "./WishesView.vue";
 
 describe("WishesView", () => {
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
   it("shows its title over three skeleton rows while the wishes are coming", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).answersAfter(later<void>().answer);
@@ -39,9 +44,12 @@ describe("WishesView", () => {
   });
 
   async function open(wishes: FakeWishesApi) {
+    const router = createLibrisRouter();
+    await router.push("/wishes");
+    await router.isReady();
     const wrapper = mount(WishesView, {
       global: {
-        plugins: [createLibrisI18n()],
+        plugins: [createLibrisI18n(), router],
         provide: {
           [meApiKey as symbol]: new FakeMeApi(lea),
           [wishesApiKey as symbol]: wishes,
