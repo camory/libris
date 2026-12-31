@@ -299,6 +299,7 @@ function startOver() {
   takeBackWish.value = useTakeBackWish(wishesApi);
   editionOfCard.value = editionHolder();
   addedEditionId.value = undefined;
+  storedEditionId.value = undefined;
   editing.value = false;
   message.value = undefined;
   cameraRefused.value = false;

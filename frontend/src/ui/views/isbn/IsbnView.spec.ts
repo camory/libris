@@ -3770,6 +3770,26 @@ describe("IsbnView", () => {
     ]);
   });
 
+  it("sends whole the edition of the card that follows a wish", async () => {
+    // Given
+    const bookshelfApi = new FakeBookshelfApi(added);
+    const screen = openToWish(
+      new FakeIsbnApi(found),
+      new FakeWishesApi(lea).theWishStores(romanceDawn),
+      bookshelfApi,
+    );
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+
+    // Then
+    expect(bookshelfApi.askedHeld).toEqual([]);
+    expect(bookshelfApi.asked).toHaveLength(1);
+  });
+
   it("still names the reader when Libris does not answer the take-back", async () => {
     // Given
     const screen = openToWish(
