@@ -10,9 +10,11 @@ import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.dao.DataIntegrityViolationException
 import java.time.Instant
 
 @JdbcSliceTest
@@ -31,6 +33,20 @@ class JdbcWishRepositoryTest @Autowired constructor(
 
     // Then
     wishes.findByReader(lea.id) shouldBe listOf(wish)
+  }
+
+  @Test
+  fun `a second wish of one reader and edition is refused`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val edition = romanceDawn()
+    wishes.insert(Wish(WishId.new(), lea.id, edition.id, WISHED_AT))
+
+    // When
+    val second = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+
+    // Then
+    shouldThrow<DataIntegrityViolationException> { wishes.insert(second) }
   }
 
   private fun readerOf(username: String, displayName: String): Reader =
