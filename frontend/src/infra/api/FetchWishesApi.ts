@@ -54,6 +54,16 @@ export class FetchWishesApi {
       wishes: wishesOf(body),
     };
   }
+
+  async takeBack(editionId: string): Promise<void> {
+    await fetch(
+      `${this.baseUrl}/api/v1/me/wishes/${encodeURIComponent(editionId)}`,
+      {
+        method: "DELETE",
+        headers: { Accept: "application/json, application/problem+json" },
+      },
+    );
+  }
 }
 
 interface WishedEditionResponse extends WishesResponse {

@@ -110,4 +110,15 @@ describe("FetchWishesApi", () => {
       headers: { "X-Requested-With": "XMLHttpRequest" },
     });
   });
+
+  it("takes a wish back", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const takenBack = api.takeBack("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f");
+
+    // Then
+    await expect(takenBack).resolves.toBeUndefined();
+  });
 });
