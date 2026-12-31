@@ -93,6 +93,7 @@ const fr = {
     cancelEdit: "Annuler les modifications",
     searching: "Recherche en cours…",
     add: "Ajouter à ma bibliothèque",
+    addTo: "Ajouter à {bookshelf}",
     save: "Enregistrer",
     adding: "Ajout en cours…",
     saving: "Enregistrement en cours…",

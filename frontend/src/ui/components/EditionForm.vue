@@ -39,6 +39,7 @@ const props = defineProps<{
   covers: CoverCandidate[];
   held: boolean;
   action: "add" | "save";
+  bookshelfName?: string;
   busy: boolean;
   failed: boolean;
   shownSource?: string | null;
@@ -358,7 +359,13 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
         ></textarea>
       </div>
     </form>
-    <DockedButton :action="action" :busy="busy" :failed="failed" @press="send">
+    <DockedButton
+      :action="action"
+      :bookshelf-name="bookshelfName"
+      :busy="busy"
+      :failed="failed"
+      @press="send"
+    >
       <WishSquare
         v-if="wish"
         :wished="wish.wished"

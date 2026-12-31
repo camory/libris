@@ -198,7 +198,7 @@ add by the edition's id.
       S12 Camille, *Moi*, back to *Tous les lecteurs*; un-skips those
       three frontend tests.
 
-- [ ] T327 Frontend: the add names the default bookshelf.
+- [x] T327 Frontend: the add names the default bookshelf.
       Under the card and the form, the add reads the default bookshelf's
       name, the library and its plus before it, cut with an ellipsis, and
       is named *Ajouter à* and that name (U04); busy, it reads as today.

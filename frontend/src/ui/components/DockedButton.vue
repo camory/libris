@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Library, Plus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 import BusySpinner from "./BusySpinner.vue";
 import DockedLine from "./DockedLine.vue";
@@ -6,6 +7,7 @@ import FailureMessage from "./FailureMessage.vue";
 
 defineProps<{
   action: "add" | "save";
+  bookshelfName?: string;
   busy: boolean;
   failed: boolean;
 }>();
@@ -26,11 +28,30 @@ const { t } = useI18n();
       <button
         type="button"
         :disabled="busy"
-        class="flex h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-button text-white active:bg-accent-pressed disabled:opacity-70"
+        :aria-label="
+          bookshelfName && !busy
+            ? t('isbn.addTo', { bookshelf: bookshelfName })
+            : undefined
+        "
+        class="flex h-[50px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-3 text-button text-white active:bg-accent-pressed disabled:opacity-70"
         @click="emit('press')"
       >
-        <BusySpinner v-if="busy" class="size-4" />
-        {{ t(busy ? words[action].busy : words[action].idle) }}
+        <template v-if="busy">
+          <BusySpinner class="size-4" />
+          {{ t(words[action].busy) }}
+        </template>
+        <span v-else-if="bookshelfName" class="flex min-w-0 items-center gap-3">
+          <span class="relative shrink-0">
+            <Library :size="22" />
+            <Plus
+              :size="11"
+              :stroke-width="3"
+              class="absolute -top-1 -right-1.75"
+            />
+          </span>
+          <span class="truncate">{{ bookshelfName }}</span>
+        </span>
+        <template v-else>{{ t(words[action].idle) }}</template>
       </button>
       <slot />
     </div>

@@ -371,7 +371,7 @@ describe("Tags", () => {
     });
     await ask(screen, "9782723488525");
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     await screen.findByText("Dans Bibliothèque de Léa");
 

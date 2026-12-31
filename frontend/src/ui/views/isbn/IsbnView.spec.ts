@@ -32,7 +32,7 @@ import {
   phoneCameraKey,
   type PhoneCamera,
 } from "../../../application/PhoneCamera";
-import { meApiKey } from "../../../application/MeApi";
+import { meApiKey, type MeApi } from "../../../application/MeApi";
 import {
   photoScanApiKey,
   type PhotoScanAnswer,
@@ -284,6 +284,30 @@ describe("IsbnView", () => {
     expect(screen.getByRole("heading", { name: "Romance dawn" })).toBeDefined();
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
     expect(screen.getByRole("button", { name: "Modifier" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
+    ).toBeDefined();
+  });
+
+  it("keeps the add under the card as long as the reader is not known", async () => {
+    // Given
+    const screen = within(
+      mountView(
+        new FakeIsbnApi(found),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        { meApi: { currentReader: () => later<CurrentReader>().answer } },
+      ).element as HTMLElement,
+    );
+
+    // When
+    await ask(screen, "9782723488525");
+
+    // Then
     expect(
       screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
     ).toBeDefined();
@@ -1261,7 +1285,7 @@ describe("IsbnView", () => {
     await fireEvent.input(screen.getByLabelText("Titre"), {
       target: { value: "Mon titre" },
     });
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
 
@@ -1290,7 +1314,7 @@ describe("IsbnView", () => {
     await press(screen, "Lire les photos");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     await screen.findByText("Dans Bibliothèque de Léa");
@@ -1496,7 +1520,7 @@ describe("IsbnView", () => {
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
     await press(screen, "Lire les photos");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -1646,7 +1670,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     await tapPhotoSquare(screen);
@@ -1735,7 +1759,7 @@ describe("IsbnView", () => {
     await tapPhotoSquare(screen);
     await press(screen, "Ajouter une photo");
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     await tapPhotoSquare(screen);
 
     // When
@@ -1771,7 +1795,7 @@ describe("IsbnView", () => {
     await press(screen, "Fermer les photos");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     await tapPhotoSquare(screen);
@@ -1799,7 +1823,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     await tapPhotoSquare(screen);
@@ -1974,7 +1998,7 @@ describe("IsbnView", () => {
       name: "Photographier l'ouvrage",
     });
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await fireEvent.click(square);
@@ -2140,7 +2164,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("heading", { name: "Romance dawn" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
   });
 
@@ -2179,7 +2203,7 @@ describe("IsbnView", () => {
     expect(screen.queryByRole("heading", { name: "Romance dawn" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
   });
 
@@ -2437,7 +2461,7 @@ describe("IsbnView", () => {
 
     // Then
     const button = screen.getByRole("button", {
-      name: "Ajouter à ma bibliothèque",
+      name: "Ajouter à Bibliothèque de Léa",
     });
     expect(
       screen.getByText("9782723488525").compareDocumentPosition(button) &
@@ -2454,7 +2478,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
   });
 
@@ -2467,7 +2491,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
   });
 
@@ -2482,7 +2506,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     const button = screen.getByRole<HTMLButtonElement>("button", {
@@ -2491,7 +2515,7 @@ describe("IsbnView", () => {
     expect(button.disabled).toBe(true);
     expect(button.contains(view.findComponent(BusySpinner).element)).toBe(true);
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
   });
 
@@ -2505,7 +2529,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(
@@ -2528,7 +2552,7 @@ describe("IsbnView", () => {
     await press(screen, "Modifier");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(
@@ -2547,7 +2571,7 @@ describe("IsbnView", () => {
       new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     await fireEvent.input(field(screen), {
       target: { value: "9782723489898" },
     });
@@ -2571,7 +2595,7 @@ describe("IsbnView", () => {
       new FakeBookshelfApi(new Promise<AddAnswer>(() => {})),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     await fireEvent.input(field(screen), {
       target: { value: "9782723489898" },
     });
@@ -2600,7 +2624,7 @@ describe("IsbnView", () => {
     );
     await flushPromises();
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await press(screen, "Scanner le code-barres");
@@ -2627,7 +2651,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(bookshelfApi.asked).toEqual([
@@ -2646,7 +2670,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(bookshelfApi.asked).toEqual([
@@ -2658,7 +2682,7 @@ describe("IsbnView", () => {
     ]);
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
   });
 
@@ -2670,7 +2694,7 @@ describe("IsbnView", () => {
     await press(screen, "Couverture Open Library");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(bookshelfApi.asked.map(({ coverSource }) => coverSource)).toEqual([
@@ -2688,13 +2712,13 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
     expect(screen.queryByText("Dans aucune de vos bibliothèques")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Ajout en cours…" }),
@@ -2711,7 +2735,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
@@ -2732,13 +2756,13 @@ describe("IsbnView", () => {
     });
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.getByRole("heading", { name: "Romance Dawn" })).toBeDefined();
     expect(screen.queryByRole("textbox", { name: "Titre" })).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
   });
@@ -2753,7 +2777,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
@@ -2770,7 +2794,7 @@ describe("IsbnView", () => {
     await press(screen, "Couverture Open Library");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(
@@ -2795,7 +2819,7 @@ describe("IsbnView", () => {
       ),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     await press(screen, "Couverture Open Library");
 
     // When
@@ -2821,7 +2845,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.getByText("Dans Bibliothèque de Léa")).toBeDefined();
@@ -2836,7 +2860,7 @@ describe("IsbnView", () => {
       new FakeBookshelfApi(added),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await ask(screen, "9782723488525");
@@ -2844,7 +2868,7 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
   });
 
@@ -2858,11 +2882,11 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     const button = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Ajouter à ma bibliothèque",
+      name: "Ajouter à Bibliothèque de Léa",
     });
     expect(button.disabled).toBe(false);
     expect(
@@ -2883,7 +2907,7 @@ describe("IsbnView", () => {
       new FakeBookshelfApi(new TypeError("Failed to fetch")),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await ask(screen, "9782723488525");
@@ -2896,7 +2920,7 @@ describe("IsbnView", () => {
     ).toBeNull();
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
-        name: "Ajouter à ma bibliothèque",
+        name: "Ajouter à Bibliothèque de Léa",
       }).disabled,
     ).toBe(false);
   });
@@ -2929,7 +2953,7 @@ describe("IsbnView", () => {
       new FakeCopiesApi({ outcome: "removed" }),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen, "Dans Chambre");
@@ -2941,7 +2965,7 @@ describe("IsbnView", () => {
       screen.getAllByRole("button", { name: "Retirer un exemplaire" }),
     ).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
   });
 
@@ -2955,7 +2979,7 @@ describe("IsbnView", () => {
       new FakeCopiesApi({ outcome: "removed" }),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -2963,7 +2987,7 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText("Dans aucune de vos bibliothèques")).toBeDefined();
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
   });
 
@@ -2977,7 +3001,7 @@ describe("IsbnView", () => {
       new FakeCopiesApi({ outcome: "removed" }),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -2997,7 +3021,7 @@ describe("IsbnView", () => {
       new FakeCopiesApi({ outcome: "removed" }),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -3024,7 +3048,7 @@ describe("IsbnView", () => {
     await fireEvent.input(screen.getByRole("textbox", { name: "Titre" }), {
       target: { value: "Romance Dawn" },
     });
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -3087,7 +3111,7 @@ describe("IsbnView", () => {
       new LibrisNotRemoving(),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -3108,7 +3132,7 @@ describe("IsbnView", () => {
       new FakeCopiesApi(new TypeError("Failed to fetch")),
     );
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -3203,7 +3227,7 @@ describe("IsbnView", () => {
     );
     await ask(screen, "9782723488525");
     await removeCopy(screen);
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
     copiesApi.answer({ outcome: "removed" });
     await flushPromises();
 
@@ -3214,7 +3238,7 @@ describe("IsbnView", () => {
     // Then
     expect(screen.getByText("2 exemplaires")).toBeDefined();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
   });
 
@@ -3231,7 +3255,7 @@ describe("IsbnView", () => {
         .getAllByRole("button")
         .slice(-2)
         .map((button) => button.ariaLabel ?? button.textContent.trim()),
-    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+    ).toEqual(["Ajouter à Bibliothèque de Léa", "Ajouter à mes souhaits"]);
   });
 
   it("shows the square as wished when the lookup answers the reader's wish", async () => {
@@ -3259,7 +3283,7 @@ describe("IsbnView", () => {
 
     // Then
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
     expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
   });
@@ -3471,7 +3495,7 @@ describe("IsbnView", () => {
     );
     await ask(screen, "9782723488525");
     await press(screen, "Ajouter à mes souhaits");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await removeCopy(screen);
@@ -3715,7 +3739,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(pressedStates(screen)).toEqual(["En cours"]);
@@ -3731,7 +3755,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(screen.getAllByText("Dans Bibliothèque de Léa")).toHaveLength(1);
@@ -3746,7 +3770,7 @@ describe("IsbnView", () => {
       bookshelfApi: new FakeBookshelfApi(added),
     });
     await ask(screen, "9782723488525");
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // When
     await tapState(screen, "Lu");
@@ -3854,7 +3878,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(shownTags(screen)).toEqual(["manga"]);
@@ -3979,7 +4003,7 @@ describe("IsbnView", () => {
     await ask(screen, "9782723488525");
 
     // When
-    await press(screen, "Ajouter à ma bibliothèque");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
 
     // Then
     expect(phoneCamera.released).toEqual(["blob:photo-1"]);
@@ -4213,6 +4237,7 @@ describe("IsbnView", () => {
       readingsApi = new FakeReadingsApi(),
       tagsApi = new FakeTagsApi(),
       reader = lea,
+      meApi = new FakeMeApi(reader),
       phoneCamera = new FakePhoneCamera(),
       photoScanApi = new FakePhotoScanApi(
         new Error("no photo scan in this case"),
@@ -4222,6 +4247,7 @@ describe("IsbnView", () => {
       readingsApi?: ReadingsApi;
       tagsApi?: TagsApi;
       reader?: CurrentReader;
+      meApi?: MeApi;
       phoneCamera?: PhoneCamera;
       photoScanApi?: PhotoScanApi;
       wishesApi?: WishesApi;
@@ -4233,7 +4259,7 @@ describe("IsbnView", () => {
         provide: {
           [isbnApiKey]: api,
           [barcodeScannerKey]: scanner,
-          [meApiKey]: new FakeMeApi(reader),
+          [meApiKey]: meApi,
           [bookshelfApiKey]: bookshelfApi,
           [seriesApiKey]: seriesApi,
           [copiesApiKey]: copiesApi,

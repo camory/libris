@@ -246,9 +246,9 @@ describe("Bookshelves", () => {
     );
     await fireEvent.click(screen.getByRole("link", { name: "Ajouter" }));
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Salon" });
     await fireEvent.click(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Salon" }),
     );
     await screen.findByText("Dans Salon");
   });
