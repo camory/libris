@@ -289,6 +289,7 @@ const fr = {
     me: "moi",
     reader: "Lecteur",
     everyone: "Tous les lecteurs",
+    myself: "Moi",
     wish: "Ajouter à mes souhaits",
     takeBack: "Retirer de mes souhaits",
     row: "{names} · {since}",

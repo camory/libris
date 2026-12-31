@@ -51,6 +51,14 @@ describe("WishesView", () => {
     expect(rows[1]).toContain("Chloé et moi · il y a 3 jours");
   });
 
+  it("reads Moi for the reader's own id", async () => {
+    // When
+    const wrapper = await open(theWishesOfLeaAndChloe(), lea.id);
+
+    // Then
+    expect(readersLine(wrapper).textContent).toBe("Moi");
+  });
+
   it("shows no message once the wishes have come", async () => {
     // Given
     const wishes = new FakeWishesApi(lea).readerHasWished(

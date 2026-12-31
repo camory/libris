@@ -26,7 +26,15 @@ const chosen = computed(() => {
   return readerChosen(props.readerId, reader, wishes.readers);
 });
 
-const words = computed(() => chosen.value?.displayName ?? t("wishes.everyone"));
+const words = computed(() => {
+  if (chosen.value === null) {
+    return t("wishes.everyone");
+  }
+  return state.value.status === "listed" &&
+    chosen.value.id === state.value.reader.id
+    ? t("wishes.myself")
+    : chosen.value.displayName;
+});
 
 const rows = computed(() => {
   if (state.value.status !== "listed") {
