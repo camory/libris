@@ -1460,6 +1460,22 @@ describe("EditionPageView", () => {
         .map((spinner) => square.contains(spinner.element)),
     ]).toEqual([true, [true]]);
   });
+
+  it("leaves the reader named when the take-back fails", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer();
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
