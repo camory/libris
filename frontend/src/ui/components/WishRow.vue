@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Gift } from "@lucide/vue";
+import { BookOpen, Gift } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { bookshelvesHolding } from "../../domain/Copy";
 import type { Edition } from "../../domain/Edition";
 import { sinceWhen } from "../../domain/SinceWhen";
 import { wishersNamed, type EditionWishes } from "../../domain/Wish";
@@ -24,6 +25,12 @@ const words = computed(() => {
     since: t(`since.${unit}`, { count }, count),
   });
 });
+
+const bookshelves = computed(() =>
+  bookshelvesHolding(props.edition.copies, locale.value).map(
+    ({ bookshelf }) => bookshelf,
+  ),
+);
 </script>
 
 <template>
@@ -32,5 +39,14 @@ const words = computed(() => {
       <Gift :size="16" class="shrink-0" />
       <p class="min-w-0">{{ words }}</p>
     </div>
+    <template v-for="bookshelf in bookshelves" :key="bookshelf.id">
+      {{ " " }}
+      <div class="flex items-center gap-2 text-body">
+        <BookOpen :size="16" class="shrink-0" />
+        <p class="min-w-0">
+          {{ t("isbn.card.bookshelf", { bookshelf: bookshelf.name }) }}
+        </p>
+      </div>
+    </template>
   </EditionRow>
 </template>
