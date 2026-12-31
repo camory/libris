@@ -64,6 +64,7 @@ const {
 const wishes = ref<EditionWishes>();
 const wished = computed(() => !!wishes.value?.mine);
 const { state: wishState, wish } = useWishHeldEdition(inject(wishesApiKey)!);
+const sendingWish = computed(() => wishState.value.status === "wishing");
 const editing = ref(false);
 const {
   state: saveState,
@@ -237,7 +238,7 @@ const withNoCopy = computed(
         <WishSquare
           class="self-end"
           :wished="wished"
-          :busy="false"
+          :busy="sendingWish"
           @press="sendWish"
         />
       </DockedLine>

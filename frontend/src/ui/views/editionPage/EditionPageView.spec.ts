@@ -1382,6 +1382,31 @@ describe("EditionPageView", () => {
       }).length,
     ).toBe(1);
   });
+
+  it("accepts nothing on the wish's square while the wish is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { wishesApi: tomWishes(asterixWithNoCopy).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1553,6 +1578,11 @@ function wishLine(screen: ReturnType<typeof within>) {
   );
 }
 
+async function tapSquare(screen: ReturnType<typeof within>, name: string) {
+  await fireEvent.click(screen.getByRole("button", { name }));
+  await flushPromises();
+}
+
 const tom: Reader = {
   id: "0199c0de-1000-7000-8000-000000000007",
   displayName: "Tom",
@@ -1616,3 +1646,5 @@ const noSuchEdition: FindEditionAnswer = {
 };
 
 const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };
+
+const never = new Promise<void>(() => {});
