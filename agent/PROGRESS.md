@@ -676,3 +676,17 @@ Format:
   *Bibliothèque de Christophe* at 360 beside the wish's square, and the
   mark, light and dark, wait for Tophe's eye. The sentences of the other
   specs still say *Ajouter à ma bibliothèque*.
+
+## 2026-12-31 — T328 wishing an ouvrage of the catalogue asks first — done
+- Did: on `/isbn`, the card of an ouvrage with a copy has the wish's square
+  too, and its tap puts *Vous avez déjà cet ouvrage. L'ajouter à vos
+  souhaits ?* in the place of the two buttons, the cross and the check at
+  its right. S5 passes, the check and the cross.
+- Decided: nothing.
+- Deviations from the brief: none in the approach. A `style` commit moves
+  the question's words below the other fixtures of `IsbnView.spec.ts` and
+  formats them, two commits after they came in.
+- Left over: a tap during an add, and a lookup or an add while the wish is
+  sent, are T331; the sentence of a wish that fails is T330. The question
+  at 360, its sentence on two lines and its cross and check on the first,
+  light and dark, waits for Tophe's eye.
