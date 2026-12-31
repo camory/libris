@@ -1407,6 +1407,22 @@ describe("EditionPageView", () => {
         .map((spinner) => square.contains(spinner.element)),
     ]).toEqual([true, [true]]);
   });
+
+  it("leaves the card and the square as they were when the wish fails", async () => {
+    // Given
+    const wishesApi = tomWishes(asterixWithNoCopy).doesNotAnswer();
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+    screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+      pressed: false,
+    });
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
