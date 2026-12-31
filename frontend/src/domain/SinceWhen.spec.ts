@@ -41,4 +41,16 @@ describe("sinceWhen", () => {
     // Then
     expect(since).toEqual({ unit: "yesterday", count: 1 });
   });
+
+  it("counts today when the phone is a day behind the instant", () => {
+    // Given
+    const instant = new Date(2026, 11, 31, 0, 1);
+    const now = new Date(2026, 11, 30, 23, 59);
+
+    // When
+    const since = sinceWhen(instant, now);
+
+    // Then
+    expect(since).toEqual({ unit: "today", count: 0 });
+  });
 });
