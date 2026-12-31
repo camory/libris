@@ -1,4 +1,4 @@
-import { BookOpen, CircleAlert } from "@lucide/vue";
+import { BookOpen, CircleAlert, Gift } from "@lucide/vue";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
@@ -14,6 +14,10 @@ import {
   type AuthorsApi,
 } from "../../../application/AuthorsApi";
 import {
+  bookshelfApiKey,
+  type AddAnswer,
+} from "../../../application/BookshelfApi";
+import {
   copiesApiKey,
   type CopiesApi,
   type RemoveAnswer,
@@ -23,12 +27,14 @@ import {
   type EditionsApi,
   type SaveAnswer,
 } from "../../../application/EditionsApi";
+import { meApiKey } from "../../../application/MeApi";
 import {
   readingsApiKey,
   type SetReadingAnswer,
 } from "../../../application/ReadingsApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import { tagsApiKey, type SetTagsAnswer } from "../../../application/TagsApi";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
 import {
@@ -39,17 +45,22 @@ import {
   salon,
 } from "../../../fixture/Editions";
 import { FakeAuthorsApi } from "../../../fixture/FakeAuthorsApi";
+import { FakeBookshelfApi } from "../../../fixture/FakeBookshelfApi";
 import {
   FakeCatalogueApi,
   type FindGiven,
 } from "../../../fixture/FakeCatalogueApi";
 import { FakeCopiesApi } from "../../../fixture/FakeCopiesApi";
 import { FakeEditionsApi } from "../../../fixture/FakeEditionsApi";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeReadingsApi } from "../../../fixture/FakeReadingsApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { FakeWishesApi } from "../../../fixture/FakeWishesApi";
+import { later } from "../../../fixture/later";
 import { normalised } from "../../../fixture/normalised";
 import { putTheTag } from "../../../fixture/putTheTag";
+import { lea } from "../../../fixture/Readers";
 import { typeInTheTagField } from "../../../fixture/typeInTheTagField";
 import BusySpinner from "../../components/BusySpinner.vue";
 import HeldEditionCardSkeleton from "../../components/HeldEditionCardSkeleton.vue";
@@ -69,6 +80,8 @@ const mountEditionPageView = (
     editionsApi = new FakeEditionsApi(new Error("no save here")),
     readingsApi = new FakeReadingsApi(),
     tagsApi = new FakeTagsApi(),
+    wishesApi = new FakeWishesApi(lea),
+    bookshelfApi = new FakeBookshelfApi(new Error("no add here")),
   }: {
     copiesApi?: CopiesApi;
     router?: Router;
@@ -77,6 +90,8 @@ const mountEditionPageView = (
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    wishesApi?: FakeWishesApi;
+    bookshelfApi?: FakeBookshelfApi;
   } = {},
 ) =>
   mount(EditionPageView, {
@@ -86,7 +101,7 @@ const mountEditionPageView = (
       provide: {
         [catalogueApiKey]:
           "outcome" in found
-            ? new FakeCatalogueApi([], found, readingsApi, tagsApi)
+            ? new FakeCatalogueApi([], found, readingsApi, tagsApi, wishesApi)
             : found,
         [copiesApiKey]: copiesApi,
         [seriesApiKey]: seriesApi,
@@ -94,6 +109,9 @@ const mountEditionPageView = (
         [editionsApiKey]: editionsApi,
         [readingsApiKey]: readingsApi,
         [tagsApiKey]: tagsApi,
+        [wishesApiKey]: wishesApi,
+        [meApiKey]: new FakeMeApi(lea),
+        [bookshelfApiKey]: bookshelfApi,
       },
     },
   });
@@ -1335,6 +1353,568 @@ describe("EditionPageView", () => {
       stars(screen).map((star: HTMLElement) => star.hasAttribute("disabled")),
     ).toEqual([true, true, true, true, true]);
   });
+
+  it("names who wishes the ouvrage of which the reader has no copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
+
+  it("shows neither the reading nor the tags of an ouvrage with no copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect([
+      screen.queryByRole("group", { name: "État de lecture" }),
+      screen.queryByRole("list", { name: "Tags" }),
+    ]).toEqual([null, null]);
+  });
+
+  it("shows the wish's square as wished when the reader wishes the ouvrage", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+
+    // When
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // Then
+    expect(
+      screen.queryAllByRole("button", {
+        name: "Retirer de mes souhaits",
+        pressed: true,
+      }).length,
+    ).toBe(1);
+  });
+
+  it("accepts nothing on the wish's square while the wish is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { wishesApi: tomWishes(asterixWithNoCopy).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
+
+  it("leaves the card and the square as they were when the wish fails", async () => {
+    // Given
+    const wishesApi = tomWishes(asterixWithNoCopy).doesNotAnswer();
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+    const square = screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+      pressed: false,
+    });
+    expect(
+      screen.getByText(wishFailedSentence).compareDocumentPosition(square),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("leaves the others named once the reader's wish is taken back", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+  });
+
+  it("accepts nothing on the wish's square while the take-back is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { wishesApi: tomAndTheReaderWish(asterixWithNoCopy).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
+
+  it("leaves the reader named when the take-back fails", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer();
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    screen.getByText(wishFailedSentence);
+  });
+
+  it("forgets the failed take-back on the page of another ouvrage", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer();
+    const wrapper = await pageBeforeAnother(wishesApi);
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // When
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("says nothing on the page of another ouvrage of a wish that fails after it came", async () => {
+    // Given
+    const wishing = later<void>();
+    const wishesApi = new FakeWishesApi(lea).answersAfter(wishing.answer);
+    const wrapper = await pageBeforeAnother(wishesApi);
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // When
+    wishing.fails(new TypeError("Failed to fetch"));
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("names who wishes and draws the square alone under the card of an ouvrage with a copy", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
+
+    // When
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    expect(screen.queryByRole("button", { name: /^Ajouter à / })).toBeNull();
+  });
+
+  it("draws no button and names the others alone once the wish beside a copy is taken back", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois);
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom");
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
+  it("accepts nothing on the square alone while the take-back is sent, a spinner in it", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixLeGaulois },
+      asterixLeGaulois.id,
+      { wishesApi: tomAndTheReaderWish(asterixLeGaulois).answersAfter(never) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      wrapper
+        .findAllComponents(BusySpinner)
+        .map((spinner) => square.contains(spinner.element)),
+    ]).toEqual([true, [true]]);
+  });
+
+  it("says over the square alone that the take-back failed, the card as it was", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixLeGaulois).doesNotAnswer();
+    const screen = await pageOf(asterixLeGaulois, { wishesApi });
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+    const square = screen.getByRole("button", {
+      name: "Retirer de mes souhaits",
+      pressed: true,
+    });
+    expect(
+      screen.getByText(wishFailedSentence).compareDocumentPosition(square),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("forgets the failed take-back once a copy is removed", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(romanceDawnTwiceOnLea);
+    const wrapper = mountEditionPageView(
+      new FakeCatalogueApi(
+        [],
+        [
+          { outcome: "found", edition: romanceDawnTwiceOnLea },
+          { outcome: "found", edition: romanceDawnOnceOnLea },
+        ],
+        undefined,
+        undefined,
+        wishesApi.doesNotAnswer(),
+      ),
+      romanceDawn.id,
+      { wishesApi, copiesApi: new FakeCopiesApi({ outcome: "removed" }) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+    await tapSquare(screen, "Retirer de mes souhaits");
+    screen.getByText(wishFailedSentence);
+    screen.getByRole("button", { name: "Retirer un exemplaire" }).click();
+    await flushPromises();
+
+    // When
+    screen.getByRole("button", { name: "Retirer" }).click();
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: "Retirer de mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("draws no square while the form shows", async () => {
+    // Given
+    const wishesApi = tomAndTheReaderWish(asterixWithNoCopy);
+    const screen = await pageOf(asterixWithNoCopy, { wishesApi });
+
+    // When
+    await tapPencil(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Enregistrer" });
+    expect(screen.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
+  it("still names the reader who wished once the edition is saved", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy),
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        edition: asterixWithNoCopy,
+      }),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
+
+  it("forgets the failed wish once the edition is saved", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        edition: asterixWithNoCopy,
+      }),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("forgets the failed wish once the form is cancelled", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+
+    // When
+    await tapCross(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("forgets the wish that failed behind the form once the edition is saved", async () => {
+    // Given
+    const wishing = later<void>();
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).answersAfter(wishing.answer),
+      editionsApi: new FakeEditionsApi({
+        outcome: "saved",
+        edition: asterixWithNoCopy,
+      }),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+    await tapPencil(screen);
+    wishing.fails(new TypeError("Failed to fetch"));
+    await flushPromises();
+
+    // When
+    await tapSave(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajouter à mes souhaits" });
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("shows the reading, the other readers' and the tags once the copy is added", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy),
+      bookshelfApi: new FakeBookshelfApi(asterixAdded),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    expect(pressedStates(screen)).toEqual(["En cours"]);
+    expect(
+      otherReadersLines(screen).map((line: HTMLElement) => normalised(line)),
+    ).toEqual([expect.stringContaining("Tom")]);
+    expect(tagLinks(screen)).toEqual(["bd"]);
+  });
+
+  it("accepts nothing on the add while the wish is sent, its name kept", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).answersAfter(never),
+    });
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const add = screen.getByRole("button", { name: addName });
+    expect(add.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("accepts nothing on the wish's square while the add runs, its glyph kept", async () => {
+    // Given
+    const wrapper = mountEditionPageView(
+      { outcome: "found", edition: asterixWithNoCopy },
+      asterixWithNoCopy.id,
+      { bookshelfApi: new FakeBookshelfApi(neverAdded) },
+    );
+    await flushPromises();
+    const screen = within(wrapper.element as HTMLElement);
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByRole("button", { name: "Ajout en cours…" });
+    const square = screen.getByRole("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect([
+      square.hasAttribute("disabled"),
+      square.contains(wrapper.findComponent(Gift).element),
+    ]).toEqual([true, true]);
+  });
+
+  it("accepts nothing on the pencil while the add runs", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      bookshelfApi: new FakeBookshelfApi(neverAdded),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    const pencil = screen.getByRole("button", { name: "Modifier" });
+    expect(pencil.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("says the add failed under the card as it was, the add offered again", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomAndTheReaderWish(asterixWithNoCopy),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByText(addFailedSentence);
+    const add = screen.getByRole("button", { name: addName });
+    expect(add.hasAttribute("disabled")).toBe(false);
+    screen.getByText("Dans aucune de vos bibliothèques");
+    expect(wishLine(screen)).toBe("Souhaité par Tom et moi");
+  });
+
+  it("forgets the failed wish once the copy is asked", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // When
+    await tapAdd(screen);
+
+    // Then
+    screen.getByText(addFailedSentence);
+    expect(screen.queryByText(wishFailedSentence)).toBeNull();
+  });
+
+  it("forgets the failed add once the wish is asked", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomWishes(asterixWithNoCopy).doesNotAnswer(),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapAdd(screen);
+
+    // When
+    await tapSquare(screen, "Ajouter à mes souhaits");
+
+    // Then
+    screen.getByText(wishFailedSentence);
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
+
+  it("forgets the failed add once the take-back is asked", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      wishesApi: tomAndTheReaderWish(asterixWithNoCopy).doesNotAnswer(),
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapAdd(screen);
+
+    // When
+    await tapSquare(screen, "Retirer de mes souhaits");
+
+    // Then
+    screen.getByText(wishFailedSentence);
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
+
+  it("forgets the failed add once the form is cancelled", async () => {
+    // Given
+    const screen = await pageOf(asterixWithNoCopy, {
+      bookshelfApi: new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    });
+    await tapAdd(screen);
+    await tapPencil(screen);
+
+    // When
+    await tapCross(screen);
+
+    // Then
+    screen.getByRole("button", { name: addName });
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
+
+  it("forgets the failed add on the page of another ouvrage", async () => {
+    // Given
+    const wrapper = await pageBeforeAnother(
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(new TypeError("Failed to fetch")),
+    );
+    const screen = within(wrapper.element as HTMLElement);
+    await tapAdd(screen);
+
+    // When
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // Then
+    screen.getByRole("button", { name: addName });
+    expect(screen.queryByText(addFailedSentence)).toBeNull();
+  });
+
+  it("shows nothing on the page of another ouvrage of a copy added after it came", async () => {
+    // Given
+    const adding = later<AddAnswer>();
+    const wrapper = await pageBeforeAnother(
+      new FakeWishesApi(lea),
+      new FakeBookshelfApi(adding.answer),
+    );
+    const screen = within(wrapper.element as HTMLElement);
+    await tapAdd(screen);
+    await wrapper.setProps({ id: asterixEtSesAmisWithNoCopy.id });
+    await flushPromises();
+
+    // When
+    adding.arrives(asterixAdded);
+    await flushPromises();
+
+    // Then
+    screen.getByRole("heading", { name: asterixEtSesAmis.title });
+    screen.getByText("Dans aucune de vos bibliothèques");
+  });
 });
 
 class LibrisNotSavingTheReading extends FakeReadingsApi {
@@ -1430,6 +2010,8 @@ async function pageOf(
     editionsApi?: EditionsApi;
     readingsApi?: FakeReadingsApi;
     tagsApi?: FakeTagsApi;
+    wishesApi?: FakeWishesApi;
+    bookshelfApi?: FakeBookshelfApi;
   } = {},
 ) {
   const wrapper = mountEditionPageView(
@@ -1486,6 +2068,55 @@ async function askingToRemove(
   screen.getByRole("button", { name: "Retirer un exemplaire" }).click();
   await flushPromises();
   return screen;
+}
+
+function tomAndTheReaderWish(edition: Edition) {
+  return tomWishes(edition).readerHasWished(edition, new Date(2026, 11, 30));
+}
+
+function tomWishes(edition: Edition) {
+  return new FakeWishesApi(lea).anotherReaderHasWished(edition, [
+    { reader: tom, wishedAt: new Date(2026, 11, 28) },
+  ]);
+}
+
+function wishLine(screen: ReturnType<typeof within>) {
+  return (
+    screen.queryByText(/^(Souhaité par |Dans mes souhaits$)/)?.textContent ??
+    null
+  );
+}
+
+async function tapSquare(screen: ReturnType<typeof within>, name: string) {
+  await fireEvent.click(screen.getByRole("button", { name }));
+  await flushPromises();
+}
+
+async function pageBeforeAnother(
+  wishesApi: FakeWishesApi,
+  bookshelfApi?: FakeBookshelfApi,
+) {
+  const wrapper = mountEditionPageView(
+    new FakeCatalogueApi(
+      [],
+      [
+        { outcome: "found", edition: asterixWithNoCopy },
+        { outcome: "found", edition: asterixEtSesAmisWithNoCopy },
+      ],
+      undefined,
+      undefined,
+      wishesApi,
+    ),
+    asterixWithNoCopy.id,
+    { wishesApi, bookshelfApi },
+  );
+  await flushPromises();
+  return wrapper;
+}
+
+async function tapAdd(screen: ReturnType<typeof within>) {
+  await fireEvent.click(screen.getByRole("button", { name: addName }));
+  await flushPromises();
 }
 
 const tom: Reader = {
@@ -1549,3 +2180,37 @@ const noSuchEdition: FindEditionAnswer = {
   outcome: "problem",
   type: "/problems/not-found",
 };
+
+const asterixWithNoCopy: Edition = { ...asterixLeGaulois, copies: [] };
+
+const never = new Promise<void>(() => {});
+
+const wishFailedSentence =
+  "Erreur lors de l'enregistrement, veuillez réessayer plus tard.";
+
+const asterixEtSesAmisWithNoCopy: Edition = {
+  ...asterixEtSesAmis,
+  copies: [],
+};
+
+const asterixAdded: AddAnswer = {
+  outcome: "added",
+  copy: {
+    id: "0199c0de-3000-7000-8000-0000000000c1",
+    bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
+  },
+  editionId: asterixWithNoCopy.id,
+  readings: {
+    mine: { state: "READING", rating: null },
+    others: [{ reader: tom, state: "FINISHED", rating: null }],
+  },
+  tags: [{ name: "bd", mine: true }],
+  wishes: { mine: null, others: [] },
+};
+
+const addName = "Ajouter à Bibliothèque de Léa";
+
+const neverAdded = new Promise<AddAnswer>(() => {});
+
+const addFailedSentence =
+  "Erreur lors de l'ajout, veuillez réessayer plus tard.";

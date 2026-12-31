@@ -6,7 +6,7 @@ them reads those wishes on one page, before a birthday or in front of a
 shelf; the wish becomes a copy in one tap. Now, because the family asks
 "what do we get next" outside Libris, and the page is where the missing
 tomes of the series (§4.5) will later stand beside the wishes.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
@@ -23,11 +23,13 @@ The lookup, its card, its form and the add are those of
 `specs/fast-entry.md`, `specs/edition-form.md`, `specs/lookup-page.md`,
 `specs/photo-scan.md` and `specs/card-answers.md`; the ouvrage's page is
 that of `specs/edition-page.md`, its pencil that of
-`specs/held-edition-edit.md`. Three sentences of those specs stop holding
+`specs/held-edition-edit.md`. Four sentences of those specs stop holding
 with this one: in `specs/edition-page.md`, that an ouvrage with no copy on
 the reader's bookshelves is not found, and that the page has no button
 under its card; in `specs/fast-entry.md`, that the add's button reads
-*Ajouter à ma bibliothèque*.
+*Ajouter à ma bibliothèque*; in `specs/bookshelf.md` and
+`specs/edition-form.md`, that the add's button is gone once the ouvrage
+is added.
 
 The two buttons, wherever they show, are one line: the add, wide, and the
 wish, a square at its right. They show under the lookup's card, always;
@@ -433,16 +435,44 @@ says which. Proof: frontend scenario test over the fakes, the name read
 from the reader's default bookshelf; the cut checked by hand on the
 Pixel, with *Bibliothèque de Christophe* at 360.
 
+**S20 A wish from the lookup and what follows it are one ouvrage** · frontend
+
+```gherkin
+Given a book with no ISBN, wished from the lookup's form
+	And its card, which took the form's place
+
+When the reader adds it from the card
+
+Then Libris is asked for a copy of the edition it holds, by its id
+	And nothing of the edition is sent again
+	And the card shows the copy, the square as before a wish
+```
+
+Five cases: the add; the wish taken back then made again from the card,
+asked by the edition's id as from the ouvrage's page (S1); the wish after
+an add, asked by the id the add answered, once the question of S5 is
+answered; the add after an add, a second copy of the one edition, asked
+by that id too; and the pencil, which the card loses. Once a wish or an add has
+made Libris hold the edition, the card stands for that edition: sent
+whole a second time, a book with no ISBN would be held twice, its wish
+left on the first. The same holds with an ISBN, where it changes nothing
+a reader sees. The card of an edition Libris holds has no pencil
+(edition-form), and this one has none either: what is left to correct is
+corrected from the ouvrage's page. The wish ends with the add (S6).
+Proof: frontend scenario test over the fakes, what is asked of Libris and
+the pencil gone, one per case.
+
 ## Screen
 
 Mockups: <https://claude.ai/artifact/Boy4uPpkSUNbGWFtknV21Q>, the group
-*The design as decided*, artboards D1 to D13, exported as
+*The design as decided*, artboards D1 to D14, exported as
 `specs/wish-list/<n>-<state>.jpg` in the same order. The groups under it
 are the explorations that led there and bind nothing.
 
 ### What `docs/DESIGN.md` gains with this spec
 
-Proposed here, written into the document when Tophe approves them:
+Written into the document on the feature's branch, to reach `main` with
+the feature:
 
 - **U03, the tab bar**: four equal columns in place of three, in this
   order: *Accueil* (`House`), *Ajouter* (`ScanBarcode`), *Catalogue*
@@ -498,7 +528,7 @@ One line, docked above the tab bar.
   *Ajouter à mes souhaits*.
 - **A wish or a wish taken back that fails** (S16): *Erreur lors de
   l'enregistrement, veuillez réessayer plus tard.* as a message over the
-  line of buttons, which stays as it was.
+  line of buttons, which stays as it was. D14.
 
 Where the line shows:
 
@@ -545,47 +575,60 @@ States:
   veuillez réessayer plus tard.* as the page's one message, with no
   reader's line.
 
-Still to draw: the loading and the unavailable states of the wishes'
-page; the ouvrage's page with no copy while its form shows; a failed
-wish. Every artboard was checked in the light scheme alone.
+Not drawn, built from these words: the loading and the unavailable
+states of the wishes' page; the ouvrage's page with no copy while its
+form shows. Every artboard was checked in the light scheme alone.
 
 ## Contract
 
-To write and release with Tophe as `v1.2.0` of `camory/libris-api`, after
-`v1.1.0`, before planning. A minor release: nothing an existing caller
-reads changes but fields added. What follows is what the release must
-carry; the paths and the names are proposals, decided at the release.
+Release `v1.2.0` of `camory/libris-api`, after `v1.1.0`, written with
+Tophe. Five operations are added; one answers more often; no byte of an
+existing answer changes but two fields.
 
-- `ReadersView` gains, required: whether the reader wishes the edition,
-  and the other readers who wish it and share with the reader, an array
-  of `Reader`. It comes so wherever the view does: `IsbnLookup`,
-  `PhotoScan`, `AnnotatedEdition`, `AddedCopy`. The wishes are answered
-  with or without a copy of the reader's; the readings and the tags still
-  come with a copy alone. The example of the lookup of a held edition
-  carries a wish of each kind.
-- `PUT /api/v1/me/wishes/{editionId}` → `204`, the reader wishes the held
-  edition, a wish already there kept as it is; `404` when Libris holds no
-  such edition.
-- `DELETE /api/v1/me/wishes/{editionId}` → `204`, the reader's wish for
-  the edition taken back, with or without one there.
-- `POST /api/v1/me/wishes`, request a `NewEdition` → `201`, the id of the
-  edition stored and the readers' view of it: the edition is created
-  when its ISBN is unknown or absent, else written with the fields sent,
-  as the add does; `400` the validation problem. It is what the lookup's
-  square sends, card or form.
-- `GET /api/v1/wishes` → `200`: the readers who share with the reader, by
-  name; and every edition wished by the reader or by one of them, the
-  latest wish first: the `Edition`, with its copies on the reader's
-  bookshelves, and its wishes, each a `Reader` and the instant it was
-  made, the reader's own among them. The page narrows to a reader and
-  orders again by itself.
-- `POST` a copy of a held edition by its id, on a bookshelf the reader
-  owns → `201` `AddedCopy`; `404` for a bookshelf the reader does not
-  own, and for an edition Libris does not hold.
+- `ReadersView` gains `myWish`, the reader's `Wish` or null, and `wishes`,
+  an array of `ReaderWish`, the wishes of the other readers who share
+  with the reader, both required. It comes so wherever the view does:
+  `IsbnLookup`, `PhotoScan`, `AnnotatedEdition`, `AddedCopy`. The wishes
+  are answered with or without a copy of the reader's, and never with a
+  null `id`; the readings and the tags still come with a copy alone. A
+  `Wish` is its `wishedAt`, a date-time; a `ReaderWish` is a `Wish` with
+  its `reader`. The example `OnePiece2Owned` carries a wish of each kind.
+- `PUT /api/v1/me/wishes/{editionId}`, no body → `200` `Wish`, made now
+  or kept from before; `400` for an id that is not one; `404` when Libris
+  holds no such edition. Keys `200_WISH_ONE_PIECE_2`,
+  `404_NO_SUCH_EDITION`. It is what the ouvrage's page sends.
+- `DELETE /api/v1/me/wishes/{editionId}` → `204`, with or without a wish
+  there; `400` for an id that is not one. Key
+  `204_TAKE_BACK_ONE_PIECE_2`.
+- `POST /api/v1/me/wishes`, request a `NewEdition` → `201`
+  `WishedEdition`, the `editionId` of the edition stored and the readers'
+  view of it: the edition is created when its ISBN is unknown or absent,
+  else written with the fields sent, as the add does, and gets no copy;
+  `400` the validation problem. Keys `201_WISH_ONE_PIECE_1`,
+  `400_NOT_AN_ISBN`. It is what the lookup's square sends, card or form.
+- `GET /api/v1/wishes` → `200` `Wishes`: `readers`, the other readers who
+  share with the reader, in no promised order, one with no wish included:
+  the screen sorts them by name, whatever the contract's description
+  says until its next release; `editions`,
+  every edition wished by the reader or by one of them, the one with the
+  latest wish first, each a `WishedBy`: an `Edition`, with its copies on
+  the reader's bookshelves, and its `wishes`, the `ReaderWish` of
+  everyone who wishes it, the reader's own among them, the latest first.
+  The page narrows to a reader and orders again by itself; it knows the
+  reader's own wish by the id `GET /api/v1/me` answers.
+- `POST /api/v1/bookshelves/{id}/editions/{editionId}/copies`, no body →
+  `201` `AddedCopy`; `400` for an id that is not one; `404` for a
+  bookshelf the reader does not own, and for an edition Libris does not
+  hold. Keys `201_ADD_ONE_PIECE_2`, `404_NOT_MY_BOOKSHELF`,
+  `404_NO_SUCH_EDITION`.
 - `GET /api/v1/editions/{id}` → `200` also when the reader has no copy of
   the edition and wishes it, or a reader who shares with them does:
-  `copies` is then empty, the reading null, the readings and the tags
-  empty. `404` otherwise, as today.
+  `copies` is then empty, `myReading` null, `readings` and `tags` empty.
+  `404` otherwise, under its key `404_NOT_IN_MY_CATALOGUE`.
+
+An add, by either operation, answers `myWish` null: the reader's wish
+went with the copy (S6). A `wishedAt` may carry any offset; a screen reads
+the instant, not the text.
 
 The backend goes first, then the frontend: every change adds.
 
@@ -616,3 +659,35 @@ Photograph a book with no ISBN, wish it from the form, find it in the
 wishes, open it, add it: one ouvrage in the catalogue, not two.
 
 ## Tasks
+
+- T306 — S1 — backend
+- T307 — S2 with an ISBN, S3 — backend
+- T308 — S10 the reader's wish, S2 without ISBN — backend
+- T309 — S4 — backend
+- T310 — S8 with a copy — backend
+- T311 — S8 without a copy, S10 the wish of a reader who shares, of one who
+  does not — backend
+- T312 — S9, S12 — backend
+- T313 — S11, S13 — backend
+- T314 — S6 the default bookshelf, another bookshelf, a copy added by
+  another reader — backend
+- T315 — S7, S6 by the edition's id — backend
+- T316 — S8 — frontend
+- T317 — S1 from the card, S2 from the card — frontend
+- T318 — S4 from the card — frontend
+- T319 — S2 from the form, from a form with no ISBN — frontend
+- T320 — S1 from the page, S4 from the page — frontend
+- T321 — S18, S16 the wishes' page — frontend
+- T322 — S11 — frontend
+- T323 — S13 — frontend
+- T324 — S12 the tab tapped again — frontend
+- T325 — S15 — frontend
+- T326 — S12 Camille, *Moi*, back to *Tous les lecteurs* — frontend
+- T327 — S19 — frontend
+- T328 — S5 — frontend
+- T329 — S6 — frontend
+- T330 — S16 a wish, a wish taken back — frontend
+- T331 — S17 — frontend
+- T332 — S7, S10 the page and its form — frontend
+- T348 — S20 — frontend
+- T334 — S14 — frontend

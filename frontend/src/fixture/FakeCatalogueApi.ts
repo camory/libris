@@ -6,6 +6,7 @@ import type {
 import type { Edition } from "../domain/Edition";
 import { FakeReadingsApi } from "./FakeReadingsApi";
 import { FakeTagsApi } from "./FakeTagsApi";
+import type { FakeWishesApi } from "./FakeWishesApi";
 
 export type FindGiven =
   { outcome: "found"; edition: Edition } | { outcome: "problem"; type: string };
@@ -26,6 +27,7 @@ export class FakeCatalogueApi implements CatalogueApi {
     ),
     private readonly readings = new FakeReadingsApi(),
     private readonly tags = new FakeTagsApi(),
+    private readonly wishes?: FakeWishesApi,
   ) {
     this.finds = Array.isArray(found) ? [...found] : [found];
   }
@@ -67,6 +69,7 @@ export class FakeCatalogueApi implements CatalogueApi {
       edition: { ...found.edition, copies: [...found.edition.copies] },
       readings: this.readings.keptOf(id),
       tags: this.tags.keptOf(id),
+      ...(this.wishes && { wishes: this.wishes.keptOf(id) }),
     });
   }
 

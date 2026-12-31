@@ -368,7 +368,7 @@ describe("Photo scan", () => {
     await addPhotos(screen, 2);
     await ask(screen, "9782723488525");
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     await screen.findByText("Dans Bibliothèque de Léa");
 
@@ -443,7 +443,7 @@ describe("Photo scan", () => {
     const square = await photoSquare(screen);
     await ask(screen, "9782723488525");
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     await screen.findByRole("button", { name: "Ajout en cours…" });
 
@@ -553,7 +553,7 @@ describe("Photo scan", () => {
         .getAttribute("src"),
     ).toBe("https://inventaire.io/img/a.jpg");
     await fireEvent.click(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     expect(add.asked.map((call) => call.coverSource)).toEqual([
       "inventaire.io",
@@ -589,7 +589,7 @@ describe("Photo scan", () => {
       screen.queryByRole("img", { name: "Couverture de À l'ombre de Mithra" }),
     ).toBeNull();
     await fireEvent.click(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     expect(add.asked.map((call) => call.coverSource)).toEqual([null]);
     expect(isbn.asked).toEqual([]);
@@ -757,7 +757,7 @@ describe("Photo scan", () => {
 
     // When
     await fireEvent.click(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
 
     // Then

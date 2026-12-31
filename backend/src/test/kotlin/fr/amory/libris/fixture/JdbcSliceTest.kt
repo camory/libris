@@ -12,6 +12,7 @@ import fr.amory.libris.library.infrastructure.persistence.JdbcReaderRepository
 import fr.amory.libris.library.infrastructure.persistence.JdbcReaderTagsRepository
 import fr.amory.libris.library.infrastructure.persistence.JdbcReadingRepository
 import fr.amory.libris.library.infrastructure.persistence.JdbcVisibleTagNames
+import fr.amory.libris.library.infrastructure.persistence.JdbcWishRepository
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration
 import org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
@@ -38,6 +39,7 @@ import org.springframework.context.annotation.Import
   JdbcReaderTagsRepository::class,
   JdbcReadingRepository::class,
   JdbcVisibleTagNames::class,
+  JdbcWishRepository::class,
 )
 @ExtendWith(FreshSchema::class)
 annotation class JdbcSliceTest

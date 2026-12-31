@@ -609,10 +609,16 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `ReadersLosingTheRace`, private to `WelcomeReaderTest`. A method the port
   gains fails `compileTestKotlin` there until that double implements it.
 - `readerReadingsOf`, in `library.application.catalogue.ReaderReadingReads.kt`,
-  shared by `FindCatalogueEdition`, `LookupIsbnForReader` (T251) and
-  `AddCopyToBookshelf` (T252),
-  answers a reader reading only for a reader
-  `ReaderRepository.findByIds` answers, so their tests store each reader of a
+  is called by `ReadersViewOf` alone, which a use case hands the reader's
+  copies it answers and which answers the wishes alone when there are none,
+  the reader's and the others' (T307, T310). Who shares a bookshelf with a
+  reader is said in one place, `readersSharingWith` of
+  `SharingReaderReads.kt`, read by `ReadersViewOf` and `ListWishes` (T312):
+  a test of either about another reader's wish stores that reader in
+  `ReadersInMemory` and the shared bookshelf, with both as members, in
+  `BookshelvesInMemory`: without either the wish is left out, and so is the
+  reader from the page's `readers`. `readerReadingsOf` answers a reader reading only for a reader
+  `ReaderRepository.findByIds` answers, so the tests store each reader of a
   reading in `ReadersInMemory`, the viewer too when a case is about their
   own reading: a viewer left out of the store is dropped from the
   other readers' by that join alone, and a case about leaving them out passes
@@ -620,13 +626,14 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `heldEditionsOf`, in `HeldEditionReads.kt`, answers only the editions
   with at least one copy on a bookshelf the reader belongs to, each with
   those copies alone: `BrowseCatalogue` and `ListReadings` rely on it to
-  keep the reader's catalogue, so a caller that must answer an edition the
-  reader holds no copy of does not build on it (T197).
+  keep the reader's catalogue. A caller that must answer an edition the
+  reader has no copy of, as `ListWishes`, builds on
+  `heldEditionsWithOrWithoutCopyOf` beside it, the same read before the
+  filter (T197, T306).
 - `readersTagsOf`, in `library.application.tag.TagReads.kt`,
   answers every reader's tags on an edition, each name once, `mine` when
   one of the reader's, whatever copies the other readers hold:
-  `FindCatalogueEdition`, `LookupIsbnForReader`, `AddCopyToBookshelf` and
-  both branches of `SetTags` answer it, the set reading it back after its write (T214).
+  `ReadersViewOf` and both branches of `SetTags` answer it, the set reading it back after its write (T214).
 - `JdbcReaderTagsRepository`'s `insert` opens with `LOCK TABLE tag_name IN
   SHARE ROW EXCLUSIVE MODE` (`LOCK_TAG_NAMES`), and so does `removingTags`,
   so the readers' tag writes go one at a time while reads never wait; the
@@ -671,7 +678,8 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - `TransactionsObserving` and `Transaction` live in the root
   `fr.amory.libris.fixture`, shared by both contexts' use-case tests.
 - A use case called inside another's block (`HoldEdition` inside
-  `AddCopyToBookshelf`'s, `EditEdition` inside the add's since T158)
+  `AddCopyToBookshelf`'s and `WishNewEdition`'s, `EditEdition` inside
+  both since T158 and T307)
   opens a block of its own, which Spring's
   `TransactionTemplate` joins to the caller's. `TransactionsObserving` would
   record it as a second transaction: the caller's test builds the callee over

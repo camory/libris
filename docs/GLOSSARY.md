@@ -165,6 +165,9 @@ edition with no copy. Seen by the readers who share a bookshelf with its
 reader. It ends by its reader alone: taken back, or gone when they add a
 copy of the edition.
 *On screen*: souhait; *Mes souhaits*, *Souhaité par Camille*.
+*In the API*: a `Wish` is the instant it was made; a `ReaderWish` is
+another reader's wish, with the reader; a `WishedBy` is an edition with
+every wish for it, and `Wishes` the page of them.
 _Avoid_: wishlist (for one wish), envie, favourite, want; to-read (a
 reading's state).
 

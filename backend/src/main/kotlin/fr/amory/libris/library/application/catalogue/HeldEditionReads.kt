@@ -13,6 +13,15 @@ internal fun heldEditionsOf(
   seriesRepository: SeriesRepository,
   copies: CopyRepository,
   readersBookshelves: Map<BookshelfId, ReaderBookshelf>,
+  editionIds: List<EditionId>): List<HeldEdition> =
+  heldEditionsWithOrWithoutCopyOf(editions, seriesRepository, copies, readersBookshelves, editionIds)
+    .filter { it.copies.isNotEmpty() }
+
+internal fun heldEditionsWithOrWithoutCopyOf(
+  editions: EditionRepository,
+  seriesRepository: SeriesRepository,
+  copies: CopyRepository,
+  readersBookshelves: Map<BookshelfId, ReaderBookshelf>,
   editionIds: List<EditionId>): List<HeldEdition> {
   val editionsById = editions.findByIds(editionIds).associateBy { it.id }
   val seriesById = seriesRepository
@@ -22,16 +31,14 @@ internal fun heldEditionsOf(
     .findByEditionIds(editionIds)
     .filter { it.bookshelfId in readersBookshelves }
     .groupBy { it.editionId }
-  return editionIds
-    .map { editionId ->
-      val edition = editionsById.getValue(editionId)
-      HeldEdition(
-        edition,
-        edition.seriesVolume?.let { volume -> seriesById[volume.seriesId]?.let(volume::entryIn) },
-        copiesByEdition
-          .getOrDefault(editionId, emptyList())
-          .map { CopyOnBookshelf(it.id, readersBookshelves.getValue(it.bookshelfId)) },
-      )
-    }
-    .filter { it.copies.isNotEmpty() }
+  return editionIds.map { editionId ->
+    val edition = editionsById.getValue(editionId)
+    HeldEdition(
+      edition,
+      edition.seriesVolume?.let { volume -> seriesById[volume.seriesId]?.let(volume::entryIn) },
+      copiesByEdition
+        .getOrDefault(editionId, emptyList())
+        .map { CopyOnBookshelf(it.id, readersBookshelves.getValue(it.bookshelfId)) },
+    )
+  }
 }

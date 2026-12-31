@@ -181,7 +181,7 @@ describe("Edition form", () => {
     await screen.findByRole("button", { name: "Fermer la caméra" });
     expect(screen.queryByLabelText("Titre")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.queryByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeNull();
 
     // When
@@ -257,9 +257,7 @@ describe("Edition form", () => {
     expect(text()).not.toContain("à l'aube d'une grande aventure");
     expect(rows(screen)).toEqual(["Dans Bibliothèque de Léa"]);
     expect(screen.queryByLabelText("Titre")).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
-    ).toBeNull();
+    screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   });
 
   it("S7 The series Libris knows are suggested, the suggestions", async () => {
@@ -641,7 +639,7 @@ describe("Edition form", () => {
   }
 
   function addButton(screen: Screen) {
-    return screen.getByRole("button", { name: "Ajouter à ma bibliothèque" });
+    return screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   }
 
   function coverImage(screen: Screen, title: string) {

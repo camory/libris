@@ -18,12 +18,22 @@
 
 ## Bugs
 
+- Frontend: in `IsbnView`, look up a held edition, then an ISBN no source
+  knows, then read photos with no ISBN: the form drops the ISBN typed,
+  `startOver` leaving `editionId` as it was (T318, 2026-12-31).
+- Frontend: in `EditionPageView`, tap the wish's square, then go to another
+  ouvrage's page before Libris answers: the late answer names the reader on
+  that page, `sendWish` not dropping it as `sendAdd` does (T332, 2026-12-31).
+
 ## Tidy
 
 - Backend: `failedOn(isbn, cause)` is written twice, private in
   `lookup/BnfSource.kt` and `lookup/OpenLibrarySource.kt`; one copy needs
   a home, `SourceHttp.kt` is at detekt's eleven functions (T304's review,
   2026-12-30).
+- Frontend: the empty state's markup, the icon over its sentence, is
+  written three times, in `CatalogueView.vue`, `SeriesView.vue` and
+  `WishesView.vue`; one component of `ui/components` (T325, 2026-12-31).
 
 ## Loop, CI and gate
 
@@ -36,7 +46,7 @@
   required, the port lists of the scenario files change with it, Tophe's
   (T279's review, 2026-12-27).
 - Backend: a cycle in `library.application`: the root's
-  `AddCopyToBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
+  `PutCopyOnBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
   `SetTags` uses the root's `readersCopiesOf`. The root mixes the bookshelf
   use cases and four shared reads (`CopyOnBookshelf`, `ReaderBookshelf`,
   their `…Reads.kt`); the split and its names are Tophe's. First step:

@@ -1,4 +1,4 @@
-import { BookOpen, Check } from "@lucide/vue";
+import { BookOpen, Check, Gift } from "@lucide/vue";
 import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -46,6 +46,8 @@ const onLea: Copy = {
   id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
   bookshelf: { ...bibliothequeDeLea, role: "OWNER" },
 };
+
+const notWished = { wished: false, sending: false, failed: false };
 
 describe("EditionForm", () => {
   afterEach(() => {
@@ -826,6 +828,141 @@ describe("EditionForm", () => {
     expect(isRefused(screen, "Titre")).toBe(true);
   });
 
+  it("offers to wish the edition at the right of the add", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { wish: notWished });
+
+    // Then
+    expect(
+      fields
+        .getAllByRole("button")
+        .slice(-2)
+        .map((button) => button.ariaLabel ?? button.textContent.trim()),
+    ).toEqual(["Ajouter à ma bibliothèque", "Ajouter à mes souhaits"]);
+  });
+
+  it("hands up the wish with the fields as the reader left them", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "Romance Dawn");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toEqual([
+      [{ ...onePiece1, title: "Romance Dawn" }],
+    ]);
+    expect(wrapper.emitted("send")).toBeUndefined();
+  });
+
+  it("wishes nothing while the title is missing", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], { wish: notWished });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await tapWish(screen);
+
+    // Then
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).toContain("Titre manquant");
+    expect(isRefused(screen, "Titre")).toBe(true);
+  });
+
+  it("accepts nothing while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [inventaire, openLibrary], {
+      wish: { wished: false, sending: true, failed: false },
+    });
+
+    // Then
+    expect(disabledOf(fields)).toEqual(Array(19).fill(true));
+  });
+
+  it("keeps the add's name while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [inventaire, openLibrary], {
+      wish: { wished: false, sending: true, failed: false },
+    });
+
+    // Then
+    expect(
+      fields.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeDefined();
+  });
+
+  it("holds the add while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [], {
+      wish: { wished: false, sending: true, failed: false },
+    });
+
+    // Then
+    expect(
+      fields.getByRole<HTMLButtonElement>("button", {
+        name: "Ajouter à ma bibliothèque",
+      }).disabled,
+    ).toBe(true);
+  });
+
+  it("holds the wish's square, its gift kept, while the add runs", () => {
+    // When
+    const wrapper = form(onePiece1, [], [], { busy: true, wish: notWished });
+
+    // Then
+    const square = within(
+      wrapper.element as HTMLElement,
+    ).getByRole<HTMLButtonElement>("button", {
+      name: "Ajouter à mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(wrapper.findComponent(Gift).element)).toBe(true);
+  });
+
+  it("says the wish failed", () => {
+    // When
+    const fields = screen(onePiece1, [], [], {
+      wish: { wished: false, sending: false, failed: true },
+    });
+
+    // Then
+    expect(
+      fields.getByText(
+        "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("hands up the take-back of a wish without checking the fields", async () => {
+    // Given
+    const wrapper = form(onePiece1, [], [], {
+      wish: { wished: true, sending: false, failed: false },
+    });
+    const screen = within(wrapper.element as HTMLElement);
+    await typeIn(screen, "Titre", "");
+
+    // When
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Retirer de mes souhaits" }),
+    );
+
+    // Then
+    expect(wrapper.emitted("takeBack")).toEqual([[]]);
+    expect(wrapper.emitted("wish")).toBeUndefined();
+    expect(wrapper.text()).not.toContain("Titre manquant");
+  });
+
+  it("offers no wish when the screen gives none", () => {
+    // When
+    const fields = screen(onePiece1, [], [], { action: "save" });
+
+    // Then
+    expect(fields.queryByRole("button", { name: /mes souhaits$/ })).toBeNull();
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
@@ -1477,6 +1614,12 @@ describe("EditionForm", () => {
     );
   }
 
+  async function tapWish(fields: ReturnType<typeof screen>) {
+    await fireEvent.click(
+      fields.getByRole("button", { name: "Ajouter à mes souhaits" }),
+    );
+  }
+
   function valuesOf(fields: ReturnType<typeof screen>) {
     return fieldBoxes(fields).map((field) => field.value);
   }
@@ -1522,6 +1665,7 @@ describe("EditionForm", () => {
       authorNames = null,
       held = false,
       action = "add",
+      wish,
     }: {
       isbn13?: string | null;
       busy?: boolean;
@@ -1533,6 +1677,7 @@ describe("EditionForm", () => {
       authorNames?: string[] | null;
       held?: boolean;
       action?: "add" | "save";
+      wish?: { wished: boolean; sending: boolean; failed: boolean };
     } = {},
   ) {
     return mount(EditionForm, {
@@ -1548,6 +1693,7 @@ describe("EditionForm", () => {
         authorNames,
         held,
         action,
+        wish,
       },
       slots: corner === undefined ? {} : { corner },
       global: { plugins: [createLibrisI18n()] },

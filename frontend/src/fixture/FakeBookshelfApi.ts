@@ -8,12 +8,14 @@ export class FakeBookshelfApi implements BookshelfApi {
     coverSource?: string | null;
   }[] = [];
 
+  readonly askedHeld: { bookshelfId: string; editionId: string }[] = [];
+
   constructor(
     private readonly answer:
       | AddAnswer
       | Promise<AddAnswer>
       | Error
-      | ((bookshelfId: string) => AddAnswer),
+      | ((bookshelfId: string) => AddAnswer | Promise<AddAnswer> | Error),
   ) {}
 
   add(
@@ -26,6 +28,15 @@ export class FakeBookshelfApi implements BookshelfApi {
         ? { bookshelfId, edition }
         : { bookshelfId, edition, coverSource },
     );
+    return this.answered(bookshelfId);
+  }
+
+  addHeld(bookshelfId: string, editionId: string): Promise<AddAnswer> {
+    this.askedHeld.push({ bookshelfId, editionId });
+    return this.answered(bookshelfId);
+  }
+
+  private answered(bookshelfId: string): Promise<AddAnswer> {
     const answer =
       typeof this.answer === "function"
         ? this.answer(bookshelfId)

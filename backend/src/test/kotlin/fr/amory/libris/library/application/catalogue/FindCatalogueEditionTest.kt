@@ -19,6 +19,7 @@ import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueEditionResult.NoSuchEdition
 import fr.amory.libris.library.application.tag.Tag
+import fr.amory.libris.library.application.wish.ReaderWish
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
 import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
@@ -35,11 +36,14 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -64,6 +68,7 @@ class FindCatalogueEditionTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val now = MutableClock().instant()
   private val findCatalogueEdition =
     FindCatalogueEdition(
@@ -71,7 +76,7 @@ class FindCatalogueEditionTest {
       copies,
       editions,
       seriesRepository,
-      ReadersViewOf(readings, readers, readerTagsRepository),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
     )
 
   @Test
@@ -91,7 +96,7 @@ class FindCatalogueEditionTest {
         SeriesEntry("Astérix", 1),
         listOf(CopyOnBookshelf(copy.id, ReaderBookshelf(leasBookshelf.id, "Bibliothèque de Léa", OWNER))),
       ),
-      ReadersView(null, emptyList(), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 
@@ -115,6 +120,40 @@ class FindCatalogueEditionTest {
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
+      null,
+      emptyList(),
+    )
+  }
+
+  @Test
+  fun `an edition the reader wishes and has no copy of is found with its series and their wish alone`() {
+    // Given
+    val wish = wishes.findOrInsert(Wish(WishId.new(), lea, ASTERIX_LE_GAULOIS.id, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result shouldBe Found(
+      HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), wish, emptyList()),
+    )
+  }
+
+  @Test
+  fun `an edition a reader who shares wishes and the reader has no copy of is found with its series and that wish`() {
+    // Given
+    val tom = readerNamed("tom", "Tom").also { readers.insert(it) }
+    bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER), Membership(tom.id, VIEWER))
+    wishes.findOrInsert(Wish(WishId.new(), tom.id, ASTERIX_LE_GAULOIS.id, now))
+
+    // When
+    val result = findCatalogueEdition(lea, ASTERIX_LE_GAULOIS.id)
+
+    // Then
+    result shouldBe Found(
+      HeldEdition(ASTERIX_LE_GAULOIS, SeriesEntry("Astérix", 1), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null, listOf(ReaderWish(tom.id, "Tom", now))),
     )
   }
 

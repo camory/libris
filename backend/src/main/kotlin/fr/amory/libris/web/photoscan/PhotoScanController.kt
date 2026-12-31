@@ -24,6 +24,8 @@ import fr.amory.libris.web.problem.problem
 import fr.amory.libris.web.problem.validationProblem
 import fr.amory.libris.web.reading.ReadingResponse
 import fr.amory.libris.web.tag.TagResponse
+import fr.amory.libris.web.wish.ReaderWishResponse
+import fr.amory.libris.web.wish.WishResponse
 import org.springframework.http.HttpStatus.NOT_FOUND
 import org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE
 import org.springframework.http.ProblemDetail
@@ -75,7 +77,9 @@ data class PhotoScanResponse(
   val copies: List<CopyResponse>,
   val myReading: ReadingResponse?,
   val readings: List<ReaderReadingResponse>,
-  val tags: List<TagResponse>) {
+  val tags: List<TagResponse>,
+  val myWish: WishResponse?,
+  val wishes: List<ReaderWishResponse>) {
   companion object {
     fun from(scanned: Scanned): PhotoScanResponse =
       PhotoScanResponse(
@@ -97,6 +101,8 @@ data class PhotoScanResponse(
         myReading = null,
         readings = emptyList(),
         tags = emptyList(),
+        myWish = null,
+        wishes = emptyList(),
       )
 
     fun from(held: Held, scan: PhotoScan): PhotoScanResponse =
@@ -119,6 +125,8 @@ data class PhotoScanResponse(
         myReading = scan.readersView.reading?.let { ReadingResponse.from(it) },
         readings = scan.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = scan.readersView.tags.map { TagResponse.from(it) },
+        myWish = scan.readersView.wish?.let { WishResponse.from(it) },
+        wishes = scan.readersView.wishes.map { ReaderWishResponse.from(it) },
       )
   }
 }

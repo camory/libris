@@ -87,7 +87,7 @@ describe("Bookshelf", () => {
       ),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
     expect(rows(screen)).toEqual(["Dans aucune de vos bibliothèques"]);
 
     // When
@@ -96,9 +96,7 @@ describe("Bookshelf", () => {
     // Then
     await screen.findByText("Dans Bibliothèque de Léa");
     expect(rows(screen)).toEqual(["Dans Bibliothèque de Léa"]);
-    expect(
-      screen.queryByRole("button", { name: "Ajouter à ma bibliothèque" }),
-    ).toBeNull();
+    screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   });
 
   it("S5 Libris unavailable during the add", async () => {
@@ -108,7 +106,7 @@ describe("Bookshelf", () => {
       add: librisDoesNotAnswerTheAdd(),
     });
     await ask(screen, "9782723488525");
-    await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" });
+    await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
 
     // When
     await fireEvent.click(addButton(screen));
@@ -202,7 +200,7 @@ describe("Bookshelf", () => {
   }
 
   function addButton(screen: Screen) {
-    return screen.getByRole("button", { name: "Ajouter à ma bibliothèque" });
+    return screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" });
   }
 
   function rows(screen: Screen) {

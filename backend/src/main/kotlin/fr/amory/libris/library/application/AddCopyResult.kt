@@ -11,4 +11,6 @@ sealed class AddCopyResult {
   data object NoSuchBookshelf : AddCopyResult()
 
   data object NotAnOwner : AddCopyResult()
+
+  data object NoSuchEdition : AddCopyResult()
 }

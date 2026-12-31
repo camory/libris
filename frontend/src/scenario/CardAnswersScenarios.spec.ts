@@ -96,7 +96,7 @@ describe("Card answers", () => {
 
     // When
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
 
     // Then
@@ -119,7 +119,7 @@ describe("Card answers", () => {
     });
     await ask(screen, "9782723488525");
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     await screen.findByRole("group", { name: "État de lecture" });
 
@@ -166,7 +166,7 @@ describe("Card answers", () => {
 
     // When
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
 
     // Then

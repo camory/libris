@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.1.0` since T277); it
+  `camory/libris-api` (`v1.2.0` since T316); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -225,10 +225,18 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   another lookup's: `search` replaces them all, `dropRemovedCopy` the
   add's alone. Take the holders into locals before the await
   (`cardHolders()`, since T253), as `send` does before the add.
-- `IsbnView`'s `dropRemovedCopy` puts the card back in place of the card
-  just added, once its copy is removed, without `startOver`: a state of the card
-  that `startOver` alone clears comes back with it, so what an add takes
-  away is cleared by `send` on `added` (`heldFromPhotos`, T285's rework).
+- `IsbnView` has one card, and `send` makes it the card just added on
+  `added`: the edition sent, the cover sent alone, one more copy, the
+  answer's wishes, and `addedEditionId`, set until a copy is removed
+  (`dropRemovedCopy`) or the next lookup. No `startOver` runs then, so
+  what an add takes away is cleared by `send` (`heldFromPhotos`, T285's
+  rework). `editionId` stays the lookup's meanwhile: `held` hides the name
+  of the cover's source, which the card just added keeps (T329).
+  `storedEditionId` is the id a wish or an add answered, set until the
+  next `startOver`, a copy removed or a wish taken back leaving it: while
+  it is set the card has no pencil, and the add, the wish and the
+  take-back go by it. `held` and `editionId` do not say so: a lookup sets
+  them too, and its card sends the edition whole (T348).
 - `shallowRef(ref(x))` answers the inner ref itself, not a ref holding it:
   a per-lookup ref held in a `shallowRef` sits in an object,
   `shallowRef({ edition: ref(null) })` (`IsbnView`'s `editionHolder`, T253).
@@ -273,12 +281,15 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   error or a failure in another file, often only in the whole run.
 - `npm run format` passes `--ignore-path ../.gitignore`, or Prettier
   rewrites `dist/`; `prettier --check` cannot parse
-  `nginx.conf`. `npx prettier --write src` also rewrites `src/domain/Copy.ts`,
-  `src/scenario/CoversScenarios.spec.ts`,
-  `src/scenario/ReadingScenarios.spec.ts` and three calls of
-  `src/ui/components/EditionPreviewCard.spec.ts`, which `main` holds
-  unformatted: format the files the task touches by name, and in those
-  four compare `npx prettier <file> | diff <file> -` instead of writing it.
+  `nginx.conf`. `npx prettier --write src` also rewrites fourteen files the
+  tree holds unformatted (2026-12-31): `src/domain/Copy.ts`,
+  `src/fixture/FakeWishesApi.ts`, `src/ui/views/isbn/IsbnView.vue`,
+  `EditionForm.spec.ts` and `EditionPreviewCard.spec.ts` of
+  `src/ui/components`, and the *Bookshelf*, *CardAnswers*, *Covers*,
+  *EditionForm*, *PhotoScan*, *Reading*, *RemoveCopy*, *Tags* and
+  *WishList* specs of `src/scenario`. Format the files the task touches by
+  name, and in those fourteen compare `npx prettier <file> | diff <file> -`
+  instead of writing it; a `prettier --check` before a commit fails there.
 - `registerType: "prompt"` and `injectRegister: false` on the PWA plugin: no
   `registerSW.js` is emitted, the app registers `/sw.js` itself through
   `ServiceWorkerAppUpdate`, and Workbox writes the `SKIP_WAITING` message
@@ -346,8 +357,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (`CollectionShonen manga`, `tome 1Romance dawn`). Assert the order of the
   parts by their positions in the normalised text, or query with
   `@testing-library/dom`, whose default matcher reads an element's own text
-  nodes only. Between block parts that must read apart, `CatalogueRow` and
-  `EditionPreviewCard` (its overline `<p>` and its heading, since T114) write
+  nodes only. Between block parts that must read apart, `EditionRow` (the
+  row of the catalogue and of the wishes, before its slot too), `WishRow`
+  (before each of its bookshelves, since T323) and `EditionPreviewCard`
+  (its overline `<p>` and its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
@@ -503,14 +516,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   condition goes inside the slot, read when the slot renders.
 - `IsbnView` draws its answer inside `<KeepAlive :max="1">` as two
   branches: the form, then one `EditionPreviewCard` for the card and the
-  card just added, keyed by `answerShown` and bound through `cardShown`,
-  which carries the card's `onCoverSource` listener. The camera
+  card just added, keyed by `addedEditionId`, or `card` without one. The
+  camera
   deactivates the one shown, which comes back as left, and any switch
   between answers builds the new one afresh; without the card's `:key`
-  the card just added reuses the card's `CoverChoice` and Covers S3 reds
+  the card just added reuses the card's `CoverChoice`, which keeps the
+  index it had in the longer list of covers, and Covers S3 reds
   (T232). The form is keyed by `scans`, a counter each `scanned` or
   `held` answer of the photos bumps and nothing else, and the card by
-  `` `${answerShown}${scans}` ``, so a scan's answer builds its form or its
+  `` `${addedEditionId ?? 'card'}${scans}` ``, so a scan's
+  answer builds its form or its
   card afresh while the camera and the block bring it back as left (T283,
   T285). A `:max` above 1, or an `include`/`exclude` keeping the card out
   of the cache, reds S13; one keeping the form out reds S14.
@@ -531,14 +546,16 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   a link to a path no route declares is never current, whatever the
   location, so an active-tab case needs the route first. A test reads it
   with `getByRole("link", { current: "page" })`, a template styles it with
-  `exact-active-class`. *Accueil* (since T082) and *Catalogue* (since T096)
-  are the exceptions: `/` is a component-less parent of `""` (`HomeView`)
-  and `bookshelves/:id`, `/catalogue` one of `""` (`CatalogueView`) and
-  `series` (`SeriesView`), and each tab is a `RouterLink` `custom` slot
-  writing `aria-current` and `text-accent` from `isActive`, so every screen
-  nested under its parent marks it, while `/isbn` marks neither. A screen
-  below the home page or the catalogue goes under that parent's
-  `children`, or its tab stops being current there.
+  `exact-active-class`. The tab bar is the exception: each tab is a
+  `RouterLink` `custom` slot writing `aria-current` and `text-accent` from
+  `isActive`, and three of them lead to a component-less parent: `/` of
+  `""` (`HomeView`) and `bookshelves/:id`, `/catalogue` of `""`
+  (`CatalogueView`), `series` (`SeriesView`), `series/:id` and
+  `editions/:id`, `/wishes` of `""` (`WishesView`) and `editions/:id`
+  (since T321). Every screen nested under its parent marks its tab and no
+  other. A screen below the home page, the catalogue or the wishes goes
+  under that parent's `children`, or its tab stops being current there: a
+  flat route beside it marks none.
 - A plain `RouterLink`, no `custom`, to a component-less parent's `""` child
   is active but not exactly active on a sibling child: at
   `/catalogue/series` the link to `/catalogue` carries `router-link-active`
@@ -607,11 +624,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `addCopyToBookshelf`, rebuilt on each lookup), exposes its `state` to the
   template as a ref still, and the view reads it through a `computed`
   (`addState`). Its function is called from the script through `.value`
-  (`send` takes `addCopyToBookshelf.value` into `addition` before the
-  await and calls `addition.add(edition, sentCoverSource.value)`),
+  (`addCopy` takes `addCopyToBookshelf.value` into `addition` before the
+  await and calls `addition.add(sentEdition, sentCoverSource)`),
   the template's `@press="send(edition)"` narrowed by `vue-tsc` to a
-  defined `edition` by the dock's own `v-if="answerShown === 'card' &&
-  edition"`.
+  defined `edition` by the dock's own `v-else-if="answerShown === 'card' &&
+  edition"`, after the wish's question.
 - `@typescript-eslint/no-unused-vars` has no `argsIgnorePattern`: an
   `_`-prefixed parameter is still an error, so a cycle whose signature is
   fixed before its body uses the argument leaves `eslint .`, and the gate,
@@ -673,7 +690,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   *akan*, and reads a code it has no word for (`qq`) as itself.
 - The form's primary button is `DockedButton`, drawn in `EditionForm`'s
   root after the `<form>` and in `IsbnView` after the `KeepAlive`, which
-  caches one component and no fragment.
+  caches one component and no fragment. Its place is `DockedLine`
+  (`ui/components`, one default slot, no prop), which docks anything else.
+  Given a `bookshelfName`, an idle button reads that name after the library
+  and its plus, its `aria-label` *Ajouter à* and the name; busy, or given
+  none, it reads its action's words and has no `aria-label` (T327).
 - The dock's hairline comes from a `scroll-state(stuck: bottom)` container
   query: it styles the container's descendants, never the container
   itself, and its proof is the rule in `dist/assets` after `npm run
@@ -728,9 +749,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   pulls it back under the cover, so it is `relative` too. jsdom
   neither lays out nor hit-tests, so no spec sees the cover: it is checked
   on the running app. A series list row holds no control, so `SeriesRow`'s
-  root is its `RouterLink` itself, and so is `CatalogueRow`'s since T114:
-  every spec mounting either, or a view that draws one (`CatalogueView`,
-  `SeriesPageView`, `SeriesView`), mounts a router; `within(wrapper.element)` then misses
+  root is its `RouterLink` itself, and so is `EditionRow`'s, the root of
+  `CatalogueRow` and `WishRow` (T322): every spec mounting one, or a view
+  that draws one (`CatalogueView`, `SeriesPageView`, `SeriesView`,
+  `WishesView`), mounts a router; `within(wrapper.element)` then misses
   the link, since it searches descendants only, and their specs query from
   the root's parent.
 - A `defineModel` prop the parent binds one way (`:name`, no
@@ -855,3 +877,47 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   cut name is in the link twice, whole as `sr-only` and cut as
   `aria-hidden`, so the link's text holds both and its accessible name the
   whole one.
+- The wishes: port `WishesApi` (`wishesApiKey`, optional in `LibrisPorts`,
+  so one left out of `bootstrap` reds nothing; `FetchWishesApi`), domain
+  `domain/Wish.ts`, use cases `useWishEdition` (whole),
+  `useWishHeldEdition` (by its id), `useTakeBackWish` and `useListWishes`
+  (the reader through `MeApi`, beside the wishes), held by `WishesView` at
+  `/wishes`, whose `readerId` prop `router.ts` reads from `?reader=`
+  (since T324) and which it writes with `router.replace` when a reader is
+  chosen in the list `ReaderLine` holds (since T326), and which draws a
+  `WishRow` per edition, fake `FakeWishesApi`,
+  whose `wishEdition` throws until `theWishStores(edition)` is given: a
+  composable catches it, so a case that forgets it reads as a wish that
+  failed, not as an error; drawn by `WishSquare` and `WishLine` (`ui/components`).
+  Under a form it is `EditionForm` that draws the square, when its view
+  gives it a `wish`; under a card the view does: `IsbnView` beside the add,
+  with or without a copy, the card just added too (T329),
+  `EditionPageView` beside the add with no copy of the reader's, alone in
+  a `DockedLine` with a copy and the reader's wish, nothing with a copy and
+  no wish (T334), its card naming who wishes each time; there the add is asked
+  by the edition's id, `useAddCopyOfHeldEdition` (`BookshelfApi.addHeld`),
+  and its answer is shown by `useFindCatalogueEdition`'s
+  `show(edition, view)` (T332). `IsbnView` holds both adds and both wishes,
+  the whole ones for a card the lookup or the photos answered, the by-id
+  ones once `storedEditionId` is set (T348). With a copy, it asks first: `WishQuestion`
+  takes the dock's place, and its check has the name of the square not
+  pressed, *Ajouter à mes souhaits*, with no `aria-pressed` (T328).
+  A wish that fails is said over the line of buttons by `DockedButton`
+  (`wishFailed`, which `EditionForm` fills from its `wish`'s `failed`,
+  T330): a view that draws its own message beside it says it twice. The
+  square alone has no `DockedButton`, and `EditionPageView` draws the
+  message on its line itself (T334). Each view
+  holds its wish use cases in `shallowRef`s: a lookup, or another id,
+  builds them afresh, and the add, a copy removed from the card,
+  the page's pencil and its save once answered do so for a failure alone,
+  since one built afresh while it is sent frees its button. The page's
+  pencil is held while the add runs and not while a wish is sent, so the
+  wish may fail behind the form: the pencil and the save both forget it,
+  the pencil alone a failed add.
+  `DockedButton` and `WishSquare` take `busy` for their own action, which
+  spins, and `disabled` while the other's is sent, their look kept (T331).
+- The specs run in worker threads, where `process.env.TZ` or
+  `vi.stubEnv("TZ", …)` moves no clock, and the sandbox is in UTC, which has
+  no change of hour: a case about one bites only with the zone on the
+  command line, `TZ=Europe/Paris npx vitest run src/domain/SinceWhen.spec.ts`
+  (T322).

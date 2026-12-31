@@ -24,8 +24,9 @@ Six colour roles, every one a Tailwind shade, one value per scheme:
 One accent, `accent`, teal-700 `#0f766e` in both schemes, teal-800 `#115e59`
 when pressed: the primary button, the active tab, the scanner icon and
 brackets, the series line of a card, the outline of a field that has the
-focus. White text sits on it. No other hue appears; a second accent is a
-decision to make here first.
+focus. White text sits on it. A tint of it, `accent` at 12 % over what is
+behind, fills a square button once its action is done (U04). No other hue
+appears; a second accent is a decision to make here first.
 
 The scheme follows the system (`prefers-color-scheme`); the app offers no
 toggle and stores no preference. Both schemes are the same layout with the
@@ -98,14 +99,16 @@ viewport unit:
    button stays docked above the tab bar, on `bg`, a `border` hairline over
    it; at the end of the form it sits back in its place, without the
    hairline. The keyboard covers it.
+   The line of buttons under a card (U04), a primary button and its square
+   button, is docked the same way whenever it shows, under a card as under
+   a form, and so is the question that takes its place.
 3. **Tab bar**: on `surface` with a `border` hairline above, 48 tall, in
-   three equal columns. A tab is its icon alone, drawn at 32, `accent` when
+   four equal columns. A tab is its icon alone, drawn at 32, `accent` when
    it is the screen shown and `muted` otherwise; a link, its `aria-label`
-   the name of its screen: *Accueil* (a house) in the first column. The
-   middle column holds the way to add an ouvrage, *Ajouter*: a 44 circle on
-   `accent` centred in the bar, the barcode in white at 32, always on
-   `accent`. The third column holds *Catalogue*, a library, the reader's
-   catalogue. Below the
+   the name of its screen. In this order: *Accueil*, a house; *Ajouter*,
+   the barcode, the way to add an ouvrage; *Catalogue*, a library, the
+   reader's catalogue; *Souhaits*, a gift, the wishes. No tab stands in a
+   circle or on a fill: the four read alike. Below the
    bar the padding the phone's home indicator needs, the bottom safe area
    and nothing more: without one the bar ends at the screen.
 
@@ -213,6 +216,20 @@ group named after what they choose, *Rôles*. A tap on a row chooses or
 releases its value and the list stays open; a tap on its line, or anywhere
 else, closes it.
 
+**List of one choice.** Values of which the reader chooses one, and one
+is always chosen: whose wishes a page shows. Its line is a box of its
+own, the box of a field with no label above it, a button,
+`aria-expanded`, named after what it chooses, *Lecteur*, that reads the
+value chosen in the `row title` step, the chevron in `muted` at its right,
+turned up while the list is open; the box takes the `accent` outline
+while it is. The list opens 4 under the box, shaped as the suggestions,
+over the content and not pushing it: one row per value, its word in the
+`field` step, each row a radio of a group named as the line, the check in
+`accent` at its right on the chosen one; it shows eight rows and half of
+the ninth, and scrolls inside itself. A tap on a row chooses its value
+and closes the list; a tap on the line, or anywhere else, closes it with
+nothing changed. The choice applies at once, with nothing sent.
+
 **Row action.** An action that destroys, on one row of a card, asks
 first, inside the row: an icon button at the row's right, the trash
 *Retirer un exemplaire* on a bookshelf row (U06). A tap turns the row into
@@ -276,18 +293,51 @@ five stars at 16, 2 apart, after the words of its line, one image named as
 the star of its rating. The other readers' lines are the items of one list,
 with no label, named *Lectures de la maison*.
 
-**Primary button.** One per card or form, and never two side by side. It
-is the next step of the screen's flow: *Ajouter à ma bibliothèque* for the
-card, *Enregistrer* for the form of a held ouvrage, opened
-from its page and present while the form is. 50 tall, radius 12, `accent`
-with white on it, `accent` pressed shade on press. It sits 8 below the
-card, full width, and its label is a verb in the infinitive in the
-`button` step. A field has none: its magnifier sends it. While its action
+**Primary button.** One per card or form, and never two side by side; at
+most one square button stands beside it. It is the next step of the
+screen's flow: the add for the card, *Enregistrer* for the form of a held
+ouvrage, opened from its page and present while the form is. 50 tall,
+radius 12, `accent` with white on it, `accent` pressed shade on press. It
+sits 8 below the card, full width, and its label is a verb in the
+infinitive in the `button` step. A button that puts a thing somewhere the
+reader named reads that name in place of the verb, the add reading the
+reader's default bookshelf, *Bibliothèque de Chloé*: its glyph at 22
+before the name, 12 apart, the name on one line and cut with an ellipsis
+when the line is too short, 12 of side padding, and an `aria-label` that
+says the action whole, *Ajouter à Bibliothèque de Chloé*. A field has
+none: its magnifier sends it. While its action
 runs it is busy: the button dims and accepts nothing, a white spinner
 turns at the left of the label, and the label becomes the action in
 progress with an ellipsis, *Enregistrement en cours…*; the fields of a
 form look the same and accept nothing.
 It comes back to itself when the answer arrives, whatever the answer is.
+
+**Square button.** A second action of a card, the wish beside the add: a
+50 square on the primary button's line, at its right, 8 apart, radius 12,
+its glyph at 22, with no word: its `aria-label` names the action, *Ajouter
+à mes souhaits*. It is a toggle, `aria-pressed`, saved by the tap. Before,
+it is filled as the primary button: on `accent`, its glyph in white. Done,
+it is on the tint of `accent` (U01) with a 1.5 `accent` outline, its glyph
+in `accent`, and its `aria-label` is the way back, *Retirer de mes
+souhaits*; a tap undoes the action and asks nothing. While a tap is sent,
+a spinner takes the glyph's place and the line of buttons accepts
+nothing. When the primary button has no place on a screen, the square
+stands alone at the right of the line.
+
+**Mark.** The glyph of a button that adds a thing is the icon of the tab
+where the thing will be found, the library for the add and the gift for
+the wish, with a small plus on its top right corner: 11, stroke 3, bare,
+on no disc, in the glyph's colour. Done, the plus is a check.
+
+**Line question.** An action of the line of buttons that needs a word
+first, a wish for an ouvrage the reader has, asks in the line's place, as
+a row does (row action): the question takes the place of both buttons, on
+`surface` with a 1 px `border`, radius 10, at least 50 tall, its text 12
+from its left edge; the sentence in `body` regular, then the cross
+*Annuler* in `muted`, then the check in `accent`, since nothing is
+destroyed, named as the button it stands for. The cross puts the buttons
+back as they were; the check sends, a spinner in its place, and the
+buttons come back with the answer.
 
 **Icon button.** An icon alone, 22, in a box 44 by 44, radius 10, no
 border, no background, `accent`; always an `aria-label` that names the
@@ -377,7 +427,11 @@ when it holds more than one, the count on a second line in `body` regular,
 bookshelf the reader owns carries at its right the trash, a row action
 (U04), centred on the first line too. When no bookshelf of the reader
 holds a copy, one row of the same shape, *Dans aucune de vos
-bibliothèques*.
+bibliothèques*. Under the bookshelf rows, when a reader wishes the
+ouvrage, one row of the same shape, the gift before its words, with no
+icon button: *Souhaité par* and the readers' names, the reader last as
+*moi*, or *Dans mes souhaits* when the reader alone wishes it; the gift in
+`accent` when the reader is among them, in `text` otherwise.
 Middle part: the summary, when there is one, one paragraph per line, in
 `body`, `text`, line-height 1.4, 8 between two paragraphs. Past six lines
 it is folded: the sixth ends on an ellipsis, and a text button, *Lire la
@@ -437,19 +491,20 @@ one link to its page, and the strip is a list named after its label.
 ### U07 — Icons: Lucide, inline
 An icon is a Lucide icon from `@lucide/vue`: an inline SVG on a 24 grid,
 round caps and joins, `currentColor`, stroke 1.8 set once for the whole
-app, and stroke 3 for the check of a form in a list and of a row's
-question (U04). It has no fill,
+app, and stroke 3 for the check of a form in a list, of a row's question and
+of a line question, and for the mark of a button's glyph (U04). It has no fill,
 except an icon's filled variant: the star and the crown, filled with
-`currentColor`. Sizes are 16 for the stars of a rating only read (U04),
-22 for the alert of a message, the bookshelf
+`currentColor`. Sizes are 11 for the mark of a button's glyph (U04), 16
+for the stars of a rating only read (U04) and for the icon that opens a
+line of a list's row, 22 for the alert of a message, the bookshelf
 rows of a card (U06), the stand-in of a row's missing cover, the glyph
 of a button and of a search field, and the chevron and the check of a
 list of several choices (U04), 32 on the tab bar, 48 for an empty state
 (U05). A component imports the icon it shows under its Lucide name:
 `House`, `ScanBarcode`, `Library`, `BookOpen`, `CircleAlert`, `Search`,
 `RefreshCw`, `CirclePlus`, `Check`, `Star`, `Crown`, `Pencil`, `X`,
-`Trash2`, `ChevronDown`, `Camera`, `Plus`. No hand-drawn icon, no icon
-font.
+`Trash2`, `ChevronDown`, `Camera`, `Plus`, `Gift`. No hand-drawn icon, no
+icon font.
 
 An icon next to a word is decoration: `aria-hidden`, the word carries the
 meaning. An icon alone is a button (U04) or a tab (U03) and carries its
@@ -457,7 +512,7 @@ meaning. An icon alone is a button (U04) or a tab (U03) and carries its
 
 ### U08 — Words on screen
 French, in the words `docs/GLOSSARY.md` gives for the screen: ouvrage, série, tome, collection, auteur,
-lecteur, bibliothèque, exemplaire, and a role as the activity, not the
+lecteur, bibliothèque, exemplaire, souhait, and a role as the activity, not the
 person: scénario, dessin, couleurs, traduction. Every sentence and label
 lives in the `fr` catalogue; a component never holds a French string.
 
@@ -474,6 +529,12 @@ screen, the ouvrage's title. Typography is French: the non-breaking space
 before `:`, `;` and `?`, guillemets « » for quotes with a non-breaking
 space inside each, the middle dot ` · ` to join two facts on one line
 (*One piece · tome 1*).
+
+How long ago a thing happened is said in words, in lower case, counted in
+calendar days on the phone's clock and rounded down: *aujourd'hui*,
+*hier*, *il y a 3 jours* from 2 to 6 days, *il y a 2 semaines* from 7 to
+29, *il y a 4 mois* from 30 to 364, a month being 30 days, then *il y a 1
+an*, *il y a 2 ans*, a year being 365.
 
 Proper names keep their own spelling and case, *Open Library*, *BnF*,
 *Eiichirō Oda*; a title of an ouvrage is shown as the source gives it.
