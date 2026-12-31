@@ -882,6 +882,18 @@ describe("EditionForm", () => {
     expect(disabledOf(fields)).toEqual(Array(19).fill(true));
   });
 
+  it("keeps the add's name while the wish is sent", () => {
+    // When
+    const fields = screen(onePiece1, [], [inventaire, openLibrary], {
+      wish: { wished: false, sending: true },
+    });
+
+    // Then
+    expect(
+      fields.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+    ).toBeDefined();
+  });
+
   it("says Nombre invalide under the refused number", async () => {
     // Given
     const wrapper = form(onePiece1);
