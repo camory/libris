@@ -220,7 +220,13 @@ class ApiContractTest @Autowired constructor(
         IsbnLookup(
           Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(
+            CONTRACTEERS_READING,
+            listOf(EVES_READING),
+            CONTRACTEERS_AND_EVES_TAGS,
+            CONTRACTEERS_WISH,
+            listOf(EVES_WISH),
+          ),
         ),
       )
   }
@@ -231,7 +237,13 @@ class ApiContractTest @Autowired constructor(
         Added(
           CONTRACTEER_COPY,
           EditionId.new(),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(
+            CONTRACTEERS_READING,
+            listOf(EVES_READING),
+            CONTRACTEERS_AND_EVES_TAGS,
+            CONTRACTEERS_WISH,
+            listOf(EVES_WISH),
+          ),
         ),
       )
     given(addCopyToBookshelf(CONTRACTEER.id, NOT_MINE, NEW_ONE_PIECE_1))
@@ -304,7 +316,7 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         FindCatalogueEditionResult.Found(
           ASTERIX_1_HELD,
-          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(null, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH, listOf(EVES_WISH)),
         ),
       )
     given(findCatalogueEdition(CONTRACTEER.id, EDITION_NOT_IN_MY_CATALOGUE))
@@ -372,7 +384,13 @@ class ApiContractTest @Autowired constructor(
         PhotoScan(
           PhotoScanResult.Held(HeldPreview(EditionId.new(), ASTERIX_1, ASTERIX_1_COVER)),
           listOf(COPY_OF_ASTERIX_1),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(
+            CONTRACTEERS_READING,
+            listOf(EVES_READING),
+            CONTRACTEERS_AND_EVES_TAGS,
+            CONTRACTEERS_WISH,
+            listOf(EVES_WISH),
+          ),
         ),
       )
     given(scanPhotosForReader(contracteerId(), photosReading("scanned")))
@@ -394,7 +412,13 @@ class ApiContractTest @Autowired constructor(
       .willReturn(
         WishedEdition(
           EditionId.new(),
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(
+            CONTRACTEERS_READING,
+            listOf(EVES_READING),
+            CONTRACTEERS_AND_EVES_TAGS,
+            CONTRACTEERS_WISH,
+            listOf(EVES_WISH),
+          ),
         ),
       )
   }
@@ -410,7 +434,13 @@ class ApiContractTest @Autowired constructor(
         Added(
           CONTRACTEER_COPY,
           ONE_PIECE_2,
-          ReadersView(CONTRACTEERS_READING, listOf(EVES_READING), CONTRACTEERS_AND_EVES_TAGS, CONTRACTEERS_WISH),
+          ReadersView(
+            CONTRACTEERS_READING,
+            listOf(EVES_READING),
+            CONTRACTEERS_AND_EVES_TAGS,
+            CONTRACTEERS_WISH,
+            listOf(EVES_WISH),
+          ),
         ),
       )
     given(addCopyOfHeldEdition(CONTRACTEER.id, NOT_MINE, ONE_PIECE_2)).willReturn(AddCopyResult.NoSuchBookshelf)
@@ -419,7 +449,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun noCopy(answer: EditionLookupResult) =
-    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
 
   private fun contracteerId(): ReaderId =
     ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)
@@ -428,7 +458,7 @@ class ApiContractTest @Autowired constructor(
     argThat<List<ByteArray>> { photos -> photos.map { String(it) } == texts.toList() } ?: emptyList()
 
   private fun noCopy(answer: PhotoScanResult) =
-    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    PhotoScan(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
 
   @TestConfiguration
   class FixedReaderHeaders {
@@ -619,6 +649,8 @@ private val CONTRACTEERS_AND_EVES_TAGS = listOf(Tag(MANGA_TAG, true), Tag(TO_LEN
 private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")
 
 private val CONTRACTEERS_WISH = Wish(WishId.new(), CONTRACTEER.id, ONE_PIECE_2, WISHED_AT)
+
+private val EVES_WISH = ReaderWish(EVE_AS_VIEWER.readerId, "Eve", WISHED_AT)
 
 private val EDITION_NOT_HELD = EditionId(UUID.fromString("5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c"))
 

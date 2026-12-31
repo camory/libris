@@ -19,7 +19,9 @@ class LookupIsbnForReader(
   private val readersViewOf: ReadersViewOf) {
   operator fun invoke(readerId: ReaderId, isbn: Isbn): IsbnLookup {
     val answer = lookupEditionByIsbn(isbn)
-    if (answer !is Held) return IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    if (answer !is Held) {
+      return IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
+    }
     val editionId = answer.heldPreview.id
     val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
     return IsbnLookup(answer, readersCopies, readersViewOf(readerId, editionId, readersCopies))

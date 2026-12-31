@@ -10,6 +10,7 @@ import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.wish.Wish
 import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.readerNamed
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -96,6 +97,25 @@ class JdbcWishRepositoryTest @Autowired constructor(
 
     // Then
     found.shouldBeNull()
+  }
+
+  @Test
+  fun `the wishes for an edition are found by it, a wish for another edition left out`() {
+    // Given
+    val lea = readerOf("lea", "Léa")
+    val sam = readerOf("sam", "Sam")
+    val edition = romanceDawn()
+    val leas = Wish(WishId.new(), lea.id, edition.id, WISHED_AT)
+    val sams = Wish(WishId.new(), sam.id, edition.id, WISHED_AT)
+    wishes.findOrInsert(leas)
+    wishes.findOrInsert(sams)
+    wishes.findOrInsert(Wish(WishId.new(), lea.id, romanceDawn().id, WISHED_AT))
+
+    // When
+    val found = wishes.findByEditionId(edition.id)
+
+    // Then
+    found shouldContainExactlyInAnyOrder listOf(leas, sams)
   }
 
   @Test

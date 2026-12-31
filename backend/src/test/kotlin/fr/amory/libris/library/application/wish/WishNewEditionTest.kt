@@ -72,7 +72,7 @@ class WishNewEditionTest {
       wishEdition,
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       withoutTransaction(),
     )
 
@@ -87,7 +87,7 @@ class WishNewEditionTest {
     copies.stored.shouldBeEmpty()
     val wish = wishes.stored.single()
     wish shouldBe Wish(wish.id, LEA.id, edition.id, clock.instant())
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wish))
+    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wish, emptyList()))
   }
 
   @Test
@@ -109,6 +109,7 @@ class WishNewEditionTest {
         listOf(ReaderReading(SAM.id, "Sam", FINISHED, null)),
         listOf(Tag(PIRATES_TAG, mine = false)),
         wishes.stored.single(),
+        emptyList(),
       ),
     )
   }
@@ -125,7 +126,10 @@ class WishNewEditionTest {
     val wished = wishNewEdition(LEA.id, ROMANCE_DAWN)
 
     // Then
-    wished shouldBe WishedEdition(edition.id, ReadersView(null, emptyList(), emptyList(), wishes.stored.single()))
+    wished shouldBe WishedEdition(
+      edition.id,
+      ReadersView(null, emptyList(), emptyList(), wishes.stored.single(), emptyList()),
+    )
   }
 
   @Test
@@ -140,7 +144,7 @@ class WishNewEditionTest {
         wishEdition,
         copies,
         bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
         transactions,
       )
 

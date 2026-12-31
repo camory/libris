@@ -190,7 +190,7 @@ data class AnnotatedEditionResponse(
         readings = readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = readersView.tags.map { TagResponse.from(it) },
         myWish = readersView.wish?.let { WishResponse.from(it) },
-        wishes = emptyList(),
+        wishes = readersView.wishes.map { ReaderWishResponse.from(it) },
       )
   }
 }

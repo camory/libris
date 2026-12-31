@@ -68,7 +68,7 @@ class ScanPhotosForReaderTest {
     ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, SeriesInMemory(), CoverLookupAnswering(null)),
     copies,
     bookshelves,
-    ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+    ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
   )
 
   @Test
@@ -111,6 +111,7 @@ class ScanPhotosForReaderTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
       null,
+      emptyList(),
     )
   }
 
@@ -130,7 +131,7 @@ class ScanPhotosForReaderTest {
     // Then
     result.answer.shouldBeInstanceOf<Held>().heldPreview.id shouldBe MURENA_14.id
     result.copies shouldBe emptyList()
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null)
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null, emptyList())
   }
 
   @Test
@@ -144,7 +145,7 @@ class ScanPhotosForReaderTest {
 
     // Then
     result.copies shouldBe emptyList()
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish)
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish, emptyList())
   }
 
   @Test
@@ -156,7 +157,7 @@ class ScanPhotosForReaderTest {
     result shouldBe PhotoScan(
       Scanned(MURENA_14_SCANNED, null),
       emptyList(),
-      ReadersView(null, emptyList(), emptyList(), null),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 

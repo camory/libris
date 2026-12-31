@@ -126,7 +126,7 @@ data class PhotoScanResponse(
         readings = scan.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = scan.readersView.tags.map { TagResponse.from(it) },
         myWish = scan.readersView.wish?.let { WishResponse.from(it) },
-        wishes = emptyList(),
+        wishes = scan.readersView.wishes.map { ReaderWishResponse.from(it) },
       )
   }
 }

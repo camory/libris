@@ -83,7 +83,7 @@ class LookupIsbnForReaderTest {
     result shouldBe IsbnLookup(
       Found(A_PREVIEW.copy(title = "Romance dawn"), CoverCandidates.of(emptyList())),
       emptyList(),
-      ReadersView(null, emptyList(), emptyList(), null),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 
@@ -96,7 +96,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    result shouldBe IsbnLookup(UnknownIsbn, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
   }
 
   @Test
@@ -108,7 +108,11 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result shouldBe IsbnLookup(SourcesUnavailable, emptyList(), ReadersView(null, emptyList(), emptyList(), null))
+    result shouldBe IsbnLookup(
+      SourcesUnavailable,
+      emptyList(),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
+    )
   }
 
   @Test
@@ -168,6 +172,7 @@ class LookupIsbnForReaderTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
       null,
+      emptyList(),
     )
   }
 
@@ -187,7 +192,7 @@ class LookupIsbnForReaderTest {
     val result = lookupIsbnForReader(lea, isbnOf(ONE_PIECE))
 
     // Then
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null)
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null, emptyList())
   }
 
   @Test
@@ -201,7 +206,7 @@ class LookupIsbnForReaderTest {
 
     // Then
     result.copies shouldBe emptyList()
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish)
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish, emptyList())
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
@@ -217,7 +222,7 @@ class LookupIsbnForReaderTest {
       LookupEditionByIsbn(editions, SeriesInMemory(), sources.toList(), CoverLookupAnswering(null)),
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
     )
 }
 

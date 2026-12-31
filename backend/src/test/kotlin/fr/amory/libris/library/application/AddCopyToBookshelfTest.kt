@@ -71,7 +71,7 @@ class AddCopyToBookshelfTest {
       holdEdition,
       copies,
       bookshelves,
-      ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+      ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
       withoutTransaction(),
       clock,
     )
@@ -93,7 +93,7 @@ class AddCopyToBookshelfTest {
     result shouldBe Added(
       CopyOnBookshelf(copy.id, ReaderBookshelf(bookshelf.id, "Bibliothèque de Léa", OWNER)),
       edition.id,
-      ReadersView(null, emptyList(), emptyList(), null),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 
@@ -156,6 +156,7 @@ class AddCopyToBookshelfTest {
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
       null,
+      emptyList(),
     )
   }
 
@@ -224,7 +225,7 @@ class AddCopyToBookshelfTest {
         holdEdition,
         copies,
         bookshelves,
-        ReadersViewOf(readings, readers, readerTagsRepository, wishes),
+        ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
         transactions,
         clock,
       )

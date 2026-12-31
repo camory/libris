@@ -20,6 +20,9 @@ class WishesInMemory : WishRepository {
   override fun findByReader(readerId: ReaderId): List<Wish> =
     wishes.filter { it.readerId == readerId }
 
+  override fun findByEditionId(editionId: EditionId): List<Wish> =
+    wishes.filter { it.editionId == editionId }
+
   override fun delete(id: WishId) {
     wishes.removeIf { it.id == id }
   }

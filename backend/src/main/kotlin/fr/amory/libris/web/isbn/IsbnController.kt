@@ -112,7 +112,7 @@ data class IsbnLookupResponse(
         readings = lookup.readersView.readings.map { ReaderReadingResponse.from(it) },
         tags = lookup.readersView.tags.map { TagResponse.from(it) },
         myWish = lookup.readersView.wish?.let { WishResponse.from(it) },
-        wishes = emptyList(),
+        wishes = lookup.readersView.wishes.map { ReaderWishResponse.from(it) },
       )
   }
 }

@@ -62,7 +62,7 @@ ends has no test yet: Libris has no way to end one (PRD §4.3).
       wish is gone from the wishes' page and from the lookup. Realises
       S4; un-skips its backend test.
 
-- [ ] T310 Backend: the readers' view names the others who wish.
+- [x] T310 Backend: the readers' view names the others who wish.
       `wishes` carries the wish, with its reader, of every other reader
       who belongs to a bookshelf the reader belongs to, whatever their
       membership role, and nobody else's (PRD §3, D12). It comes wherever
