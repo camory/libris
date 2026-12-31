@@ -467,8 +467,9 @@ async function sendWish(sentEdition: EditionPreview<string | null>) {
 }
 
 function forgetFailedAdd() {
-  if (failed.value)
-    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  if (!failed.value) return;
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
 }
 
 async function takeWishBack() {
