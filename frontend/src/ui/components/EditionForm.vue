@@ -372,6 +372,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
         v-if="wish"
         :wished="wish.wished"
         :busy="wish.sending"
+        :disabled="busy"
         @press="wish.wished ? emit('takeBack') : sendWish()"
       />
     </DockedButton>
