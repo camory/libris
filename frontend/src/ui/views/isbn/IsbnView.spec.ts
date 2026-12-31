@@ -3833,6 +3833,31 @@ describe("IsbnView", () => {
     expect(wishesApi.asked).toEqual([{ wish: held.id }, { takeBack: held.id }]);
   });
 
+  it("spins in the question's check while the wish for the edition it added is sent", async () => {
+    // Given
+    const view = mountToWish(
+      new FakeIsbnApi(found),
+      wishNotAnswered(),
+      new FakeBookshelfApi(added),
+    );
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à Bibliothèque de Léa");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Ajouter à mes souhaits");
+
+    // Then
+    const spinner = view.findComponent(BusySpinner);
+    expect(spinner.exists()).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "Ajouter à mes souhaits" })
+        .contains(spinner.element),
+    ).toBe(true);
+  });
+
   it("sends whole the edition of the card that follows a wish", async () => {
     // Given
     const bookshelfApi = new FakeBookshelfApi(added);

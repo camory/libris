@@ -166,11 +166,13 @@ const setTags = shallowRef(useSetTags(tagsApi));
 const wishEdition = shallowRef(useWishEdition(wishesApi));
 const wishState = computed(() => wishEdition.value.state.value);
 const wishHeldEdition = shallowRef(useWishHeldEdition(wishesApi));
+const wishHeldState = computed(() => wishHeldEdition.value.state.value);
 const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
 const takeBackState = computed(() => takeBackWish.value.state.value);
 const sendingWish = computed(
   () =>
     wishState.value.status === "wishing" ||
+    wishHeldState.value.status === "wishing" ||
     takeBackState.value.status === "takingBack",
 );
 const wishFailed = computed(
