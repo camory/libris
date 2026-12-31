@@ -3355,6 +3355,20 @@ describe("IsbnView", () => {
     ).toEqual([true, true, true]);
   });
 
+  it("asks nothing on a tap of the square as wished", async () => {
+    // Given
+    const wishesApi = new FakeWishesApi(lea).theWishStores(romanceDawn);
+    const screen = openToWish(new FakeIsbnApi(found), wishesApi);
+    await ask(screen, "9782723488525");
+    await press(screen, "Ajouter à mes souhaits");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    expect(wishesApi.asked).toHaveLength(1);
+  });
+
   it("shows the reader's reading and the other readers' on the card of a copy of theirs", async () => {
     // Given
     const screen = openCard(

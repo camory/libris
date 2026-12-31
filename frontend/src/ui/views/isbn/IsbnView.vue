@@ -416,6 +416,7 @@ async function send(edition: EditionPreview<string | null>) {
 }
 
 async function sendWish(edition: EditionPreview<string | null>) {
+  if (wished.value) return;
   await wish(edition, coverSource.value);
   if (wishState.value.status === "wished") {
     held.value = true;
