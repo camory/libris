@@ -22,15 +22,18 @@ const { t } = useI18n();
           <House :size="32" class="shrink-0" />
         </a>
       </RouterLink>
-      <div class="flex h-12 items-center justify-center">
-        <RouterLink
-          to="/isbn"
+      <RouterLink v-slot="{ href, navigate, isActive }" to="/isbn" custom>
+        <a
+          :href="href"
           :aria-label="t('tabs.add')"
-          class="flex size-11 items-center justify-center rounded-full bg-accent text-white active:bg-accent-pressed"
+          :aria-current="isActive ? 'page' : undefined"
+          class="flex h-12 items-center justify-center"
+          :class="{ 'text-accent': isActive }"
+          @click="navigate"
         >
           <ScanBarcode :size="32" class="shrink-0" />
-        </RouterLink>
-      </div>
+        </a>
+      </RouterLink>
       <RouterLink v-slot="{ href, navigate, isActive }" to="/catalogue" custom>
         <a
           :href="href"
