@@ -3,7 +3,7 @@ import { Check, ChevronDown } from "@lucide/vue";
 import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-defineProps<{
+const props = defineProps<{
   chosen: string;
   choices: { readerId: string; words: string; chosen: boolean }[];
 }>();
@@ -25,6 +25,10 @@ function closeOutside(event: MouseEvent) {
   open.value = false;
 }
 
+function toggle() {
+  open.value = !open.value && props.choices.length > 0;
+}
+
 function choose(readerId: string) {
   open.value = false;
   emit("choose", readerId);
@@ -39,7 +43,7 @@ function choose(readerId: string) {
       :aria-label="t('wishes.reader')"
       class="flex h-12.5 w-full items-center gap-2 rounded-xl border-[1.5px] bg-surface px-3.5 text-left"
       :class="open ? 'border-accent' : 'border-border'"
-      @click="open = !open"
+      @click="toggle"
     >
       <span class="min-w-0 flex-1 truncate text-row-title">{{ chosen }}</span>
       <ChevronDown

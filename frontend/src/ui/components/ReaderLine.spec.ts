@@ -87,9 +87,20 @@ describe("ReaderLine", () => {
     expect(wrapper.emitted("choose")).toBeUndefined();
   });
 
-  function readerLine() {
+  it("opens nothing on a tap while it has no choice", async () => {
+    // Given
+    const wrapper = readerLine([]);
+
+    // When
+    await fireEvent.click(line(wrapper));
+
+    // Then
+    expectClosed(wrapper);
+  });
+
+  function readerLine(given = choices) {
     return mount(ReaderLine, {
-      props: { chosen: "Chloé", choices },
+      props: { chosen: "Chloé", choices: given },
       global: { plugins: [createLibrisI18n()] },
     });
   }
