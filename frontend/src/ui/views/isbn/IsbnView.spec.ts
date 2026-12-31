@@ -3402,6 +3402,26 @@ describe("IsbnView", () => {
     expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
   });
 
+  it("spins in the square while the take-back is sent", async () => {
+    // Given
+    const view = mountToWish(
+      new FakeIsbnApi({ ...held, wishes: tomsWishAndMine }),
+      wishNotAnswered(),
+    );
+    const screen = within(view.element as HTMLElement);
+    await ask(screen, "9782723488525");
+
+    // When
+    await press(screen, "Retirer de mes souhaits");
+
+    // Then
+    const square = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Retirer de mes souhaits",
+    });
+    expect(square.disabled).toBe(true);
+    expect(square.contains(view.findComponent(BusySpinner).element)).toBe(true);
+  });
+
   it("offers to wish again once the copy added after the wish is removed", async () => {
     // Given
     const screen = openToWish(

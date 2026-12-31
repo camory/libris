@@ -152,8 +152,12 @@ const removalFailed = computed(
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
 const { state: wishState, wish } = useWishEdition(wishesApi);
-const wishing = computed(() => wishState.value.status === "wishing");
 const { state: takeBackState, takeBack } = useTakeBackWish(wishesApi);
+const sendingWish = computed(
+  () =>
+    wishState.value.status === "wishing" ||
+    takeBackState.value.status === "takingBack",
+);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
   shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
@@ -183,7 +187,7 @@ const cardShown = computed(() => {
       covers: covers.value,
       wishes: wishes.value,
       shownSource: coverSource.value,
-      disabled: adding.value || wishing.value,
+      disabled: adding.value || sendingWish.value,
       onCoverSource: (source: string | null) => {
         coverSource.value = source;
       },
@@ -607,7 +611,7 @@ interface CardAnswer {
           >
             <IconButton
               :label="t('isbn.edit')"
-              :disabled="adding || wishing"
+              :disabled="adding || sendingWish"
               @click="editing = true"
             >
               <Pencil :size="22" class="shrink-0" />
@@ -649,7 +653,7 @@ interface CardAnswer {
         <WishSquare
           v-if="shownCopies.length === 0"
           :wished="wished"
-          :busy="wishing"
+          :busy="sendingWish"
           @press="wished ? takeWishBack() : sendWish(edition)"
         />
       </DockedButton>
