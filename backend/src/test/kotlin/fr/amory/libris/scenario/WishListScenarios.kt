@@ -108,7 +108,6 @@ class WishListScenarios @Autowired constructor(private val libris: Libris, priva
   }
 
   @Test
-  @Disabled("wish-list")
   fun `S4 The reader takes their wish back`() {
     // Given
     val edition = lea.hasWished(ONE_PIECE_1)
