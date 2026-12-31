@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { lePetitPrince, romanceDawn } from "../fixture/Editions";
 import { chloe, lea } from "../fixture/Readers";
 import type { Reader } from "./Reader";
 import {
   readerChosen,
   readersWishing,
+  wishedBy,
   wishesSeenBy,
   type ReaderWish,
 } from "./Wish";
@@ -31,6 +33,31 @@ describe("readerChosen", () => {
 
     // Then
     expect(reader).toBeNull();
+  });
+});
+
+describe("wishedBy", () => {
+  it("answers the editions the reader wishes alone, each at their own wish", () => {
+    // Given
+    const byBoth = {
+      edition: romanceDawn,
+      wishes: [
+        { reader: lea, wishedAt: new Date("2026-12-30T09:30:00Z") },
+        { reader: chloe, wishedAt: new Date("2026-12-27T18:30:00Z") },
+      ],
+    };
+    const byLea = {
+      edition: lePetitPrince,
+      wishes: [{ reader: lea, wishedAt: new Date("2026-12-29T09:30:00Z") }],
+    };
+
+    // When
+    const wished = wishedBy(chloe.id, [byBoth, byLea]);
+
+    // Then
+    expect(wished).toEqual([
+      { ...byBoth, wishedAt: new Date("2026-12-27T18:30:00Z") },
+    ]);
   });
 });
 

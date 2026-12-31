@@ -33,6 +33,17 @@ export function readerChosen(
   return [me, ...sharing].find((reader) => reader.id === id) ?? null;
 }
 
+export function wishedBy(
+  readerId: string,
+  editions: WishedEdition[],
+): (WishedEdition & Wish)[] {
+  return editions.flatMap((wished) =>
+    wished.wishes
+      .filter(({ reader }) => reader.id === readerId)
+      .map(({ wishedAt }) => ({ ...wished, wishedAt })),
+  );
+}
+
 export function wishesSeenBy(
   readerId: string,
   wishes: ReaderWish[],
