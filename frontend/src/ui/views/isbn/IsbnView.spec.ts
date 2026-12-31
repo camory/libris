@@ -1324,6 +1324,32 @@ describe("IsbnView", () => {
     expect(isbnApi.asked).toEqual(["9782723488525"]);
   });
 
+  it("says on the held card of the photos read who wishes the edition", async () => {
+    // Given
+    const screen = within(
+      mountReadingPhotos(
+        new FakeIsbnApi(unknownIsbn),
+        undefined,
+        undefined,
+        undefined,
+        {
+          photoScanApi: new FakePhotoScanApi({
+            ...heldWithNoCopy,
+            wishes: tomsWishAndMine,
+          }),
+        },
+      ).element as HTMLElement,
+    );
+    await tapPhotoSquare(screen);
+    await press(screen, "Ajouter une photo");
+
+    // When
+    await press(screen, "Lire les photos");
+
+    // Then
+    expect(screen.getByText("Souhaité par Tom et moi")).toBeDefined();
+  });
+
   it("says above the held card of the photos read that Libris holds it", async () => {
     // Given
     const screen = within(
