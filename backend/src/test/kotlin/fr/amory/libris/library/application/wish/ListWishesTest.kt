@@ -89,8 +89,8 @@ private val ROMANCE_DAWN = Edition(
   coverName = null,
 )
 
-private val LEA = readerNamed("lea", "Léa")
-
 private val SAM = readerNamed("sam", "Sam")
+
+private val LEA = readerNamed("lea", "Léa")
 
 private val WISHED_AT = Instant.parse("2026-12-28T18:04:11Z")
