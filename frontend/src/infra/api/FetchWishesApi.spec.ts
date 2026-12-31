@@ -1,8 +1,12 @@
-import { describe, expect, inject, it } from "vitest";
+import { afterEach, describe, expect, inject, it, vi } from "vitest";
 import { aWish } from "../../fixture/WishShapes";
 import { FetchWishesApi } from "./FetchWishesApi";
 
 describe("FetchWishesApi", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("answers the wish made by the edition's id", async () => {
     // Given
     const api = new FetchWishesApi(inject("mockBaseUrl"));
@@ -23,5 +27,26 @@ describe("FetchWishesApi", () => {
 
     // Then
     expect(answer).toEqual({ outcome: "problem", type: "/problems/not-found" });
+  });
+
+  it("says the wish by the id comes from the application", async () => {
+    // Given
+    const api = new FetchWishesApi("http://libris.invalid");
+    const sent: RequestInit[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+      sent.push(init);
+      return Promise.resolve(
+        Response.json({ wishedAt: "2026-12-29T18:30:00Z" }, { status: 200 }),
+      );
+    });
+
+    // When
+    await api.wish("3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f");
+
+    // Then
+    expect(sent[0]).toMatchObject({
+      method: "PUT",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    });
   });
 });

@@ -10,7 +10,10 @@ export class FetchWishesApi {
       `${this.baseUrl}/api/v1/me/wishes/${encodeURIComponent(editionId)}`,
       {
         method: "PUT",
-        headers: { Accept: "application/json, application/problem+json" },
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
       },
     );
     if (response.status !== 200)
