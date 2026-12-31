@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { chloe, lea } from "../fixture/Readers";
 import type { Reader } from "./Reader";
-import { readersWishing, wishesSeenBy, type ReaderWish } from "./Wish";
+import {
+  readerChosen,
+  readersWishing,
+  wishesSeenBy,
+  type ReaderWish,
+} from "./Wish";
+
+describe("readerChosen", () => {
+  it("answers the reader who shares with them the id names", () => {
+    // When
+    const reader = readerChosen(tom.id, lea, [emile, tom]);
+
+    // Then
+    expect(reader).toEqual(tom);
+  });
+});
 
 describe("wishesSeenBy", () => {
   it("tells the reader's own wish from the others'", () => {

@@ -25,6 +25,14 @@ export interface Wishes {
   editions: WishedEdition[];
 }
 
+export function readerChosen(
+  id: string,
+  me: Reader,
+  sharing: Reader[],
+): Reader | null {
+  return sharing.find((reader) => reader.id === id) ?? null;
+}
+
 export function wishesSeenBy(
   readerId: string,
   wishes: ReaderWish[],
