@@ -44,6 +44,8 @@ export class FetchWishesApi {
       },
       body: JSON.stringify(newEditionOf(edition, coverSource)),
     });
+    if (response.status !== 201)
+      return problemOf(response, validationOrNotFound);
     const body = (await response.json()) as WishedEditionResponse;
     return {
       outcome: "wished",

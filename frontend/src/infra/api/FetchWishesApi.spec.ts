@@ -65,4 +65,21 @@ describe("FetchWishesApi", () => {
       wishes: { mine: aWish, others: someReaderWishes },
     });
   });
+
+  it("answers a problem when Libris refuses a field of the edition", async () => {
+    // Given
+    const api = new FetchWishesApi(inject("mockBaseUrl"));
+
+    // When
+    const answer = await api.wishEdition(
+      { ...onePiece1, isbn13: "9782723488526" },
+      "inventaire.io",
+    );
+
+    // Then
+    expect(answer).toEqual({
+      outcome: "problem",
+      type: "/problems/validation",
+    });
+  });
 });
