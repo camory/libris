@@ -13,10 +13,13 @@ export function useListCatalogueSeries(seriesApi: SeriesApi): {
   list: (bookshelfId?: string) => Promise<void>;
 } {
   const state = ref<CatalogueSeriesState>({ status: "loading" });
+  let latest = 0;
 
   async function list(bookshelfId?: string) {
+    const asked = ++latest;
     try {
       const series = await seriesApi.owned(bookshelfId);
+      if (asked !== latest) return;
       state.value =
         series.length === 0
           ? { status: "empty", bookshelfId }

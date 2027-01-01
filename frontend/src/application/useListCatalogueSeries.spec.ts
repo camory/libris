@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Series } from "../domain/Series";
 import { salon } from "../fixture/Editions";
 import { FakeSeriesApi } from "../fixture/FakeSeriesApi";
+import { later } from "../fixture/later";
 import { useListCatalogueSeries } from "./useListCatalogueSeries";
 
 describe("useListCatalogueSeries", () => {
@@ -44,6 +45,23 @@ describe("useListCatalogueSeries", () => {
     expect(state.value).toEqual({ status: "empty", bookshelfId: salon.id });
   });
 
+  it("drops every series that come after a bookshelf's", async () => {
+    // Given
+    const everySeries = later<Series[]>();
+    const { state, list } = useListCatalogueSeries(
+      new FakeSeriesApi(everySeries.answer).onBookshelf(salon.id, [asterix]),
+    );
+    const everyAnswered = list();
+    await list(salon.id);
+
+    // When
+    everySeries.arrives([onePiece, asterix]);
+    await everyAnswered;
+
+    // Then
+    expect(state.value).toEqual({ status: "listed", series: [asterix] });
+  });
+
   it("is unavailable when Libris does not answer", async () => {
     // Given
     const { state, list } = useListCatalogueSeries(
@@ -65,4 +83,12 @@ const onePiece: Series = {
   editionCount: 3,
   coverUrl: null,
   kind: "MANGA",
+};
+
+const asterix: Series = {
+  id: "4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f80",
+  name: "Astérix",
+  editionCount: 6,
+  coverUrl: null,
+  kind: "BD",
 };
