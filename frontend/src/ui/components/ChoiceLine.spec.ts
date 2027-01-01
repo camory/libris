@@ -3,13 +3,12 @@ import { fireEvent, within } from "@testing-library/dom";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { chloe, lea } from "../../fixture/Readers";
-import { createLibrisI18n } from "../i18n";
-import ReaderLine from "./ReaderLine.vue";
+import ChoiceLine from "./ChoiceLine.vue";
 
-describe("ReaderLine", () => {
+describe("ChoiceLine", () => {
   it("keeps its list closed at first", () => {
     // When
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
 
     // Then
     expectClosed(wrapper);
@@ -17,7 +16,7 @@ describe("ReaderLine", () => {
 
   it("opens on a tap the list of the choices, in the order given", async () => {
     // Given
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
 
     // When
     await fireEvent.click(line(wrapper));
@@ -33,7 +32,7 @@ describe("ReaderLine", () => {
 
   it("checks the chosen choice alone", async () => {
     // Given
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
 
     // When
     await fireEvent.click(line(wrapper));
@@ -48,9 +47,9 @@ describe("ReaderLine", () => {
     expect(checked[0]!.contains(checks[0]!.element)).toBe(true);
   });
 
-  it("hands up the reader tapped and closes its list", async () => {
+  it("hands up the choice tapped and closes its list", async () => {
     // Given
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
     await fireEvent.click(line(wrapper));
 
     // When
@@ -61,9 +60,9 @@ describe("ReaderLine", () => {
     expectClosed(wrapper);
   });
 
-  it("closes its list on its second tap, handing up nobody", async () => {
+  it("closes its list on its second tap, handing up nothing", async () => {
     // Given
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
     await fireEvent.click(line(wrapper));
 
     // When
@@ -74,9 +73,9 @@ describe("ReaderLine", () => {
     expect(wrapper.emitted("choose")).toBeUndefined();
   });
 
-  it("closes its list on a tap anywhere else, handing up nobody", async () => {
+  it("closes its list on a tap anywhere else, handing up nothing", async () => {
     // Given
-    const wrapper = readerLine();
+    const wrapper = choiceLine();
     await fireEvent.click(line(wrapper));
 
     // When
@@ -89,7 +88,7 @@ describe("ReaderLine", () => {
 
   it("opens nothing on a tap while it has no choice", async () => {
     // Given
-    const wrapper = readerLine([]);
+    const wrapper = choiceLine([]);
 
     // When
     await fireEvent.click(line(wrapper));
@@ -98,10 +97,9 @@ describe("ReaderLine", () => {
     expectClosed(wrapper);
   });
 
-  function readerLine(given = choices) {
-    return mount(ReaderLine, {
-      props: { chosen: "Chloé", choices: given },
-      global: { plugins: [createLibrisI18n()] },
+  function choiceLine(given = choices) {
+    return mount(ChoiceLine, {
+      props: { name: "Lecteur", chosen: "Chloé", choices: given },
     });
   }
 
@@ -128,7 +126,7 @@ describe("ReaderLine", () => {
 });
 
 const choices = [
-  { readerId: "", words: "Tous les lecteurs", chosen: false },
-  { readerId: lea.id, words: "Moi", chosen: false },
-  { readerId: chloe.id, words: "Chloé", chosen: true },
+  { id: "", words: "Tous les lecteurs", chosen: false },
+  { id: lea.id, words: "Moi", chosen: false },
+  { id: chloe.id, words: "Chloé", chosen: true },
 ];
