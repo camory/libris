@@ -183,7 +183,7 @@ const fr = {
   },
   catalogue: {
     title: "Parcourir le catalogue",
-    hint: "Les ouvrages de toutes vos bibliothèques.",
+    hint: "Les ouvrages de vos bibliothèques.",
     empty: "Les ouvrages de vos bibliothèques apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     bookshelf: {

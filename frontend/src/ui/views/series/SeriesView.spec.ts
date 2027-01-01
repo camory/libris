@@ -26,7 +26,7 @@ describe("SeriesView", () => {
       screen.getByRole("heading", { name: "Parcourir le catalogue" }),
     ).toBeDefined();
     expect(
-      screen.getByText("Les ouvrages de toutes vos bibliothèques."),
+      screen.getByText("Les ouvrages de vos bibliothèques."),
     ).toBeDefined();
   });
 
