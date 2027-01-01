@@ -22,10 +22,15 @@ interface AnnotatedEditionResponse
 export class FetchCatalogueApi implements CatalogueApi, SearchApi {
   constructor(private readonly baseUrl: string) {}
 
-  async browse(after: string | null, tag?: string): Promise<CataloguePage> {
+  async browse(
+    after: string | null,
+    tag?: string,
+    bookshelfId?: string,
+  ): Promise<CataloguePage> {
     const parameters = new URLSearchParams();
     if (after !== null) parameters.set("after", after);
     if (tag !== undefined) parameters.set("tag", tag);
+    if (bookshelfId !== undefined) parameters.set("bookshelf", bookshelfId);
     const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
     const body = await this.bodyAt<CataloguePageResponse>(
       `${this.baseUrl}/api/v1/editions${query}`,

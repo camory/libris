@@ -179,6 +179,26 @@ describe("CatalogueView", () => {
     expect(checked.map(({ textContent }) => textContent)).toEqual(["Salon"]);
   });
 
+  it("asks nothing when the bookshelf already chosen is tapped again", async () => {
+    // Given
+    const catalogueApi = new FakeCatalogueApi([firstPage()]);
+    const { screen } = open(catalogueApi, undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+
+    // When
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.askedBookshelves).toEqual([salon.id]);
+  });
+
   it("shows no bookshelf selector while the bookshelves are coming", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
@@ -1266,6 +1286,26 @@ describe("CatalogueView", () => {
     expect(
       screen.queryByText(/^Tag\u00a0: manga$/, { normalizer: (text) => text }),
     ).toBeNull();
+  });
+
+  it("shows every bookshelf when the address loses the tag it took", async () => {
+    // Given
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await wrapper.setProps({ tag: "manga" });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "" });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
   it("asks no search for a tag, the address naming words too", async () => {

@@ -77,6 +77,7 @@ const chosenBookshelf = computed(
 );
 
 watch(tagName, (tag) => {
+  chosenBookshelfId.value = "";
   catalogue.value = browseOf(tag);
   void catalogue.value.browse();
 });
@@ -94,6 +95,12 @@ watch(
     void search(query);
   },
 );
+
+function chooseBookshelf(bookshelfId: string) {
+  if (bookshelfId === chosenBookshelfId.value) return;
+  chosenBookshelfId.value = bookshelfId;
+  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+}
 
 function searchFor(text: string) {
   const query = searchQueryOf(text);
@@ -230,7 +237,7 @@ if (tagName.value === null) void search(props.query);
         :name="t('catalogue.bookshelf.name')"
         :chosen="chosenBookshelf"
         :choices="bookshelfChoices"
-        @choose="chosenBookshelfId = $event"
+        @choose="chooseBookshelf"
       />
       <CatalogueSwitch class="mb-5" />
       <SearchField

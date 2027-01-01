@@ -101,7 +101,7 @@ describe("Bookshelf filter", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S1 The catalogue narrowed to a bookshelf", async () => {
+  it("S1 The catalogue narrowed to a bookshelf", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);
@@ -120,7 +120,7 @@ describe("Bookshelf filter", () => {
     expect(libris.catalogue.askedBookshelves).toEqual([salon.id]);
   });
 
-  it.skip("S1 The catalogue narrowed to a bookshelf, every bookshelf chosen again", async () => {
+  it("S1 The catalogue narrowed to a bookshelf, every bookshelf chosen again", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);
@@ -326,7 +326,7 @@ describe("Bookshelf filter", () => {
     expect(libris.catalogue.askedBookshelves).toEqual([]);
   });
 
-  it.skip("S5 The selector lists the reader's bookshelves, the rows staying until the answer", async () => {
+  it("S5 The selector lists the reader's bookshelves, the rows staying until the answer", async () => {
     // Given
     const ofTheSalon = later<CataloguePage>();
     const libris = librisHolds();

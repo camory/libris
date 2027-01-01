@@ -464,3 +464,13 @@ Format:
   it until T341. The selector was not seen on a screen. `specs/catalogue.md`
   still writes the hint *Les ouvrages de toutes vos bibliothèques.*, to
   reword with Tophe.
+
+## 2027-01-01 — T340 the ouvrages of the bookshelf chosen — done
+- Did: a bookshelf chosen in the selector lists its ouvrages, page after
+  page, and *Toutes les bibliothèques* the whole catalogue again; the rows
+  stay until the answer, and a late one changes nothing.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: a bookshelf with no copy reads the whole catalogue's empty
+  sentence, with no search box, until T342; words searched are not narrowed
+  until T343. The narrowed list was not seen on a screen.
