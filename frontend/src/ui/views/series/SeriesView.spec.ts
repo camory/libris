@@ -207,6 +207,24 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("says what will fill the empty bookshelf whatever the words", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      query: "gaston",
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les séries de Salon apparaîtront ici."),
+    ).toBeDefined();
+    expect(screen.queryByText(/Aucune série ne correspond/)).toBeNull();
+  });
+
   it("says what will fill the series at the address of the reader's only bookshelf", async () => {
     // Given
     const { screen } = open(new FakeSeriesApi([]), {
