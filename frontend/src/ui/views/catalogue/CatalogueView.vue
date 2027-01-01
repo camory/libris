@@ -103,30 +103,30 @@ function listTheChoice() {
   void catalogue.value.narrowTo(askedBookshelfId || undefined);
 }
 
-watch(tagName, (tag) => {
-  namedBookshelfId.value = "";
-  askedBookshelfId = "";
-  catalogue.value = browseOf(tag);
-  void catalogue.value.browse();
-});
-
-function browseOf(tag: string | null) {
-  return useBrowseCatalogue(catalogueApi, tag ?? undefined);
-}
-
 watch(
-  [() => props.query, () => props.bookshelfId],
-  ([query, bookshelfId], [queryBefore, bookshelfIdBefore]) => {
-    if (bookshelfId !== bookshelfIdBefore) namedBookshelfId.value = bookshelfId;
+  [() => props.query, () => props.bookshelfId, tagName],
+  ([query, bookshelfId, tag], [queryBefore, bookshelfIdBefore, tagBefore]) => {
+    const otherTag = tag !== tagBefore;
+    if (otherTag || bookshelfId !== bookshelfIdBefore)
+      namedBookshelfId.value = bookshelfId;
     const otherWords = query !== queryBefore && query !== lastAsked;
     if (otherWords) {
       lastAsked = query;
       searchText.value = query;
     }
-    if (chosenBookshelfId.value !== askedBookshelfId) narrowToTheChoice();
-    else if (otherWords) searchTheWords();
+    if (otherTag) {
+      catalogue.value = browseOf(tag);
+      askedBookshelfId = "";
+    }
+    const otherBookshelf = chosenBookshelfId.value !== askedBookshelfId;
+    if (otherTag || otherBookshelf) listTheChoice();
+    if (otherWords || otherBookshelf) searchTheWords();
   },
 );
+
+function browseOf(tag: string | null) {
+  return useBrowseCatalogue(catalogueApi, tag ?? undefined);
+}
 
 async function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;

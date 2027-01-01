@@ -1557,6 +1557,34 @@ describe("CatalogueView", () => {
     ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
+  it("searches the words in the bookshelf the address takes in place of its tag", async () => {
+    // Given
+    const found = {
+      editions: [asterixLeGaulois, romanceDawn],
+      next: null,
+      near: false,
+    };
+    const searchApi = new FakeSearchApi({ oda: [found, found] });
+    const { wrapper, screen } = open(mangaCatalogue(), searchApi, {
+      tag: "manga",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "", query: "oda", bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Romance dawn")]);
+    expect(searchApi.asked).toEqual([
+      { query: "oda", after: null, bookshelfId: salon.id },
+    ]);
+    expect(selector(screen).textContent).toBe("Salon");
+  });
+
   it("asks no search for a tag, the address naming words too", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
