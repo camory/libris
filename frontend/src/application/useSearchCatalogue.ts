@@ -17,6 +17,7 @@ export type SearchState =
   | {
       status: "unavailable";
       query: string;
+      bookshelfId?: string;
       editions: Edition[];
       near: boolean;
     };
@@ -65,6 +66,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
       state.value = {
         status: "unavailable",
         query: searched,
+        bookshelfId: searchedBookshelfId,
         editions: shown.editions,
         near: shown.status === "near",
       };

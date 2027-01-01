@@ -404,6 +404,28 @@ describe("useSearchCatalogue", () => {
     });
   });
 
+  it("keeps the bookshelf of the nearest when their next page does not come", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [firstPage(true), new TypeError("Failed to fetch")],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "unavailable",
+      query: "asterik",
+      bookshelfId: salon.id,
+      editions: [romanceDawn],
+      near: true,
+    });
+  });
+
   it("asks nothing more once a next page did not come", async () => {
     // Given
     const searchApi = new FakeSearchApi({
