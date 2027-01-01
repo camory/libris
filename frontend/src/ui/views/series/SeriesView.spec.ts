@@ -432,6 +432,24 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("narrows to the bookshelf the address takes", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -493,11 +511,12 @@ describe("SeriesView", () => {
     {
       router = createLibrisRouter(),
       query,
+      bookshelfId,
       bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
     }: OpenOptions = {},
   ) {
     const wrapper = mount(SeriesView, {
-      props: { query },
+      props: { query, bookshelfId },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
@@ -586,6 +605,7 @@ describe("SeriesView", () => {
 interface OpenOptions {
   router?: Router;
   query?: string;
+  bookshelfId?: string;
   bookshelvesApi?: BookshelvesApi;
 }
 

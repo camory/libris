@@ -20,7 +20,10 @@ import SearchField from "../../components/SearchField.vue";
 import SeriesRow from "../../components/SeriesRow.vue";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
-const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+const props = withDefaults(
+  defineProps<{ query?: string; bookshelfId?: string }>(),
+  { query: "", bookshelfId: "" },
+);
 
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
@@ -29,7 +32,7 @@ const { state: bookshelvesState, list: listBookshelves } =
 const router = useRouter();
 const searchText = ref(props.query);
 
-const namedBookshelfId = ref("");
+const namedBookshelfId = ref(props.bookshelfId);
 const chosenBookshelfId = computed(() => {
   if (bookshelvesState.value.status !== "listed") return "";
   const { readerBookshelves } = bookshelvesState.value;
@@ -46,6 +49,11 @@ const bookshelvesOffered = computed(() => {
 });
 
 watch(chosenBookshelfId, (bookshelfId) => void list(bookshelfId || undefined));
+
+watch(
+  () => props.bookshelfId,
+  (bookshelfId) => (namedBookshelfId.value = bookshelfId),
+);
 
 watch(
   () => props.query,
