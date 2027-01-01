@@ -93,9 +93,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   class suppresses it. Both extend `JdbcCatalogueEditionsGivens`, beside
   them, which holds Léa, Tom, their bookshelves, `PAGE_SIZE` and the
   helpers writing through the slice's adapters (`edition`, `heldOn`,
-  `roman`, `leasSalon`, `taggedBy`): a helper both classes reach goes there, `open`
-  since detekt's `UnnecessaryAbstractClass` refuses an abstract class
-  with no abstract member.
+  `roman`, `leasSalon`, `taggedBy`): a helper both classes reach goes
+  there, `open` since detekt's `UnnecessaryAbstractClass` refuses an
+  abstract class with no abstract member.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
