@@ -225,6 +225,18 @@ function rowsShown(): Edition[] {
   return "editions" in state.value ? state.value.editions : [];
 }
 
+const emptyBookshelf = computed(() => {
+  const shown = state.value;
+  if (shown.status !== "empty") return undefined;
+  return bookshelfChoices.value.find(({ id }) => id === shown.bookshelfId)
+    ?.words;
+});
+const emptySentence = computed(() =>
+  emptyBookshelf.value === undefined
+    ? t("catalogue.empty")
+    : t("catalogue.bookshelf.empty", { name: emptyBookshelf.value }),
+);
+
 const rows = useTemplateRef("rows");
 const observer = new IntersectionObserver((entries) => {
   if (entries.some((entry) => entry.isIntersecting)) void growTheList();
@@ -303,7 +315,7 @@ if (tagName.value === null) void search(props.query);
       class="flex flex-col items-center gap-3 p-7 text-center"
     >
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("catalogue.empty") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
     <template v-else>
       <p v-if="answer.sentence" class="text-lead text-muted">
