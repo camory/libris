@@ -107,7 +107,7 @@ choice does not say yet. A test called a guard passes before its task.
       shows the ouvrages of the bookshelf. Realises S2; un-skips its
       frontend test of words typed with a bookshelf chosen.
 
-- [ ] T344 Frontend: the search's sentence names the bookshelf.
+- [x] T344 Frontend: the search's sentence names the bookshelf.
       Words that find nothing on the bookshelf read *Aucun ouvrage ne
       correspond à « prince » dans Salon.*, over the nearest matches too;
       with every bookshelf chosen, the sentence is the search's own.

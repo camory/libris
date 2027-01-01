@@ -509,3 +509,14 @@ Format:
 - Left over: the sentence of words that find nothing does not name the
   bookshelf until T344, and the series' side is T345 to T347. The screen was
   not seen on a phone.
+
+## 2027-01-01 — T344 the search's sentence names the bookshelf — done
+- Did: words that find nothing on the bookshelf chosen read *Aucun ouvrage
+  ne correspond à « prince » dans Salon.*, over the nearest matches and
+  their error too, until the next answer; every bookshelf chosen, or a
+  reader of one, reads the search's own sentence. U05 holds the sentence.
+- Decided: in `CatalogueView` one function, `bookshelfNamed`, finds a name
+  by its id for this sentence and the empty bookshelf's.
+- Deviations from the brief: none.
+- Left over: the series' sentence is T347's. The screen was not seen on a
+  phone.
