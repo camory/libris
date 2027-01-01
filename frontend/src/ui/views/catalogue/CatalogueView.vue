@@ -55,6 +55,7 @@ const arriving = ref(
 );
 watch(searchState, () => (arriving.value = false));
 
+const chosenBookshelfId = ref("");
 const bookshelfChoices = computed(() => {
   if (bookshelvesState.value.status !== "listed") return [];
   const { reader, readerBookshelves } = bookshelvesState.value;
@@ -66,8 +67,14 @@ const bookshelfChoices = computed(() => {
       reader.defaultBookshelf.id,
       locale.value,
     ).map(({ id, name }) => ({ id, words: name })),
-  ].map((choice) => ({ ...choice, chosen: choice.id === "" }));
+  ].map((choice) => ({
+    ...choice,
+    chosen: choice.id === chosenBookshelfId.value,
+  }));
 });
+const chosenBookshelf = computed(
+  () => bookshelfChoices.value.find(({ chosen }) => chosen)?.words ?? "",
+);
 
 watch(tagName, (tag) => {
   catalogue.value = browseOf(tag);
@@ -221,8 +228,9 @@ if (tagName.value === null) void search(props.query);
         v-if="bookshelfChoices.length > 0"
         class="mb-5"
         :name="t('catalogue.bookshelf.name')"
-        :chosen="t('catalogue.bookshelf.every')"
+        :chosen="chosenBookshelf"
         :choices="bookshelfChoices"
+        @choose="chosenBookshelfId = $event"
       />
       <CatalogueSwitch class="mb-5" />
       <SearchField

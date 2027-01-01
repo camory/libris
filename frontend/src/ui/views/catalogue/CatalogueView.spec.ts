@@ -159,6 +159,26 @@ describe("CatalogueView", () => {
     ]);
   });
 
+  it("reads the bookshelf tapped on its line and checks it alone", async () => {
+    // Given
+    const { screen } = open(new FakeCatalogueApi([lastPage()]), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+
+    // When
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    await fireEvent.click(selector(screen));
+    const checked = choices(screen).filter(
+      (choice) => choice.getAttribute("aria-checked") === "true",
+    );
+    expect(checked.map(({ textContent }) => textContent)).toEqual(["Salon"]);
+  });
+
   it("shows the search box under the switch, over the loading rows", () => {
     // When
     const { wrapper, screen } = open({
