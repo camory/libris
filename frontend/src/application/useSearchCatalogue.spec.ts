@@ -3,6 +3,7 @@ import {
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
+  salon,
 } from "../fixture/Editions";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { later } from "../fixture/later";
@@ -68,6 +69,24 @@ describe("useSearchCatalogue", () => {
     expect(searchApi.asked).toEqual([
       { query: "goscinny", after: null },
       { query: "goscinny", after: romanceDawn.id },
+    ]);
+  });
+
+  it("asks both pages of the words searched in a bookshelf there", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [firstPage(), lastPage()],
+    });
+    const { search, searchMore } = useSearchCatalogue(searchApi);
+    await search("goscinny", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null, bookshelfId: salon.id },
+      { query: "goscinny", after: romanceDawn.id, bookshelfId: salon.id },
     ]);
   });
 
