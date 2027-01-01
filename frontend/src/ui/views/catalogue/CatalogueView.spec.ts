@@ -347,6 +347,28 @@ describe("CatalogueView", () => {
     expect(under(box, sentence)).toBe(true);
   });
 
+  it("names the empty bookshelf until the next choice is answered", async () => {
+    // Given
+    const catalogueApi = noCopyOnSalon().bookshelfAnswers(
+      bibliothequeDeLea.id,
+      later<CataloguePage>().answer,
+    );
+    const { screen } = open(catalogueApi, undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(
+      screen.getByText("Les ouvrages de Salon apparaîtront ici."),
+    ).toBeDefined();
+  });
+
   it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
