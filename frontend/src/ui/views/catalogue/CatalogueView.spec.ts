@@ -23,6 +23,7 @@ import {
   type SearchApi,
   type SearchPage,
 } from "../../../application/SearchApi";
+import type { ReaderBookshelf } from "../../../domain/ReaderBookshelf";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -35,6 +36,7 @@ import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -45,6 +47,7 @@ interface OpenOptions {
   router?: Router;
   query?: string;
   tag?: string;
+  bookshelfId?: string;
   meApi?: MeApi;
   bookshelvesApi?: BookshelvesApi;
 }
@@ -213,6 +216,31 @@ describe("CatalogueView", () => {
     // Then
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+  });
+
+  it("shows the whole catalogue until the bookshelves come, the address naming one", async () => {
+    // Given
+    const bookshelves = later<ReaderBookshelf[]>();
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => bookshelves.answer;
+    const { screen } = open(new FakeCatalogueApi([firstPage()]), undefined, {
+      bookshelfId: salon.id,
+      bookshelvesApi,
+    });
+    await flushPromises();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+    // When
+    bookshelves.arrives([
+      { ...salon, role: "OWNER" },
+      { ...bibliothequeDeLea, role: "OWNER" },
+    ]);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
   it("shows the search box under the switch, over the loading rows", () => {
@@ -1388,12 +1416,13 @@ describe("CatalogueView", () => {
       router = createLibrisRouter(),
       query,
       tag,
+      bookshelfId,
       meApi = new FakeMeApi(lea),
       bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
     }: OpenOptions = {},
   ) {
     const wrapper = mount(CatalogueView, {
-      props: { query, tag },
+      props: { query, tag, bookshelfId },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
