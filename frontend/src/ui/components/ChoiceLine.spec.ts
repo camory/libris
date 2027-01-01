@@ -14,6 +14,20 @@ describe("ChoiceLine", () => {
     expectClosed(wrapper);
   });
 
+  it("describes its line with the value chosen", () => {
+    // When
+    const wrapper = choiceLine(choices, document.body);
+
+    // Then
+    expect(
+      screen(wrapper).getByRole("button", {
+        name: "Lecteur",
+        description: "Chloé",
+      }),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("opens on a tap the list of the choices, in the order given", async () => {
     // Given
     const wrapper = choiceLine();
@@ -97,9 +111,10 @@ describe("ChoiceLine", () => {
     expectClosed(wrapper);
   });
 
-  function choiceLine(given = choices) {
+  function choiceLine(given = choices, attachTo?: HTMLElement) {
     return mount(ChoiceLine, {
       props: { name: "Lecteur", chosen: "Chloé", choices: given },
+      attachTo,
     });
   }
 

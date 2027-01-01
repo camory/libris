@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, ChevronDown } from "@lucide/vue";
-import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
+import { onMounted, onUnmounted, ref, useId, useTemplateRef } from "vue";
 
 const props = defineProps<{
   name: string;
@@ -10,6 +10,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: [id: string] }>();
 
+const chosenId = useId();
 const box = useTemplateRef("box");
 const open = ref(false);
 
@@ -39,11 +40,14 @@ function choose(id: string) {
       type="button"
       :aria-expanded="open"
       :aria-label="name"
+      :aria-describedby="chosenId"
       class="flex h-12.5 w-full items-center gap-2 rounded-xl border-[1.5px] bg-surface px-3.5 text-left"
       :class="open ? 'border-accent' : 'border-border'"
       @click="toggle"
     >
-      <span class="min-w-0 flex-1 truncate text-row-title">{{ chosen }}</span>
+      <span :id="chosenId" class="min-w-0 flex-1 truncate text-row-title">{{
+        chosen
+      }}</span>
       <ChevronDown
         :size="22"
         class="shrink-0 text-muted"
