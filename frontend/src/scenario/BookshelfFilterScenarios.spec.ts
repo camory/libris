@@ -138,7 +138,7 @@ describe("Bookshelf filter", () => {
     expect(address()).toBe("/catalogue");
   });
 
-  it.skip("S1 The catalogue narrowed to a bookshelf, a bookshelf with no copy", async () => {
+  it("S1 The catalogue narrowed to a bookshelf, a bookshelf with no copy", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);
