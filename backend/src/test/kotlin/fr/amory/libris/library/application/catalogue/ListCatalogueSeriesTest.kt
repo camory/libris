@@ -23,6 +23,7 @@ import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -170,6 +171,21 @@ class ListCatalogueSeriesTest {
 
     // Then
     series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 1, null, MANGA))
+  }
+
+  @Test
+  fun `a bookshelf the reader does not belong to answers no series, even one they have`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id))
+
+    // When
+    val series = listCatalogueSeries(lea, samsBookshelf.id)
+
+    // Then
+    series.shouldBeEmpty()
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
