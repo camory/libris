@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.2.0` since T316); it
+  `camory/libris-api` (`v1.3.0` since T339); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -884,7 +884,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (the reader through `MeApi`, beside the wishes), held by `WishesView` at
   `/wishes`, whose `readerId` prop `router.ts` reads from `?reader=`
   (since T324) and which it writes with `router.replace` when a reader is
-  chosen in the list `ReaderLine` holds (since T326), and which draws a
+  chosen in the list `ChoiceLine` holds (since T326), and which draws a
   `WishRow` per edition, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that

@@ -451,3 +451,16 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing on the backend, whose scenarios of `bookshelf-filter`
   all run; the frontend starts with T339.
+
+## 2027-01-01 — T339 the selector lists the reader's bookshelves — done
+- Did: over the ouvrages' switch, a reader of several bookshelves sees the
+  selector *Bibliothèque* and opens the list of every one of them. The
+  frontend pins `v1.3.0`; U04 names the bookshelf beside the wishes' reader.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: three cases of `ChoiceLine.spec.ts` changed
+  their title, a choice handed up in place of a reader; their bodies did
+  not.
+- Left over: the choice narrows nothing until T340, and the address forgets
+  it until T341. The selector was not seen on a screen. `specs/catalogue.md`
+  still writes the hint *Les ouvrages de toutes vos bibliothèques.*, to
+  reword with Tophe.
