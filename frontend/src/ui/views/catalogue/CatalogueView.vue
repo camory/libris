@@ -225,6 +225,21 @@ function rowsShown(): Edition[] {
   return "editions" in state.value ? state.value.editions : [];
 }
 
+const emptyBookshelf = computed(() => {
+  const shown = state.value;
+  if (shown.status !== "empty") return undefined;
+  return bookshelfChoices.value.find(({ id }) => id === shown.bookshelfId)
+    ?.words;
+});
+const emptySentence = computed(() => {
+  if (state.value.status !== "empty" || tagName.value !== null)
+    return undefined;
+  if (emptyBookshelf.value === undefined) return t("catalogue.empty");
+  return answer.value.editions === undefined
+    ? t("catalogue.bookshelf.empty", { name: emptyBookshelf.value })
+    : undefined;
+});
+
 const rows = useTemplateRef("rows");
 const observer = new IntersectionObserver((entries) => {
   if (entries.some((entry) => entry.isIntersecting)) void growTheList();
@@ -280,7 +295,7 @@ if (tagName.value === null) void search(props.query);
       />
       <CatalogueSwitch class="mb-5" />
       <SearchField
-        v-if="state.status !== 'empty'"
+        v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
         v-model="searchText"
         :label="t('catalogue.search.label')"
         :placeholder="t('catalogue.search.placeholder')"
@@ -299,11 +314,11 @@ if (tagName.value === null) void search(props.query);
       <CatalogueRowSkeleton v-for="row in 5" :key="row" />
     </div>
     <div
-      v-else-if="state.status === 'empty' && tagName === null"
+      v-else-if="emptySentence"
       class="flex flex-col items-center gap-3 p-7 text-center"
     >
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("catalogue.empty") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
     <template v-else>
       <p v-if="answer.sentence" class="text-lead text-muted">

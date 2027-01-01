@@ -138,13 +138,15 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   repeating; given a bookshelf, it answers the editions with a copy there,
   in one page with no next, or the promise given to `bookshelfAnswers`, and
   records the id in `askedBookshelves`: a case on the next page of a
-  bookshelf writes its own `CatalogueApi` (T340). Its find takes one answer
-  or a list, and answers each id, in order, the givens that concern it, the
-  last then repeating: a `found` concerns its edition's id, a `problem` or
-  an `Error` any id; an id no given concerns is not found (since T227). A
-  find is given as a `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake
-  adding the readings; a double written by hand over `CatalogueApi` answers
-  a whole `FindEditionAnswer`.
+  bookshelf writes its own `CatalogueApi` (T340). `romanceDawn` has copies
+  on both *Salon* and *Bibliothèque de Léa*, `asterixLeGaulois` on Léa's
+  alone: a page of the latter alone leaves *Salon* empty (T342). Its find
+  takes one answer or a list, and answers each id, in order, the givens
+  that concern it, the last then repeating: a `found` concerns its
+  edition's id, a `problem` or an `Error` any id; an id no given concerns
+  is not found (since T227). A find is given as a `FindGiven`
+  (`fixture/FakeCatalogueApi.ts`), the fake adding the readings; a double
+  written by hand over `CatalogueApi` answers a whole `FindEditionAnswer`.
 - The search: port `SearchApi` (`searchApiKey`, served by
   `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
   `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake

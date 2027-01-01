@@ -189,6 +189,7 @@ const fr = {
     bookshelf: {
       name: "Bibliothèque",
       every: "Toutes les bibliothèques",
+      empty: "Les ouvrages de {name} apparaîtront ici.",
     },
     switch: {
       name: "Vue du catalogue",

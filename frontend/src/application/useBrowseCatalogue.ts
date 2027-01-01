@@ -4,7 +4,7 @@ import type { CatalogueApi } from "./CatalogueApi";
 
 export type CatalogueState =
   | { status: "loading" }
-  | { status: "empty" }
+  | { status: "empty"; bookshelfId?: string }
   | { status: "listed"; editions: Edition[] }
   | { status: "loadingMore"; editions: Edition[] }
   | { status: "unavailable"; editions: Edition[] };
@@ -48,7 +48,7 @@ export function useBrowseCatalogue(
       const editions = [...listed, ...page.editions];
       state.value =
         editions.length === 0
-          ? { status: "empty" }
+          ? { status: "empty", bookshelfId: chosenBookshelfId }
           : { status: "listed", editions };
     } catch {
       if (asked !== latest) return;

@@ -325,6 +325,95 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("keeps the switch and the search box over a bookshelf with no copy", async () => {
+    // Given
+    const { screen } = open(noCopyOnSalon(), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    const viewSwitch = screen.getByRole("navigation", {
+      name: "Vue du catalogue",
+    });
+    const box = screen.getByRole("searchbox");
+    const sentence = screen.getByText(
+      "Les ouvrages de Salon apparaîtront ici.",
+    );
+    expect(under(viewSwitch, box)).toBe(true);
+    expect(under(box, sentence)).toBe(true);
+  });
+
+  it("names the empty bookshelf until the next choice is answered", async () => {
+    // Given
+    const catalogueApi = noCopyOnSalon().bookshelfAnswers(
+      bibliothequeDeLea.id,
+      later<CataloguePage>().answer,
+    );
+    const { screen } = open(catalogueApi, undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(
+      screen.getByText("Les ouvrages de Salon apparaîtront ici."),
+    ).toBeDefined();
+  });
+
+  it("lists the search's rows in place of an empty bookshelf's sentence", async () => {
+    // Given
+    const { screen } = open(
+      noCopyOnSalon(),
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await searchFor(screen, "goscinny");
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix le Gaulois")]);
+    expect(
+      screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
+    ).toBeNull();
+  });
+
+  it("says what will fill the catalogue at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+      undefined,
+      {
+        bookshelfId: salon.id,
+        bookshelvesApi: new FakeBookshelvesApi({
+          readerBookshelves: [{ ...salon, role: "OWNER" }],
+        }),
+      },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les ouvrages de vos bibliothèques apparaîtront ici."),
+    ).toBeDefined();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -1536,6 +1625,10 @@ describe("CatalogueView", () => {
 
   function choices(screen: BoundFunctions<typeof queries>) {
     return screen.getAllByRole("radio");
+  }
+
+  function noCopyOnSalon() {
+    return new FakeCatalogueApi([{ editions: [asterixLeGaulois], next: null }]);
   }
 
   async function listedAtTheCatalogueAddress(searchApi: SearchApi) {
