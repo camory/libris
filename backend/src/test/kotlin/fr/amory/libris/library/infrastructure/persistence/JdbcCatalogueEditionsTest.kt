@@ -8,6 +8,7 @@ import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.bookshelfOf
@@ -378,6 +379,24 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
 
     // Then
     page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
+  fun `a bookshelf the reader is a viewer of finds its editions`() {
+    // Given
+    val salon = bookshelfOf(
+      BookshelfId.new(),
+      BookshelfName("Salon"),
+      listOf(Membership(tom.id, OWNER), Membership(lea.id, VIEWER)),
+    )
+    bookshelves.insert(salon)
+    val edition = heldOn(salon, roman(1))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, salon.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(edition.id), null)
   }
 
   @Test
