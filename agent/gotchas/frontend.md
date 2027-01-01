@@ -162,6 +162,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   query. Once they are listed, a navigation searches once (T343). The
   states `nothing`, `near` and `unavailable` say the bookshelf searched by
   its id, `bookshelfId`, absent when a first page did not come (T344).
+- The bookshelf selector: `useListBookshelfChoices` answers `unavailable`
+  for whatever its two ports throw, a port that is not provided included,
+  so `CatalogueView` or `SeriesView` mounted without `meApiKey` or
+  `bookshelvesApiKey` fails no test and only lacks its selector.
 - The series search: `seriesFoundBy` in `domain/Series.ts`, folding
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
