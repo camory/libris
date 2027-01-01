@@ -1204,6 +1204,29 @@ describe("CatalogueView", () => {
     ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
+  it("searches the whole catalogue when the address names a bookshelf not the reader's", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [lastSearchPage(), lastSearchPage()],
+      oda: [firstSearchPage(), firstSearchPage()],
+    });
+    const { screen } = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      query: "goscinny",
+      bookshelfId: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "oda");
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null },
+      { query: "oda", after: null },
+    ]);
+  });
+
   it("shows only the loading rows until the search the address names answers", async () => {
     // Given
     const searchApi = new FakeSearchApi({
