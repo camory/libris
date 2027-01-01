@@ -186,6 +186,25 @@ describe("SeriesView", () => {
     ).toBe(true);
   });
 
+  it("says what will fill the series at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([]), {
+      bookshelfId: salon.id,
+      bookshelvesApi: new FakeBookshelvesApi({
+        readerBookshelves: [{ ...salon, role: "OWNER" }],
+      }),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les séries de vos bibliothèques apparaîtront ici."),
+    ).toBeDefined();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("asks the series on each arrival", async () => {
     // Given
     let asks = 0;
