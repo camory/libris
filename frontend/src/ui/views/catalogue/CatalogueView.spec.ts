@@ -1063,6 +1063,26 @@ describe("CatalogueView", () => {
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
   });
 
+  it("lists the bookshelf chosen again when the box is emptied", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ oda: [firstSearchPage()] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "oda");
+
+    // When
+    await searchFor(screen, "");
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   it("writes the query asked in the address", async () => {
     // Given
     const { screen } = await listedAtTheCatalogueAddress(
