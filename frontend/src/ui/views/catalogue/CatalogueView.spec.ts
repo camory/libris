@@ -179,6 +179,22 @@ describe("CatalogueView", () => {
     expect(checked.map(({ textContent }) => textContent)).toEqual(["Salon"]);
   });
 
+  it("shows no bookshelf selector while the bookshelves are coming", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+
+    // When
+    const { screen } = open(new FakeCatalogueApi([lastPage()]), undefined, {
+      bookshelvesApi,
+    });
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+  });
+
   it("shows the search box under the switch, over the loading rows", () => {
     // When
     const { wrapper, screen } = open({
