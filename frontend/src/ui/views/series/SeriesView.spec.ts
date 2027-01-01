@@ -331,6 +331,19 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("keeps the bookshelf in the address as words are typed", async () => {
+    // Given
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
+    await choose(screen, "Salon");
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(address()).toBe(`/catalogue/series?q=one&bibliotheque=${salon.id}`);
+    wrapper.unmount();
+  });
+
   it("opens with the words of its address", async () => {
     // When
     const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {

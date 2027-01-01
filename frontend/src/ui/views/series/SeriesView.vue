@@ -55,17 +55,16 @@ watch(
   },
 );
 
-watch(searchText, (text) => {
-  const words = text.trim();
-  void router.replace({
-    path: "/catalogue/series",
-    query: words === "" ? {} : { q: words },
-  });
-});
+watch(searchText, writeTheAddress);
 
 function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;
+  writeTheAddress();
+}
+
+function writeTheAddress() {
   const words = searchText.value.trim();
+  const bookshelfId = namedBookshelfId.value;
   void router.replace({
     path: "/catalogue/series",
     query: {
