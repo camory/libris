@@ -94,7 +94,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S3 The series of a bookshelf`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -129,7 +128,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S3 The series of a bookshelf, the kind read over its editions on the bookshelf`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -172,7 +170,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S4 A bookshelf that is not the reader's, its series`() {
     // Given
     val sam = libris.reader("sam", "Sam")
@@ -187,7 +184,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S4 A bookshelf that is not the reader's, the series of an id that names no bookshelf`() {
     // Given
     lea.hasAdded(LA_SERPE_D_OR, to = lea.defaultBookshelf)
