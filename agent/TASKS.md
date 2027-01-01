@@ -48,7 +48,7 @@ choice does not say yet. A test called a guard passes before its task.
       catalogue holds. `tag` and `after` narrow together with them (D11).
       Realises S2; un-skips its backend test.
 
-- [ ] T337 Backend: the series of a bookshelf.
+- [x] T337 Backend: the series of a bookshelf.
       The library answers the series with an edition on `bookshelf` and no
       other, `editionCount` and `kind` read over its editions there; none
       for an id that names no bookshelf or one the reader does not belong

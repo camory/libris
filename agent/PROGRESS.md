@@ -432,3 +432,13 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing; `GET /api/v1/series` still ignores `bookshelf`, until
   T337.
+
+## 2027-01-01 — T337 the series of a bookshelf — done
+- Did: `GET /api/v1/series?bookshelf=` answers the series with an edition on
+  that bookshelf, each with the count and the kind of its editions there,
+  and none for a bookshelf that is not the reader's.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: the cover is still that of the first edition of the whole
+  catalogue, so `coverUrl` is null on a bookshelf without that edition,
+  until T338.

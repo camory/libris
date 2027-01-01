@@ -23,6 +23,7 @@ import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -63,7 +64,7 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, BAGGY.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 2, null, MANGA))
@@ -77,7 +78,7 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, LA_SERPE_D_OR.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series shouldBe listOf(CatalogueSeries(ASTERIX.id, "Astérix", 2, null, BD))
@@ -91,7 +92,7 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, LASTMAN_2.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 2, null, null))
@@ -105,7 +106,7 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, BLACKSAD_2.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series shouldBe listOf(CatalogueSeries(BLACKSAD.id, "Blacksad", 2, BLACKSAD_1_COVER, BD))
@@ -119,7 +120,7 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, NARUTO_2.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series shouldBe listOf(CatalogueSeries(NARUTO.id, "Naruto", 2, null, MANGA))
@@ -133,13 +134,58 @@ class ListCatalogueSeriesTest {
     copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
 
     // When
-    val series = listCatalogueSeries(lea)
+    val series = listCatalogueSeries(lea, null)
 
     // Then
     series.map { it.id to it.name } shouldContainExactlyInAnyOrder listOf(
       ONE_PIECE.id to "One piece",
       ASTERIX.id to "Astérix",
     )
+  }
+
+  @Test
+  fun `a bookshelf answers the series with an edition on it, and no other`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val salon = bookshelfOf("Salon", Membership(sam, OWNER), Membership(lea, VIEWER))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+    copies.insert(copyOn(salon, BAGGY.id))
+
+    // When
+    val series = listCatalogueSeries(lea, salon.id)
+
+    // Then
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA))
+  }
+
+  @Test
+  fun `a series on a bookshelf has the count and the kind of its editions there`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val bureau = bookshelfOf("Bureau", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
+    copies.insert(copyOn(bureau, LASTMAN_2.id))
+
+    // When
+    val series = listCatalogueSeries(lea, bureau.id)
+
+    // Then
+    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 1, null, MANGA))
+  }
+
+  @Test
+  fun `a bookshelf the reader does not belong to answers no series, even one they have`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, ROMANCE_DAWN.id))
+
+    // When
+    val series = listCatalogueSeries(lea, samsBookshelf.id)
+
+    // Then
+    series.shouldBeEmpty()
   }
 
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =

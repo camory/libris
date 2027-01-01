@@ -300,7 +300,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun seriesAnswer() {
-    given(listCatalogueSeries(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value)))
+    given(listCatalogueSeries(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value), any()))
       .willReturn(listOf(ASTERIX_IN_MY_CATALOGUE))
   }
 
