@@ -167,6 +167,25 @@ describe("SeriesView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("shows the search box over the sentence of a bookshelf with no series", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      under(
+        screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+        screen.getByText("Les séries de Salon apparaîtront ici."),
+      ),
+    ).toBe(true);
+  });
+
   it("asks the series on each arrival", async () => {
     // Given
     let asks = 0;

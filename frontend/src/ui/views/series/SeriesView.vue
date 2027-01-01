@@ -123,7 +123,7 @@ void list();
     />
     <CatalogueSwitch class="mb-5" />
     <SearchField
-      v-if="state.status !== 'empty'"
+      v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
       v-model="searchText"
       :label="t('series.search.label')"
       :placeholder="t('series.search.placeholder')"
