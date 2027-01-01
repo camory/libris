@@ -145,8 +145,8 @@ true; the diary keeps the date it was found.
   `backend/build/test-results/test/TEST-fr.amory.libris.ApiContractTest.xml`:
   read it there after the gate, never count by hand.
 - No schema of the contract says `additionalProperties: false` since
-  `v0.11.0`; the backend pins `v1.1.0` since T270, the frontend
-  `v1.1.0` since T277, so no verifier refuses an extra
+  `v0.11.0`; the backend pins `v1.2.0` since T306, the frontend
+  `v1.2.0` since T316, so no verifier refuses an extra
   field in any answer. The keyword cannot sit on a branch of an `allOf` anyway: the standard applies
   each branch on its own, so the base refuses the fields the other branch
   adds. A property declared again in a second branch tightens the base's,

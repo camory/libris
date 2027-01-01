@@ -28,6 +28,7 @@ import { seriesApiKey, type SeriesApi } from "./application/SeriesApi";
 import { phoneCameraKey, type PhoneCamera } from "./application/PhoneCamera";
 import { photoScanApiKey, type PhotoScanApi } from "./application/PhotoScanApi";
 import { tagsApiKey, type TagsApi } from "./application/TagsApi";
+import { wishesApiKey, type WishesApi } from "./application/WishesApi";
 import AppRoot from "./ui/App.vue";
 import { createLibrisI18n } from "./ui/i18n";
 import { createLibrisRouter } from "./ui/router";
@@ -52,6 +53,7 @@ export interface LibrisPorts {
   tagsApi: TagsApi;
   phoneCamera?: PhoneCamera;
   photoScanApi?: PhotoScanApi;
+  wishesApi?: WishesApi;
 }
 
 export function createLibrisApp(ports: LibrisPorts, revision: string): App {
@@ -80,6 +82,7 @@ export function createLibrisApp(ports: LibrisPorts, revision: string): App {
   app.provide(tagsApiKey, ports.tagsApi);
   if (ports.phoneCamera) app.provide(phoneCameraKey, ports.phoneCamera);
   if (ports.photoScanApi) app.provide(photoScanApiKey, ports.photoScanApi);
+  if (ports.wishesApi) app.provide(wishesApiKey, ports.wishesApi);
   app.provide(revisionKey, revision);
   app.provide(LUCIDE_CONTEXT, { strokeWidth: 1.8 });
   return app;

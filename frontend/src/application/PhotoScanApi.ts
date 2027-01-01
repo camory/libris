@@ -5,6 +5,7 @@ import type { EditionPreview } from "../domain/EditionPreview";
 import type { EditionReadings } from "../domain/Reading";
 import type { ScannedEdition } from "../domain/ScannedEdition";
 import type { Tag } from "../domain/Tag";
+import type { EditionWishes } from "../domain/Wish";
 
 export type { ScannedEdition };
 
@@ -17,6 +18,7 @@ export type PhotoScanAnswer =
       covers: CoverCandidate[];
       readings: EditionReadings;
       tags: Tag[];
+      wishes?: EditionWishes;
     }
   | { outcome: "scanned"; scan: ScannedEdition; covers: CoverCandidate[] }
   | { outcome: "problem"; type: string };

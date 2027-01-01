@@ -93,6 +93,7 @@ const fr = {
     cancelEdit: "Annuler les modifications",
     searching: "Recherche en cours…",
     add: "Ajouter à ma bibliothèque",
+    addTo: "Ajouter à {bookshelf}",
     save: "Enregistrer",
     adding: "Ajout en cours…",
     saving: "Enregistrement en cours…",
@@ -281,6 +282,36 @@ const fr = {
     remove: "Retirer le tag {name}",
     error: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
   },
+  wishes: {
+    title: "Souhaits",
+    error: "Erreur lors du chargement, veuillez réessayer plus tard.",
+    mine: "Dans mes souhaits",
+    by: "Souhaité par {names}",
+    me: "moi",
+    reader: "Lecteur",
+    everyone: "Tous les lecteurs",
+    myself: "Moi",
+    wish: "Ajouter à mes souhaits",
+    takeBack: "Retirer de mes souhaits",
+    question: "Vous avez déjà cet ouvrage. L'ajouter à vos souhaits\u00A0?",
+    cancel: "Annuler",
+    saveError: "Erreur lors de l'enregistrement, veuillez réessayer plus tard.",
+    row: "{names} · {since}",
+    empty: {
+      everyone:
+        "Les souhaits des lecteurs de vos bibliothèques apparaîtront ici.",
+      myself: "Vos souhaits apparaîtront ici.",
+      reader: "Les souhaits de {name} apparaîtront ici.",
+    },
+  },
+  since: {
+    today: "aujourd'hui",
+    yesterday: "hier",
+    days: "il y a {count} jours",
+    weeks: "il y a {count} semaine | il y a {count} semaines",
+    months: "il y a {count} mois",
+    years: "il y a {count} an | il y a {count} ans",
+  },
   role: {
     BOOK: {
       WRITER: "texte",
@@ -305,6 +336,7 @@ const fr = {
     home: "Accueil",
     add: "Ajouter",
     catalogue: "Catalogue",
+    wishes: "Souhaits",
   },
   update: {
     available: "Nouvelle version disponible",

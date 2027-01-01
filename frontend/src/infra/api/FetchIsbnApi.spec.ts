@@ -10,6 +10,7 @@ import {
 } from "../../fixture/EditionShapes";
 import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
+import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchIsbnApi } from "./FetchIsbnApi";
 
 describe("FetchIsbnApi", () => {
@@ -71,6 +72,18 @@ describe("FetchIsbnApi", () => {
       others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
+  });
+
+  it("answers the reader's wish and the other readers' beside the copies", async () => {
+    // Given
+    const api = new FetchIsbnApi(inject("mockBaseUrl"), () => {});
+
+    // When
+    const answer = await api.lookUp("9782723489898");
+
+    // Then
+    assert(answer.outcome === "found", `the answer is a ${answer.outcome}`);
+    expect(answer.wishes).toEqual({ mine: aWish, others: someReaderWishes });
   });
 
   it("answers a problem when no source knows the ISBN", async () => {
@@ -174,6 +187,8 @@ describe("FetchIsbnApi", () => {
       myReading: null,
       readings: [],
       tags: [],
+      myWish: null,
+      wishes: [],
     };
     vi.stubGlobal("fetch", () =>
       Promise.resolve(new Response(JSON.stringify(body), { status: 200 })),

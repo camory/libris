@@ -28,6 +28,7 @@ import { photoScanApiKey } from "../../../application/PhotoScanApi";
 import { readingsApiKey } from "../../../application/ReadingsApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { tagsApiKey } from "../../../application/TagsApi";
+import { useAddCopyOfHeldEdition } from "../../../application/useAddCopyOfHeldEdition";
 import { useAddCopyToBookshelf } from "../../../application/useAddCopyToBookshelf";
 import { useBeepAtEachRead } from "../../../application/useBeepAtEachRead";
 import { useListNames } from "../../../application/useListNames";
@@ -35,7 +36,11 @@ import { useRemoveCopy } from "../../../application/useRemoveCopy";
 import { useScanPhotos } from "../../../application/useScanPhotos";
 import { useSetReading } from "../../../application/useSetReading";
 import { useSetTags } from "../../../application/useSetTags";
+import { useTakeBackWish } from "../../../application/useTakeBackWish";
 import { useTakePhotos } from "../../../application/useTakePhotos";
+import { useWishEdition } from "../../../application/useWishEdition";
+import { useWishHeldEdition } from "../../../application/useWishHeldEdition";
+import { wishesApiKey } from "../../../application/WishesApi";
 import type { Copy } from "../../../domain/Copy";
 import type { CoverCandidate } from "../../../domain/Cover";
 import type { CurrentReader } from "../../../domain/CurrentReader";
@@ -48,10 +53,12 @@ import type {
 } from "../../../domain/Reading";
 import type { ScannedEdition } from "../../../domain/ScannedEdition";
 import type { Tag } from "../../../domain/Tag";
+import type { EditionWishes } from "../../../domain/Wish";
 import BusySpinner from "../../components/BusySpinner.vue";
 import CardReading from "../../components/CardReading.vue";
 import CardTags from "../../components/CardTags.vue";
 import DockedButton from "../../components/DockedButton.vue";
+import DockedLine from "../../components/DockedLine.vue";
 import EditionForm from "../../components/EditionForm.vue";
 import EditionPreviewCard from "../../components/EditionPreviewCard.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
@@ -59,6 +66,8 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import PhotoBlock from "../../components/PhotoBlock.vue";
 import WayInSquare from "../../components/WayInSquare.vue";
+import WishQuestion from "../../components/WishQuestion.vue";
+import WishSquare from "../../components/WishSquare.vue";
 
 const { t } = useI18n();
 const isbnApi = inject(isbnApiKey)!;
@@ -82,6 +91,7 @@ const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>
   authorsApi.names(),
 );
+const wishesApi = inject(wishesApiKey)!;
 const phoneCamera = inject(phoneCameraKey)!;
 const takePhotos = shallowRef(useTakePhotos(phoneCamera));
 const photos = computed(() => takePhotos.value.photos.value);
@@ -105,17 +115,17 @@ const edition = ref<EditionPreview<string | null>>();
 const scanned = ref<ScannedEdition>();
 const scans = ref(0);
 const formIsbn13 = ref<string>();
-const held = ref(false);
+const editionId = ref<string | null>(null);
+const held = computed(() => editionId.value !== null);
 const heldFromPhotos = ref(false);
 const editing = ref(false);
 const copies = ref<Copy[]>([]);
 const covers = ref<CoverCandidate[]>([]);
+const wishes = ref<EditionWishes>();
+const wished = computed(() => !!wishes.value?.mine);
 const coverSource = ref<string | null>(null);
-const sent = ref<EditionPreview<string | null>>();
-const sentCoverSource = ref<string | null>(null);
-const sentCovers = computed(() =>
-  covers.value.filter(({ source }) => source === sentCoverSource.value),
-);
+const addedEditionId = ref<string>();
+const storedEditionId = ref<string>();
 const shownIsbn13 = computed(
   () => edition.value?.isbn13 ?? formIsbn13.value,
 );
@@ -124,15 +134,26 @@ const addCopyToBookshelf = shallowRef(
   useAddCopyToBookshelf(meApi, bookshelfApi),
 );
 const addState = computed(() => addCopyToBookshelf.value.state.value);
-const adding = computed(() => addState.value.status === "adding");
-const failed = computed(() => addState.value.status === "notAdded");
-const busy = computed(
-  () => searching.value || adding.value || photoScanRunning.value,
+const addCopyOfHeldEdition = shallowRef(
+  useAddCopyOfHeldEdition(meApi, bookshelfApi),
 );
-const shownCopies = computed(() =>
-  addState.value.status === "added"
-    ? [...copies.value, addState.value.copy]
-    : copies.value,
+const addHeldState = computed(() => addCopyOfHeldEdition.value.state.value);
+const adding = computed(
+  () =>
+    addState.value.status === "adding" ||
+    addHeldState.value.status === "adding",
+);
+const failed = computed(
+  () =>
+    addState.value.status === "notAdded" ||
+    addHeldState.value.status === "notAdded",
+);
+const busy = computed(
+  () =>
+    searching.value ||
+    adding.value ||
+    sendingWish.value ||
+    photoScanRunning.value,
 );
 const removeCopyFromCard = shallowRef(copyRemoval());
 const removalState = computed(() => removeCopyFromCard.value.state.value);
@@ -142,9 +163,28 @@ const removalFailed = computed(
 );
 const setReading = shallowRef(useSetReading(readingsApi));
 const setTags = shallowRef(useSetTags(tagsApi));
+const wishEdition = shallowRef(useWishEdition(wishesApi));
+const wishState = computed(() => wishEdition.value.state.value);
+const wishHeldEdition = shallowRef(useWishHeldEdition(wishesApi));
+const wishHeldState = computed(() => wishHeldEdition.value.state.value);
+const takeBackWish = shallowRef(useTakeBackWish(wishesApi));
+const takeBackState = computed(() => takeBackWish.value.state.value);
+const sendingWish = computed(
+  () =>
+    wishState.value.status === "wishing" ||
+    wishHeldState.value.status === "wishing" ||
+    takeBackState.value.status === "takingBack",
+);
+const wishFailed = computed(
+  () =>
+    wishState.value.status === "notWished" ||
+    wishHeldState.value.status === "notWished" ||
+    takeBackState.value.status === "notTakenBack",
+);
+const askingToWish = ref(false);
 const editionOfCard = shallowRef(editionHolder());
 const shownEdition = computed(() =>
-  shownCopies.value.length > 0 ? editionOfCard.value.edition.value : null,
+  copies.value.length > 0 ? editionOfCard.value.edition.value : null,
 );
 const reading = computed(() => setReading.value.state.value);
 const tags = computed(() => setTags.value.state.value);
@@ -155,29 +195,9 @@ const answerAway = computed(() => scanning.value || photosOpen.value);
 const answerShown = computed(() =>
   answerAway.value ? null : answerUnderField.value,
 );
-const answerUnderField = computed(() => {
-  if (addState.value.status === "added" && sent.value) {
-    return "added";
-  }
-  return editing.value || !edition.value ? "form" : "card";
-});
-const cardShown = computed(() => {
-  if (answerShown.value === "added" && sent.value) {
-    return { edition: sent.value, covers: sentCovers.value };
-  }
-  if (answerShown.value === "card" && edition.value) {
-    return {
-      edition: edition.value,
-      covers: covers.value,
-      shownSource: coverSource.value,
-      disabled: adding.value,
-      onCoverSource: (source: string | null) => {
-        coverSource.value = source;
-      },
-    };
-  }
-  return null;
-});
+const answerUnderField = computed(() =>
+  editing.value || !edition.value ? "form" : "card",
+);
 const canScan = ref(false);
 const reader = ref<CurrentReader>();
 const camera = useTemplateRef<HTMLVideoElement>("camera");
@@ -273,16 +293,31 @@ function startOver() {
   formIsbn13.value = undefined;
   copies.value = [];
   covers.value = [];
+  wishes.value = undefined;
+  askingToWish.value = false;
   coverSource.value = null;
-  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  forgetAdd();
   removeCopyFromCard.value = copyRemoval();
   setReading.value = useSetReading(readingsApi);
   setTags.value = useSetTags(tagsApi);
+  forgetWish();
   editionOfCard.value = editionHolder();
-  sent.value = undefined;
+  addedEditionId.value = undefined;
+  storedEditionId.value = undefined;
   editing.value = false;
   message.value = undefined;
   cameraRefused.value = false;
+}
+
+function forgetAdd() {
+  addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
+  addCopyOfHeldEdition.value = useAddCopyOfHeldEdition(meApi, bookshelfApi);
+}
+
+function forgetWish() {
+  wishEdition.value = useWishEdition(wishesApi);
+  wishHeldEdition.value = useWishHeldEdition(wishesApi);
+  takeBackWish.value = useTakeBackWish(wishesApi);
 }
 
 async function readPhotos() {
@@ -308,7 +343,7 @@ async function readPhotos() {
     typed.value = answer.scan.isbn13 ?? "";
   formIsbn13.value = answer.scan.isbn13 ?? kept;
   scanned.value = answer.scan;
-  held.value = false;
+  editionId.value = null;
   covers.value = answer.covers;
   startPhotosAfresh();
   listNames();
@@ -338,9 +373,10 @@ function cardHolders() {
 
 function showCard(card: ReturnType<typeof cardHolders>, answer: CardAnswer) {
   edition.value = answer.edition;
-  held.value = answer.id !== null;
+  editionId.value = answer.id;
   copies.value = answer.copies;
   covers.value = answer.covers;
+  wishes.value = answer.wishes;
   if (answer.id !== null && answer.copies.length > 0)
     showOn(card, answer.id, answer);
 }
@@ -375,31 +411,108 @@ function copyRemoval() {
 }
 
 function dropRemovedCopy(copyId: string) {
-  copies.value = shownCopies.value.filter(({ id }) => id !== copyId);
-  if (addState.value.status === "added" && sent.value) {
-    edition.value = sent.value;
-    covers.value = sentCovers.value;
-    held.value = true;
-    editing.value = false;
+  copies.value = copies.value.filter(({ id }) => id !== copyId);
+  askingToWish.value = false;
+  if (addedEditionId.value !== undefined) {
+    editionId.value = addedEditionId.value;
+    addedEditionId.value = undefined;
   }
-  if (!adding.value) {
-    addCopyToBookshelf.value = useAddCopyToBookshelf(meApi, bookshelfApi);
-  }
+  if (!adding.value) forgetAdd();
+  forgetFailedWish();
 }
 
-async function send(edition: EditionPreview<string | null>) {
-  const addition = addCopyToBookshelf.value;
+function forgetFailedWish() {
+  if (wishFailed.value) forgetWish();
+}
+
+async function send(sentEdition: EditionPreview<string | null>) {
+  if (sendingWish.value) return;
+  forgetFailedWish();
   const card = cardHolders();
-  sent.value = edition;
-  sentCoverSource.value = coverSource.value;
-  await addition.add(edition, sentCoverSource.value);
-  const answer = addition.state.value;
+  const sentCoverSource = coverSource.value;
+  const answer = await addCopy(sentEdition, sentCoverSource);
   if (answer.status === "added") {
     heldFromPhotos.value = false;
+    edition.value = sentEdition;
+    editing.value = false;
+    addedEditionId.value = answer.editionId;
+    storedEditionId.value = answer.editionId;
+    copies.value = [...copies.value, answer.copy];
+    covers.value = covers.value.filter(
+      ({ source }) => source === sentCoverSource,
+    );
+    coverSource.value = sentCoverSource;
+    wishes.value = answer.wishes;
     showOn(card, answer.editionId, answer);
     startPhotosAfresh();
     scanPhotos.value = useScanPhotos(photoScanApi);
   }
+}
+
+async function addCopy(
+  sentEdition: EditionPreview<string | null>,
+  sentCoverSource: string | null,
+) {
+  if (storedEditionId.value !== undefined) {
+    const addition = addCopyOfHeldEdition.value;
+    await addition.add(storedEditionId.value);
+    return addition.state.value;
+  }
+  const addition = addCopyToBookshelf.value;
+  await addition.add(sentEdition, sentCoverSource);
+  return addition.state.value;
+}
+
+async function sendWish(sentEdition: EditionPreview<string | null>) {
+  forgetFailedAdd();
+  if (storedEditionId.value !== undefined) {
+    await sendWishById(storedEditionId.value);
+    return;
+  }
+  const wishing = wishEdition.value;
+  await wishing.wish(sentEdition, coverSource.value);
+  const answer = wishing.state.value;
+  if (answer.status === "wished") {
+    edition.value = sentEdition;
+    editing.value = false;
+    editionId.value = answer.editionId;
+    storedEditionId.value = answer.editionId;
+    wishes.value = answer.wishes;
+  }
+}
+
+function forgetFailedAdd() {
+  if (failed.value) forgetAdd();
+}
+
+async function sendWishById(id: string) {
+  const wishing = wishHeldEdition.value;
+  await wishing.wish(id);
+  const answer = wishing.state.value;
+  if (answer.status === "wished") {
+    wishes.value = { mine: answer.wish, others: wishes.value?.others ?? [] };
+  }
+}
+
+async function takeWishBack() {
+  forgetFailedAdd();
+  const takingBack = takeBackWish.value;
+  await takingBack.takeBack(storedEditionId.value ?? editionId.value!);
+  if (takingBack.state.value.status === "takenBack" && wishes.value) {
+    wishes.value = { ...wishes.value, mine: null };
+  }
+}
+
+async function confirmWish(edition: EditionPreview<string | null>) {
+  await sendWish(edition);
+  askingToWish.value = false;
+}
+
+async function tapWishSquare(edition: EditionPreview<string | null>) {
+  if (adding.value || sendingWish.value) return;
+  if (wished.value) await takeWishBack();
+  else if (copies.value.length > 0) askingToWish.value = true;
+  else await sendWish(edition);
 }
 
 interface EditionOfCard {
@@ -414,6 +527,7 @@ interface CardAnswer {
   covers: CoverCandidate[];
   readings: EditionReadings;
   tags: Tag[];
+  wishes?: EditionWishes;
 }
 </script>
 
@@ -537,22 +651,26 @@ interface CardAnswer {
           :key="scans"
           :isbn13="shownIsbn13 ?? null"
           :edition="edition ?? scanned"
-          :copies="shownCopies"
+          :copies="copies"
           :covers="covers"
           :held="held"
           action="add"
+          :bookshelf-name="reader?.defaultBookshelf.name"
           :shown-source="coverSource"
           :busy="adding"
           :failed="failed"
           :series-names="seriesNames"
           :author-names="authorNames"
+          :wish="{ wished, sending: sendingWish, failed: wishFailed }"
           @cover-source="coverSource = $event"
           @send="send($event)"
+          @wish="sendWish($event)"
+          @take-back="takeWishBack"
         >
           <template v-if="editing" #corner>
             <IconButton
               :label="t('isbn.cancelEdit')"
-              :disabled="adding"
+              :disabled="adding || sendingWish"
               @click="editing = false"
             >
               <X :size="22" class="shrink-0" />
@@ -560,22 +678,27 @@ interface CardAnswer {
           </template>
         </EditionForm>
         <EditionPreviewCard
-          v-else-if="cardShown"
-          :key="`${answerShown}${scans}`"
-          v-bind="cardShown"
+          v-else-if="answerShown === 'card' && edition"
+          :key="`${addedEditionId ?? 'card'}${scans}`"
+          :edition="edition"
+          :copies="copies"
+          :covers="covers"
           :held="held"
-          :copies="shownCopies"
+          :wishes="wishes"
+          :shown-source="coverSource"
+          :disabled="adding || sendingWish"
           :removing="removing"
           :removal-failed="removalFailed"
+          @cover-source="coverSource = $event"
           @remove="removeCopyFromCard.remove"
         >
           <template
-            v-if="answerShown === 'card' && (!held || shownCopies.length === 0)"
+            v-if="!storedEditionId && (!held || copies.length === 0)"
             #corner
           >
             <IconButton
               :label="t('isbn.edit')"
-              :disabled="adding"
+              :disabled="adding || sendingWish"
               @click="editing = true"
             >
               <Pencil :size="22" class="shrink-0" />
@@ -607,13 +730,30 @@ interface CardAnswer {
           </template>
         </EditionPreviewCard>
       </KeepAlive>
+      <DockedLine v-if="answerShown === 'card' && edition && askingToWish">
+        <WishQuestion
+          :busy="sendingWish"
+          @cancel="askingToWish = false"
+          @confirm="confirmWish(edition)"
+        />
+      </DockedLine>
       <DockedButton
-        v-if="answerShown === 'card' && edition"
+        v-else-if="answerShown === 'card' && edition"
         action="add"
+        :bookshelf-name="reader?.defaultBookshelf.name"
         :busy="adding"
+        :disabled="sendingWish"
         :failed="failed"
+        :wish-failed="wishFailed"
         @press="send(edition)"
-      />
+      >
+        <WishSquare
+          :wished="wished"
+          :busy="sendingWish"
+          :disabled="adding"
+          @press="tapWishSquare(edition)"
+        />
+      </DockedButton>
     </div>
 
     <FailureMessage

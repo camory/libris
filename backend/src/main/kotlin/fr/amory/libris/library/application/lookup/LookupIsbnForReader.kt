@@ -1,10 +1,8 @@
 package fr.amory.libris.library.application.lookup
 
-import fr.amory.libris.bibliography.application.lookup.EditionLookupResult
 import fr.amory.libris.bibliography.application.lookup.EditionLookupResult.Held
 import fr.amory.libris.bibliography.application.lookup.LookupEditionByIsbn
 import fr.amory.libris.bibliography.domain.Isbn
-import fr.amory.libris.library.application.CopyOnBookshelf
 import fr.amory.libris.library.application.ReadersView
 import fr.amory.libris.library.application.ReadersViewOf
 import fr.amory.libris.library.application.readersCopiesOf
@@ -21,14 +19,11 @@ class LookupIsbnForReader(
   private val readersViewOf: ReadersViewOf) {
   operator fun invoke(readerId: ReaderId, isbn: Isbn): IsbnLookup {
     val answer = lookupEditionByIsbn(isbn)
-    val readersCopies = copiesVisibleTo(readerId, answer)
-    if (answer !is Held || readersCopies.isEmpty()) return withoutCopy(answer)
-    return IsbnLookup(answer, readersCopies, readersViewOf(readerId, answer.heldPreview.id))
+    if (answer !is Held) {
+      return IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList(), null, emptyList()))
+    }
+    val editionId = answer.heldPreview.id
+    val readersCopies = readersCopiesOf(bookshelves, copies, readerId, editionId)
+    return IsbnLookup(answer, readersCopies, readersViewOf(readerId, editionId, readersCopies))
   }
-
-  private fun copiesVisibleTo(readerId: ReaderId, answer: EditionLookupResult): List<CopyOnBookshelf> =
-    if (answer is Held) readersCopiesOf(bookshelves, copies, readerId, answer.heldPreview.id) else emptyList()
-
-  private fun withoutCopy(answer: EditionLookupResult): IsbnLookup =
-    IsbnLookup(answer, emptyList(), ReadersView(null, emptyList(), emptyList()))
 }

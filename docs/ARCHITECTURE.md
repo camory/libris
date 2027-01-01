@@ -650,7 +650,10 @@ API shapes
   tried in turn). A complete list shown to a reader comes in no promised
   order and the screen sorts it, in the reader's language
   (`Intl.Collator`). The backend folds case and accents only to apply a
-  rule (a name already taken), never to sort an answer.
+  rule (a name already taken), never to sort an answer. An order by a
+  date is not that case: a date reads the same in every language, so a
+  complete list may come by date when its contract says so (the readings,
+  the wished editions and their wishes, the latest first).
 - Filters are query parameters named after the field, repeated for multiple
   values.
 - Absent optional values are serialised as `null`, never omitted.

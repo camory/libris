@@ -1,8 +1,10 @@
 import type { AddAnswer, BookshelfApi } from "../../application/BookshelfApi";
 import type { EditionPreview } from "../../domain/EditionPreview";
 import { copyOf, type CopyResponse } from "./copyOf";
+import { newEditionOf } from "./newEditionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 import { readingsOf, type ReadersViewResponse } from "./readingsOf";
+import { wishesOf } from "./wishesOf";
 
 interface AddedCopyResponse extends CopyResponse, ReadersViewResponse {
   editionId: string;
@@ -25,33 +27,37 @@ export class FetchBookshelfApi implements BookshelfApi {
           Accept: "application/json, application/problem+json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({
-          isbn13: edition.isbn13,
-          kind: edition.kind,
-          title: edition.title,
-          subtitle: edition.subtitle,
-          contributions: edition.contributions,
-          series: edition.series,
-          collection: edition.collection,
-          publisher: edition.publisher,
-          publicationYear: edition.publicationYear,
-          language: edition.language,
-          pageCount: edition.pageCount,
-          summary: edition.summary,
-          coverSource: coverSource ?? null,
-        }),
+        body: JSON.stringify(newEditionOf(edition, coverSource)),
       },
     );
-    if (response.status === 201) {
-      const body = (await response.json()) as AddedCopyResponse;
-      return {
-        outcome: "added",
-        copy: copyOf(body),
-        editionId: body.editionId,
-        readings: readingsOf(body),
-        tags: body.tags,
-      };
-    }
+    if (response.status === 201) return addedOf(response);
     return problemOf(response, validationOrNotFound);
   }
+
+  async addHeld(bookshelfId: string, editionId: string): Promise<AddAnswer> {
+    const response = await fetch(
+      `${this.baseUrl}/api/v1/bookshelves/${bookshelfId}/editions/${encodeURIComponent(editionId)}/copies`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json, application/problem+json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      },
+    );
+    if (response.status === 201) return addedOf(response);
+    return problemOf(response, validationOrNotFound);
+  }
+}
+
+async function addedOf(response: Response): Promise<AddAnswer> {
+  const body = (await response.json()) as AddedCopyResponse;
+  return {
+    outcome: "added",
+    copy: copyOf(body),
+    editionId: body.editionId,
+    readings: readingsOf(body),
+    tags: body.tags,
+    wishes: wishesOf(body),
+  };
 }

@@ -309,7 +309,7 @@ describe("Remove a copy", () => {
     });
     await ask(screen, "9782723488525");
     await fireEvent.click(
-      await screen.findByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      await screen.findByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     );
     await screen.findByText("Dans Bibliothèque de Léa");
 
@@ -319,7 +319,7 @@ describe("Remove a copy", () => {
     // Then
     await screen.findByText("Dans aucune de vos bibliothèques");
     expect(
-      screen.getByRole("button", { name: "Ajouter à ma bibliothèque" }),
+      screen.getByRole("button", { name: "Ajouter à Bibliothèque de Léa" }),
     ).toBeDefined();
     expect(removal.asked).toEqual([added.id]);
   });

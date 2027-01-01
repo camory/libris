@@ -20,14 +20,45 @@
 
 ## Tidy
 
+## Loop, CI and gate
+
+## Promoted
+
+- Frontend: in `IsbnView`, look up a held edition, then an ISBN no source
+  knows, then read photos with no ISBN: the form drops the ISBN typed,
+  `startOver` leaving `editionId` as it was (T318, 2026-12-31).
+- Frontend: in `EditionPageView`, tap the wish's square, then go to another
+  ouvrage's page before Libris answers: the late answer is written on that
+  page, `sendWish` and `takeWishBack` not dropping it as `sendAdd` does
+  (T332 and its review, 2026-12-31).
+- Backend: `WishEdition` answers the clock's instant, nanoseconds on JDK
+  25, while `timestamptz` keeps microseconds, so `GET /api/v1/wishes` can
+  answer another `wishedAt` for the same wish; cut the instant to
+  microseconds where the wish is made, a unit test on a clock with
+  nanoseconds (T306's review, 2026-12-31).
 - Backend: `failedOn(isbn, cause)` is written twice, private in
   `lookup/BnfSource.kt` and `lookup/OpenLibrarySource.kt`; one copy needs
   a home, `SourceHttp.kt` is at detekt's eleven functions (T304's review,
   2026-12-30).
-
-## Loop, CI and gate
-
-## Promoted
+- Frontend: the empty state's markup, the icon over its sentence, is
+  written three times, in `CatalogueView.vue`, `SeriesView.vue` and
+  `WishesView.vue`; one component of `ui/components` (T325, 2026-12-31).
+- Frontend: the wish's state, `wished`, `sendingWish`, `wishFailed`, the
+  take-back and `forgetFailedWish`, is written twice, in `IsbnView.vue`
+  and `EditionPageView.vue`; one function taking the two use cases'
+  builders (the reviews of T320 and T330, 2026-12-31).
+- Frontend: in `IsbnView.vue`, no test motivates
+  `coverSource.value = sentCoverSource;` after an add: every spec stays
+  green without it; remove it, or add the case that needs it (T329's
+  review, 2026-12-31).
+- Gotchas: five items stopped being true. `backend.md`: the readers' view
+  "a use case hands the reader's copies it answers" (not `WishNewEdition`),
+  and the cover worker "after each add answering a copy" (only an edition
+  with an ISBN inserted wakes it). `frontend.md`: the card's parts "with no
+  spec of their own" lack `WishLine`; chips, stars and tags are on every
+  found page with a copy only; the reason of the kept cover index is the
+  list of failed indexes (the reviews of T307, T315, T316, T320 and T329,
+  2026-12-31).
 
 ## With Tophe
 
@@ -36,7 +67,7 @@
   required, the port lists of the scenario files change with it, Tophe's
   (T279's review, 2026-12-27).
 - Backend: a cycle in `library.application`: the root's
-  `AddCopyToBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
+  `PutCopyOnBookshelf` uses `ReadersViewOf`, which uses `tag`, whose
   `SetTags` uses the root's `readersCopiesOf`. The root mixes the bookshelf
   use cases and four shared reads (`CopyOnBookshelf`, `ReaderBookshelf`,
   their `…Reads.kt`); the split and its names are Tophe's. First step:

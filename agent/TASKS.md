@@ -396,6 +396,15 @@ whole catalogue. As a reader of one bookshelf, no selector.*
   logs its source; an edition's series entry is read in one place, a
   refactor that left behaviour as it was.
 
+- Wish list, T306 to T332, T334 and T348, done 2027-01-01,
+  `specs/wish-list.md`: a reader wishes an ouvrage from the lookup's card,
+  from the form or from the ouvrage's page, and takes the wish back; the
+  wishes' page, a fourth tab, lists the wishes of the readers who share a
+  bookshelf, the latest first, one reader's alone when chosen; the add
+  names the default bookshelf and ends its reader's wish; once a wish or an
+  add has made Libris hold an edition, the lookup's card goes by its id;
+  contract `v1.2.0` on both sides; checked on staging.
+
 ## Questions for the human
 
 - **No spec yet**, so nothing is planned for them: the *Still to spec*

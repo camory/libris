@@ -11,6 +11,7 @@ import {
 } from "../../fixture/EditionShapes";
 import { aReadingOrNull, readerReadings } from "../../fixture/ReadingShapes";
 import { someTags } from "../../fixture/TagShapes";
+import { aWish, someReaderWishes } from "../../fixture/WishShapes";
 import { FetchPhotoScanApi } from "./FetchPhotoScanApi";
 
 describe("FetchPhotoScanApi", () => {
@@ -75,6 +76,7 @@ describe("FetchPhotoScanApi", () => {
       others: readerReadings,
     });
     expect(answer.tags).toEqual(someTags);
+    expect(answer.wishes).toEqual({ mine: aWish, others: someReaderWishes });
   });
 
   it("answers a problem when the API refuses the photos", async () => {

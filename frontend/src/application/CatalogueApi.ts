@@ -2,6 +2,7 @@ import type { InjectionKey } from "vue";
 import type { Edition } from "../domain/Edition";
 import type { EditionReadings } from "../domain/Reading";
 import type { Tag } from "../domain/Tag";
+import type { EditionWishes } from "../domain/Wish";
 
 export interface CataloguePage {
   editions: Edition[];
@@ -14,6 +15,7 @@ export type FindEditionAnswer =
       edition: Edition;
       readings: EditionReadings;
       tags: Tag[];
+      wishes?: EditionWishes;
     }
   | { outcome: "problem"; type: string };
 

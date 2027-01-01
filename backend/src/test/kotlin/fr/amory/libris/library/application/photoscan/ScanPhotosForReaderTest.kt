@@ -37,11 +37,14 @@ import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.domain.wish.Wish
+import fr.amory.libris.library.domain.wish.WishId
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.ReaderTagsInMemory
 import fr.amory.libris.library.fixture.ReadersInMemory
 import fr.amory.libris.library.fixture.ReadingsInMemory
+import fr.amory.libris.library.fixture.WishesInMemory
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -59,12 +62,13 @@ class ScanPhotosForReaderTest {
   private val readings = ReadingsInMemory()
   private val readers = ReadersInMemory()
   private val readerTagsRepository = ReaderTagsInMemory()
+  private val wishes = WishesInMemory()
   private val now = MutableClock().instant()
   private val scanPhotosForReader = ScanPhotosForReader(
     ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, SeriesInMemory(), CoverLookupAnswering(null)),
     copies,
     bookshelves,
-    ReadersViewOf(readings, readers, readerTagsRepository),
+    ReadersViewOf(readings, readers, readerTagsRepository, wishes, bookshelves),
   )
 
   @Test
@@ -106,6 +110,8 @@ class ScanPhotosForReaderTest {
       leasReading,
       listOf(ReaderReading(tom.id, "Tom", FINISHED, null)),
       listOf(Tag(PIRATES_TAG, mine = false)),
+      null,
+      emptyList(),
     )
   }
 
@@ -125,7 +131,21 @@ class ScanPhotosForReaderTest {
     // Then
     result.answer.shouldBeInstanceOf<Held>().heldPreview.id shouldBe MURENA_14.id
     result.copies shouldBe emptyList()
-    result.readersView shouldBe ReadersView(null, emptyList(), emptyList())
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), null, emptyList())
+  }
+
+  @Test
+  fun `a held edition the reader wishes and has no copy of is answered with no copy and their wish`() {
+    // Given
+    editions.insert(MURENA_14)
+    val leasWish = wishes.findOrInsert(Wish(WishId.new(), lea, MURENA_14.id, now))
+
+    // When
+    val result = scanPhotosForReader(lea, listOf(A_PHOTO))
+
+    // Then
+    result.copies shouldBe emptyList()
+    result.readersView shouldBe ReadersView(null, emptyList(), emptyList(), leasWish, emptyList())
   }
 
   @Test
@@ -137,7 +157,7 @@ class ScanPhotosForReaderTest {
     result shouldBe PhotoScan(
       Scanned(MURENA_14_SCANNED, null),
       emptyList(),
-      ReadersView(null, emptyList(), emptyList()),
+      ReadersView(null, emptyList(), emptyList(), null, emptyList()),
     )
   }
 

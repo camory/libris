@@ -4,6 +4,7 @@ import type {
   Reading,
 } from "../../domain/Reading";
 import type { Tag } from "../../domain/Tag";
+import type { WishesResponse } from "./wishesOf";
 
 export interface ReadingResponse {
   state: Reading["state"];
@@ -14,7 +15,7 @@ interface ReaderReadingResponse extends ReadingResponse {
   reader: { id: string; displayName: string };
 }
 
-export interface ReadersViewResponse {
+export interface ReadersViewResponse extends WishesResponse {
   myReading: ReadingResponse | null;
   readings: ReaderReadingResponse[];
   tags: Tag[];

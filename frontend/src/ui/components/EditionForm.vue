@@ -30,6 +30,7 @@ import DockedButton from "./DockedButton.vue";
 import FailureMessage from "./FailureMessage.vue";
 import NameStatusWord from "./NameStatusWord.vue";
 import SuggestionList from "./SuggestionList.vue";
+import WishSquare from "./WishSquare.vue";
 
 const props = defineProps<{
   isbn13: string | null;
@@ -38,21 +39,27 @@ const props = defineProps<{
   covers: CoverCandidate[];
   held: boolean;
   action: "add" | "save";
+  bookshelfName?: string;
   busy: boolean;
   failed: boolean;
   shownSource?: string | null;
   seriesNames: string[] | null;
   authorNames: string[] | null;
+  wish?: { wished: boolean; sending: boolean; failed: boolean };
 }>();
 
 const emit = defineEmits<{
   coverSource: [source: string | null];
   send: [edition: EditionPreview<string | null>];
+  wish: [edition: EditionPreview<string | null>];
+  takeBack: [];
 }>();
 
 defineSlots<{ corner?: () => unknown }>();
 
 const { t, locale } = useI18n();
+
+const sending = computed(() => props.busy || !!props.wish?.sending);
 
 const kinds: Kind[] = ["BOOK", "BD", "MANGA"];
 const answered = props.edition;
@@ -178,6 +185,16 @@ const authorBoxes = new Map<number, InstanceType<typeof AuthorBox>>();
 let addAuthorButton = null as HTMLButtonElement | null;
 
 function send() {
+  const edition = checkedEdition();
+  if (edition) emit("send", edition);
+}
+
+function sendWish() {
+  const edition = checkedEdition();
+  if (edition) emit("wish", edition);
+}
+
+function checkedEdition() {
   const draft: EditionDraft = {
     kind: kind.value,
     ...values,
@@ -189,8 +206,8 @@ function send() {
   authorRefusals.value = new Map(
     authors.value.map(({ key }, index) => [key, refused[index] ?? null]),
   );
-  if (focusFirstRefused(refused)) return;
-  emit("send", editionOf(props.isbn13, draft, locale.value));
+  if (focusFirstRefused(refused)) return null;
+  return editionOf(props.isbn13, draft, locale.value);
 }
 
 function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
@@ -220,7 +237,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :covers="covers"
           :title="edition?.title ?? ''"
           :held="held"
-          :disabled="busy"
+          :disabled="sending"
           :shown-source="shownSource"
           @cover-source="emit('coverSource', $event)"
         />
@@ -251,7 +268,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
             type="radio"
             name="kind"
             :value="each"
-            :disabled="busy"
+            :disabled="sending"
             class="sr-only"
           />
           {{ t(`isbn.form.kind.${each}`) }}
@@ -269,7 +286,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
               :ref="(box) => (boxes[field] = box as HTMLInputElement)"
               v-model="values[field]"
               type="text"
-              :disabled="busy"
+              :disabled="sending"
               :inputmode="numeric.has(field) ? 'numeric' : undefined"
               :aria-invalid="refusals[field] ? 'true' : undefined"
               @focus="focused(field)"
@@ -311,7 +328,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
               v-model:name="author.name"
               v-model:roles="author.roles"
               :kind="kind"
-              :disabled="busy"
+              :disabled="sending"
               :author-names="authorNames"
               :refusal="authorRefusals.get(author.key)"
               @remove="removeAuthor(author.key)"
@@ -320,7 +337,7 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           <button
             :ref="(button) => (addAuthorButton = button as HTMLButtonElement)"
             type="button"
-            :disabled="busy"
+            :disabled="sending"
             class="-ml-3 h-11 self-start px-3 text-button text-accent"
             @click="addAuthor"
           >
@@ -337,16 +354,27 @@ function focusFirstRefused(refused: (AuthorRefusal | null)[]) {
           :id="`${id}-summary`"
           v-model="summary"
           rows="3"
-          :disabled="busy"
+          :disabled="sending"
           class="field-sizing-content min-h-[calc(3lh+27px)] w-full resize-none rounded-xl border-[1.5px] border-border bg-surface px-3.5 py-3 text-field outline-none focus:border-accent"
         ></textarea>
       </div>
     </form>
     <DockedButton
       :action="action"
+      :bookshelf-name="bookshelfName"
       :busy="busy"
+      :disabled="wish?.sending"
       :failed="failed"
+      :wish-failed="wish?.failed"
       @press="send"
-    />
+    >
+      <WishSquare
+        v-if="wish"
+        :wished="wish.wished"
+        :busy="wish.sending"
+        :disabled="busy"
+        @press="wish.wished ? emit('takeBack') : sendWish()"
+      />
+    </DockedButton>
   </div>
 </template>

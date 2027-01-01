@@ -385,3 +385,19 @@ Format:
   silence, by T304's line: what it may log is to decide with Tophe, and
   is in no entry. The new log lines were not yet seen on staging, where
   no cover was awaited.
+
+## 2027-01-01 — Wish list done, with Tophe
+- Did: Tophe walked the *Done* of `specs/wish-list.md` on staging
+  (`sha-7764986`, an image of `main`), with the second account. The spec
+  is done and the feature is on `main` (#728); the Wish list section
+  (T306 to T332, T334 and T348) of `agent/TASKS.md` is one line under
+  *Done*.
+- Decided: its entries moved to `agent/archive/progress-wish-list.md`, as
+  the phases before it did. S20 was added to the spec while the tasks ran
+  (#743, #746): once a wish or an add has made Libris hold an edition, the
+  lookup's card goes by its id and loses its pencil. The wishes' readers
+  come in no promised order and the screen sorts them; an order by a date
+  is the backend's (#734).
+- Left over: eight entries under *Promoted* of `agent/PROPOSED.md`, for a
+  phase *Tidy*. The description of `Wishes.readers` in the contract still
+  says "by display name", to reword at its next release, with Tophe.
