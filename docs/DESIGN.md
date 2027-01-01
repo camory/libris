@@ -398,8 +398,8 @@ leaves with it.
 48, `muted` at 60 %, over one sentence in the `lead` step, `muted`, 28 of
 padding around. The sentence says what will fill the space, not that it is
 empty. The one of a bookshelf names it, *Les ouvrages de Bureau apparaîtront
-ici.* The lookup screen has none: before the first search, the space under
-the field is simply empty.
+ici.*, *Les séries de Bureau apparaîtront ici.* The lookup screen has none:
+before the first search, the space under the field is simply empty.
 
 **No match.** A search that finds nothing says so in one sentence where
 its answer would stand: the `lead` step, `muted`, left-aligned, with no

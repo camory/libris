@@ -166,7 +166,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
   and listens to no `search`, so the field's pause emits to nobody there;
-  it takes the `query` prop `router.ts` reads from `?q=` (since T290).
+  it takes the `query` prop `router.ts` reads from `?q=` (since T290) and
+  `bookshelfId` from `?bibliotheque=` (since T345). `FakeSeriesApi`
+  answers no series for a bookshelf `onBookshelf` was not given.
   `SearchField` takes `label` and `placeholder` (since T288).
 - A `<button>` inside `SearchField`'s form submits it unless it says
   `type="button"`.
@@ -177,9 +179,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   not under a `RouterView`,
   so the view's own `replace` never changes its `query` prop: a
   navigation is `wrapper.setProps({ query })`, one to a bookshelf
-  `setProps({ bookshelfId })` (`CatalogueView` alone), props changed by
-  one navigation in one `setProps` (T343), and the file's
-  `afterEach` puts jsdom's history back on `/`.
+  `setProps({ bookshelfId })`, props changed by one navigation in one
+  `setProps` (T343), and the file's `afterEach` puts jsdom's history back
+  on `/`.
 - A case types with `fireEvent.input` on the searchbox, then asks with
   `fireEvent.submit(box.form!)`: an input alone asks nothing before
   300 ms, and a pause left pending on a still-mounted view asks the port

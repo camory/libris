@@ -247,7 +247,7 @@ describe("Bookshelf filter", () => {
     expect(libris.series.ownedBookshelves).toEqual([salon.id]);
   });
 
-  it.skip("S3 The series of a bookshelf, a bookshelf with no series", async () => {
+  it("S3 The series of a bookshelf, a bookshelf with no series", async () => {
     // Given
     const libris = librisHolds();
 

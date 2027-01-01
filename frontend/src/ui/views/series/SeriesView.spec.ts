@@ -3,10 +3,19 @@ import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Router } from "vue-router";
+import {
+  bookshelvesApiKey,
+  type BookshelvesApi,
+} from "../../../application/BookshelvesApi";
+import { meApiKey } from "../../../application/MeApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
+import { bibliothequeDeLea, salon } from "../../../fixture/Editions";
+import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { later } from "../../../fixture/later";
+import { lea } from "../../../fixture/Readers";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -46,6 +55,26 @@ describe("SeriesView", () => {
     });
     expect(under(title, viewSwitch)).toBe(true);
     expect(under(viewSwitch, screen.getByRole("list"))).toBe(true);
+  });
+
+  it("shows the bookshelf selector between the title and the switch", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    const title = screen.getByRole("heading", {
+      name: "Parcourir le catalogue",
+    });
+    const viewSwitch = screen.getByRole("navigation", {
+      name: "Vue du catalogue",
+    });
+    expect(under(title, selector(screen))).toBe(true);
+    expect(under(selector(screen), viewSwitch)).toBe(true);
   });
 
   it("shows the search box between the switch and the series", async () => {
@@ -135,6 +164,65 @@ describe("SeriesView", () => {
     await flushPromises();
 
     // Then
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("shows the search box over the sentence of a bookshelf with no series", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      under(
+        screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
+        screen.getByText("Les séries de Salon apparaîtront ici."),
+      ),
+    ).toBe(true);
+  });
+
+  it("names the empty bookshelf until the next choice is answered", async () => {
+    // Given
+    const seriesApi = new FakeSeriesApi([onePiece]);
+    const { wrapper, screen } = open(seriesApi, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+    seriesApi.owned = () => later<Series[]>().answer;
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(
+      screen.getByText("Les séries de Salon apparaîtront ici."),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("says what will fill the series at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([]), {
+      bookshelfId: salon.id,
+      bookshelvesApi: new FakeBookshelvesApi({
+        readerBookshelves: [{ ...salon, role: "OWNER" }],
+      }),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les séries de vos bibliothèques apparaîtront ici."),
+    ).toBeDefined();
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
@@ -287,6 +375,34 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes the bookshelf chosen beside the words, in place of its entry", async () => {
+    // Given
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
+    await type(screen, "one");
+    const entries = window.history.length;
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue/series?q=one&bibliotheque=${salon.id}`);
+    expect(window.history.length).toBe(entries);
+    wrapper.unmount();
+  });
+
+  it("keeps the bookshelf in the address as words are typed", async () => {
+    // Given
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
+    await choose(screen, "Salon");
+
+    // When
+    await type(screen, "one");
+
+    // Then
+    expect(address()).toBe(`/catalogue/series?q=one&bibliotheque=${salon.id}`);
+    wrapper.unmount();
+  });
+
   it("opens with the words of its address", async () => {
     // When
     const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
@@ -357,6 +473,76 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("lists the series of the bookshelf chosen", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+    wrapper.unmount();
+  });
+
+  it("narrows to the bookshelf the address takes", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+  });
+
+  it("lists every series at an address whose bookshelf is not the reader's", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { screen } = open(seriesApi, {
+      bookshelfId: notLeas,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(seriesApi.ownedBookshelves).toEqual([]);
+  });
+
+  it("lists every series with no selector while the bookshelves are coming", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(onePieceOnSalon(), {
+      bookshelfId: salon.id,
+      bookshelvesApi,
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -415,16 +601,47 @@ describe("SeriesView", () => {
 
   function open(
     seriesApi: SeriesApi,
-    { router = createLibrisRouter(), query }: OpenOptions = {},
+    {
+      router = createLibrisRouter(),
+      query,
+      bookshelfId,
+      bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
+    }: OpenOptions = {},
   ) {
     const wrapper = mount(SeriesView, {
-      props: { query },
+      props: { query, bookshelfId },
       global: {
         plugins: [createLibrisI18n(), router],
-        provide: { [seriesApiKey]: seriesApi },
+        provide: {
+          [seriesApiKey]: seriesApi,
+          [meApiKey]: new FakeMeApi(lea),
+          [bookshelvesApiKey]: bookshelvesApi,
+        },
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  function salonAndLeas() {
+    return new FakeBookshelvesApi({
+      readerBookshelves: [
+        { ...salon, role: "OWNER" },
+        { ...bibliothequeDeLea, role: "OWNER" },
+      ],
+    });
+  }
+
+  function selector(screen: ReturnType<typeof within>) {
+    return screen.getByRole("button", { name: "Bibliothèque" });
+  }
+
+  async function choose(
+    screen: ReturnType<typeof within>,
+    bookshelfName: string,
+  ) {
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: bookshelfName }));
+    await flushPromises();
   }
 
   async function type(screen: ReturnType<typeof within>, text: string) {
@@ -452,7 +669,10 @@ describe("SeriesView", () => {
 
   async function listedAtTheSeriesAddress() {
     const router = await routerAt("/catalogue/series");
-    const opened = open(new FakeSeriesApi([onePiece, asterix]), { router });
+    const opened = open(onePieceOnSalon(), {
+      router,
+      bookshelvesApi: salonAndLeas(),
+    });
     await flushPromises();
     return opened;
   }
@@ -464,6 +684,12 @@ describe("SeriesView", () => {
     return router;
   }
 
+  function onePieceOnSalon() {
+    return new FakeSeriesApi([onePiece, asterix]).onBookshelf(salon.id, [
+      onePiece,
+    ]);
+  }
+
   function address() {
     return window.location.pathname + window.location.search;
   }
@@ -472,6 +698,8 @@ describe("SeriesView", () => {
 interface OpenOptions {
   router?: Router;
   query?: string;
+  bookshelfId?: string;
+  bookshelvesApi?: BookshelvesApi;
 }
 
 const onePiece: Series = {
@@ -489,3 +717,5 @@ const asterix: Series = {
   coverUrl: null,
   kind: "BD",
 };
+
+const notLeas = "5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c";

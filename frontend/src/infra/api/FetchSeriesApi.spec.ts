@@ -27,6 +27,17 @@ describe("FetchSeriesApi", () => {
     }
   });
 
+  it("lists none for a bookshelf that is not the reader's", async () => {
+    // Given
+    const api = new FetchSeriesApi(inject("mockBaseUrl"));
+
+    // When
+    const series = await api.owned("9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b");
+
+    // Then
+    expect(series).toEqual([]);
+  });
+
   it("fails when Libris answers anything but the list", async () => {
     // Given
     const api = new FetchSeriesApi("http://libris.invalid");

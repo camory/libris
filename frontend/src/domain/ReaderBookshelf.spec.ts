@@ -2,9 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { Bookshelf } from "./Bookshelf";
 import {
   bookshelfChosen,
+  bookshelvesToChoose,
   readerBookshelvesInOrder,
   type ReaderBookshelf,
 } from "./ReaderBookshelf";
+
+describe("bookshelvesToChoose", () => {
+  it("answers none for a reader of one bookshelf", () => {
+    expect(bookshelvesToChoose([ownerOf(salon)], salon.id, "fr")).toEqual([]);
+  });
+});
 
 describe("readerBookshelvesInOrder", () => {
   it("puts the reader's default first", () => {

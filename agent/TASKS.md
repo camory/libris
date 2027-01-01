@@ -116,7 +116,7 @@ choice does not say yet. A test called a guard passes before its task.
       the sentence. Realises S2 the sentence, another bookshelf chosen;
       un-skips those two frontend tests.
 
-- [ ] T345 Frontend: the series narrowed to a bookshelf.
+- [x] T345 Frontend: the series narrowed to a bookshelf.
       The selector stands on the series as on the ouvrages, its choice in
       the address beside the box's words, and Libris is asked for the
       series of the bookshelf, over the mock (D04); the rows shown stay

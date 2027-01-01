@@ -3,21 +3,57 @@ import { BookOpen } from "@lucide/vue";
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
+import { meApiKey } from "../../../application/MeApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
+import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
+import {
+  bookshelfChosen,
+  bookshelvesToChoose,
+} from "../../../domain/ReaderBookshelf";
 import { seriesFoundBy, seriesInOrder } from "../../../domain/Series";
+import BookshelfChoice from "../../components/BookshelfChoice.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import SearchField from "../../components/SearchField.vue";
 import SeriesRow from "../../components/SeriesRow.vue";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 
-const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
+const props = withDefaults(
+  defineProps<{ query?: string; bookshelfId?: string }>(),
+  { query: "", bookshelfId: "" },
+);
 
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
+const { state: bookshelvesState, list: listBookshelves } =
+  useListBookshelfChoices(inject(meApiKey)!, inject(bookshelvesApiKey)!);
 const router = useRouter();
 const searchText = ref(props.query);
+
+const namedBookshelfId = ref(props.bookshelfId);
+const chosenBookshelfId = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return "";
+  const { readerBookshelves } = bookshelvesState.value;
+  return bookshelfChosen(namedBookshelfId.value, readerBookshelves)?.id ?? "";
+});
+const bookshelvesOffered = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return [];
+  const { reader, readerBookshelves } = bookshelvesState.value;
+  return bookshelvesToChoose(
+    readerBookshelves,
+    reader.defaultBookshelf.id,
+    locale.value,
+  );
+});
+
+watch(chosenBookshelfId, (bookshelfId) => void list(bookshelfId || undefined));
+
+watch(
+  () => props.bookshelfId,
+  (bookshelfId) => (namedBookshelfId.value = bookshelfId),
+);
 
 watch(
   () => props.query,
@@ -27,13 +63,24 @@ watch(
   },
 );
 
-watch(searchText, (text) => {
-  const words = text.trim();
+watch(searchText, writeTheAddress);
+
+function chooseBookshelf(bookshelfId: string) {
+  namedBookshelfId.value = bookshelfId;
+  writeTheAddress();
+}
+
+function writeTheAddress() {
+  const words = searchText.value.trim();
+  const bookshelfId = namedBookshelfId.value;
   void router.replace({
     path: "/catalogue/series",
-    query: words === "" ? {} : { q: words },
+    query: {
+      ...(words === "" ? {} : { q: words }),
+      ...(bookshelfId === "" ? {} : { bibliotheque: bookshelfId }),
+    },
   });
-});
+}
 
 const seriesFound = computed(() =>
   state.value.status === "listed"
@@ -45,6 +92,19 @@ const seriesFound = computed(() =>
     : [],
 );
 
+const emptyBookshelf = computed(() => {
+  const shown = state.value;
+  return shown.status === "empty"
+    ? bookshelvesOffered.value.find(({ id }) => id === shown.bookshelfId)?.name
+    : undefined;
+});
+const emptySentence = computed(() =>
+  emptyBookshelf.value === undefined
+    ? t("series.empty")
+    : t("series.bookshelf.empty", { name: emptyBookshelf.value }),
+);
+
+void listBookshelves();
 void list();
 </script>
 
@@ -54,9 +114,16 @@ void list();
       <h1 class="text-page-title">{{ t("catalogue.title") }}</h1>
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
+    <BookshelfChoice
+      v-if="bookshelvesOffered.length > 0"
+      class="mb-5"
+      :bookshelves="bookshelvesOffered"
+      :chosen-id="chosenBookshelfId"
+      @choose="chooseBookshelf"
+    />
     <CatalogueSwitch class="mb-5" />
     <SearchField
-      v-if="state.status !== 'empty'"
+      v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
       v-model="searchText"
       :label="t('series.search.label')"
       :placeholder="t('series.search.placeholder')"
@@ -88,7 +155,7 @@ void list();
     />
     <div v-else class="flex flex-col items-center gap-3 p-7 text-center">
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("series.empty") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
   </main>
 </template>

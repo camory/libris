@@ -520,3 +520,15 @@ Format:
 - Deviations from the brief: none.
 - Left over: the series' sentence is T347's. The screen was not seen on a
   phone.
+
+## 2027-01-01 — T345 the series narrowed to a bookshelf — done
+- Did: a bookshelf chosen on the series lists its series alone, kept in the
+  address beside the words; one with no series reads *Les séries de Bureau
+  apparaîtront ici.* under the search box. U05 holds the sentence.
+- Decided: the selector is one component, `BookshelfChoice`, for both views,
+  and `bookshelvesToChoose` in `domain` says which bookshelves it offers.
+  `SeriesView` asks through a watcher on the bookshelf chosen.
+- Deviations from the brief: none.
+- Left over: the switch between ouvrages and series forgets the bookshelf
+  until T346, and the sentence of words that find nothing does not name it
+  until T347. The screen was not seen on a phone.

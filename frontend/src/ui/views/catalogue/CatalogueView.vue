@@ -21,14 +21,14 @@ import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Edition } from "../../../domain/Edition";
 import {
   bookshelfChosen,
-  readerBookshelvesInOrder,
+  bookshelvesToChoose,
 } from "../../../domain/ReaderBookshelf";
 import { searchQueryOf } from "../../../domain/SearchQuery";
 import { tagNameOf } from "../../../domain/Tag";
+import BookshelfChoice from "../../components/BookshelfChoice.vue";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
-import ChoiceLine from "../../components/ChoiceLine.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
@@ -69,25 +69,15 @@ const chosenBookshelfId = computed(() => {
   const { readerBookshelves } = bookshelvesState.value;
   return bookshelfChosen(namedBookshelfId.value, readerBookshelves)?.id ?? "";
 });
-const bookshelfChoices = computed(() => {
+const bookshelvesOffered = computed(() => {
   if (bookshelvesState.value.status !== "listed") return [];
   const { reader, readerBookshelves } = bookshelvesState.value;
-  if (readerBookshelves.length < 2) return [];
-  return [
-    { id: "", words: t("catalogue.bookshelf.every") },
-    ...readerBookshelvesInOrder(
-      readerBookshelves,
-      reader.defaultBookshelf.id,
-      locale.value,
-    ).map(({ id, name }) => ({ id, words: name })),
-  ].map((choice) => ({
-    ...choice,
-    chosen: choice.id === chosenBookshelfId.value,
-  }));
+  return bookshelvesToChoose(
+    readerBookshelves,
+    reader.defaultBookshelf.id,
+    locale.value,
+  );
 });
-const chosenBookshelf = computed(
-  () => bookshelfChoices.value.find(({ chosen }) => chosen)?.words ?? "",
-);
 
 let askedBookshelfId = "";
 watch(bookshelvesState, narrowToTheChoice);
@@ -219,7 +209,7 @@ function saidNoMatch(query: string, bookshelfId?: string) {
 }
 
 function bookshelfNamed(bookshelfId?: string) {
-  return bookshelfChoices.value.find(({ id }) => id === bookshelfId)?.words;
+  return bookshelvesOffered.value.find(({ id }) => id === bookshelfId)?.name;
 }
 
 function saidUncarried() {
@@ -300,12 +290,11 @@ if (tagName.value === null) void search(props.query);
       </IconButton>
     </div>
     <template v-else>
-      <ChoiceLine
-        v-if="bookshelfChoices.length > 0"
+      <BookshelfChoice
+        v-if="bookshelvesOffered.length > 0"
         class="mb-5"
-        :name="t('catalogue.bookshelf.name')"
-        :chosen="chosenBookshelf"
-        :choices="bookshelfChoices"
+        :bookshelves="bookshelvesOffered"
+        :chosen-id="chosenBookshelfId"
         @choose="chooseBookshelf"
       />
       <CatalogueSwitch class="mb-5" />
