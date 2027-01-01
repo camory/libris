@@ -133,7 +133,10 @@ private const val ON_BOOKSHELF =
   """
     EXISTS (
           SELECT FROM copy
-          WHERE copy.edition_id = ranked.id AND copy.bookshelf_id = :bookshelfId
+          JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+          WHERE copy.edition_id = ranked.id
+            AND copy.bookshelf_id = :bookshelfId
+            AND membership.reader_id = :readerId
       )
     """
 

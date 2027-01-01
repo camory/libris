@@ -369,6 +369,18 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `a bookshelf the reader does not belong to finds no edition, not even one they hold elsewhere`() {
+    // Given
+    heldOn(leasBookshelf, heldOn(tomsBookshelf, roman(1)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, tomsBookshelf.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
   fun `the first of each series is its first tome`() {
     // Given
     heldOn(leasBookshelf, edition("Aux prises avec Baggy", "One piece", 2))
