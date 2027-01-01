@@ -1,8 +1,8 @@
 package fr.amory.libris.library.infrastructure.persistence
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -61,15 +61,6 @@ private const val IN_CATALOGUE_ORDER =
     LIMIT :size
     """
 
-private const val FIND_PAGE =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
-    """
-
 private const val CARRYING_TAG =
   """
     EXISTS (
@@ -78,16 +69,6 @@ private const val CARRYING_TAG =
           JOIN tag_name ON tag_name.id = tag.tag_name_id
           WHERE reader_tags.edition_id = ranked.id AND BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag
       )
-    """
-
-private const val FIND_PAGE_OF_TAG =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $CARRYING_TAG
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
     """
 
 private const val FIND_PAGE_OF_ISBN =
@@ -138,16 +119,6 @@ private const val ON_BOOKSHELF =
             AND copy.bookshelf_id = :bookshelfId
             AND membership.reader_id = :readerId
       )
-    """
-
-private const val FIND_PAGE_OF_BOOKSHELF =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $ON_BOOKSHELF
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
     """
 
 private const val FIND_FIRST_OF_EACH_SERIES =
@@ -202,14 +173,11 @@ private fun wordsPageAmong(narrowing: String): String =
 
 @Repository
 class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditions {
-  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE), readerId, after, size)
-
-  override fun findPage(readerId: ReaderId, tag: TagName, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE_OF_TAG).param("tag", tag.value), readerId, after, size)
+  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int, filter: CatalogueFilter): EditionIdPage =
+    pageOf(jdbcClient.sql(pageAmong(narrowingTo(filter))), readerId, after, size, filter)
 
   override fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(searchOf(query), readerId, after, size)
+    pageOf(searchOf(query), readerId, after, size, CatalogueFilter())
 
   override fun findPage(
     readerId: ReaderId,
@@ -217,10 +185,7 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     query: CatalogueQuery,
     after: EditionId?,
     size: Int): EditionIdPage =
-    pageOf(searchAmongOf(query).param("tag", tag.value), readerId, after, size)
-
-  override fun findPage(readerId: ReaderId, bookshelfId: BookshelfId, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE_OF_BOOKSHELF).param("bookshelfId", bookshelfId.value), readerId, after, size)
+    pageOf(searchAmongOf(query), readerId, after, size, CatalogueFilter(tag))
 
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
     jdbcClient
@@ -247,11 +212,18 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
       ?.let { jdbcClient.sql(FIND_PAGE_OF_ISBN_AMONG_TAG).param("isbn13", it.digits) }
       ?: jdbcClient.sql(FIND_PAGE_OF_WORDS_AMONG_TAG).param("words", query.text)
 
-  private fun pageOf(statement: StatementSpec, readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
+  private fun pageOf(
+    statement: StatementSpec,
+    readerId: ReaderId,
+    after: EditionId?,
+    size: Int,
+    filter: CatalogueFilter): EditionIdPage {
     val following = statement
       .param("readerId", readerId.value)
       .param("after", after?.value)
       .param("size", size + 1)
+      .param("tag", filter.tag?.value)
+      .param("bookshelfId", filter.bookshelfId?.value)
       .query { rs, _ -> PageRow(EditionId(rs.getObject("id", UUID::class.java)), rs.getBoolean("near")) }
       .list()
     val page = following.take(size)
@@ -262,5 +234,21 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     )
   }
 }
+
+private fun pageAmong(narrowing: String): String =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE $HELD_BY_READER_AFTER
+      $narrowing
+    $IN_CATALOGUE_ORDER
+    """
+
+private fun narrowingTo(filter: CatalogueFilter): String =
+  listOfNotNull(
+    filter.tag?.let { "AND $CARRYING_TAG" },
+    filter.bookshelfId?.let { "AND $ON_BOOKSHELF" },
+  ).joinToString(" ")
 
 private data class PageRow(val editionId: EditionId, val near: Boolean)

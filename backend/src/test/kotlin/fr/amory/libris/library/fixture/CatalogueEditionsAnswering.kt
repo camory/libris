@@ -1,8 +1,8 @@
 package fr.amory.libris.library.fixture
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -12,37 +12,24 @@ class CatalogueEditionsAnswering(
   private val answer: EditionIdPage = EditionIdPage(emptyList(), null),
   private val firstOfEachSeries: Set<EditionId> = emptySet(),
   private val latest: List<EditionId> = emptyList()) : CatalogueEditions {
-  private val pagesAsked = mutableListOf<Triple<ReaderId, EditionId?, Int>>()
+  private val pagesAsked = mutableListOf<PageAsked>()
 
   private val searchesAsked = mutableListOf<SearchAsked>()
 
-  private val tagsAsked = mutableListOf<TagAsked>()
-
   private val searchesAmongAsked = mutableListOf<SearchAmongAsked>()
-
-  private val bookshelvesAsked = mutableListOf<BookshelfAsked>()
 
   private val latestsAsked = mutableListOf<Pair<ReaderId, Int>>()
 
-  val asked: List<Triple<ReaderId, EditionId?, Int>> get() = pagesAsked.toList()
+  val asked: List<PageAsked> get() = pagesAsked.toList()
 
   val searched: List<SearchAsked> get() = searchesAsked.toList()
 
-  val narrowed: List<TagAsked> get() = tagsAsked.toList()
-
   val searchedAmong: List<SearchAmongAsked> get() = searchesAmongAsked.toList()
-
-  val narrowedToBookshelf: List<BookshelfAsked> get() = bookshelvesAsked.toList()
 
   val latestAsked: List<Pair<ReaderId, Int>> get() = latestsAsked.toList()
 
-  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
-    pagesAsked += Triple(readerId, after, size)
-    return answer
-  }
-
-  override fun findPage(readerId: ReaderId, tag: TagName, after: EditionId?, size: Int): EditionIdPage {
-    tagsAsked += TagAsked(readerId, tag, after, size)
+  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int, filter: CatalogueFilter): EditionIdPage {
+    pagesAsked += PageAsked(readerId, after, size, filter)
     return answer
   }
 
@@ -61,11 +48,6 @@ class CatalogueEditionsAnswering(
     return answer
   }
 
-  override fun findPage(readerId: ReaderId, bookshelfId: BookshelfId, after: EditionId?, size: Int): EditionIdPage {
-    bookshelvesAsked += BookshelfAsked(readerId, bookshelfId, after, size)
-    return answer
-  }
-
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> = firstOfEachSeries
 
   override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> {
@@ -74,15 +56,15 @@ class CatalogueEditionsAnswering(
   }
 }
 
+data class PageAsked(
+  val readerId: ReaderId,
+  val after: EditionId?,
+  val size: Int,
+  val filter: CatalogueFilter)
+
 data class SearchAsked(
   val readerId: ReaderId,
   val query: CatalogueQuery,
-  val after: EditionId?,
-  val size: Int)
-
-data class TagAsked(
-  val readerId: ReaderId,
-  val tag: TagName,
   val after: EditionId?,
   val size: Int)
 
@@ -90,11 +72,5 @@ data class SearchAmongAsked(
   val readerId: ReaderId,
   val tag: TagName,
   val query: CatalogueQuery,
-  val after: EditionId?,
-  val size: Int)
-
-data class BookshelfAsked(
-  val readerId: ReaderId,
-  val bookshelfId: BookshelfId,
   val after: EditionId?,
   val size: Int)

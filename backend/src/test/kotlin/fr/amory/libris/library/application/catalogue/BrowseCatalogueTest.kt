@@ -19,18 +19,18 @@ import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
 import fr.amory.libris.library.domain.tag.TagName
-import fr.amory.libris.library.fixture.BookshelfAsked
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
+import fr.amory.libris.library.fixture.PageAsked
 import fr.amory.libris.library.fixture.SearchAmongAsked
 import fr.amory.libris.library.fixture.SearchAsked
-import fr.amory.libris.library.fixture.TagAsked
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.shouldBe
@@ -149,7 +149,7 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, null, null, null, after)
 
     // Then
-    catalogueEditions.asked shouldBe listOf(Triple(lea, after, 50))
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter()))
   }
 
   @Test
@@ -179,8 +179,7 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, null, TagName("manga"), null, after)
 
     // Then
-    catalogueEditions.narrowed shouldBe listOf(TagAsked(lea, TagName("manga"), after, 50))
-    catalogueEditions.asked shouldBe emptyList()
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter(TagName("manga"))))
     catalogueEditions.searched shouldBe emptyList()
   }
 
@@ -199,7 +198,6 @@ class BrowseCatalogueTest {
     catalogueEditions.searchedAmong shouldBe listOf(SearchAmongAsked(lea, TagName("manga"), query, after, 50))
     catalogueEditions.asked shouldBe emptyList()
     catalogueEditions.searched shouldBe emptyList()
-    catalogueEditions.narrowed shouldBe emptyList()
   }
 
   @Test
@@ -214,10 +212,8 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, null, null, bookshelfId, after)
 
     // Then
-    catalogueEditions.narrowedToBookshelf shouldBe listOf(BookshelfAsked(lea, bookshelfId, after, 50))
-    catalogueEditions.asked shouldBe emptyList()
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter(bookshelfId = bookshelfId)))
     catalogueEditions.searched shouldBe emptyList()
-    catalogueEditions.narrowed shouldBe emptyList()
     catalogueEditions.searchedAmong shouldBe emptyList()
   }
 
