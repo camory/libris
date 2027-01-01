@@ -19,7 +19,10 @@ import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
 import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Edition } from "../../../domain/Edition";
-import { readerBookshelvesInOrder } from "../../../domain/ReaderBookshelf";
+import {
+  bookshelfChosen,
+  readerBookshelvesInOrder,
+} from "../../../domain/ReaderBookshelf";
 import { searchQueryOf } from "../../../domain/SearchQuery";
 import { tagNameOf } from "../../../domain/Tag";
 import CatalogueRow from "../../components/CatalogueRow.vue";
@@ -30,10 +33,14 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
 
-const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
-  query: "",
-  tag: "",
-});
+const props = withDefaults(
+  defineProps<{ query?: string; tag?: string; bookshelfId?: string }>(),
+  {
+    query: "",
+    tag: "",
+    bookshelfId: "",
+  },
+);
 
 const { t, locale } = useI18n();
 const catalogueApi = inject(catalogueApiKey)!;
@@ -55,7 +62,14 @@ const arriving = ref(
 );
 watch(searchState, () => (arriving.value = false));
 
-const chosenBookshelfId = ref("");
+const namedBookshelfId = ref(props.bookshelfId);
+let askedBookshelfId = "";
+const chosenBookshelfId = computed(() => {
+  if (tagName.value !== null || bookshelvesState.value.status !== "listed")
+    return "";
+  const { readerBookshelves } = bookshelvesState.value;
+  return bookshelfChosen(namedBookshelfId.value, readerBookshelves)?.id ?? "";
+});
 const bookshelfChoices = computed(() => {
   if (bookshelvesState.value.status !== "listed") return [];
   const { reader, readerBookshelves } = bookshelvesState.value;
@@ -76,10 +90,21 @@ const chosenBookshelf = computed(
   () => bookshelfChoices.value.find(({ chosen }) => chosen)?.words ?? "",
 );
 
+watch(bookshelvesState, narrowToTheChoice);
+
+function narrowToTheChoice() {
+  const bookshelfId = chosenBookshelfId.value;
+  if (bookshelfId === askedBookshelfId) return;
+  askedBookshelfId = bookshelfId;
+  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+}
+
 watch(tagName, (tag) => {
-  chosenBookshelfId.value = "";
+  namedBookshelfId.value = props.bookshelfId;
+  askedBookshelfId = "";
   catalogue.value = browseOf(tag);
   void catalogue.value.browse();
+  narrowToTheChoice();
 });
 
 function browseOf(tag: string | null) {
@@ -97,9 +122,8 @@ watch(
 );
 
 function chooseBookshelf(bookshelfId: string) {
-  if (bookshelfId === chosenBookshelfId.value) return;
-  chosenBookshelfId.value = bookshelfId;
-  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+  namedBookshelfId.value = bookshelfId;
+  narrowToTheChoice();
 }
 
 function searchFor(text: string) {
