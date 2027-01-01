@@ -377,8 +377,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `@testing-library/dom`, whose default matcher reads an element's own text
   nodes only. Between block parts that must read apart, `EditionRow` (the
   row of the catalogue and of the wishes, before its slot too), `WishRow`
-  (before each of its bookshelves, since T323) and `EditionPreviewCard`
-  (its overline `<p>` and its heading, since T114) write
+  (before each of its bookshelves, since T323), `SeriesRow` (its name and
+  its count, since T346) and `EditionPreviewCard` (its overline `<p>` and
+  its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
@@ -580,7 +581,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   and no `aria-current`. A switch between sibling views styles its current
   half with `exact-active-class`, never `active-class` nor a `custom` slot
   over `isActive`, which mark *Ouvrages* on the series too
-  (`CatalogueSwitch`).
+  (`CatalogueSwitch`). A query, in the link or in the address, changes
+  nothing to the half marked.
 - Two Tailwind utilities for the same property on the same element are settled
   by the order Tailwind emits them, not by the order in the attribute. Where a
   state must win — the active tab's colour and weight over the bar's — put the

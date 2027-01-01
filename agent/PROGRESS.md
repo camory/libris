@@ -532,3 +532,12 @@ Format:
 - Left over: the switch between ouvrages and series forgets the bookshelf
   until T346, and the sentence of words that find nothing does not name it
   until T347. The screen was not seen on a phone.
+
+## 2027-01-01 — T346 the switch keeps the bookshelf — done
+- Did: the switch leads to the bookshelf chosen, from the ouvrages to the
+  series and back, the words left behind; a series' row reads its name and
+  its count apart, and a cover that failed no longer hides the next one.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: the sentence of words that find no series does not name the
+  bookshelf until T347. The screen was not seen on a phone.

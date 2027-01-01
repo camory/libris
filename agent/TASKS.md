@@ -125,7 +125,7 @@ choice does not say yet. A test called a guard passes before its task.
       ici.*, the box staying (U05, which gains the sentence). Realises S3 a
       bookshelf with no series; un-skips that frontend test.
 
-- [ ] T346 Frontend: the switch keeps the bookshelf.
+- [x] T346 Frontend: the switch keeps the bookshelf.
       From the ouvrages to the series and back, the switch leads to the
       bookshelf chosen, and still leaves the words behind (series-search
       S5). Each series reads the count and the cover Libris answers for the
