@@ -6,7 +6,8 @@ them reads those wishes on one page, before a birthday or in front of a
 shelf; the wish becomes a copy in one tap. Now, because the family asks
 "what do we get next" outside Libris, and the page is where the missing
 tomes of the series (§4.5) will later stand beside the wishes.
-**Status:** planned
+**Status:** done 2027-01-01
+Checked by Tophe on staging, recorded on 2027-01-01.
 
 ## Scenarios
 
