@@ -421,3 +421,14 @@ Format:
 - Deviations from the brief: none.
 - Left over: T337 meets the same point in `SeriesController`, where
   `ignored` becomes `bookshelfId`.
+
+## 2027-01-01 — T336 the search within a bookshelf — done
+- Did: `GET /api/v1/editions` narrows `q`, `tag`, `bookshelf` and `after`
+  together; words and an ISBN are searched on the bookshelf alone, and the
+  nearest matches are looked for there when the words find nothing there.
+- Decided: `pageOf` binds the tag and the bookshelf in every page's
+  statement, null when the filter holds none, so only `narrowingTo` tells
+  the filters apart.
+- Deviations from the brief: none.
+- Left over: nothing; `GET /api/v1/series` still ignores `bookshelf`, until
+  T337.
