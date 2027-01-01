@@ -677,17 +677,17 @@ describe("SeriesView", () => {
     return opened;
   }
 
-  function onePieceOnSalon() {
-    return new FakeSeriesApi([onePiece, asterix]).onBookshelf(salon.id, [
-      onePiece,
-    ]);
-  }
-
   async function routerAt(path: string) {
     const router = createLibrisRouter();
     await router.push(path);
     await router.isReady();
     return router;
+  }
+
+  function onePieceOnSalon() {
+    return new FakeSeriesApi([onePiece, asterix]).onBookshelf(salon.id, [
+      onePiece,
+    ]);
   }
 
   function address() {
