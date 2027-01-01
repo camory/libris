@@ -10,7 +10,8 @@ export type BookshelfChoicesState =
       status: "listed";
       reader: CurrentReader;
       readerBookshelves: ReaderBookshelf[];
-    };
+    }
+  | { status: "unavailable" };
 
 export function useListBookshelfChoices(
   meApi: MeApi,
@@ -22,11 +23,15 @@ export function useListBookshelfChoices(
   const state = ref<BookshelfChoicesState>({ status: "loading" });
 
   async function list() {
-    const [reader, readerBookshelves] = await Promise.all([
-      meApi.currentReader(),
-      bookshelvesApi.readerBookshelves(),
-    ]);
-    state.value = { status: "listed", reader, readerBookshelves };
+    try {
+      const [reader, readerBookshelves] = await Promise.all([
+        meApi.currentReader(),
+        bookshelvesApi.readerBookshelves(),
+      ]);
+      state.value = { status: "listed", reader, readerBookshelves };
+    } catch {
+      state.value = { status: "unavailable" };
+    }
   }
 
   return { state, list };

@@ -30,4 +30,21 @@ describe("useListBookshelfChoices", () => {
       readerBookshelves,
     });
   });
+
+  it("is unavailable when Libris does not answer the bookshelves", async () => {
+    // Given
+    const { state, list } = useListBookshelfChoices(
+      new FakeMeApi(lea),
+      new FakeBookshelvesApi({
+        readerBookshelves: new TypeError("Failed to fetch"),
+      }),
+    );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
 });
