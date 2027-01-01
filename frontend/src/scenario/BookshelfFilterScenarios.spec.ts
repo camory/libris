@@ -178,7 +178,7 @@ describe("Bookshelf filter", () => {
     ]);
   });
 
-  it.skip("S2 The search within a bookshelf, the sentence naming the bookshelf", async () => {
+  it("S2 The search within a bookshelf, the sentence naming the bookshelf", async () => {
     // Given
     const libris = librisHolds({
       search: { prince: [found(lePetitPrince)] },
@@ -199,7 +199,7 @@ describe("Bookshelf filter", () => {
     expect(titles(screen)).toEqual([]);
   });
 
-  it.skip("S2 The search within a bookshelf, another bookshelf chosen", async () => {
+  it("S2 The search within a bookshelf, another bookshelf chosen", async () => {
     // Given
     const libris = librisHolds({
       search: { prince: [found(lePetitPrince), found(lePetitPrince)] },
