@@ -316,6 +316,21 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("writes the bookshelf chosen beside the words, in place of its entry", async () => {
+    // Given
+    const { wrapper, screen } = await listedAtTheSeriesAddress();
+    await type(screen, "one");
+    const entries = window.history.length;
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue/series?q=one&bibliotheque=${salon.id}`);
+    expect(window.history.length).toBe(entries);
+    wrapper.unmount();
+  });
+
   it("opens with the words of its address", async () => {
     // When
     const { screen } = open(new FakeSeriesApi([onePiece, asterix]), {
@@ -529,7 +544,10 @@ describe("SeriesView", () => {
 
   async function listedAtTheSeriesAddress() {
     const router = await routerAt("/catalogue/series");
-    const opened = open(new FakeSeriesApi([onePiece, asterix]), { router });
+    const opened = open(onePieceOnSalon(), {
+      router,
+      bookshelvesApi: salonAndLeas(),
+    });
     await flushPromises();
     return opened;
   }

@@ -65,6 +65,14 @@ watch(searchText, (text) => {
 
 function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;
+  const words = searchText.value.trim();
+  void router.replace({
+    path: "/catalogue/series",
+    query: {
+      ...(words === "" ? {} : { q: words }),
+      ...(bookshelfId === "" ? {} : { bibliotheque: bookshelfId }),
+    },
+  });
 }
 
 const seriesFound = computed(() =>
