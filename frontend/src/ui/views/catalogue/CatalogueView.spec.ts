@@ -629,6 +629,25 @@ describe("CatalogueView", () => {
     expect(noMatchSentenceIn(screen, "goscinny", "Salon")).toBeDefined();
   });
 
+  it("names no bookshelf in the sentence when every bookshelf is chosen", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        gaston: [{ editions: [], next: null, near: false }],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "gaston");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+  });
+
   it("says nothing of no match when the words find editions", async () => {
     // Given
     const { screen } = open(
