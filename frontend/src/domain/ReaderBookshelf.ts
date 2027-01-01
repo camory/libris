@@ -7,6 +7,19 @@ export interface ReaderBookshelf extends Bookshelf {
 
 export type MembershipRole = "OWNER" | "VIEWER";
 
+export function bookshelvesToChoose(
+  readerBookshelves: ReaderBookshelf[],
+  defaultBookshelfId: string,
+  locale: string,
+): ReaderBookshelf[] {
+  if (readerBookshelves.length < 2) return [];
+  return readerBookshelvesInOrder(
+    readerBookshelves,
+    defaultBookshelfId,
+    locale,
+  );
+}
+
 export function readerBookshelvesInOrder(
   readerBookshelves: ReaderBookshelf[],
   defaultBookshelfId: string,
