@@ -469,6 +469,23 @@ describe("SeriesView", () => {
     ).toEqual([expect.stringContaining("One piece")]);
   });
 
+  it("lists every series at an address whose bookshelf is not the reader's", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { screen } = open(seriesApi, {
+      bookshelfId: notLeas,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(seriesApi.ownedBookshelves).toEqual([]);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -643,3 +660,5 @@ const asterix: Series = {
   coverUrl: null,
   kind: "BD",
 };
+
+const notLeas = "5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c";
