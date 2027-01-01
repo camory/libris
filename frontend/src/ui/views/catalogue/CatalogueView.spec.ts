@@ -369,7 +369,7 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
-  it("lists the search's rows in place of an empty bookshelf's sentence", async () => {
+  it("says that no edition matches in place of an empty bookshelf's sentence", async () => {
     // Given
     const { screen } = open(
       noCopyOnSalon(),
@@ -383,9 +383,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "goscinny");
 
     // Then
-    expect(
-      screen.getAllByRole("listitem").map((row) => row.textContent),
-    ).toEqual([expect.stringContaining("Astérix le Gaulois")]);
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
     expect(
       screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
     ).toBeNull();
@@ -1065,6 +1063,26 @@ describe("CatalogueView", () => {
     expect(wrapper.findAllComponents(CatalogueRowSkeleton)).toHaveLength(0);
   });
 
+  it("lists the bookshelf chosen again when the box is emptied", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ oda: [firstSearchPage()] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "oda");
+
+    // When
+    await searchFor(screen, "");
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   it("writes the query asked in the address", async () => {
     // Given
     const { screen } = await listedAtTheCatalogueAddress(
@@ -1178,6 +1196,55 @@ describe("CatalogueView", () => {
       screen.getAllByRole("listitem").map((row) => row.textContent),
     ).toEqual([expect.stringContaining("Astérix le Gaulois")]);
     expect(searchApi.asked).toEqual([{ query: "goscinny", after: null }]);
+  });
+
+  it("opens on the words searched in the bookshelf the address names", async () => {
+    // Given
+    const found = {
+      editions: [asterixLeGaulois, asterixEtSesAmis],
+      next: null,
+      near: false,
+    };
+
+    // When
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [found, found] }),
+      {
+        query: "goscinny",
+        bookshelfId: salon.id,
+        bookshelvesApi: salonAndLeas(),
+      },
+    );
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
+  it("searches the whole catalogue when the address names a bookshelf not the reader's", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [lastSearchPage(), lastSearchPage()],
+      oda: [firstSearchPage(), firstSearchPage()],
+    });
+    const { screen } = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      query: "goscinny",
+      bookshelfId: "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "oda");
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null },
+      { query: "oda", after: null },
+    ]);
   });
 
   it("shows only the loading rows until the search the address names answers", async () => {
@@ -1296,6 +1363,29 @@ describe("CatalogueView", () => {
     expect(
       screen.getAllByRole("listitem").map((row) => row.textContent),
     ).toEqual([expect.stringContaining("Romance dawn")]);
+  });
+
+  it("asks one search when the address takes other words and a bookshelf at once", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [lastSearchPage(), lastSearchPage()],
+      oda: [firstSearchPage(), firstSearchPage()],
+    });
+    const { wrapper } = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      query: "goscinny",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ query: "oda", bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null },
+      { query: "oda", after: null, bookshelfId: salon.id },
+    ]);
   });
 
   it("asks nothing more when the address takes the query asked", async () => {
@@ -1508,6 +1598,34 @@ describe("CatalogueView", () => {
     expect(
       screen.getAllByRole("listitem").map((row) => row.textContent),
     ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
+  it("searches the words in the bookshelf the address takes in place of its tag", async () => {
+    // Given
+    const found = {
+      editions: [asterixLeGaulois, romanceDawn],
+      next: null,
+      near: false,
+    };
+    const searchApi = new FakeSearchApi({ oda: [found, found] });
+    const { wrapper, screen } = open(mangaCatalogue(), searchApi, {
+      tag: "manga",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "", query: "oda", bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Romance dawn")]);
+    expect(searchApi.asked).toEqual([
+      { query: "oda", after: null, bookshelfId: salon.id },
+    ]);
+    expect(selector(screen).textContent).toBe("Salon");
   });
 
   it("asks no search for a tag, the address naming words too", async () => {

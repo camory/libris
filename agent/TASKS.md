@@ -100,7 +100,7 @@ choice does not say yet. A test called a guard passes before its task.
       U05 in `docs/DESIGN.md` gains the sentence. Realises S1 a bookshelf
       with no copy; un-skips that frontend test.
 
-- [ ] T343 Frontend: the words searched in the bookshelf.
+- [x] T343 Frontend: the words searched in the bookshelf.
       Words typed with a bookshelf chosen are searched there, their next
       pages too, over the mock (D04), and the address carries both; an
       address with both opens on the words searched there. The box emptied

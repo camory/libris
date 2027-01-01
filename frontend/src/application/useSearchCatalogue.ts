@@ -17,23 +17,24 @@ export type SearchState =
 
 export function useSearchCatalogue(searchApi: SearchApi): {
   state: Ref<SearchState>;
-  search: (text: string) => Promise<void>;
+  search: (text: string, bookshelfId?: string) => Promise<void>;
   searchMore: () => Promise<void>;
 } {
   const state = ref<SearchState>({ status: "ready" });
   let searched = "";
+  let searchedBookshelfId: string | undefined;
   let next: string | null = null;
   let latest = 0;
   let shownSearch = 0;
 
-  async function search(text: string) {
+  async function search(text: string, bookshelfId?: string) {
     const asked = ++latest;
     const query = searchQueryOf(text);
     if (query === null) {
       state.value = { status: "ready" };
       return;
     }
-    const page = await pageOf(query, null);
+    const page = await pageOf(query, null, bookshelfId);
     if (asked !== latest) return;
     if (page === null) {
       state.value = { status: "unavailable", query, editions: [], near: false };
@@ -41,6 +42,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     }
     shownSearch = asked;
     searched = query;
+    searchedBookshelfId = bookshelfId;
     next = page.next;
     state.value = stateOf(query, page);
   }
@@ -51,7 +53,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     if (next === null || shown.loadingMore) return;
     state.value = { ...shown, loadingMore: true };
     const extended = shownSearch;
-    const page = await pageOf(searched, next);
+    const page = await pageOf(searched, next, searchedBookshelfId);
     if (extended !== latest) return;
     if (page === null) {
       state.value = {
@@ -70,8 +72,8 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     });
   }
 
-  function pageOf(query: string, after: string | null) {
-    return searchApi.search(query, after).catch(() => null);
+  function pageOf(query: string, after: string | null, bookshelfId?: string) {
+    return searchApi.search(query, after, bookshelfId).catch(() => null);
   }
 
   return { state, search, searchMore };

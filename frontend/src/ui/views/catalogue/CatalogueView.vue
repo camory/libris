@@ -93,40 +93,44 @@ let askedBookshelfId = "";
 watch(bookshelvesState, narrowToTheChoice);
 
 function narrowToTheChoice() {
-  const bookshelfId = chosenBookshelfId.value;
-  if (bookshelfId === askedBookshelfId) return;
-  askedBookshelfId = bookshelfId;
-  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+  if (chosenBookshelfId.value === askedBookshelfId) return;
+  listTheChoice();
+  searchTheWords();
+}
+
+function listTheChoice() {
+  askedBookshelfId = chosenBookshelfId.value;
+  void catalogue.value.narrowTo(askedBookshelfId || undefined);
+}
+
+function searchTheWords() {
+  void search(lastAsked, chosenBookshelfId.value || undefined);
 }
 
 watch(
-  () => props.bookshelfId,
-  (bookshelfId) => {
-    namedBookshelfId.value = bookshelfId;
-    narrowToTheChoice();
+  [() => props.query, () => props.bookshelfId, tagName],
+  ([query, bookshelfId, tag], [queryBefore, bookshelfIdBefore, tagBefore]) => {
+    const otherTag = tag !== tagBefore;
+    if (otherTag || bookshelfId !== bookshelfIdBefore)
+      namedBookshelfId.value = bookshelfId;
+    const otherWords = query !== queryBefore && query !== lastAsked;
+    if (otherWords) {
+      lastAsked = query;
+      searchText.value = query;
+    }
+    if (otherTag) {
+      catalogue.value = browseOf(tag);
+      askedBookshelfId = "";
+    }
+    const otherBookshelf = chosenBookshelfId.value !== askedBookshelfId;
+    if (otherTag || otherBookshelf) listTheChoice();
+    if (otherWords || otherBookshelf) searchTheWords();
   },
 );
-
-watch(tagName, (tag) => {
-  namedBookshelfId.value = "";
-  askedBookshelfId = "";
-  catalogue.value = browseOf(tag);
-  void catalogue.value.browse();
-});
 
 function browseOf(tag: string | null) {
   return useBrowseCatalogue(catalogueApi, tag ?? undefined);
 }
-
-watch(
-  () => props.query,
-  (query) => {
-    if (query === lastAsked) return;
-    lastAsked = query;
-    searchText.value = query;
-    void search(query);
-  },
-);
 
 async function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;
@@ -148,7 +152,7 @@ function writeTheAddress() {
 function searchFor(text: string) {
   lastAsked = searchQueryOf(text) ?? "";
   void writeTheAddress();
-  void search(text);
+  searchTheWords();
 }
 
 function showAll() {
