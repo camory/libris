@@ -588,6 +588,26 @@ describe("CatalogueView", () => {
     expect(under(screen.getByText("Les plus proches :"), list)).toBe(true);
   });
 
+  it("names the bookshelf searched over the nearest there", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ asterik: [{ ...firstSearchPage(), near: true }] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await searchFor(screen, "asterik");
+
+    // Then
+    const list = screen.getByRole("list", { name: "Les plus proches\u00A0:" });
+    expect(under(noMatchSentenceIn(screen, "asterik", "Salon"), list)).toBe(
+      true,
+    );
+  });
+
   it("says nothing of no match when the words find editions", async () => {
     // Given
     const { screen } = open(

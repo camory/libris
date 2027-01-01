@@ -179,7 +179,7 @@ const answer = computed<Answer>(() => {
       };
     case "near":
       return {
-        ...saidNear(shown.query),
+        ...saidNear(shown.query, shown.bookshelfId),
         editions: shown.editions,
         loadingMore: shown.loadingMore,
       };
@@ -204,9 +204,9 @@ const answer = computed<Answer>(() => {
   }
 });
 
-function saidNear(query: string) {
+function saidNear(query: string, bookshelfId?: string) {
   return {
-    sentence: t("catalogue.search.nothing", { query }),
+    sentence: saidNoMatch(query, bookshelfId),
     label: t("catalogue.search.near"),
   };
 }
