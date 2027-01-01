@@ -1035,6 +1035,20 @@ describe("CatalogueView", () => {
     expect(window.history.length).toBe(entries);
   });
 
+  it("keeps the words in the address at a choice", async () => {
+    // Given
+    const { screen } = await listedAtTheCatalogueAddress(
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+    );
+    await searchFor(screen, "goscinny");
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
+  });
+
   it("opens on the search the address names", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
