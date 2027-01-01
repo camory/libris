@@ -485,3 +485,14 @@ Format:
 - Left over: words and a bookshelf in one address are searched in the whole
   catalogue until T343, and the switch to the series forgets the bookshelf
   until T346. The way back was not tried on a phone.
+
+## 2027-01-01 — T342 a bookshelf with no copy — done
+- Did: a bookshelf chosen with no copy on it reads *Les ouvrages de Bureau
+  apparaîtront ici.* under the selector, the switch and the search box, and
+  the answer to words typed there takes the sentence's place. U05 holds the
+  sentence.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: words typed over an empty bookshelf are searched in the whole
+  catalogue until T343; the series' side is T345. The screen was not
+  compared with its mockup.

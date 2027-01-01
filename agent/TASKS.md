@@ -92,7 +92,7 @@ choice does not say yet. A test called a guard passes before its task.
       Realises S6, S5 the bookshelves not answered; un-skips S6's four
       frontend tests and that one of S5, a guard that passes before.
 
-- [ ] T342 Frontend: a bookshelf with no copy.
+- [x] T342 Frontend: a bookshelf with no copy.
       In the rows' place, the empty state reads *Les ouvrages de Bureau
       apparaîtront ici.*, the bookshelf's name in it, under the selector,
       the switch and the search box, which all stay; a reader with no
