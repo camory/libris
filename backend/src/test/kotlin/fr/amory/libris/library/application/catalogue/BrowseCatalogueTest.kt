@@ -219,6 +219,7 @@ class BrowseCatalogueTest {
     // Given
     val after = EditionId.new()
     val bookshelfId = BookshelfId.new()
+    val filter = CatalogueFilter(TagName("manga"), bookshelfId)
     val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
@@ -226,9 +227,26 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, null, TagName("manga"), bookshelfId, after)
 
     // Then
-    val filter = CatalogueFilter(TagName("manga"), bookshelfId)
     catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, filter))
     catalogueEditions.searched shouldBe emptyList()
+  }
+
+  @Test
+  fun `a search with a tag and a bookshelf asks the port to search the editions of both`() {
+    // Given
+    val after = EditionId.new()
+    val query = CatalogueQuery("one piece")
+    val bookshelfId = BookshelfId.new()
+    val filter = CatalogueFilter(TagName("manga"), bookshelfId)
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, query, TagName("manga"), bookshelfId, after)
+
+    // Then
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, filter))
+    catalogueEditions.asked shouldBe emptyList()
   }
 
   private fun browsing(answer: EditionIdPage): BrowseCatalogue =
