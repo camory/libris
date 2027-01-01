@@ -185,7 +185,7 @@ const answer = computed<Answer>(() => {
       };
     case "nothing":
       return {
-        sentence: t("catalogue.search.nothing", { query: shown.query }),
+        sentence: noMatch(shown.query, shown.bookshelfId),
         label: undefined,
         editions: [],
       };
@@ -209,6 +209,15 @@ function saidNear(query: string) {
     sentence: t("catalogue.search.nothing", { query }),
     label: t("catalogue.search.near"),
   };
+}
+
+function noMatch(query: string, bookshelfId?: string) {
+  const name = bookshelfChoices.value.find(
+    ({ id }) => id === bookshelfId,
+  )?.words;
+  return name === undefined
+    ? t("catalogue.search.nothing", { query })
+    : t("catalogue.bookshelf.nothing", { query, name });
 }
 
 function saidUncarried() {

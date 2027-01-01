@@ -383,7 +383,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "goscinny");
 
     // Then
-    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
+    expect(noMatchSentenceIn(screen, "goscinny", "Salon")).toBeDefined();
     expect(
       screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
     ).toBeNull();
@@ -1805,6 +1805,17 @@ describe("CatalogueView", () => {
       (above.compareDocumentPosition(below) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0
+    );
+  }
+
+  function noMatchSentenceIn(
+    screen: BoundFunctions<typeof queries>,
+    words: string,
+    bookshelfName: string,
+  ) {
+    return screen.getByText(
+      `Aucun ouvrage ne correspond à «\u00A0${words}\u00A0» dans ${bookshelfName}.`,
+      { normalizer: (text) => text },
     );
   }
 
