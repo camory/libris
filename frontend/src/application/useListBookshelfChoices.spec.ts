@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import type { ReaderBookshelf } from "../domain/ReaderBookshelf";
+import { bibliothequeDeLea, salon } from "../fixture/Editions";
+import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
+import { FakeMeApi } from "../fixture/FakeMeApi";
+import { lea } from "../fixture/Readers";
+import { useListBookshelfChoices } from "./useListBookshelfChoices";
+
+describe("useListBookshelfChoices", () => {
+  it("lists the reader's bookshelves in the order Libris answers, for the reader", async () => {
+    // Given
+    const readerBookshelves: ReaderBookshelf[] = [
+      { ...salon, role: "VIEWER" },
+      { ...bibliothequeDeLea, role: "OWNER" },
+    ];
+    const { state, list } = useListBookshelfChoices(
+      new FakeMeApi(lea),
+      new FakeBookshelvesApi({ readerBookshelves }),
+    );
+    const before = state.value;
+
+    // When
+    await list();
+
+    // Then
+    expect(before).toEqual({ status: "loading" });
+    expect(state.value).toEqual({
+      status: "listed",
+      reader: lea,
+      readerBookshelves,
+    });
+  });
+});
