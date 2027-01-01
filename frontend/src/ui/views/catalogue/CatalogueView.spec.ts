@@ -1022,6 +1022,19 @@ describe("CatalogueView", () => {
     expect(address()).toBe("/catalogue");
   });
 
+  it("replaces the address's entry at a choice", async () => {
+    // Given
+    const { screen } = await listedAtTheCatalogueAddress(new FakeSearchApi());
+    const entries = window.history.length;
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue?bibliotheque=${salon.id}`);
+    expect(window.history.length).toBe(entries);
+  });
+
   it("opens on the search the address names", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
@@ -1473,6 +1486,7 @@ describe("CatalogueView", () => {
     const router = await routerAt("/catalogue");
     const opened = open(new FakeCatalogueApi([firstPage()]), searchApi, {
       router,
+      bookshelvesApi: salonAndLeas(),
     });
     await flushPromises();
     return opened;
@@ -1496,6 +1510,15 @@ describe("CatalogueView", () => {
     const box = screen.getByRole<HTMLInputElement>("searchbox");
     await fireEvent.input(box, { target: { value: text } });
     await fireEvent.submit(box.form!);
+    await flushPromises();
+  }
+
+  async function choose(
+    screen: BoundFunctions<typeof queries>,
+    bookshelfName: string,
+  ) {
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: bookshelfName }));
     await flushPromises();
   }
 
