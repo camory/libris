@@ -1322,6 +1322,29 @@ describe("CatalogueView", () => {
     ).toEqual([expect.stringContaining("Romance dawn")]);
   });
 
+  it("asks one search when the address takes other words and a bookshelf at once", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [lastSearchPage(), lastSearchPage()],
+      oda: [firstSearchPage(), firstSearchPage()],
+    });
+    const { wrapper } = open(new FakeCatalogueApi([firstPage()]), searchApi, {
+      query: "goscinny",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ query: "oda", bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null },
+      { query: "oda", after: null, bookshelfId: salon.id },
+    ]);
+  });
+
   it("asks nothing more when the address takes the query asked", async () => {
     // Given
     const searchApi = new FakeSearchApi({

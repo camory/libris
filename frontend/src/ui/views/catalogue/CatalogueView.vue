@@ -93,20 +93,15 @@ let askedBookshelfId = "";
 watch(bookshelvesState, narrowToTheChoice);
 
 function narrowToTheChoice() {
-  const bookshelfId = chosenBookshelfId.value;
-  if (bookshelfId === askedBookshelfId) return;
-  askedBookshelfId = bookshelfId;
-  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+  if (chosenBookshelfId.value === askedBookshelfId) return;
+  listTheChoice();
   searchTheWords();
 }
 
-watch(
-  () => props.bookshelfId,
-  (bookshelfId) => {
-    namedBookshelfId.value = bookshelfId;
-    narrowToTheChoice();
-  },
-);
+function listTheChoice() {
+  askedBookshelfId = chosenBookshelfId.value;
+  void catalogue.value.narrowTo(askedBookshelfId || undefined);
+}
 
 watch(tagName, (tag) => {
   namedBookshelfId.value = "";
@@ -120,12 +115,16 @@ function browseOf(tag: string | null) {
 }
 
 watch(
-  () => props.query,
-  (query) => {
-    if (query === lastAsked) return;
-    lastAsked = query;
-    searchText.value = query;
-    void search(query);
+  [() => props.query, () => props.bookshelfId],
+  ([query, bookshelfId], [queryBefore, bookshelfIdBefore]) => {
+    if (bookshelfId !== bookshelfIdBefore) namedBookshelfId.value = bookshelfId;
+    const otherWords = query !== queryBefore && query !== lastAsked;
+    if (otherWords) {
+      lastAsked = query;
+      searchText.value = query;
+    }
+    if (chosenBookshelfId.value !== askedBookshelfId) narrowToTheChoice();
+    else if (otherWords) searchTheWords();
   },
 );
 
