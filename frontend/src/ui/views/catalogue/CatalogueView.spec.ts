@@ -369,6 +369,28 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
+  it("lists the search's rows in place of an empty bookshelf's sentence", async () => {
+    // Given
+    const { screen } = open(
+      noCopyOnSalon(),
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await searchFor(screen, "goscinny");
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix le Gaulois")]);
+    expect(
+      screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
+    ).toBeNull();
+  });
+
   it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
