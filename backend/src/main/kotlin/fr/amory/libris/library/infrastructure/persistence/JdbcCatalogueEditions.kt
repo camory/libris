@@ -1,6 +1,7 @@
 package fr.amory.libris.library.infrastructure.persistence
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
@@ -104,6 +105,7 @@ private const val FIND_FIRST_OF_EACH_SERIES =
           SELECT FROM copy
           JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
           WHERE copy.edition_id = edition.id AND membership.reader_id = :readerId
+            AND (CAST(:bookshelfId AS uuid) IS NULL OR copy.bookshelf_id = :bookshelfId)
       )
     ORDER BY edition.series_id, edition.volume_number, edition.title COLLATE ignoring_case_and_accents, edition.id
     """
@@ -137,10 +139,11 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     filter: CatalogueFilter): EditionIdPage =
     pageOf(searchOf(query, narrowingTo(filter)), readerId, after, size, filter)
 
-  override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
+  override fun findFirstOfEachSeries(readerId: ReaderId, bookshelfId: BookshelfId?): Set<EditionId> =
     jdbcClient
       .sql(FIND_FIRST_OF_EACH_SERIES)
       .param("readerId", readerId.value)
+      .param("bookshelfId", bookshelfId?.value)
       .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
       .set()
 

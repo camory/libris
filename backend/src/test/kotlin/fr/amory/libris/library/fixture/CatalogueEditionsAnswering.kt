@@ -1,6 +1,7 @@
 package fr.amory.libris.library.fixture
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
@@ -38,7 +39,7 @@ class CatalogueEditionsAnswering(
     return answer
   }
 
-  override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> = firstOfEachSeries
+  override fun findFirstOfEachSeries(readerId: ReaderId, bookshelfId: BookshelfId?): Set<EditionId> = firstOfEachSeries
 
   override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> {
     latestsAsked += readerId to size

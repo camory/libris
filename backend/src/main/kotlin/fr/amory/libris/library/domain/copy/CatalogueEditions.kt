@@ -1,6 +1,7 @@
 package fr.amory.libris.library.domain.copy
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.reader.ReaderId
 
 interface CatalogueEditions {
@@ -17,7 +18,7 @@ interface CatalogueEditions {
     size: Int,
     filter: CatalogueFilter = CatalogueFilter()): EditionIdPage
 
-  fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId>
+  fun findFirstOfEachSeries(readerId: ReaderId, bookshelfId: BookshelfId? = null): Set<EditionId>
 
   fun findLatest(readerId: ReaderId, size: Int): List<EditionId>
 }

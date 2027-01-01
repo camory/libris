@@ -512,6 +512,21 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `on a bookshelf, the first of a series is the first of its editions there`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    heldOn(salon, edition("Piège", "One piece", 3))
+    val baggy = heldOn(salon, edition("Aux prises avec Baggy", "One piece", 2))
+
+    // When
+    val firsts = catalogueEditions.findFirstOfEachSeries(lea.id, salon.id)
+
+    // Then
+    firsts shouldBe setOf(baggy.id)
+  }
+
+  @Test
   fun `the latest are the reader's editions, the one whose copy was added last first`() {
     // Given
     val first = heldOn(leasBookshelf, roman(1), ADDED_AT)
