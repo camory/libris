@@ -4,6 +4,7 @@ import { bibliothequeDeLea, salon } from "../fixture/Editions";
 import { FakeBookshelvesApi } from "../fixture/FakeBookshelvesApi";
 import { FakeMeApi } from "../fixture/FakeMeApi";
 import { lea } from "../fixture/Readers";
+import type { MeApi } from "./MeApi";
 import { useListBookshelfChoices } from "./useListBookshelfChoices";
 
 describe("useListBookshelfChoices", () => {
@@ -38,6 +39,24 @@ describe("useListBookshelfChoices", () => {
       new FakeBookshelvesApi({
         readerBookshelves: new TypeError("Failed to fetch"),
       }),
+    );
+
+    // When
+    const listed = list();
+
+    // Then
+    await expect(listed).resolves.toBeUndefined();
+    expect(state.value).toEqual({ status: "unavailable" });
+  });
+
+  it("is unavailable when Libris does not say who reads", async () => {
+    // Given
+    const noReader: MeApi = {
+      currentReader: () => Promise.reject(new TypeError("Failed to fetch")),
+    };
+    const { state, list } = useListBookshelfChoices(
+      noReader,
+      new FakeBookshelvesApi({ readerBookshelves: [] }),
     );
 
     // When
