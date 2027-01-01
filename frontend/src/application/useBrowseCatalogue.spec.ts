@@ -333,6 +333,27 @@ describe("useBrowseCatalogue", () => {
     });
   });
 
+  it("drops a bookshelf's failure that comes after a later choice's answer", async () => {
+    // Given
+    const ofTheSalon = later<CataloguePage>();
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([firstPage(), ofTheSalon.answer, pageOfLea()]),
+    );
+    await browse();
+    const salonAnswered = narrowTo(salon.id);
+    await narrowTo(bibliothequeDeLea.id);
+
+    // When
+    ofTheSalon.fails(new TypeError("Failed to fetch"));
+    await salonAnswered;
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      editions: [lePetitPrince],
+    });
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
