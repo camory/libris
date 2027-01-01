@@ -1401,6 +1401,26 @@ describe("CatalogueView", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("narrows to the bookshelf the address takes", async () => {
+    // Given
+    const { wrapper, screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      undefined,
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   it("asks no search for a tag, the address naming words too", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
