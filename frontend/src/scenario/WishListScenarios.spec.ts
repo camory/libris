@@ -657,7 +657,7 @@ describe("Wish list", () => {
     {
       case: "Camille",
       address: `/wishes?reader=${camille.id}`,
-      sentence: "Les souhaits de Camille apparaîtront ici.",
+      sentence: "Ses souhaits apparaîtront ici.",
     },
   ])("S15 No wish to show, $case", async ({ address, sentence }) => {
     // Given

@@ -373,7 +373,7 @@ Then the page keeps the reader's line
 
 Three cases: everyone, *Les souhaits des lecteurs de vos bibliothèques
 apparaîtront ici.*; *Moi*, *Vos souhaits apparaîtront ici.*; Camille,
-*Les souhaits de Camille apparaîtront ici.* Proof: frontend scenario test
+*Ses souhaits apparaîtront ici.*, the line over it naming her. Proof: frontend scenario test
 over the fakes, one per case.
 
 **S16 Libris does not answer** · frontend

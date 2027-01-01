@@ -209,7 +209,8 @@ nothing else, and on success it is gone.
 the roles of an author: a line of a box of lines, a button at least 44
 tall, `aria-expanded`, that reads the values chosen in `body`, empty when
 none is, the chevron in `muted` at its right, turned up while the list is
-open. A tap opens the list 4 under the box, shaped as the suggestions: one
+open; the values chosen are its description, so that a screen reader says
+them after its name. A tap opens the list 4 under the box, shaped as the suggestions: one
 row per value, its word in the `field` step, each row a toggle,
 `aria-pressed`, the check in `accent` at its right when chosen; the rows a
 group named after what they choose, *Rôles*. A tap on a row chooses or
@@ -222,7 +223,8 @@ own, the box of a field with no label above it, a button,
 `aria-expanded`, named after what it chooses, *Lecteur*, that reads the
 value chosen in the `row title` step, the chevron in `muted` at its right,
 turned up while the list is open; the box takes the `accent` outline
-while it is. The list opens 4 under the box, shaped as the suggestions,
+while it is, and the value chosen is its description, as for a list of
+several choices. The list opens 4 under the box, shaped as the suggestions,
 over the content and not pushing it: one row per value, its word in the
 `field` step, each row a radio of a group named as the line, the check in
 `accent` at its right on the chosen one; it shows eight rows and half of
@@ -309,7 +311,8 @@ none: its magnifier sends it. While its action
 runs it is busy: the button dims and accepts nothing, a white spinner
 turns at the left of the label, and the label becomes the action in
 progress with an ellipsis, *Enregistrement en cours…*; the fields of a
-form look the same and accept nothing.
+form look the same and accept nothing. While another action of its line
+is sent, a button accepts nothing and keeps its look.
 It comes back to itself when the answer arrives, whatever the answer is.
 
 **Square button.** A second action of a card, the wish beside the add: a
@@ -362,7 +365,9 @@ Every control is at least 44 tall and wide, the dot alone 32 wide.
 ### U05 — Feedback: message, skeleton, empty state
 A screen answers under the control that asked, in the place the answer will
 take, and one answer replaces the previous: a message replaces a card, a
-card replaces a message, never two at once.
+card replaces a message, never two at once. A docked button, or a docked
+line of buttons (U03), is the exception: its message stands over it, 8
+apart, docked with it.
 
 **Message.** A round alert icon, 22, and one sentence in the `body` step,
 both in `danger`, 8 apart, left-aligned under the field that failed, which
@@ -499,7 +504,7 @@ for the stars of a rating only read (U04) and for the icon that opens a
 line of a list's row, 22 for the alert of a message, the bookshelf
 rows of a card (U06), the stand-in of a row's missing cover, the glyph
 of a button and of a search field, and the chevron and the check of a
-list of several choices (U04), 32 on the tab bar, 48 for an empty state
+list of several choices or of one choice (U04), 32 on the tab bar, 48 for an empty state
 (U05). A component imports the icon it shows under its Lucide name:
 `House`, `ScanBarcode`, `Library`, `BookOpen`, `CircleAlert`, `Search`,
 `RefreshCw`, `CirclePlus`, `Check`, `Star`, `Crown`, `Pencil`, `X`,
