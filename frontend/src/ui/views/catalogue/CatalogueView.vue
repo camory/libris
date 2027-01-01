@@ -96,6 +96,7 @@ watch(
 );
 
 function chooseBookshelf(bookshelfId: string) {
+  if (bookshelfId === chosenBookshelfId.value) return;
   chosenBookshelfId.value = bookshelfId;
   void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
 }

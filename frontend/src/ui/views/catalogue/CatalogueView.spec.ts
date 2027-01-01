@@ -179,6 +179,26 @@ describe("CatalogueView", () => {
     expect(checked.map(({ textContent }) => textContent)).toEqual(["Salon"]);
   });
 
+  it("asks nothing when the bookshelf already chosen is tapped again", async () => {
+    // Given
+    const catalogueApi = new FakeCatalogueApi([firstPage()]);
+    const { screen } = open(catalogueApi, undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+
+    // When
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.askedBookshelves).toEqual([salon.id]);
+  });
+
   it("shows no bookshelf selector while the bookshelves are coming", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
