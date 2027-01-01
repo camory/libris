@@ -6,7 +6,13 @@ import type { SearchApi, SearchPage } from "./SearchApi";
 export type SearchState =
   | { status: "ready" }
   | { status: "found"; editions: Edition[]; loadingMore: boolean }
-  | { status: "near"; query: string; editions: Edition[]; loadingMore: boolean }
+  | {
+      status: "near";
+      query: string;
+      bookshelfId?: string;
+      editions: Edition[];
+      loadingMore: boolean;
+    }
   | { status: "nothing"; query: string; bookshelfId?: string }
   | {
       status: "unavailable";
@@ -65,11 +71,15 @@ export function useSearchCatalogue(searchApi: SearchApi): {
       return;
     }
     next = page.next;
-    state.value = stateOf(searched, {
-      ...page,
-      editions: [...shown.editions, ...page.editions],
-      near: shown.status === "near",
-    });
+    state.value = stateOf(
+      searched,
+      {
+        ...page,
+        editions: [...shown.editions, ...page.editions],
+        near: shown.status === "near",
+      },
+      searchedBookshelfId,
+    );
   }
 
   function pageOf(query: string, after: string | null, bookshelfId?: string) {
@@ -90,6 +100,7 @@ function stateOf(
     return {
       status: "near",
       query,
+      bookshelfId,
       editions: page.editions,
       loadingMore: false,
     };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  asterixEtSesAmis,
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
@@ -125,6 +126,31 @@ describe("useSearchCatalogue", () => {
       status: "near",
       query: "asterik",
       editions: [romanceDawn, asterixLeGaulois],
+      loadingMore: false,
+    });
+  });
+
+  it("holds the nearest of both pages with the bookshelf searched", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [
+          firstPage(true),
+          { editions: [asterixEtSesAmis], next: null, near: true },
+        ],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "near",
+      query: "asterik",
+      bookshelfId: salon.id,
+      editions: [romanceDawn, asterixEtSesAmis],
       loadingMore: false,
     });
   });
