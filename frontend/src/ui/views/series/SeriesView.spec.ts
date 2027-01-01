@@ -3,10 +3,19 @@ import { fireEvent, within } from "@testing-library/dom";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Router } from "vue-router";
+import {
+  bookshelvesApiKey,
+  type BookshelvesApi,
+} from "../../../application/BookshelvesApi";
+import { meApiKey } from "../../../application/MeApi";
 import { seriesApiKey, type SeriesApi } from "../../../application/SeriesApi";
 import type { Series } from "../../../domain/Series";
+import { bibliothequeDeLea, salon } from "../../../fixture/Editions";
+import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { later } from "../../../fixture/later";
+import { lea } from "../../../fixture/Readers";
 import SeriesRowSkeleton from "../../components/SeriesRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -46,6 +55,26 @@ describe("SeriesView", () => {
     });
     expect(under(title, viewSwitch)).toBe(true);
     expect(under(viewSwitch, screen.getByRole("list"))).toBe(true);
+  });
+
+  it("shows the bookshelf selector between the title and the switch", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    const title = screen.getByRole("heading", {
+      name: "Parcourir le catalogue",
+    });
+    const viewSwitch = screen.getByRole("navigation", {
+      name: "Vue du catalogue",
+    });
+    expect(under(title, selector(screen))).toBe(true);
+    expect(under(selector(screen), viewSwitch)).toBe(true);
   });
 
   it("shows the search box between the switch and the series", async () => {
@@ -415,16 +444,37 @@ describe("SeriesView", () => {
 
   function open(
     seriesApi: SeriesApi,
-    { router = createLibrisRouter(), query }: OpenOptions = {},
+    {
+      router = createLibrisRouter(),
+      query,
+      bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
+    }: OpenOptions = {},
   ) {
     const wrapper = mount(SeriesView, {
       props: { query },
       global: {
         plugins: [createLibrisI18n(), router],
-        provide: { [seriesApiKey]: seriesApi },
+        provide: {
+          [seriesApiKey]: seriesApi,
+          [meApiKey]: new FakeMeApi(lea),
+          [bookshelvesApiKey]: bookshelvesApi,
+        },
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  function salonAndLeas() {
+    return new FakeBookshelvesApi({
+      readerBookshelves: [
+        { ...salon, role: "OWNER" },
+        { ...bibliothequeDeLea, role: "OWNER" },
+      ],
+    });
+  }
+
+  function selector(screen: ReturnType<typeof within>) {
+    return screen.getByRole("button", { name: "Bibliothèque" });
   }
 
   async function type(screen: ReturnType<typeof within>, text: string) {
@@ -472,6 +522,7 @@ describe("SeriesView", () => {
 interface OpenOptions {
   router?: Router;
   query?: string;
+  bookshelvesApi?: BookshelvesApi;
 }
 
 const onePiece: Series = {

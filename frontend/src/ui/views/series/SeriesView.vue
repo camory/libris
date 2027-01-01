@@ -3,9 +3,14 @@ import { BookOpen } from "@lucide/vue";
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
+import { meApiKey } from "../../../application/MeApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
+import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
+import { bookshelvesToChoose } from "../../../domain/ReaderBookshelf";
 import { seriesFoundBy, seriesInOrder } from "../../../domain/Series";
+import BookshelfChoice from "../../components/BookshelfChoice.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import SearchField from "../../components/SearchField.vue";
@@ -16,8 +21,20 @@ const props = withDefaults(defineProps<{ query?: string }>(), { query: "" });
 
 const { t, locale } = useI18n();
 const { state, list } = useListCatalogueSeries(inject(seriesApiKey)!);
+const { state: bookshelvesState, list: listBookshelves } =
+  useListBookshelfChoices(inject(meApiKey)!, inject(bookshelvesApiKey)!);
 const router = useRouter();
 const searchText = ref(props.query);
+
+const bookshelvesOffered = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return [];
+  const { reader, readerBookshelves } = bookshelvesState.value;
+  return bookshelvesToChoose(
+    readerBookshelves,
+    reader.defaultBookshelf.id,
+    locale.value,
+  );
+});
 
 watch(
   () => props.query,
@@ -45,6 +62,7 @@ const seriesFound = computed(() =>
     : [],
 );
 
+void listBookshelves();
 void list();
 </script>
 
@@ -54,6 +72,12 @@ void list();
       <h1 class="text-page-title">{{ t("catalogue.title") }}</h1>
       <p class="text-body text-muted">{{ t("catalogue.hint") }}</p>
     </header>
+    <BookshelfChoice
+      v-if="bookshelvesOffered.length > 0"
+      class="mb-5"
+      :bookshelves="bookshelvesOffered"
+      chosen-id=""
+    />
     <CatalogueSwitch class="mb-5" />
     <SearchField
       v-if="state.status !== 'empty'"
