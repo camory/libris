@@ -579,6 +579,25 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("names no bookshelf when the words find no series of the reader's only one", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { screen } = open(seriesApi, {
+      query: "gaston",
+      bookshelfId: salon.id,
+      bookshelvesApi: new FakeBookshelvesApi({
+        readerBookshelves: [{ ...salon, role: "OWNER" }],
+      }),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(seriesApi.ownedBookshelves).toEqual([salon.id]);
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+  });
+
   it("leads to the ouvrages of the bookshelf without the words, the bookshelves not come yet", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
