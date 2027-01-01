@@ -2,7 +2,6 @@ package fr.amory.libris.library.domain.copy
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.library.domain.reader.ReaderId
-import fr.amory.libris.library.domain.tag.TagName
 
 interface CatalogueEditions {
   fun findPage(
@@ -11,9 +10,12 @@ interface CatalogueEditions {
     size: Int,
     filter: CatalogueFilter = CatalogueFilter()): EditionIdPage
 
-  fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage
-
-  fun findPage(readerId: ReaderId, tag: TagName, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage
+  fun findPage(
+    readerId: ReaderId,
+    query: CatalogueQuery,
+    after: EditionId?,
+    size: Int,
+    filter: CatalogueFilter = CatalogueFilter()): EditionIdPage
 
   fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId>
 

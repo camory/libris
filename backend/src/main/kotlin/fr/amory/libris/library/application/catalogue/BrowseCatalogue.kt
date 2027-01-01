@@ -31,10 +31,9 @@ class BrowseCatalogue(
     after: EditionId?): CataloguePage {
     val onBookshelf = CatalogueFilter(bookshelfId = bookshelfId)
     val page = when {
-      tag != null && query != null -> catalogueEditions.findPage(readerId, tag, query, after, PAGE_SIZE)
-      tag != null                  -> catalogueEditions.findPage(readerId, after, PAGE_SIZE, CatalogueFilter(tag))
-      query != null                -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE)
-      else                         -> catalogueEditions.findPage(readerId, after, PAGE_SIZE, onBookshelf)
+      query != null -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE, CatalogueFilter(tag))
+      tag != null   -> catalogueEditions.findPage(readerId, after, PAGE_SIZE, CatalogueFilter(tag))
+      else          -> catalogueEditions.findPage(readerId, after, PAGE_SIZE, onBookshelf)
     }
     return CataloguePage(
       heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), page.editionIds),

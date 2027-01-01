@@ -6,7 +6,6 @@ import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
-import fr.amory.libris.library.domain.tag.TagName
 
 class CatalogueEditionsAnswering(
   private val answer: EditionIdPage = EditionIdPage(emptyList(), null),
@@ -16,15 +15,11 @@ class CatalogueEditionsAnswering(
 
   private val searchesAsked = mutableListOf<SearchAsked>()
 
-  private val searchesAmongAsked = mutableListOf<SearchAmongAsked>()
-
   private val latestsAsked = mutableListOf<Pair<ReaderId, Int>>()
 
   val asked: List<PageAsked> get() = pagesAsked.toList()
 
   val searched: List<SearchAsked> get() = searchesAsked.toList()
-
-  val searchedAmong: List<SearchAmongAsked> get() = searchesAmongAsked.toList()
 
   val latestAsked: List<Pair<ReaderId, Int>> get() = latestsAsked.toList()
 
@@ -33,18 +28,13 @@ class CatalogueEditionsAnswering(
     return answer
   }
 
-  override fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage {
-    searchesAsked += SearchAsked(readerId, query, after, size)
-    return answer
-  }
-
   override fun findPage(
     readerId: ReaderId,
-    tag: TagName,
     query: CatalogueQuery,
     after: EditionId?,
-    size: Int): EditionIdPage {
-    searchesAmongAsked += SearchAmongAsked(readerId, tag, query, after, size)
+    size: Int,
+    filter: CatalogueFilter): EditionIdPage {
+    searchesAsked += SearchAsked(readerId, query, after, size, filter)
     return answer
   }
 
@@ -66,11 +56,5 @@ data class SearchAsked(
   val readerId: ReaderId,
   val query: CatalogueQuery,
   val after: EditionId?,
-  val size: Int)
-
-data class SearchAmongAsked(
-  val readerId: ReaderId,
-  val tag: TagName,
-  val query: CatalogueQuery,
-  val after: EditionId?,
-  val size: Int)
+  val size: Int,
+  val filter: CatalogueFilter)

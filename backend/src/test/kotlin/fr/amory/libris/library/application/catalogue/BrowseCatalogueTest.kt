@@ -29,7 +29,6 @@ import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
 import fr.amory.libris.library.fixture.PageAsked
-import fr.amory.libris.library.fixture.SearchAmongAsked
 import fr.amory.libris.library.fixture.SearchAsked
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
@@ -164,7 +163,7 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, query, null, null, after)
 
     // Then
-    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50))
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, CatalogueFilter()))
     catalogueEditions.asked shouldBe emptyList()
   }
 
@@ -195,9 +194,8 @@ class BrowseCatalogueTest {
     browseCatalogue(lea, query, TagName("manga"), null, after)
 
     // Then
-    catalogueEditions.searchedAmong shouldBe listOf(SearchAmongAsked(lea, TagName("manga"), query, after, 50))
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, CatalogueFilter(TagName("manga"))))
     catalogueEditions.asked shouldBe emptyList()
-    catalogueEditions.searched shouldBe emptyList()
   }
 
   @Test
@@ -214,7 +212,6 @@ class BrowseCatalogueTest {
     // Then
     catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter(bookshelfId = bookshelfId)))
     catalogueEditions.searched shouldBe emptyList()
-    catalogueEditions.searchedAmong shouldBe emptyList()
   }
 
   private fun browsing(answer: EditionIdPage): BrowseCatalogue =
