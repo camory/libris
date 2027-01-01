@@ -496,3 +496,16 @@ Format:
 - Left over: words typed over an empty bookshelf are searched in the whole
   catalogue until T343; the series' side is T345. The screen was not
   compared with its mockup.
+
+## 2027-01-01 — T343 the words searched in the bookshelf — done
+- Did: words typed with a bookshelf chosen are searched there, their next
+  pages too; an address with both opens on them, the box emptied shows the
+  bookshelf's ouvrages, and one change of the address asks one search.
+- Decided: `CatalogueView` follows its three props in one watcher, in place
+  of one each. A tag that changes lists the choice at once through
+  `narrowTo`, so a tag left for a bookshelf does not ask the whole catalogue
+  first.
+- Deviations from the brief: none.
+- Left over: the sentence of words that find nothing does not name the
+  bookshelf until T344, and the series' side is T345 to T347. The screen was
+  not seen on a phone.

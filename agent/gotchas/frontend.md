@@ -153,7 +153,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `FakeSearchApi` (answers by query, in order), `later<T>()` of
   `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
   in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=` and
-  `bookshelfId` from `?bibliotheque=` (since T341).
+  `bookshelfId` from `?bibliotheque=` (since T341). `search` takes a
+  bookshelf's id last, and `FakeSearchApi`, given one, keeps the editions
+  with a copy there: an address with words and a bookshelf of the reader
+  searches twice, the whole catalogue then the bookshelf, so the fake is
+  given two answers under the same query (T343).
 - The series search: `seriesFoundBy` in `domain/Series.ts`, folding
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
@@ -169,7 +173,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   not under a `RouterView`,
   so the view's own `replace` never changes its `query` prop: a
   navigation is `wrapper.setProps({ query })`, one to a bookshelf
-  `setProps({ bookshelfId })` (`CatalogueView` alone), and the file's
+  `setProps({ bookshelfId })` (`CatalogueView` alone), props changed by
+  one navigation in one `setProps` (T343), and the file's
   `afterEach` puts jsdom's history back on `/`.
 - A case types with `fireEvent.input` on the searchbox, then asks with
   `fireEvent.submit(box.form!)`: an input alone asks nothing before
