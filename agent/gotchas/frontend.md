@@ -168,7 +168,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   and listens to no `search`, so the field's pause emits to nobody there;
   it takes the `query` prop `router.ts` reads from `?q=` (since T290) and
   `bookshelfId` from `?bibliotheque=` (since T345). `FakeSeriesApi`
-  answers no series for a bookshelf `onBookshelf` was not given.
+  answers no series for a bookshelf `onBookshelf` was not given. The
+  states `listed` and `empty` of `useListCatalogueSeries` say the bookshelf
+  answered by its id, `bookshelfId` (T347).
   `SearchField` takes `label` and `placeholder` (since T288).
 - A `<button>` inside `SearchField`'s form submits it unless it says
   `type="button"`.

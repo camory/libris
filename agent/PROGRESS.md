@@ -541,3 +541,14 @@ Format:
 - Deviations from the brief: none.
 - Left over: the sentence of words that find no series does not name the
   bookshelf until T347. The screen was not seen on a phone.
+
+## 2027-01-01 — T347 words that find no series of the bookshelf — done
+- Did: words that find no series of the bookshelf chosen read *Aucune série
+  ne correspond à « gaston » dans Salon.*, until the next answer; every
+  bookshelf chosen, or a reader of one, reads the box's own sentence. U05
+  holds the sentence.
+- Decided: in `SeriesView` one function, `bookshelfNamed`, finds a name by
+  its id for this sentence and the empty bookshelf's, as in `CatalogueView`.
+- Deviations from the brief: none.
+- Left over: the *Done* of `specs/bookshelf-filter.md` is Tophe's walk. The
+  screen was not seen on a phone.
