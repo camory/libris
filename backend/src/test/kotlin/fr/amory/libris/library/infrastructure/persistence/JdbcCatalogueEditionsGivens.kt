@@ -12,11 +12,16 @@ import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionReposi
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcSeriesRepository
 import fr.amory.libris.fixture.MutableClock
 import fr.amory.libris.library.domain.bookshelf.Bookshelf
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
+import fr.amory.libris.library.domain.bookshelf.BookshelfName
+import fr.amory.libris.library.domain.bookshelf.Membership
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.tag.ReaderTags
 import fr.amory.libris.library.domain.tag.ReaderTagsId
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.domain.tag.TagNames
+import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.bookshelfOwnedBy
 import fr.amory.libris.library.fixture.copyOn
 import fr.amory.libris.library.fixture.readerNamed
@@ -91,6 +96,10 @@ open class JdbcCatalogueEditionsGivens(
 
   protected fun roman(number: Int, id: EditionId = EditionId.new()): Edition =
     edition("Roman %02d".format(number), id = id)
+
+  protected fun leasSalon(): Bookshelf =
+    bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
+      .also(bookshelves::insert)
 
   protected fun taggedBy(reader: Reader, edition: Edition, name: String) {
     val names = TagNames.of(listOf(TagName(name))).shouldNotBeNull()

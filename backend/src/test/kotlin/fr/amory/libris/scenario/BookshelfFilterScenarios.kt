@@ -79,7 +79,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S2 The search within a bookshelf`() {
     // Given
     val salon = lea.hasCreated("Salon")

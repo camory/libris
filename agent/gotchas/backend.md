@@ -83,9 +83,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - detekt's `TooManyFunctions` keeps its default `thresholdInClasses: 11`
   (`config/detekt/detekt.yml` does not override it) and reports a class
   that reaches 11 functions, private ones included: `JdbcEditionRepository`
-  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`),
-  `JdbcReaderTagsRepository` since T216 and `JdbcCatalogueEditions` since
-  T335, so a function one of them gains costs another its place.
+  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`) and
+  `JdbcReaderTagsRepository` since T216, so a function one of them gains
+  costs another its place.
 - detekt's `LargeClass` keeps its default `threshold: 600` lines of code,
   blank lines and comments not counted, test classes included:
   `JdbcCatalogueEditionsTest` passed it with T219's cases, so the search's
@@ -93,9 +93,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   class suppresses it. Both extend `JdbcCatalogueEditionsGivens`, beside
   them, which holds Léa, Tom, their bookshelves, `PAGE_SIZE` and the
   helpers writing through the slice's adapters (`edition`, `heldOn`,
-  `roman`, `taggedBy`): a helper both classes reach goes there, `open`
-  since detekt's `UnnecessaryAbstractClass` refuses an abstract class
-  with no abstract member.
+  `roman`, `leasSalon`, `taggedBy`): a helper both classes reach goes
+  there, `open` since detekt's `UnnecessaryAbstractClass` refuses an
+  abstract class with no abstract member.
 - detekt's `CyclomaticComplexMethod` keeps its default `threshold: 15`
   (`config/detekt/detekt.yml` does not override it), and each `if`, `&&`
   and `||` of a function counts: `EditionDetailsRequest.validate` reached
@@ -842,32 +842,36 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   missing key to pick the wrong edition fixes the ids (`LESSER_TWIN` came
   out before `GREATER_TWIN`), or it passes or fails by the draw of fresh
   ones (measured 2026-10-15).
-- `JdbcCatalogueEditions` builds its seven page statements from `const`
-  parts and one `pageOf`; the fake is `CatalogueEditionsAnswering`. A
-  `const` string template cannot reference a `const` declared below it
-  (`Variable 'RANKED' must be initialized`): the parts sit above their
-  users. `IN_CATALOGUE_ORDER` names its columns unqualified, so it orders
-  the words' derived table too; `tag_name` joined in the outer `FROM` makes
-  its bare `name` and `id` ambiguous, so the tag narrows with an `EXISTS`
-  (`CARRYING_TAG`, T217), which compares with the unique index's expression,
-  `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag`. The
-  bookshelf narrows with an `EXISTS` too (`ON_BOOKSHELF`), which checks the
-  reader's membership of that bookshelf itself: `HELD_BY_READER` beside it
-  is met by a copy on any bookshelf of theirs (T335). The near
+- `JdbcCatalogueEditions` builds a page's statement at each call, from
+  `const` parts, by `pageAmong`, `isbnPageAmong` or `wordsPageAmong`, each
+  given the clauses `narrowingTo` writes for the `CatalogueFilter`: the
+  tag's, the bookshelf's, both or none; `pageOf` binds `tag` and
+  `bookshelfId` whether the statement names them or not. The fake is
+  `CatalogueEditionsAnswering`, its `asked` and `searched` holding the
+  filter (T336). A `const` string template cannot reference a `const`
+  declared below it (`Variable 'RANKED' must be initialized`): the parts sit
+  above their users. `IN_CATALOGUE_ORDER` names its columns unqualified, so
+  it orders the words' derived table too; `tag_name` joined in the outer
+  `FROM` makes its bare `name` and `id` ambiguous, so the tag narrows with
+  an `EXISTS` (`CARRYING_TAG`, T217), which compares with the unique index's
+  expression, `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents =
+  :tag`. The bookshelf narrows with an `EXISTS` too (`ON_BOOKSHELF`), which
+  checks the reader's membership of that bookshelf itself: `HELD_BY_READER`
+  beside it is met by a copy on any bookshelf of theirs (T335). The near
   branch compares with the trigram index's very expression,
   `WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text,
   ''))`, and its `NOT EXISTS (SELECT FROM ranked …)` hides the outer
-  `ranked` on purpose: near is decided on the reader's whole catalogue,
-  whatever `after`, in one `InitPlan`; a CTE of the found ids joined back
-  re-scans every edition and copy, 11–22 ms against 7–10 on 10 000 editions
-  (measured 2026-11-12). Among a tag the narrowing goes in both branches and
-  in that `NOT EXISTS` (T218). The query's text never goes to `TO_TSQUERY`,
-  whose syntax `&`, `!`, `:` and parentheses break (`syntax error in
-  tsquery`): the `tsquery` is built from the lexemes of `TO_TSVECTOR`, each
-  `QUOTE_LITERAL(lexeme) || ':*'`. A lexeme of digits alone is cast to
-  `numeric`, inside a `CASE` so no other lexeme is cast: `integer` overflows
-  on twelve digits, `bigint` on 24, a `500`. A query of no word gives
-  `NULL`, which matches nothing.
+  `ranked` on purpose: near is decided on the reader's whole catalogue as
+  the filter narrows it, whatever `after`, in one `InitPlan`; a CTE of the
+  found ids joined back re-scans every edition and copy, 11–22 ms against
+  7–10 on 10 000 editions (measured 2026-11-12). The filter's narrowing, tag
+  and bookshelf alike, goes in both branches and in that `NOT EXISTS` (T218,
+  T336). The query's text never goes to `TO_TSQUERY`, whose syntax `&`, `!`,
+  `:` and parentheses break (`syntax error in tsquery`): the `tsquery` is
+  built from the lexemes of `TO_TSVECTOR`, each `QUOTE_LITERAL(lexeme) ||
+  ':*'`. A lexeme of digits alone is cast to `numeric`, inside a `CASE` so
+  no other lexeme is cast: `integer` overflows on twelve digits, `bigint` on
+  24, a `500`. A query of no word gives `NULL`, which matches nothing.
 - `edition.search_text` (`V016`, `NOT NULL`) is written by
   `JdbcEditionRepository`'s `INSERT_EDITION` and `UPDATE_EDITION`, through
   the `const` part `SEARCH_TEXT` above them both, from the title, the

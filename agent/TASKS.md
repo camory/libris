@@ -41,7 +41,7 @@ choice does not say yet. A test called a guard passes before its task.
       operations refuse with `400` a value that is not an id. Realises S1,
       S4 the catalogue; un-skips S1's three backend tests, S4's first two.
 
-- [ ] T336 Backend: the search within a bookshelf.
+- [x] T336 Backend: the search within a bookshelf.
       With `q`, the library answers the editions of the bookshelf the words
       or the ISBN find; the nearest matches are looked for there alone, and
       only when the words find nothing there, whatever the rest of the

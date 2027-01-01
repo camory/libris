@@ -1,12 +1,11 @@
 package fr.amory.libris.library.infrastructure.persistence
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
-import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.reader.ReaderId
-import fr.amory.libris.library.domain.tag.TagName
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec
 import org.springframework.stereotype.Repository
@@ -61,15 +60,6 @@ private const val IN_CATALOGUE_ORDER =
     LIMIT :size
     """
 
-private const val FIND_PAGE =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
-    """
-
 private const val CARRYING_TAG =
   """
     EXISTS (
@@ -80,24 +70,15 @@ private const val CARRYING_TAG =
       )
     """
 
-private const val FIND_PAGE_OF_TAG =
+private const val ON_BOOKSHELF =
   """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $CARRYING_TAG
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
-    """
-
-private const val FIND_PAGE_OF_ISBN =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE ranked.isbn13 = :isbn13
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
+    EXISTS (
+          SELECT FROM copy
+          JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
+          WHERE copy.edition_id = ranked.id
+            AND copy.bookshelf_id = :bookshelfId
+            AND membership.reader_id = :readerId
+      )
     """
 
 private const val FOUND_BY_WORDS =
@@ -112,42 +93,6 @@ private const val FOUND_BY_WORDS =
                      ' & ') AS tsquery)
           FROM UNNEST(TO_TSVECTOR('words_ignoring_case_and_accents', :words)) AS word
       )
-    """
-
-private val FIND_PAGE_OF_WORDS = wordsPageAmong("")
-
-private const val FIND_PAGE_OF_ISBN_AMONG_TAG =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE ranked.isbn13 = :isbn13
-      AND $CARRYING_TAG
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
-    """
-
-private val FIND_PAGE_OF_WORDS_AMONG_TAG = wordsPageAmong("AND $CARRYING_TAG")
-
-private const val ON_BOOKSHELF =
-  """
-    EXISTS (
-          SELECT FROM copy
-          JOIN membership ON membership.bookshelf_id = copy.bookshelf_id
-          WHERE copy.edition_id = ranked.id
-            AND copy.bookshelf_id = :bookshelfId
-            AND membership.reader_id = :readerId
-      )
-    """
-
-private const val FIND_PAGE_OF_BOOKSHELF =
-  """
-    $RANKED
-    SELECT ranked.id, FALSE AS near
-    FROM ranked
-    WHERE $ON_BOOKSHELF
-      AND $HELD_BY_READER_AFTER
-    $IN_CATALOGUE_ORDER
     """
 
 private const val FIND_FIRST_OF_EACH_SERIES =
@@ -179,6 +124,89 @@ private const val FIND_LATEST =
     LIMIT :size
     """
 
+@Repository
+class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditions {
+  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int, filter: CatalogueFilter): EditionIdPage =
+    pageOf(jdbcClient.sql(pageAmong(narrowingTo(filter))), readerId, after, size, filter)
+
+  override fun findPage(
+    readerId: ReaderId,
+    query: CatalogueQuery,
+    after: EditionId?,
+    size: Int,
+    filter: CatalogueFilter): EditionIdPage =
+    pageOf(searchOf(query, narrowingTo(filter)), readerId, after, size, filter)
+
+  override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
+    jdbcClient
+      .sql(FIND_FIRST_OF_EACH_SERIES)
+      .param("readerId", readerId.value)
+      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
+      .set()
+
+  override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> =
+    jdbcClient
+      .sql(FIND_LATEST)
+      .param("readerId", readerId.value)
+      .param("size", size)
+      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
+      .list()
+
+  private fun searchOf(query: CatalogueQuery, narrowing: String): StatementSpec =
+    query.isbn
+      ?.let { jdbcClient.sql(isbnPageAmong(narrowing)).param("isbn13", it.digits) }
+      ?: jdbcClient.sql(wordsPageAmong(narrowing)).param("words", query.text)
+
+  private fun pageOf(
+    statement: StatementSpec,
+    readerId: ReaderId,
+    after: EditionId?,
+    size: Int,
+    filter: CatalogueFilter): EditionIdPage {
+    val following = statement
+      .param("readerId", readerId.value)
+      .param("after", after?.value)
+      .param("size", size + 1)
+      .param("tag", filter.tag?.value)
+      .param("bookshelfId", filter.bookshelfId?.value)
+      .query { rs, _ -> PageRow(EditionId(rs.getObject("id", UUID::class.java)), rs.getBoolean("near")) }
+      .list()
+    val page = following.take(size)
+    return EditionIdPage(
+      page.map { it.editionId },
+      if (following.size > size) page.last().editionId else null,
+      page.any { it.near },
+    )
+  }
+}
+
+private fun pageAmong(narrowing: String): String =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE $HELD_BY_READER_AFTER
+      $narrowing
+    $IN_CATALOGUE_ORDER
+    """
+
+private fun narrowingTo(filter: CatalogueFilter): String =
+  listOfNotNull(
+    filter.tag?.let { "AND $CARRYING_TAG" },
+    filter.bookshelfId?.let { "AND $ON_BOOKSHELF" },
+  ).joinToString(" ")
+
+private fun isbnPageAmong(narrowing: String): String =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE ranked.isbn13 = :isbn13
+      $narrowing
+      AND $HELD_BY_READER_AFTER
+    $IN_CATALOGUE_ORDER
+    """
+
 private fun wordsPageAmong(narrowing: String): String =
   """
     $RANKED
@@ -199,68 +227,5 @@ private fun wordsPageAmong(narrowing: String): String =
     ) AS matched
     $IN_CATALOGUE_ORDER
     """
-
-@Repository
-class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditions {
-  override fun findPage(readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE), readerId, after, size)
-
-  override fun findPage(readerId: ReaderId, tag: TagName, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE_OF_TAG).param("tag", tag.value), readerId, after, size)
-
-  override fun findPage(readerId: ReaderId, query: CatalogueQuery, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(searchOf(query), readerId, after, size)
-
-  override fun findPage(
-    readerId: ReaderId,
-    tag: TagName,
-    query: CatalogueQuery,
-    after: EditionId?,
-    size: Int): EditionIdPage =
-    pageOf(searchAmongOf(query).param("tag", tag.value), readerId, after, size)
-
-  override fun findPage(readerId: ReaderId, bookshelfId: BookshelfId, after: EditionId?, size: Int): EditionIdPage =
-    pageOf(jdbcClient.sql(FIND_PAGE_OF_BOOKSHELF).param("bookshelfId", bookshelfId.value), readerId, after, size)
-
-  override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
-    jdbcClient
-      .sql(FIND_FIRST_OF_EACH_SERIES)
-      .param("readerId", readerId.value)
-      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
-      .set()
-
-  override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> =
-    jdbcClient
-      .sql(FIND_LATEST)
-      .param("readerId", readerId.value)
-      .param("size", size)
-      .query { rs, _ -> EditionId(rs.getObject("id", UUID::class.java)) }
-      .list()
-
-  private fun searchOf(query: CatalogueQuery): StatementSpec =
-    query.isbn
-      ?.let { jdbcClient.sql(FIND_PAGE_OF_ISBN).param("isbn13", it.digits) }
-      ?: jdbcClient.sql(FIND_PAGE_OF_WORDS).param("words", query.text)
-
-  private fun searchAmongOf(query: CatalogueQuery): StatementSpec =
-    query.isbn
-      ?.let { jdbcClient.sql(FIND_PAGE_OF_ISBN_AMONG_TAG).param("isbn13", it.digits) }
-      ?: jdbcClient.sql(FIND_PAGE_OF_WORDS_AMONG_TAG).param("words", query.text)
-
-  private fun pageOf(statement: StatementSpec, readerId: ReaderId, after: EditionId?, size: Int): EditionIdPage {
-    val following = statement
-      .param("readerId", readerId.value)
-      .param("after", after?.value)
-      .param("size", size + 1)
-      .query { rs, _ -> PageRow(EditionId(rs.getObject("id", UUID::class.java)), rs.getBoolean("near")) }
-      .list()
-    val page = following.take(size)
-    return EditionIdPage(
-      page.map { it.editionId },
-      if (following.size > size) page.last().editionId else null,
-      page.any { it.near },
-    )
-  }
-}
 
 private data class PageRow(val editionId: EditionId, val near: Boolean)
