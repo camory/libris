@@ -27,6 +27,18 @@ export function useBrowseCatalogue(
     else if (state.value.status !== "loading") return;
     const listed =
       state.value.status === "loadingMore" ? state.value.editions : [];
+    await ask(listed);
+  }
+
+  async function narrowTo(bookshelfId: string | undefined) {
+    narrowedTo = bookshelfId;
+    next = null;
+    if (state.value.status === "loadingMore")
+      state.value = { status: "listed", editions: state.value.editions };
+    await ask([]);
+  }
+
+  async function ask(listed: Edition[]) {
     try {
       const page = await catalogueApi.browse(next, tag, narrowedTo);
       next = page.next;
@@ -38,13 +50,6 @@ export function useBrowseCatalogue(
     } catch {
       state.value = { status: "unavailable", editions: listed };
     }
-  }
-
-  async function narrowTo(bookshelfId: string | undefined) {
-    narrowedTo = bookshelfId;
-    next = null;
-    state.value = { status: "loading" };
-    await browse();
   }
 
   return { state, browse, narrowTo };

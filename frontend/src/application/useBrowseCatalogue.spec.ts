@@ -7,6 +7,7 @@ import {
   salon,
 } from "../fixture/Editions";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
+import { later } from "../fixture/later";
 import { useBrowseCatalogue } from "./useBrowseCatalogue";
 
 describe("useBrowseCatalogue", () => {
@@ -244,6 +245,28 @@ describe("useBrowseCatalogue", () => {
       { after: null, bookshelfId: salon.id },
       { after: romanceDawn.id, bookshelfId: salon.id },
     ]);
+  });
+
+  it("keeps the rows listed while a bookshelf's answer is coming", async () => {
+    // Given
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([
+        firstPage(),
+        later<CataloguePage>().answer,
+        later<CataloguePage>().answer,
+      ]),
+    );
+    await browse();
+    void browse();
+
+    // When
+    void narrowTo(salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      editions: [asterixLeGaulois, asterixEtSesAmis],
+    });
   });
 
   function firstPage() {
