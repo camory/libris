@@ -543,6 +543,26 @@ describe("SeriesView", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("names the bookshelf whose series the words do not find until the next choice is answered", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { wrapper, screen } = open(seriesApi, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+    await type(screen, "gaston");
+    seriesApi.owned = () => later<Series[]>().answer;
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(noMatchSentenceIn(screen, "gaston", "Salon")).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("leads to the ouvrages of the bookshelf without the words, the bookshelves not come yet", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
@@ -711,6 +731,17 @@ describe("SeriesView", () => {
 
   function address() {
     return window.location.pathname + window.location.search;
+  }
+
+  function noMatchSentenceIn(
+    screen: ReturnType<typeof within>,
+    words: string,
+    bookshelfName: string,
+  ) {
+    return screen.getByText(
+      `Aucune série ne correspond à «\u00A0${words}\u00A0» dans ${bookshelfName}.`,
+      { normalizer: (text: string) => text },
+    );
   }
 });
 
