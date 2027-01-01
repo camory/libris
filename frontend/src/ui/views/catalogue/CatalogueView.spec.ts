@@ -608,6 +608,27 @@ describe("CatalogueView", () => {
     );
   });
 
+  it("names the bookshelf searched until the next choice is answered", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        goscinny: [lastSearchPage(), later<SearchPage>().answer],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "goscinny");
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(noMatchSentenceIn(screen, "goscinny", "Salon")).toBeDefined();
+  });
+
   it("says nothing of no match when the words find editions", async () => {
     // Given
     const { screen } = open(
