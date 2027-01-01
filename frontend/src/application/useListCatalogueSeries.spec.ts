@@ -45,6 +45,23 @@ describe("useListCatalogueSeries", () => {
     expect(state.value).toEqual({ status: "empty", bookshelfId: salon.id });
   });
 
+  it("keeps the series listed while a bookshelf's answer is coming", async () => {
+    // Given
+    const seriesApi = new FakeSeriesApi([onePiece, asterix]);
+    const { state, list } = useListCatalogueSeries(seriesApi);
+    await list();
+    seriesApi.owned = () => later<Series[]>().answer;
+
+    // When
+    void list(salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      series: [onePiece, asterix],
+    });
+  });
+
   it("drops every series that come after a bookshelf's", async () => {
     // Given
     const everySeries = later<Series[]>();
