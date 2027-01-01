@@ -474,3 +474,14 @@ Format:
 - Left over: a bookshelf with no copy reads the whole catalogue's empty
   sentence, with no search box, until T342; words searched are not narrowed
   until T343. The narrowed list was not seen on a screen.
+
+## 2027-01-01 — T341 the address keeps the bookshelf — done
+- Did: a bookshelf chosen is written in the address, beside the words, and
+  an address with one opens narrowed to it, back from an ouvrage's page
+  too; the *Catalogue* tab opens every bookshelf.
+- Decided: *Toutes les bibliothèques* tapped over an address whose id is not
+  the reader's takes that id out of the address, a choice like any other.
+- Deviations from the brief: none.
+- Left over: words and a bookshelf in one address are searched in the whole
+  catalogue until T343, and the switch to the series forgets the bookshelf
+  until T346. The way back was not tried on a phone.

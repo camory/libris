@@ -82,7 +82,7 @@ choice does not say yet. A test called a guard passes before its task.
       rows staying; un-skips S1's frontend tests of a bookshelf chosen and
       of every bookshelf chosen again, and S5's of the rows staying.
 
-- [ ] T341 Frontend: the address keeps the bookshelf.
+- [x] T341 Frontend: the address keeps the bookshelf.
       A choice writes `?bibliotheque=` in place of the address shown,
       beside the words when there are some, and nothing for every
       bookshelf. An address with a bookshelf of the reader opens narrowed

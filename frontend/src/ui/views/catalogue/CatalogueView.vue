@@ -63,7 +63,6 @@ const arriving = ref(
 watch(searchState, () => (arriving.value = false));
 
 const namedBookshelfId = ref(props.bookshelfId);
-let askedBookshelfId = "";
 const chosenBookshelfId = computed(() => {
   if (tagName.value !== null || bookshelvesState.value.status !== "listed")
     return "";
@@ -90,6 +89,7 @@ const chosenBookshelf = computed(
   () => bookshelfChoices.value.find(({ chosen }) => chosen)?.words ?? "",
 );
 
+let askedBookshelfId = "";
 watch(bookshelvesState, narrowToTheChoice);
 
 function narrowToTheChoice() {
@@ -108,11 +108,10 @@ watch(
 );
 
 watch(tagName, (tag) => {
-  namedBookshelfId.value = props.bookshelfId;
+  namedBookshelfId.value = "";
   askedBookshelfId = "";
   catalogue.value = browseOf(tag);
   void catalogue.value.browse();
-  narrowToTheChoice();
 });
 
 function browseOf(tag: string | null) {
