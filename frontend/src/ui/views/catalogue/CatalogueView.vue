@@ -121,8 +121,12 @@ watch(
   },
 );
 
-function chooseBookshelf(bookshelfId: string) {
+async function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;
+  await router.replace({
+    path: "/catalogue",
+    query: bookshelfId === "" ? {} : { bibliotheque: bookshelfId },
+  });
   narrowToTheChoice();
 }
 
