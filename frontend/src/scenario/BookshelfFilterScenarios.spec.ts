@@ -277,7 +277,7 @@ describe("Bookshelf filter", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S5 The selector lists the reader's bookshelves", async () => {
+  it("S5 The selector lists the reader's bookshelves", async () => {
     // Given
     const libris = librisHolds({
       bookshelves: [theSalon, ecurie, bureau, leas],
@@ -298,7 +298,7 @@ describe("Bookshelf filter", () => {
     expect(checked(screen)).toEqual([everyBookshelf]);
   });
 
-  it.skip("S5 The selector lists the reader's bookshelves, one bookshelf", async () => {
+  it("S5 The selector lists the reader's bookshelves, one bookshelf", async () => {
     // Given
     const libris = librisHolds({ bookshelves: [leas] });
 

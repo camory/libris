@@ -63,7 +63,7 @@ choice does not say yet. A test called a guard passes before its task.
       a series, it is the one of today. Realises S3 the count and the
       cover; un-skips that backend test.
 
-- [ ] T339 Frontend: the selector lists the reader's bookshelves.
+- [x] T339 Frontend: the selector lists the reader's bookshelves.
       `vitest.global-setup.ts` pins `v1.3.0` (D04). Over the ouvrages'
       switch, a list of one choice named *Bibliothèque* (U04) offers every
       bookshelf, the choice made, then the default, then the others by
