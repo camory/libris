@@ -62,6 +62,23 @@ describe("useListCatalogueSeries", () => {
     expect(state.value).toEqual({ status: "listed", series: [asterix] });
   });
 
+  it("drops the failure of every series that comes after a bookshelf's", async () => {
+    // Given
+    const everySeries = later<Series[]>();
+    const { state, list } = useListCatalogueSeries(
+      new FakeSeriesApi(everySeries.answer).onBookshelf(salon.id, [asterix]),
+    );
+    const everyAnswered = list();
+    await list(salon.id);
+
+    // When
+    everySeries.fails(new TypeError("Failed to fetch"));
+    await everyAnswered;
+
+    // Then
+    expect(state.value).toEqual({ status: "listed", series: [asterix] });
+  });
+
   it("is unavailable when Libris does not answer", async () => {
     // Given
     const { state, list } = useListCatalogueSeries(

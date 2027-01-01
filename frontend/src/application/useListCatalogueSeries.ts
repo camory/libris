@@ -25,6 +25,7 @@ export function useListCatalogueSeries(seriesApi: SeriesApi): {
           ? { status: "empty", bookshelfId }
           : { status: "listed", series };
     } catch {
+      if (asked !== latest) return;
       state.value = { status: "unavailable" };
     }
   }
