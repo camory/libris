@@ -527,6 +527,19 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `a bookshelf the reader does not belong to has no first of a series, not even one they hold elsewhere`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    heldOn(tomsBookshelf, romanceDawn)
+
+    // When
+    val firsts = catalogueEditions.findFirstOfEachSeries(lea.id, tomsBookshelf.id)
+
+    // Then
+    firsts shouldBe emptySet()
+  }
+
+  @Test
   fun `the latest are the reader's editions, the one whose copy was added last first`() {
     // Given
     val first = heldOn(leasBookshelf, roman(1), ADDED_AT)
