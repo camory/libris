@@ -56,7 +56,7 @@ choice does not say yet. A test called a guard passes before its task.
       Realises S3, S4 the series; un-skips S3's backend tests of the series
       left out and of the kind, and S4's two on the series.
 
-- [ ] T338 Backend: the cover of a series on its bookshelf.
+- [x] T338 Backend: the cover of a series on its bookshelf.
       `coverUrl` is the cover of the first of the series' editions on the
       bookshelf, as a shelf reads (series-list S3), whatever tome comes
       first in the whole catalogue; without `bookshelf`, and on the page of

@@ -188,6 +188,18 @@ class ListCatalogueSeriesTest {
     series.shouldBeEmpty()
   }
 
+  @Test
+  fun `a bookshelf asks the port for the first of each series on it`() {
+    // Given
+    val salon = bookshelfOf("Salon", Membership(lea, OWNER))
+
+    // When
+    listCatalogueSeries(lea, salon.id)
+
+    // Then
+    catalogueEditions.firstOfEachSeriesAsked shouldBe listOf(lea to salon.id)
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }

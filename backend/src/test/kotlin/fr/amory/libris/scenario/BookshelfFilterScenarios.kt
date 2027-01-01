@@ -18,7 +18,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
@@ -108,7 +107,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S3 The series of a bookshelf, the count and the cover those of the bookshelf`() {
     // Given
     val salon = lea.hasCreated("Salon")

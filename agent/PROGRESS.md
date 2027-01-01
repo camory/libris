@@ -442,3 +442,12 @@ Format:
 - Left over: the cover is still that of the first edition of the whole
   catalogue, so `coverUrl` is null on a bookshelf without that edition,
   until T338.
+
+## 2027-01-01 — T338 the cover of a series on its bookshelf — done
+- Did: `GET /api/v1/series?bookshelf=` gives each series the cover of the
+  first of its editions on that bookshelf, as a shelf reads; without
+  `bookshelf`, and on the page of a series, the cover is the one of before.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: nothing on the backend, whose scenarios of `bookshelf-filter`
+  all run; the frontend starts with T339.
