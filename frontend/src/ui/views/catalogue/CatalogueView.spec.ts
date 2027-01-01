@@ -9,10 +9,15 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Router } from "vue-router";
 import {
+  bookshelvesApiKey,
+  type BookshelvesApi,
+} from "../../../application/BookshelvesApi";
+import {
   catalogueApiKey,
   type CatalogueApi,
   type CataloguePage,
 } from "../../../application/CatalogueApi";
+import { meApiKey, type MeApi } from "../../../application/MeApi";
 import {
   searchApiKey,
   type SearchApi,
@@ -21,11 +26,16 @@ import {
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
+  bibliothequeDeLea,
   romanceDawn,
+  salon,
 } from "../../../fixture/Editions";
+import { FakeBookshelvesApi } from "../../../fixture/FakeBookshelvesApi";
 import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
+import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { lea } from "../../../fixture/Readers";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
 import { createLibrisRouter } from "../../router";
@@ -35,6 +45,8 @@ interface OpenOptions {
   router?: Router;
   query?: string;
   tag?: string;
+  meApi?: MeApi;
+  bookshelvesApi?: BookshelvesApi;
 }
 
 describe("CatalogueView", () => {
@@ -104,6 +116,27 @@ describe("CatalogueView", () => {
     });
     expect(under(title, viewSwitch)).toBe(true);
     expect(under(viewSwitch, screen.getByRole("list"))).toBe(true);
+  });
+
+  it("shows the bookshelf selector between the title and the switch", async () => {
+    // Given
+    const { screen } = open(new FakeCatalogueApi([lastPage()]), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    const title = screen.getByRole("heading", {
+      name: "Parcourir le catalogue",
+    });
+    const selector = screen.getByRole("button", { name: "Bibliothèque" });
+    const viewSwitch = screen.getByRole("navigation", {
+      name: "Vue du catalogue",
+    });
+    expect(under(title, selector)).toBe(true);
+    expect(under(selector, viewSwitch)).toBe(true);
   });
 
   it("shows the search box under the switch, over the loading rows", () => {
@@ -1243,7 +1276,13 @@ describe("CatalogueView", () => {
   function open(
     catalogueApi: CatalogueApi,
     searchApi: SearchApi = new FakeSearchApi(),
-    { router = createLibrisRouter(), query, tag }: OpenOptions = {},
+    {
+      router = createLibrisRouter(),
+      query,
+      tag,
+      meApi = new FakeMeApi(lea),
+      bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
+    }: OpenOptions = {},
   ) {
     const wrapper = mount(CatalogueView, {
       props: { query, tag },
@@ -1252,10 +1291,21 @@ describe("CatalogueView", () => {
         provide: {
           [catalogueApiKey]: catalogueApi,
           [searchApiKey]: searchApi,
+          [meApiKey]: meApi,
+          [bookshelvesApiKey]: bookshelvesApi,
         },
       },
     });
     return { wrapper, screen: within(wrapper.element as HTMLElement) };
+  }
+
+  function salonAndLeas() {
+    return new FakeBookshelvesApi({
+      readerBookshelves: [
+        { ...salon, role: "OWNER" },
+        { ...bibliothequeDeLea, role: "OWNER" },
+      ],
+    });
   }
 
   async function listedAtTheCatalogueAddress(searchApi: SearchApi) {

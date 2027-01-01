@@ -186,6 +186,10 @@ const fr = {
     hint: "Les ouvrages de toutes vos bibliothèques.",
     empty: "Les ouvrages de vos bibliothèques apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
+    bookshelf: {
+      name: "Bibliothèque",
+      every: "Toutes les bibliothèques",
+    },
     switch: {
       name: "Vue du catalogue",
       editions: "Ouvrages",

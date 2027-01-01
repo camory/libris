@@ -11,16 +11,21 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
+import { meApiKey } from "../../../application/MeApi";
 import { searchApiKey } from "../../../application/SearchApi";
 import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
+import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Edition } from "../../../domain/Edition";
+import { readerBookshelvesInOrder } from "../../../domain/ReaderBookshelf";
 import { searchQueryOf } from "../../../domain/SearchQuery";
 import { tagNameOf } from "../../../domain/Tag";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
+import ChoiceLine from "../../components/ChoiceLine.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
@@ -30,8 +35,10 @@ const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
   tag: "",
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const catalogueApi = inject(catalogueApiKey)!;
+const { state: bookshelvesState, list: listBookshelves } =
+  useListBookshelfChoices(inject(meApiKey)!, inject(bookshelvesApiKey)!);
 const tagName = computed(() => tagNameOf(props.tag));
 const catalogue = shallowRef(browseOf(tagName.value));
 const state = computed(() => catalogue.value.state.value);
@@ -47,6 +54,20 @@ const arriving = ref(
   tagName.value === null && searchQueryOf(props.query) !== null,
 );
 watch(searchState, () => (arriving.value = false));
+
+const bookshelfChoices = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return [];
+  const { reader, readerBookshelves } = bookshelvesState.value;
+  if (readerBookshelves.length < 2) return [];
+  return [
+    { id: "", words: t("catalogue.bookshelf.every") },
+    ...readerBookshelvesInOrder(
+      readerBookshelves,
+      reader.defaultBookshelf.id,
+      locale.value,
+    ).map(({ id, name }) => ({ id, words: name })),
+  ].map((choice) => ({ ...choice, chosen: choice.id === "" }));
+});
 
 watch(tagName, (tag) => {
   catalogue.value = browseOf(tag);
@@ -176,6 +197,7 @@ watch(
 );
 onUnmounted(() => observer.disconnect());
 
+void listBookshelves();
 void catalogue.value.browse();
 if (tagName.value === null) void search(props.query);
 </script>
@@ -195,6 +217,13 @@ if (tagName.value === null) void search(props.query);
       </IconButton>
     </div>
     <template v-else>
+      <ChoiceLine
+        v-if="bookshelfChoices.length > 0"
+        class="mb-5"
+        :name="t('catalogue.bookshelf.name')"
+        :chosen="t('catalogue.bookshelf.every')"
+        :choices="bookshelfChoices"
+      />
       <CatalogueSwitch class="mb-5" />
       <SearchField
         v-if="state.status !== 'empty'"
