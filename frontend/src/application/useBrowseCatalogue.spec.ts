@@ -312,6 +312,27 @@ describe("useBrowseCatalogue", () => {
     });
   });
 
+  it("drops a next page that comes after a later choice's answer", async () => {
+    // Given
+    const nextPage = later<CataloguePage>();
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([firstPage(), nextPage.answer, pageOfLea()]),
+    );
+    await browse();
+    const nextAnswered = browse();
+    await narrowTo(bibliothequeDeLea.id);
+
+    // When
+    nextPage.arrives(lastPage());
+    await nextAnswered;
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      editions: [lePetitPrince],
+    });
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
