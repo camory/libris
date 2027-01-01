@@ -656,6 +656,20 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     page shouldBe EditionIdPage(listOf(auxPrises.id), null)
   }
 
+  @Test
+  fun `an ISBN on a bookshelf finds no edition without a copy on it`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2, isbn = isbnOf(LA_SERPE_D_OR)))
+    heldOn(salon, edition("Astérix et les Goths", "Astérix", 3, isbn = isbnOf(ASTERIX_ET_LES_GOTHS)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE, onBookshelf(salon))
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null, near = false)
+  }
+
   private fun carrying(tag: String): CatalogueFilter =
     CatalogueFilter(TagName(tag))
 
