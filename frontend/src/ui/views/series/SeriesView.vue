@@ -8,7 +8,10 @@ import { meApiKey } from "../../../application/MeApi";
 import { seriesApiKey } from "../../../application/SeriesApi";
 import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useListCatalogueSeries } from "../../../application/useListCatalogueSeries";
-import { bookshelvesToChoose } from "../../../domain/ReaderBookshelf";
+import {
+  bookshelfChosen,
+  bookshelvesToChoose,
+} from "../../../domain/ReaderBookshelf";
 import { seriesFoundBy, seriesInOrder } from "../../../domain/Series";
 import BookshelfChoice from "../../components/BookshelfChoice.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
@@ -26,6 +29,12 @@ const { state: bookshelvesState, list: listBookshelves } =
 const router = useRouter();
 const searchText = ref(props.query);
 
+const namedBookshelfId = ref("");
+const chosenBookshelfId = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return "";
+  const { readerBookshelves } = bookshelvesState.value;
+  return bookshelfChosen(namedBookshelfId.value, readerBookshelves)?.id ?? "";
+});
 const bookshelvesOffered = computed(() => {
   if (bookshelvesState.value.status !== "listed") return [];
   const { reader, readerBookshelves } = bookshelvesState.value;
@@ -35,6 +44,8 @@ const bookshelvesOffered = computed(() => {
     locale.value,
   );
 });
+
+watch(chosenBookshelfId, (bookshelfId) => void list(bookshelfId || undefined));
 
 watch(
   () => props.query,
@@ -51,6 +62,10 @@ watch(searchText, (text) => {
     query: words === "" ? {} : { q: words },
   });
 });
+
+function chooseBookshelf(bookshelfId: string) {
+  namedBookshelfId.value = bookshelfId;
+}
 
 const seriesFound = computed(() =>
   state.value.status === "listed"
@@ -76,7 +91,8 @@ void list();
       v-if="bookshelvesOffered.length > 0"
       class="mb-5"
       :bookshelves="bookshelvesOffered"
-      chosen-id=""
+      :chosen-id="chosenBookshelfId"
+      @choose="chooseBookshelf"
     />
     <CatalogueSwitch class="mb-5" />
     <SearchField

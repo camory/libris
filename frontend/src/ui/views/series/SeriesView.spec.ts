@@ -386,6 +386,24 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("lists the series of the bookshelf chosen", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("One piece")]);
+    wrapper.unmount();
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -477,6 +495,15 @@ describe("SeriesView", () => {
     return screen.getByRole("button", { name: "Bibliothèque" });
   }
 
+  async function choose(
+    screen: ReturnType<typeof within>,
+    bookshelfName: string,
+  ) {
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: bookshelfName }));
+    await flushPromises();
+  }
+
   async function type(screen: ReturnType<typeof within>, text: string) {
     await fireEvent.input(
       screen.getByRole("searchbox", { name: "Rechercher dans les séries" }),
@@ -505,6 +532,12 @@ describe("SeriesView", () => {
     const opened = open(new FakeSeriesApi([onePiece, asterix]), { router });
     await flushPromises();
     return opened;
+  }
+
+  function onePieceOnSalon() {
+    return new FakeSeriesApi([onePiece, asterix]).onBookshelf(salon.id, [
+      onePiece,
+    ]);
   }
 
   async function routerAt(path: string) {
