@@ -563,6 +563,22 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("names no bookshelf when the words find none of every bookshelf's series", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "gaston");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("leads to the ouvrages of the bookshelf without the words, the bookshelves not come yet", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
