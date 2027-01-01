@@ -191,7 +191,7 @@ const answer = computed<Answer>(() => {
       };
     case "unavailable":
       return {
-        ...(shown.near ? saidNear(shown.query) : {}),
+        ...(shown.near ? saidNear(shown.query, shown.bookshelfId) : {}),
         editions: shown.editions,
         error: t("catalogue.search.error"),
       };

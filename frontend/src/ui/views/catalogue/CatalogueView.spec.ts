@@ -1035,6 +1035,35 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
+  it("names the bookshelf of the nearest when their next page does not come", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        asterik: [
+          { ...firstSearchPage(), near: true },
+          new TypeError("Failed to fetch"),
+        ],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "asterik");
+
+    // When
+    theLastRowComes(true);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(noMatchSentenceIn(screen, "asterik", "Salon")).toBeDefined();
+  });
+
   it("shows the catalogue's error no more once a search is shown", async () => {
     // Given
     const { screen } = open(
