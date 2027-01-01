@@ -1196,6 +1196,18 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("shows no bookshelf selector for a tag", async () => {
+    // When
+    const { screen } = open(mangaCatalogue(), undefined, {
+      tag: "manga",
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+  });
+
   it("replaces the address with the whole catalogue at the cross", async () => {
     // Given
     const router = await routerAt("/catalogue?tag=manga");
