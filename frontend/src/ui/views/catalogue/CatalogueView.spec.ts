@@ -1256,6 +1256,22 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
   });
 
+  it("asks no bookshelf for a tag, the address naming one too", async () => {
+    // Given
+    const catalogueApi = mangaCatalogue();
+
+    // When
+    open(catalogueApi, undefined, {
+      tag: "manga",
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.askedBookshelves).toEqual([]);
+  });
+
   it("replaces the address with the whole catalogue at the cross", async () => {
     // Given
     const router = await routerAt("/catalogue?tag=manga");
