@@ -1,6 +1,7 @@
 package fr.amory.libris.library.infrastructure.persistence
 
 import fr.amory.libris.bibliography.domain.edition.EditionId
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueEditions
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
@@ -128,6 +129,24 @@ private const val FIND_PAGE_OF_ISBN_AMONG_TAG =
 
 private val FIND_PAGE_OF_WORDS_AMONG_TAG = wordsPageAmong("AND $CARRYING_TAG")
 
+private const val ON_BOOKSHELF =
+  """
+    EXISTS (
+          SELECT FROM copy
+          WHERE copy.edition_id = ranked.id AND copy.bookshelf_id = :bookshelfId
+      )
+    """
+
+private const val FIND_PAGE_OF_BOOKSHELF =
+  """
+    $RANKED
+    SELECT ranked.id, FALSE AS near
+    FROM ranked
+    WHERE $ON_BOOKSHELF
+      AND $HELD_BY_READER_AFTER
+    $IN_CATALOGUE_ORDER
+    """
+
 private const val FIND_FIRST_OF_EACH_SERIES =
   """
     SELECT DISTINCT ON (edition.series_id) edition.id
@@ -196,6 +215,9 @@ class JdbcCatalogueEditions(private val jdbcClient: JdbcClient) : CatalogueEditi
     after: EditionId?,
     size: Int): EditionIdPage =
     pageOf(searchAmongOf(query).param("tag", tag.value), readerId, after, size)
+
+  override fun findPage(readerId: ReaderId, bookshelfId: BookshelfId, after: EditionId?, size: Int): EditionIdPage =
+    pageOf(jdbcClient.sql(FIND_PAGE_OF_BOOKSHELF).param("bookshelfId", bookshelfId.value), readerId, after, size)
 
   override fun findFirstOfEachSeries(readerId: ReaderId): Set<EditionId> =
     jdbcClient
