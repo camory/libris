@@ -245,6 +245,35 @@ describe("FetchCatalogueApi", () => {
     expect(page).toEqual({ editions: [], next: null, near: false });
   });
 
+  it("searches the page after the given edition in the bookshelf", async () => {
+    // Given
+    const api = new FetchCatalogueApi("http://libris.invalid");
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", (url: string) => {
+      requested.push(url);
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ editions: [], next: null, near: false }),
+          {
+            status: 200,
+          },
+        ),
+      );
+    });
+
+    // When
+    await api.search(
+      "goscinny",
+      "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(requested).toEqual([
+      "http://libris.invalid/api/v1/editions?q=goscinny&after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50&bookshelf=9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    ]);
+  });
+
   it("finds the edition with its copies, its readings, its tags and its wishes", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
