@@ -77,6 +77,7 @@ const chosenBookshelf = computed(
 );
 
 watch(tagName, (tag) => {
+  chosenBookshelfId.value = "";
   catalogue.value = browseOf(tag);
   void catalogue.value.browse();
 });

@@ -1288,6 +1288,26 @@ describe("CatalogueView", () => {
     ).toBeNull();
   });
 
+  it("shows every bookshelf when the address loses the tag it took", async () => {
+    // Given
+    const { wrapper, screen } = open(mangaCatalogue(), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: "Salon" }));
+    await wrapper.setProps({ tag: "manga" });
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ tag: "" });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("asks no search for a tag, the address naming words too", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
