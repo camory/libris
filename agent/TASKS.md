@@ -72,7 +72,7 @@ choice does not say yet. A test called a guard passes before its task.
       ouvrages de vos bibliothèques.* on both sides. Realises S5; un-skips
       its frontend tests of the order and of one bookshelf, a guard.
 
-- [ ] T340 Frontend: the ouvrages of the bookshelf chosen.
+- [x] T340 Frontend: the ouvrages of the bookshelf chosen.
       A choice asks Libris for the ouvrages of that bookshelf, the next
       pages too, over the mock (D04, D05); *Toutes les bibliothèques* asks
       for the whole catalogue again. The rows shown stay, with no skeleton,
