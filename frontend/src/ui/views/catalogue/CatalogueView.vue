@@ -103,6 +103,10 @@ function listTheChoice() {
   void catalogue.value.narrowTo(askedBookshelfId || undefined);
 }
 
+function searchTheWords() {
+  void search(lastAsked, chosenBookshelfId.value || undefined);
+}
+
 watch(
   [() => props.query, () => props.bookshelfId, tagName],
   ([query, bookshelfId, tag], [queryBefore, bookshelfIdBefore, tagBefore]) => {
@@ -149,10 +153,6 @@ function searchFor(text: string) {
   lastAsked = searchQueryOf(text) ?? "";
   void writeTheAddress();
   searchTheWords();
-}
-
-function searchTheWords() {
-  void search(lastAsked, chosenBookshelfId.value || undefined);
 }
 
 function showAll() {
