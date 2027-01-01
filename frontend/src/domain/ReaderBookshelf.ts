@@ -21,3 +21,10 @@ export function readerBookshelvesInOrder(
       .sort((a, b) => byName(a.name, b.name)),
   ];
 }
+
+export function bookshelfChosen(
+  id: string,
+  readerBookshelves: ReaderBookshelf[],
+): ReaderBookshelf | null {
+  return readerBookshelves.find((bookshelf) => bookshelf.id === id) ?? null;
+}

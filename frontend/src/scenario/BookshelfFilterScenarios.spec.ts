@@ -310,7 +310,7 @@ describe("Bookshelf filter", () => {
     expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
   });
 
-  it.skip("S5 The selector lists the reader's bookshelves, the bookshelves not answered", async () => {
+  it("S5 The selector lists the reader's bookshelves, the bookshelves not answered", async () => {
     // Given
     const libris = librisHolds({
       bookshelves: new TypeError("Failed to fetch"),
@@ -344,7 +344,7 @@ describe("Bookshelf filter", () => {
     );
   });
 
-  it.skip("S6 The choice survives a visit", async () => {
+  it("S6 The choice survives a visit", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);
@@ -366,7 +366,7 @@ describe("Bookshelf filter", () => {
     expect(chosen(screen)).toBe("Salon");
   });
 
-  it.skip("S6 The choice survives a visit, the Catalogue tab", async () => {
+  it("S6 The choice survives a visit, the Catalogue tab", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);
@@ -384,7 +384,7 @@ describe("Bookshelf filter", () => {
     expect(address()).toBe("/catalogue");
   });
 
-  it.skip("S6 The choice survives a visit, an address with a bookshelf of the reader", async () => {
+  it("S6 The choice survives a visit, an address with a bookshelf of the reader", async () => {
     // Given
     const libris = librisHolds();
 
@@ -398,7 +398,7 @@ describe("Bookshelf filter", () => {
     expect(chosen(screen)).toBe("Salon");
   });
 
-  it.skip("S6 The choice survives a visit, an address with an id that is not theirs", async () => {
+  it("S6 The choice survives a visit, an address with an id that is not theirs", async () => {
     // Given
     const libris = librisHolds();
 

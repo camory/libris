@@ -23,6 +23,7 @@ import {
   type SearchApi,
   type SearchPage,
 } from "../../../application/SearchApi";
+import type { ReaderBookshelf } from "../../../domain/ReaderBookshelf";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
@@ -35,6 +36,7 @@ import { FakeCatalogueApi } from "../../../fixture/FakeCatalogueApi";
 import { FakeMeApi } from "../../../fixture/FakeMeApi";
 import { FakeSearchApi } from "../../../fixture/FakeSearchApi";
 import { FakeTagsApi } from "../../../fixture/FakeTagsApi";
+import { later } from "../../../fixture/later";
 import { lea } from "../../../fixture/Readers";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import { createLibrisI18n } from "../../i18n";
@@ -45,6 +47,7 @@ interface OpenOptions {
   router?: Router;
   query?: string;
   tag?: string;
+  bookshelfId?: string;
   meApi?: MeApi;
   bookshelvesApi?: BookshelvesApi;
 }
@@ -213,6 +216,31 @@ describe("CatalogueView", () => {
     // Then
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+  });
+
+  it("shows the whole catalogue until the bookshelves come, the address naming one", async () => {
+    // Given
+    const bookshelves = later<ReaderBookshelf[]>();
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => bookshelves.answer;
+    const { screen } = open(new FakeCatalogueApi([firstPage()]), undefined, {
+      bookshelfId: salon.id,
+      bookshelvesApi,
+    });
+    await flushPromises();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+    // When
+    bookshelves.arrives([
+      { ...salon, role: "OWNER" },
+      { ...bibliothequeDeLea, role: "OWNER" },
+    ]);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
   it("shows the search box under the switch, over the loading rows", () => {
@@ -994,6 +1022,55 @@ describe("CatalogueView", () => {
     expect(address()).toBe("/catalogue");
   });
 
+  it("replaces the address's entry at a choice", async () => {
+    // Given
+    const { screen } = await listedAtTheCatalogueAddress(new FakeSearchApi());
+    const entries = window.history.length;
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue?bibliotheque=${salon.id}`);
+    expect(window.history.length).toBe(entries);
+  });
+
+  it("keeps the words in the address at a choice", async () => {
+    // Given
+    const { screen } = await listedAtTheCatalogueAddress(
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+    );
+    await searchFor(screen, "goscinny");
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
+  });
+
+  it("keeps the bookshelf in the address at a search, the bookshelves not come yet", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+      {
+        router: await routerAt(`/catalogue?bibliotheque=${salon.id}`),
+        bookshelfId: salon.id,
+        bookshelvesApi,
+      },
+    );
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "goscinny");
+
+    // Then
+    expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
+  });
+
   it("opens on the search the address names", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
@@ -1228,6 +1305,22 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
   });
 
+  it("asks no bookshelf for a tag, the address naming one too", async () => {
+    // Given
+    const catalogueApi = mangaCatalogue();
+
+    // When
+    open(catalogueApi, undefined, {
+      tag: "manga",
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // Then
+    expect(catalogueApi.askedBookshelves).toEqual([]);
+  });
+
   it("replaces the address with the whole catalogue at the cross", async () => {
     // Given
     const router = await routerAt("/catalogue?tag=manga");
@@ -1306,6 +1399,26 @@ describe("CatalogueView", () => {
     // Then
     expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("narrows to the bookshelf the address takes", async () => {
+    // Given
+    const { wrapper, screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      undefined,
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+
+    // When
+    await wrapper.setProps({ bookshelfId: salon.id });
+    await flushPromises();
+
+    // Then
+    expect(selector(screen).textContent).toBe("Salon");
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
   });
 
   it("asks no search for a tag, the address naming words too", async () => {
@@ -1388,12 +1501,13 @@ describe("CatalogueView", () => {
       router = createLibrisRouter(),
       query,
       tag,
+      bookshelfId,
       meApi = new FakeMeApi(lea),
       bookshelvesApi = new FakeBookshelvesApi({ readerBookshelves: [] }),
     }: OpenOptions = {},
   ) {
     const wrapper = mount(CatalogueView, {
-      props: { query, tag },
+      props: { query, tag, bookshelfId },
       global: {
         plugins: [createLibrisI18n(), router],
         provide: {
@@ -1428,6 +1542,7 @@ describe("CatalogueView", () => {
     const router = await routerAt("/catalogue");
     const opened = open(new FakeCatalogueApi([firstPage()]), searchApi, {
       router,
+      bookshelvesApi: salonAndLeas(),
     });
     await flushPromises();
     return opened;
@@ -1451,6 +1566,15 @@ describe("CatalogueView", () => {
     const box = screen.getByRole<HTMLInputElement>("searchbox");
     await fireEvent.input(box, { target: { value: text } });
     await fireEvent.submit(box.form!);
+    await flushPromises();
+  }
+
+  async function choose(
+    screen: BoundFunctions<typeof queries>,
+    bookshelfName: string,
+  ) {
+    await fireEvent.click(selector(screen));
+    await fireEvent.click(screen.getByRole("radio", { name: bookshelfName }));
     await flushPromises();
   }
 

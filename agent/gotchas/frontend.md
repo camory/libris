@@ -150,7 +150,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
   `FakeSearchApi` (answers by query, in order), `later<T>()` of
   `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
-  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
+  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=` and
+  `bookshelfId` from `?bibliotheque=` (since T341).
 - The series search: `seriesFoundBy` in `domain/Series.ts`, folding
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
@@ -165,8 +166,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `CatalogueView.spec.ts` and `SeriesView.spec.ts` mount the view alone,
   not under a `RouterView`,
   so the view's own `replace` never changes its `query` prop: a
-  navigation is `wrapper.setProps({ query })`, and the file's `afterEach`
-  puts jsdom's history back on `/`.
+  navigation is `wrapper.setProps({ query })`, one to a bookshelf
+  `setProps({ bookshelfId })` (`CatalogueView` alone), and the file's
+  `afterEach` puts jsdom's history back on `/`.
 - A case types with `fireEvent.input` on the searchbox, then asks with
   `fireEvent.submit(box.form!)`: an input alone asks nothing before
   300 ms, and a pause left pending on a still-mounted view asks the port
