@@ -249,6 +249,20 @@ describe("useBrowseCatalogue", () => {
     ]);
   });
 
+  it("is empty for the bookshelf whose first page holds no edition", async () => {
+    // Given
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([firstPage(), { editions: [], next: null }]),
+    );
+    await browse();
+
+    // When
+    await narrowTo(salon.id);
+
+    // Then
+    expect(state.value).toEqual({ status: "empty", bookshelfId: salon.id });
+  });
+
   it("keeps the rows listed while a bookshelf's answer is coming", async () => {
     // Given
     const { state, browse, narrowTo } = useBrowseCatalogue(
