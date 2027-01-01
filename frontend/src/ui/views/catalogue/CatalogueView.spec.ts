@@ -131,12 +131,32 @@ describe("CatalogueView", () => {
     const title = screen.getByRole("heading", {
       name: "Parcourir le catalogue",
     });
-    const selector = screen.getByRole("button", { name: "Bibliothèque" });
     const viewSwitch = screen.getByRole("navigation", {
       name: "Vue du catalogue",
     });
-    expect(under(title, selector)).toBe(true);
-    expect(under(selector, viewSwitch)).toBe(true);
+    expect(under(title, selector(screen))).toBe(true);
+    expect(under(selector(screen), viewSwitch)).toBe(true);
+  });
+
+  it("offers the default bookshelf second, whatever its name", async () => {
+    // Given
+    const meApi = new FakeMeApi(lea);
+    meApi.defaultIs(salon);
+    const { screen } = open(new FakeCatalogueApi([lastPage()]), undefined, {
+      meApi,
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await fireEvent.click(selector(screen));
+
+    // Then
+    expect(choices(screen).map(({ textContent }) => textContent)).toEqual([
+      "Toutes les bibliothèques",
+      "Salon",
+      "Bibliothèque de Léa",
+    ]);
   });
 
   it("shows the search box under the switch, over the loading rows", () => {
@@ -1306,6 +1326,14 @@ describe("CatalogueView", () => {
         { ...bibliothequeDeLea, role: "OWNER" },
       ],
     });
+  }
+
+  function selector(screen: BoundFunctions<typeof queries>) {
+    return screen.getByRole("button", { name: "Bibliothèque" });
+  }
+
+  function choices(screen: BoundFunctions<typeof queries>) {
+    return screen.getAllByRole("radio");
   }
 
   async function listedAtTheCatalogueAddress(searchApi: SearchApi) {
