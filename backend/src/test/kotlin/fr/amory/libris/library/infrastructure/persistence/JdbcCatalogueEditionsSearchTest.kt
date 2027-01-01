@@ -670,6 +670,20 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     page shouldBe EditionIdPage(emptyList(), null, near = false)
   }
 
+  @Test
+  fun `words found on another bookshelf of the reader leave the near editions of the bookshelf`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    val goth = heldOn(salon, edition("Goth"))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("goths"), null, PAGE_SIZE, onBookshelf(salon))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
+  }
+
   private fun carrying(tag: String): CatalogueFilter =
     CatalogueFilter(TagName(tag))
 
