@@ -684,6 +684,23 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
   }
 
+  @Test
+  fun `words, a tag, a bookshelf and an edition to start after narrow together`() {
+    // Given
+    val salon = leasSalon()
+    val romans = romansHeldOn(salon, 1..4)
+    val roman05 = heldOn(leasBookshelf, roman(5))
+    listOf(romans.getValue(1), romans.getValue(2), romans.getValue(3), roman05).forEach { taggedBy(lea, it, "roman") }
+    val after = romans.getValue(1).id
+    val taggedInTheSalon = CatalogueFilter(TagName("roman"), salon.id)
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("roman"), after, PAGE_SIZE, taggedInTheSalon)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
   private fun carrying(tag: String): CatalogueFilter =
     CatalogueFilter(TagName(tag))
 
