@@ -35,6 +35,21 @@ describe("CatalogueSwitch", () => {
     ]);
   });
 
+  it("leads to both views of the bookshelf it is given", async () => {
+    // When
+    const screen = await show("/catalogue", bookshelfId);
+
+    // Then
+    expect(
+      screen
+        .getAllByRole("link")
+        .map((link) => [link.textContent?.trim(), link.getAttribute("href")]),
+    ).toEqual([
+      ["Ouvrages", `/catalogue?bibliotheque=${bookshelfId}`],
+      ["Séries", `/catalogue/series?bibliotheque=${bookshelfId}`],
+    ]);
+  });
+
   it("marks Ouvrages current on the editions", async () => {
     // When
     const screen = await show("/catalogue");
@@ -57,13 +72,16 @@ describe("CatalogueSwitch", () => {
     ).toEqual(["Séries"]);
   });
 
-  async function show(path: string) {
+  async function show(path: string, bookshelfId?: string) {
     const router = createLibrisRouter();
     await router.push(path);
     await router.isReady();
     const wrapper = mount(CatalogueSwitch, {
+      props: { bookshelfId },
       global: { plugins: [createLibrisI18n(), router] },
     });
     return within(wrapper.element.parentElement as HTMLElement);
   }
 });
+
+const bookshelfId = "8b1d6f0e-3c2a-4e5b-9d7f-0a1b2c3d4e5f";

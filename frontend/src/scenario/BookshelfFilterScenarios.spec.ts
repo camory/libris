@@ -224,7 +224,7 @@ describe("Bookshelf filter", () => {
     });
   });
 
-  it.skip("S3 The series of a bookshelf", async () => {
+  it("S3 The series of a bookshelf", async () => {
     // Given
     const libris = librisHolds();
     const screen = await theCatalogueOpen(libris);

@@ -543,6 +543,25 @@ describe("SeriesView", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("leads to the ouvrages of the bookshelf without the words, the bookshelves not come yet", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(onePieceOnSalon(), {
+      query: "one",
+      bookshelfId: salon.id,
+      bookshelvesApi,
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByRole("link", { name: "Ouvrages" }).getAttribute("href"),
+    ).toBe(`/catalogue?bibliotheque=${salon.id}`);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
