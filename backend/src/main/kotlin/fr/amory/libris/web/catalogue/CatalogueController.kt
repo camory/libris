@@ -59,14 +59,14 @@ class CatalogueController(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
     @RequestParam("tag") tag: String?,
-    @RequestParam("bookshelf") bookshelf: UUID?,
+    @RequestParam("bookshelf") bookshelfId: UUID?,
     @RequestParam("after") after: UUID?): ResponseEntity<Any> {
     val tagName = tag?.let { TagName.of(it) ?: return notATagName().asResponse() }
     val page = browseCatalogue(
       reader.id,
       q?.let(CatalogueQuery::of),
       tagName,
-      bookshelf?.let { BookshelfId(it) },
+      bookshelfId?.let { BookshelfId(it) },
       after?.let { EditionId(it) },
     )
     return ResponseEntity.ok(CataloguePageResponse.from(page))
