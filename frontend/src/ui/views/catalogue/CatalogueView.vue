@@ -292,7 +292,7 @@ if (tagName.value === null) void search(props.query);
       />
       <CatalogueSwitch class="mb-5" />
       <SearchField
-        v-if="state.status !== 'empty'"
+        v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
         v-model="searchText"
         :label="t('catalogue.search.label')"
         :placeholder="t('catalogue.search.placeholder')"

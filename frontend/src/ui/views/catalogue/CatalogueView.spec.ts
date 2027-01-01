@@ -325,6 +325,28 @@ describe("CatalogueView", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
+  it("keeps the switch and the search box over a bookshelf with no copy", async () => {
+    // Given
+    const { screen } = open(noCopyOnSalon(), undefined, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await choose(screen, "Salon");
+
+    // Then
+    const viewSwitch = screen.getByRole("navigation", {
+      name: "Vue du catalogue",
+    });
+    const box = screen.getByRole("searchbox");
+    const sentence = screen.getByText(
+      "Les ouvrages de Salon apparaîtront ici.",
+    );
+    expect(under(viewSwitch, box)).toBe(true);
+    expect(under(box, sentence)).toBe(true);
+  });
+
   it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
@@ -1536,6 +1558,10 @@ describe("CatalogueView", () => {
 
   function choices(screen: BoundFunctions<typeof queries>) {
     return screen.getAllByRole("radio");
+  }
+
+  function noCopyOnSalon() {
+    return new FakeCatalogueApi([{ editions: [asterixLeGaulois], next: null }]);
   }
 
   async function listedAtTheCatalogueAddress(searchApi: SearchApi) {
