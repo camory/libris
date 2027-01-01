@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Bookshelf } from "./Bookshelf";
 import {
+  bookshelfChosen,
+  bookshelvesToChoose,
   readerBookshelvesInOrder,
   type ReaderBookshelf,
 } from "./ReaderBookshelf";
+
+describe("bookshelvesToChoose", () => {
+  it("answers none for a reader of one bookshelf", () => {
+    expect(bookshelvesToChoose([ownerOf(salon)], salon.id, "fr")).toEqual([]);
+  });
+});
 
 describe("readerBookshelvesInOrder", () => {
   it("puts the reader's default first", () => {
@@ -34,6 +42,20 @@ describe("readerBookshelvesInOrder", () => {
       viewerOf(mangas),
       ownerOf(salon),
     ]);
+  });
+});
+
+describe("bookshelfChosen", () => {
+  it("answers the reader's bookshelf the id names", () => {
+    expect(
+      bookshelfChosen(salon.id, [ownerOf(etagereDuSalon), ownerOf(salon)]),
+    ).toEqual(ownerOf(salon));
+  });
+
+  it("answers none for an id that is not one of theirs", () => {
+    expect(
+      bookshelfChosen(mangas.id, [ownerOf(etagereDuSalon), ownerOf(salon)]),
+    ).toBeNull();
   });
 });
 

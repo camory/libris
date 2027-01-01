@@ -9,8 +9,8 @@ import { wishesApiKey } from "../../../application/WishesApi";
 import { readersInOrder } from "../../../domain/Reader";
 import { readerChosen, wishedBy, wishesSeenBy } from "../../../domain/Wish";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
+import ChoiceLine from "../../components/ChoiceLine.vue";
 import FailureMessage from "../../components/FailureMessage.vue";
-import ReaderLine from "../../components/ReaderLine.vue";
 import WishRow from "../../components/WishRow.vue";
 
 const props = withDefaults(defineProps<{ readerId?: string }>(), {
@@ -49,12 +49,12 @@ const choices = computed(() => {
   const { reader, wishes } = state.value;
   const chosenId = chosen.value?.id ?? "";
   return [
-    { readerId: "", words: t("wishes.everyone") },
-    { readerId: reader.id, words: t("wishes.myself") },
+    { id: "", words: t("wishes.everyone") },
+    { id: reader.id, words: t("wishes.myself") },
     ...readersInOrder(wishes.readers, locale.value).map(
-      ({ id, displayName }) => ({ readerId: id, words: displayName }),
+      ({ id, displayName }) => ({ id, words: displayName }),
     ),
-  ].map((choice) => ({ ...choice, chosen: choice.readerId === chosenId }));
+  ].map((choice) => ({ ...choice, chosen: choice.id === chosenId }));
 });
 
 const rows = computed(() => {
@@ -100,9 +100,10 @@ function choose(readerId: string) {
     <header class="pt-5 pb-3">
       <h1 class="text-page-title">{{ t("wishes.title") }}</h1>
     </header>
-    <ReaderLine
+    <ChoiceLine
       v-if="state.status !== 'unavailable'"
       class="mb-5"
+      :name="t('wishes.reader')"
       :chosen="words"
       :choices="choices"
       @choose="choose"

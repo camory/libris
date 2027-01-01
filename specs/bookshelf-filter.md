@@ -5,7 +5,7 @@ ouvrages and the series to one of their bookshelves, and so reads what
 sits in the living room without the rest of the house. Now, because the
 catalogue lists the copies of every bookshelf at once, and a reader of
 several bookshelves has no way to read one alone.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
@@ -117,16 +117,15 @@ Given a bookshelf the reader does not belong to
 
 When the reader asks for their catalogue narrowed to it
 
-Then Libris answers no edition, as it does for a bookshelf with no copy
+Then Libris answers an empty page that names no next
 ```
 
-As for an id that names no bookshelf, the two never told apart, and the
-same for the series, answered none: nothing says the bookshelf is not
-the reader's, and nothing of what it holds is answered. Proof: contract
-example `200_NOT_MY_BOOKSHELF` verified by Contracteer on both
-operations; backend scenario test over HTTP, two cases for each
-operation: an id that names no bookshelf, a bookshelf the reader does
-not belong to, holding editions the reader also has on their own.
+As for an id that names no bookshelf, the two never told apart; asked for
+the series, Libris answers none. Proof: contract example
+`200_NOT_MY_BOOKSHELF` verified by Contracteer on both operations;
+backend scenario test over HTTP, two cases for each operation: an id that
+names no bookshelf, a bookshelf the reader does not belong to, holding
+editions the reader also has on their own.
 
 **S5 The selector lists the reader's bookshelves** · frontend
 
@@ -176,13 +175,14 @@ not theirs, the whole catalogue and no request with it.
 
 ## Screen
 
-Mockups: still to draw with Tophe, one artboard per state marked *to
-draw* below, to be exported as `specs/bookshelf-filter/<n>-<state>.jpg`.
+Mockups: <https://claude.ai/artifact/7rhD6bSTcTqBfhQNpHRkGz>, one
+artboard per state marked *drawn* below, exported as
+`specs/bookshelf-filter/<n>-<state>.jpg` in the same order.
 No route of its own: the catalogue's, `/catalogue` and
 `/catalogue/series`, the bookshelf in `?bibliotheque=`.
 
 Top to bottom on a phone: the header of the catalogue, its line now *Les
-ouvrages de vos bibliothèques.*; the switch; the selector; the search
+ouvrages de vos bibliothèques.*; the selector; the switch; the search
 box; the list, or what stands in its place; the tab bar. The selector is
 not sticky: it scrolls away with the list.
 
@@ -201,17 +201,18 @@ paragraphs of U05 gain the sentences that name a bookshelf.
 
 States:
 
-- **Closed** (S5), to draw: the selector reading *Toutes les
-  bibliothèques* between the switch and the search box, over the rows.
-- **Open** (S5), to draw: the choices under the line, the one made
-  marked.
-- **Narrowed** (S1), to draw: the selector reading a bookshelf's name,
+- **Closed** (S5), drawn: the selector reading *Toutes les
+  bibliothèques* under the header, over the switch, the search box and
+  the rows.
+- **Open** (S5), drawn: the choices under the line, over the switch,
+  the search box and the first rows, the one made marked.
+- **Narrowed** (S1), drawn: the selector reading a bookshelf's name,
   the rows of its ouvrages, one of them naming two bookshelves.
-- **Empty bookshelf** (S1), to draw: *Les ouvrages de Salon apparaîtront
-  ici.* under the selector.
-- **Nothing in the bookshelf** (S2), to draw: words in the box, *Aucun
-  ouvrage ne correspond à « astérix » dans Salon.* in the rows' place.
-- **Series narrowed** (S3), to draw: the switch on *Séries*, the
+- **Empty bookshelf** (S1), drawn: *Les ouvrages de Bureau apparaîtront
+  ici.* under the search box.
+- **Nothing in the bookshelf** (S2), drawn: words in the box, *Aucun
+  ouvrage ne correspond à « dune » dans Salon.* in the rows' place.
+- **Series narrowed** (S3), drawn: the switch on *Séries*, the
   selector reading the bookshelf, the rows with the counts of the
   bookshelf.
 - **No series in the bookshelf** (S3): *Les séries de Salon apparaîtront
@@ -221,8 +222,8 @@ States:
 
 ## Contract
 
-Release `v1.3.0` of `camory/libris-api`, after the wish list's `v1.2.0`,
-written and released with Tophe. Nothing changes in an existing answer:
+Release `v1.3.0` of `camory/libris-api`, after the wish list's `v1.2.0`.
+Nothing changes in an existing answer:
 one query parameter is added to two operations, and a request without it
 is answered as today.
 
@@ -231,12 +232,11 @@ is answered as today.
   on it, each with its copies on every bookshelf of the reader. With `q`,
   `tag` and `after`, they narrow together. → `200` `CataloguePage` as
   today, an empty page for an id that names no bookshelf or one the
-  reader does not belong to, example `200_NOT_MY_BOOKSHELF`; `400` for
+  reader does not belong to (example `200_NOT_MY_BOOKSHELF`); `400` for
   one that is not an id.
 - `GET /api/v1/series`: the same parameter; the series with an edition on
-  the bookshelf. → `200` as today, no series for such an id, the same
-  example; `400` for one that is not an id, which the operation did not
-  answer before.
+  the bookshelf. → `200` as today, no series for such an id; `400` for one
+  that is not an id, which the operation did not answer before.
 - `Series`: no field changes. With `bookshelf`, `editionCount`,
   `coverUrl` and `kind` are read over the editions of the series on that
   bookshelf; their descriptions say so.
@@ -244,7 +244,7 @@ is answered as today.
 ## Done
 
 On the Pixel, from the installed app on staging, as a reader of two
-bookshelves: open *Catalogue* and read *Toutes les bibliothèques* under
+bookshelves: open *Catalogue* and read *Toutes les bibliothèques* over
 the switch. Open the selector and choose a bookshelf: its ouvrages alone,
 one of them still naming the other bookshelf. Search a title that sits on
 the other bookshelf: the sentence naming the bookshelf chosen. Empty the
@@ -256,3 +256,17 @@ catalogue. As a reader of one bookshelf: no selector.
 
 ## Tasks
 
+- T335 — S1, S4 the catalogue — backend
+- T336 — S2 — backend
+- T337 — S3 the series and the kind, S4 the series — backend
+- T338 — S3 the count and the cover — backend
+- T339 — S5 the order, one bookshelf — frontend
+- T340 — S1 a bookshelf chosen, every bookshelf again, S5 the rows staying —
+  frontend
+- T341 — S6, S5 the bookshelves not answered — frontend
+- T342 — S1 a bookshelf with no copy — frontend
+- T343 — S2 words typed — frontend
+- T344 — S2 the sentence, another bookshelf chosen — frontend
+- T345 — S3 a bookshelf with no series — frontend
+- T346 — S3 the switch — frontend
+- T347 — S3 words that find none — frontend

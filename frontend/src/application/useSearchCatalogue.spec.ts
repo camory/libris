@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  asterixEtSesAmis,
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
+  salon,
 } from "../fixture/Editions";
 import { FakeSearchApi } from "../fixture/FakeSearchApi";
 import { later } from "../fixture/later";
@@ -71,6 +73,24 @@ describe("useSearchCatalogue", () => {
     ]);
   });
 
+  it("asks both pages of the words searched in a bookshelf there", async () => {
+    // Given
+    const searchApi = new FakeSearchApi({
+      goscinny: [firstPage(), lastPage()],
+    });
+    const { search, searchMore } = useSearchCatalogue(searchApi);
+    await search("goscinny", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(searchApi.asked).toEqual([
+      { query: "goscinny", after: null, bookshelfId: salon.id },
+      { query: "goscinny", after: romanceDawn.id, bookshelfId: salon.id },
+    ]);
+  });
+
   it("holds the editions shown, loading more, while the next page comes", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
@@ -106,6 +126,31 @@ describe("useSearchCatalogue", () => {
       status: "near",
       query: "asterik",
       editions: [romanceDawn, asterixLeGaulois],
+      loadingMore: false,
+    });
+  });
+
+  it("holds the nearest of both pages with the bookshelf searched", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [
+          firstPage(true),
+          { editions: [asterixEtSesAmis], next: null, near: true },
+        ],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "near",
+      query: "asterik",
+      bookshelfId: salon.id,
+      editions: [romanceDawn, asterixEtSesAmis],
       loadingMore: false,
     });
   });
@@ -173,6 +218,25 @@ describe("useSearchCatalogue", () => {
 
     // Then
     expect(state.value).toEqual({ status: "nothing", query: "gaston" });
+  });
+
+  it("holds no match, with the bookshelf searched, when no edition is there", async () => {
+    // Given
+    const { state, search } = useSearchCatalogue(
+      new FakeSearchApi({
+        prince: [{ editions: [lePetitPrince], next: null, near: false }],
+      }),
+    );
+
+    // When
+    await search("prince", salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "nothing",
+      query: "prince",
+      bookshelfId: salon.id,
+    });
   });
 
   it("holds the nearest, with the query asked, when the answer is said near", async () => {
@@ -335,6 +399,28 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "goscinny",
+      editions: [romanceDawn],
+      near: true,
+    });
+  });
+
+  it("keeps the bookshelf of the nearest when their next page does not come", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [firstPage(true), new TypeError("Failed to fetch")],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "unavailable",
+      query: "asterik",
+      bookshelfId: salon.id,
       editions: [romanceDawn],
       near: true,
     });

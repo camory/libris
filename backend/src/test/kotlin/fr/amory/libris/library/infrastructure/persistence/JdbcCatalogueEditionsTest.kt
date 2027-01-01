@@ -8,6 +8,8 @@ import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.bookshelfOf
@@ -262,8 +264,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   @Test
   fun `an edition on two of the reader's bookshelves comes once`() {
     // Given
-    val salon = bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
-    bookshelves.insert(salon)
+    val salon = leasSalon()
     val edition = heldOn(leasBookshelf, heldOn(salon, roman(1)))
 
     // When
@@ -281,7 +282,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     taggedBy(lea, romanceDawn, "manga")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(tag = TagName("manga")))
 
     // Then
     page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
@@ -294,7 +295,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     taggedBy(tom, romanceDawn, "manga")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(tag = TagName("manga")))
 
     // Then
     page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
@@ -307,7 +308,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     taggedBy(tom, romanceDawn, "manga")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(tag = TagName("manga")))
 
     // Then
     page shouldBe EditionIdPage(emptyList(), null)
@@ -320,7 +321,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     taggedBy(lea, romanceDawn, "shōnen")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("Shonen"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(tag = TagName("Shonen")))
 
     // Then
     page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
@@ -334,7 +335,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     taggedBy(tom, romanceDawn, "manga")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("manga"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(tag = TagName("manga")))
 
     // Then
     page shouldBe EditionIdPage(listOf(romanceDawn.id), null)
@@ -345,12 +346,85 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
     // Given
     val romans = romansHeldOn(leasBookshelf, 1..3)
     romans.values.forEach { taggedBy(lea, it, "roman") }
+    val after = romans.getValue(1).id
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("roman"), romans.getValue(1).id, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, after, PAGE_SIZE, CatalogueFilter(tag = TagName("roman")))
 
     // Then
     page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  @Test
+  fun `a bookshelf finds the reader's editions with a copy on it`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, roman(1))
+    val inTheSalon = heldOn(salon, roman(2))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(bookshelfId = salon.id))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(inTheSalon.id), null)
+  }
+
+  @Test
+  fun `a bookshelf the reader does not belong to finds no edition, not even one they hold elsewhere`() {
+    // Given
+    heldOn(leasBookshelf, heldOn(tomsBookshelf, roman(1)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(bookshelfId = tomsBookshelf.id))
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
+  fun `a bookshelf the reader is a viewer of finds its editions`() {
+    // Given
+    val salon = bookshelfOf(
+      BookshelfId.new(),
+      BookshelfName("Salon"),
+      listOf(Membership(tom.id, OWNER), Membership(lea.id, VIEWER)),
+    )
+    bookshelves.insert(salon)
+    val edition = heldOn(salon, roman(1))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(bookshelfId = salon.id))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(edition.id), null)
+  }
+
+  @Test
+  fun `an edition with two copies on the bookshelf comes once`() {
+    // Given
+    val edition = heldOn(leasBookshelf, heldOn(leasBookshelf, roman(1)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(bookshelfId = leasBookshelf.id))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(edition.id), null)
+  }
+
+  @Test
+  fun `a tag and a bookshelf together find the editions carrying the tag with a copy on the bookshelf`() {
+    // Given
+    val salon = leasSalon()
+    val taggedInTheSalon = heldOn(salon, roman(1))
+    heldOn(salon, roman(2))
+    val taggedElsewhere = heldOn(leasBookshelf, roman(3))
+    listOf(taggedInTheSalon, taggedElsewhere).forEach { taggedBy(lea, it, "roman") }
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, null, PAGE_SIZE, CatalogueFilter(TagName("roman"), salon.id))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(taggedInTheSalon.id), null)
   }
 
   @Test
@@ -438,6 +512,34 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   }
 
   @Test
+  fun `on a bookshelf, the first of a series is the first of its editions there`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    heldOn(salon, edition("Piège", "One piece", 3))
+    val baggy = heldOn(salon, edition("Aux prises avec Baggy", "One piece", 2))
+
+    // When
+    val firsts = catalogueEditions.findFirstOfEachSeries(lea.id, salon.id)
+
+    // Then
+    firsts shouldBe setOf(baggy.id)
+  }
+
+  @Test
+  fun `a bookshelf the reader does not belong to has no first of a series, not even one they hold elsewhere`() {
+    // Given
+    val romanceDawn = heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    heldOn(tomsBookshelf, romanceDawn)
+
+    // When
+    val firsts = catalogueEditions.findFirstOfEachSeries(lea.id, tomsBookshelf.id)
+
+    // Then
+    firsts shouldBe emptySet()
+  }
+
+  @Test
   fun `the latest are the reader's editions, the one whose copy was added last first`() {
     // Given
     val first = heldOn(leasBookshelf, roman(1), ADDED_AT)
@@ -453,8 +555,7 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
   @Test
   fun `an edition among the latest comes once, at its latest copy`() {
     // Given
-    val salon = bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
-    bookshelves.insert(salon)
+    val salon = leasSalon()
     val x = heldOn(leasBookshelf, roman(1), ADDED_AT)
     val y = heldOn(leasBookshelf, roman(2), ADDED_AT.plusSeconds(60))
     heldOn(salon, x, ADDED_AT.plusSeconds(120))

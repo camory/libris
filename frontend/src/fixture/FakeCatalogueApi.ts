@@ -15,6 +15,8 @@ const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
 export class FakeCatalogueApi implements CatalogueApi {
   readonly asked: (string | null)[] = [];
+  readonly askedBookshelves: string[] = [];
+  private readonly later = new Map<string, Promise<CataloguePage>>();
   private readonly finds: (FindGiven | Error)[];
   private readonly foundTimes = new Map<string, number>();
   private latestEditions: Edition[] = [];
@@ -42,13 +44,37 @@ export class FakeCatalogueApi implements CatalogueApi {
     return this;
   }
 
-  browse(after: string | null, tag?: string): Promise<CataloguePage> {
+  bookshelfAnswers(bookshelfId: string, page: Promise<CataloguePage>): this {
+    this.later.set(bookshelfId, page);
+    return this;
+  }
+
+  browse(
+    after: string | null,
+    tag?: string,
+    bookshelfId?: string,
+  ): Promise<CataloguePage> {
     this.asked.push(after);
+    if (bookshelfId !== undefined) {
+      this.askedBookshelves.push(bookshelfId);
+      return (
+        this.later.get(bookshelfId) ??
+        Promise.resolve({ editions: this.heldOn(bookshelfId), next: null })
+      );
+    }
     if (tag !== undefined)
       return Promise.resolve({ editions: this.carrying(tag), next: null });
     const page = this.pages.length > 1 ? this.pages.shift() : this.pages.at(0);
     if (page === undefined) return Promise.reject(Error("No page left"));
     return page instanceof Error ? Promise.reject(page) : Promise.resolve(page);
+  }
+
+  private heldOn(bookshelfId: string): Edition[] {
+    return this.pages
+      .flatMap((page) => (page instanceof Error ? [] : page.editions))
+      .filter((edition) =>
+        edition.copies.some(({ bookshelf }) => bookshelf.id === bookshelfId),
+      );
   }
 
   private carrying(tag: string): Edition[] {

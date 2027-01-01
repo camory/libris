@@ -132,7 +132,10 @@ true; the diary keeps the date it was found.
   an operation answers its parameters together. The verifier adds a
   refusal of its own for a type mismatch only, never for a `pattern` or a
   length: such a `400` is verified once an example keys it, as
-  `400_TAG_TOO_LONG` on `tag`.
+  `400_TAG_TOO_LONG` on `tag`. An operation with two `uuid` query
+  parameters gets one type-mismatch case, on one of them: `GET
+  /api/v1/editions` had it on `after` at `v1.2.0` and has it on
+  `bookshelf` at `v1.3.0`.
 - A keyed scenario fixes the request elements that carry its key and
   nothing else, the rest is generated: `400_TAG_TOO_LONG`, keyed on `tag`
   alone, arrives with a generated `q` and `after`, and
@@ -145,8 +148,8 @@ true; the diary keeps the date it was found.
   `backend/build/test-results/test/TEST-fr.amory.libris.ApiContractTest.xml`:
   read it there after the gate, never count by hand.
 - No schema of the contract says `additionalProperties: false` since
-  `v0.11.0`; the backend pins `v1.2.0` since T306, the frontend
-  `v1.2.0` since T316, so no verifier refuses an extra
+  `v0.11.0`; the backend pins `v1.3.0` since T335, the frontend
+  since T339, so no verifier refuses an extra
   field in any answer. The keyword cannot sit on a branch of an `allOf` anyway: the standard applies
   each branch on its own, so the base refuses the fields the other branch
   adds. A property declared again in a second branch tightens the base's,

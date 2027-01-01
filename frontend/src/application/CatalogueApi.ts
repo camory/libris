@@ -20,7 +20,11 @@ export type FindEditionAnswer =
   | { outcome: "problem"; type: string };
 
 export interface CatalogueApi {
-  browse(after: string | null, tag?: string): Promise<CataloguePage>;
+  browse(
+    after: string | null,
+    tag?: string,
+    bookshelfId?: string,
+  ): Promise<CataloguePage>;
   find(id: string): Promise<FindEditionAnswer>;
   latest(): Promise<Edition[]>;
 }

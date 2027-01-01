@@ -10,6 +10,8 @@ import fr.amory.libris.bibliography.fixture.isbnOf
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcEditionRepository
 import fr.amory.libris.bibliography.infrastructure.persistence.JdbcSeriesRepository
 import fr.amory.libris.fixture.JdbcSliceTest
+import fr.amory.libris.library.domain.bookshelf.Bookshelf
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.tag.TagName
@@ -549,7 +551,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, laSerpeDOr, "à prêter")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery("one piece"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("one piece"), null, PAGE_SIZE, carrying("à prêter"))
 
     // Then
     page shouldBe EditionIdPage(listOf(auxPrises.id), null)
@@ -562,7 +564,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, laSerpeDOr, "à prêter")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE, carrying("à prêter"))
 
     // Then
     page shouldBe EditionIdPage(listOf(laSerpeDOr.id), null)
@@ -576,7 +578,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, lesGoths, "à prêter")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à prêter"), CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE, carrying("à prêter"))
 
     // Then
     page shouldBe EditionIdPage(emptyList(), null)
@@ -590,7 +592,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, lesGoths, "à lire")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("asterik"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("asterik"), null, PAGE_SIZE, carrying("à lire"))
 
     // Then
     page shouldBe EditionIdPage(listOf(lesGoths.id), null, near = true)
@@ -604,7 +606,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, goth, "à lire")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("goths"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("goths"), null, PAGE_SIZE, carrying("à lire"))
 
     // Then
     page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
@@ -619,7 +621,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     taggedBy(lea, goth, "à lire")
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("à lire"), CatalogueQuery("goths"), null, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("goths"), null, PAGE_SIZE, carrying("à lire"))
 
     // Then
     page shouldBe EditionIdPage(listOf(lesGoths.id), null, near = false)
@@ -633,11 +635,77 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     val after = romans.getValue(1).id
 
     // When
-    val page = catalogueEditions.findPage(lea.id, TagName("roman"), CatalogueQuery("roman"), after, PAGE_SIZE)
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("roman"), after, PAGE_SIZE, carrying("roman"))
 
     // Then
     page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
   }
+
+  @Test
+  fun `words on a bookshelf find its editions that the words find`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("Romance dawn", "One piece", 1))
+    val auxPrises = heldOn(salon, edition("Aux prises avec Baggy", "One piece", 2))
+    heldOn(salon, edition("La serpe d'or", "Astérix", 2))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("one piece"), null, PAGE_SIZE, onBookshelf(salon))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(auxPrises.id), null)
+  }
+
+  @Test
+  fun `an ISBN on a bookshelf finds no edition without a copy on it`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("La serpe d'or", "Astérix", 2, isbn = isbnOf(LA_SERPE_D_OR)))
+    heldOn(salon, edition("Astérix et les Goths", "Astérix", 3, isbn = isbnOf(ASTERIX_ET_LES_GOTHS)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery(LA_SERPE_D_OR), null, PAGE_SIZE, onBookshelf(salon))
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null, near = false)
+  }
+
+  @Test
+  fun `words found on another bookshelf of the reader leave the near editions of the bookshelf`() {
+    // Given
+    val salon = leasSalon()
+    heldOn(leasBookshelf, edition("Astérix et les Goths", "Astérix", 3))
+    val goth = heldOn(salon, edition("Goth"))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("goths"), null, PAGE_SIZE, onBookshelf(salon))
+
+    // Then
+    page shouldBe EditionIdPage(listOf(goth.id), null, near = true)
+  }
+
+  @Test
+  fun `words, a tag, a bookshelf and an edition to start after narrow together`() {
+    // Given
+    val salon = leasSalon()
+    val romans = romansHeldOn(salon, 1..4)
+    val roman05 = heldOn(leasBookshelf, roman(5))
+    listOf(romans.getValue(1), romans.getValue(2), romans.getValue(3), roman05).forEach { taggedBy(lea, it, "roman") }
+    val after = romans.getValue(1).id
+    val taggedInTheSalon = CatalogueFilter(TagName("roman"), salon.id)
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, CatalogueQuery("roman"), after, PAGE_SIZE, taggedInTheSalon)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  private fun carrying(tag: String): CatalogueFilter =
+    CatalogueFilter(TagName(tag))
+
+  private fun onBookshelf(bookshelf: Bookshelf): CatalogueFilter =
+    CatalogueFilter(bookshelfId = bookshelf.id)
 }
 
 private const val LA_SERPE_D_OR = "9782012101340"

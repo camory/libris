@@ -69,6 +69,47 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
+  it("answers the page of the bookshelf given", async () => {
+    // Given
+    const api = new FetchCatalogueApi(inject("mockBaseUrl"));
+
+    // When
+    const page = await api.browse(
+      null,
+      undefined,
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(page).toEqual({ editions: [], next: null });
+  });
+
+  it("asks the page after the given edition for the bookshelf", async () => {
+    // Given
+    const api = new FetchCatalogueApi("http://libris.invalid");
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", (url: string) => {
+      requested.push(url);
+      return Promise.resolve(
+        new Response(JSON.stringify({ editions: [], next: null }), {
+          status: 200,
+        }),
+      );
+    });
+
+    // When
+    await api.browse(
+      "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+      undefined,
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(requested).toEqual([
+      "http://libris.invalid/api/v1/editions?after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50&bookshelf=9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    ]);
+  });
+
   it("fails when the API refuses the page asked", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
@@ -186,6 +227,50 @@ describe("FetchCatalogueApi", () => {
     // Then
     expect(requested).toEqual([
       "http://libris.invalid/api/v1/editions?q=goscinny&after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+    ]);
+  });
+
+  it("answers the page of the words searched in the bookshelf given", async () => {
+    // Given
+    const api = new FetchCatalogueApi(inject("mockBaseUrl"));
+
+    // When
+    const page = await api.search(
+      "goscinny",
+      null,
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(page).toEqual({ editions: [], next: null, near: false });
+  });
+
+  it("searches the page after the given edition in the bookshelf", async () => {
+    // Given
+    const api = new FetchCatalogueApi("http://libris.invalid");
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", (url: string) => {
+      requested.push(url);
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ editions: [], next: null, near: false }),
+          {
+            status: 200,
+          },
+        ),
+      );
+    });
+
+    // When
+    await api.search(
+      "goscinny",
+      "5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50",
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(requested).toEqual([
+      "http://libris.invalid/api/v1/editions?q=goscinny&after=5e0c1b2a-3948-4d5e-8a6f-0b1c2d3e4f50&bookshelf=9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
     ]);
   });
 

@@ -64,11 +64,11 @@
   Tophe, 2027-01-01): the add's, on the lookup's card and under the form,
   and *Enregistrer*'s, under the form of a held ouvrage, are drawn under;
   move them over, 8 apart, docked with the button, as the wish's is.
-- Frontend: the line of a list reads its value as its description (U04,
-  with Tophe, 2027-01-01): `ReaderLine.vue` and the roles line of
-  `AuthorBox.vue` are named *Lecteur* and *Rôles* and a screen reader
-  hears no value; give each the values chosen as `aria-describedby`, a
-  unit test on each line, the names unchanged.
+- Frontend: the roles line reads its values as its description (U04, with
+  Tophe, 2027-01-01): the roles line of `AuthorBox.vue` is named *Rôles*
+  and a screen reader hears no value; give it the values chosen as
+  `aria-describedby`, as `ChoiceLine.vue` does, a unit test on the line,
+  the name unchanged.
 
 ## With Tophe
 

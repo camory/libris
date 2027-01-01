@@ -183,9 +183,16 @@ const fr = {
   },
   catalogue: {
     title: "Parcourir le catalogue",
-    hint: "Les ouvrages de toutes vos bibliothèques.",
+    hint: "Les ouvrages de vos bibliothèques.",
     empty: "Les ouvrages de vos bibliothèques apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
+    bookshelf: {
+      name: "Bibliothèque",
+      every: "Toutes les bibliothèques",
+      empty: "Les ouvrages de {name} apparaîtront ici.",
+      nothing:
+        "Aucun ouvrage ne correspond à «\u00A0{query}\u00A0» dans {name}.",
+    },
     switch: {
       name: "Vue du catalogue",
       editions: "Ouvrages",
@@ -220,6 +227,11 @@ const fr = {
     empty: "Les séries de vos bibliothèques apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     cover: "Couverture de {name}",
+    bookshelf: {
+      empty: "Les séries de {name} apparaîtront ici.",
+      nothing:
+        "Aucune série ne correspond à «\u00A0{query}\u00A0» dans {name}.",
+    },
     search: {
       label: "Rechercher dans les séries",
       placeholder: "Nom de la série",

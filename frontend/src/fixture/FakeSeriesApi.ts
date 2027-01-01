@@ -5,6 +5,8 @@ const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
 export class FakeSeriesApi implements SeriesApi {
   ownedAsked = 0;
+  readonly ownedBookshelves: string[] = [];
+  private readonly onBookshelves = new Map<string, Series[]>();
 
   constructor(
     private readonly series: Series[] | Error | Promise<Series[]>,
@@ -14,8 +16,17 @@ export class FakeSeriesApi implements SeriesApi {
     private readonly seriesNames: string[] | Error = [],
   ) {}
 
-  owned(): Promise<Series[]> {
+  onBookshelf(bookshelfId: string, series: Series[]): this {
+    this.onBookshelves.set(bookshelfId, [...series]);
+    return this;
+  }
+
+  owned(bookshelfId?: string): Promise<Series[]> {
     this.ownedAsked++;
+    if (bookshelfId !== undefined) {
+      this.ownedBookshelves.push(bookshelfId);
+      return Promise.resolve([...(this.onBookshelves.get(bookshelfId) ?? [])]);
+    }
     if (this.series instanceof Error) return Promise.reject(this.series);
     if (this.series instanceof Promise) return this.series;
     return Promise.resolve([...this.series]);

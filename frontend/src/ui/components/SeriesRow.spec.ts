@@ -123,6 +123,16 @@ describe("SeriesRow", () => {
     ]);
   });
 
+  it("reads the name and the count apart", async () => {
+    // When
+    const { screen } = await show(asterix);
+
+    // Then
+    expect(
+      screen.getByRole("link").textContent?.replace(/\s+/g, " ").trim(),
+    ).toBe("Astérix 6 albums");
+  });
+
   it("leads to the series' page", async () => {
     // When
     const { screen } = await show(asterix);

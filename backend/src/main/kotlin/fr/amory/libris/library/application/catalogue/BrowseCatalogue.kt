@@ -4,8 +4,10 @@ import fr.amory.libris.bibliography.domain.edition.EditionId
 import fr.amory.libris.bibliography.domain.edition.EditionRepository
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
 import fr.amory.libris.library.application.readersBookshelvesOf
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfRepository
 import fr.amory.libris.library.domain.copy.CatalogueEditions
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.CopyRepository
 import fr.amory.libris.library.domain.reader.ReaderId
@@ -21,12 +23,16 @@ class BrowseCatalogue(
   private val copies: CopyRepository,
   private val editions: EditionRepository,
   private val seriesRepository: SeriesRepository) {
-  operator fun invoke(readerId: ReaderId, query: CatalogueQuery?, tag: TagName?, after: EditionId?): CataloguePage {
-    val page = when {
-      tag != null && query != null -> catalogueEditions.findPage(readerId, tag, query, after, PAGE_SIZE)
-      tag != null                  -> catalogueEditions.findPage(readerId, tag, after, PAGE_SIZE)
-      query != null                -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE)
-      else                         -> catalogueEditions.findPage(readerId, after, PAGE_SIZE)
+  operator fun invoke(
+    readerId: ReaderId,
+    query: CatalogueQuery?,
+    tag: TagName?,
+    bookshelfId: BookshelfId?,
+    after: EditionId?): CataloguePage {
+    val filter = CatalogueFilter(tag, bookshelfId)
+    val page = when (query) {
+      null -> catalogueEditions.findPage(readerId, after, PAGE_SIZE, filter)
+      else -> catalogueEditions.findPage(readerId, query, after, PAGE_SIZE, filter)
     }
     return CataloguePage(
       heldEditionsOf(editions, seriesRepository, copies, readersBookshelvesOf(bookshelves, readerId), page.editionIds),

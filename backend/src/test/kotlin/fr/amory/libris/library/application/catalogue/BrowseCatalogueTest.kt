@@ -19,6 +19,7 @@ import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
+import fr.amory.libris.library.domain.copy.CatalogueFilter
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.copy.Copy
 import fr.amory.libris.library.domain.copy.EditionIdPage
@@ -27,9 +28,8 @@ import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.BookshelvesInMemory
 import fr.amory.libris.library.fixture.CatalogueEditionsAnswering
 import fr.amory.libris.library.fixture.CopiesInMemory
-import fr.amory.libris.library.fixture.SearchAmongAsked
+import fr.amory.libris.library.fixture.PageAsked
 import fr.amory.libris.library.fixture.SearchAsked
-import fr.amory.libris.library.fixture.TagAsked
 import fr.amory.libris.library.fixture.bookshelfOf
 import fr.amory.libris.library.fixture.copyOn
 import io.kotest.matchers.shouldBe
@@ -58,7 +58,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id, PIERRE.id), next))
 
     // When
-    val page = browseCatalogue(lea, null, null, null)
+    val page = browseCatalogue(lea, null, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -94,7 +94,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id), null))
 
     // When
-    val page = browseCatalogue(lea, null, null, null)
+    val page = browseCatalogue(lea, null, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -119,7 +119,7 @@ class BrowseCatalogueTest {
     val browseCatalogue = browsing(EditionIdPage(listOf(CIGARES.id, PIERRE.id), next))
 
     // When
-    val page = browseCatalogue(lea, null, null, null)
+    val page = browseCatalogue(lea, null, null, null, null)
 
     // Then
     page shouldBe CataloguePage(
@@ -145,10 +145,10 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, null, null, after)
+    browseCatalogue(lea, null, null, null, after)
 
     // Then
-    catalogueEditions.asked shouldBe listOf(Triple(lea, after, 50))
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter()))
   }
 
   @Test
@@ -160,10 +160,10 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, query, null, after)
+    browseCatalogue(lea, query, null, null, after)
 
     // Then
-    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50))
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, CatalogueFilter()))
     catalogueEditions.asked shouldBe emptyList()
   }
 
@@ -175,11 +175,10 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, null, TagName("manga"), after)
+    browseCatalogue(lea, null, TagName("manga"), null, after)
 
     // Then
-    catalogueEditions.narrowed shouldBe listOf(TagAsked(lea, TagName("manga"), after, 50))
-    catalogueEditions.asked shouldBe emptyList()
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter(TagName("manga"))))
     catalogueEditions.searched shouldBe emptyList()
   }
 
@@ -192,13 +191,62 @@ class BrowseCatalogueTest {
     val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
 
     // When
-    browseCatalogue(lea, query, TagName("manga"), after)
+    browseCatalogue(lea, query, TagName("manga"), null, after)
 
     // Then
-    catalogueEditions.searchedAmong shouldBe listOf(SearchAmongAsked(lea, TagName("manga"), query, after, 50))
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, CatalogueFilter(TagName("manga"))))
     catalogueEditions.asked shouldBe emptyList()
+  }
+
+  @Test
+  fun `a bookshelf asks the port for fifty editions of the reader after the one given, with a copy on it`() {
+    // Given
+    val after = EditionId.new()
+    val bookshelfId = BookshelfId.new()
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, null, null, bookshelfId, after)
+
+    // Then
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, CatalogueFilter(bookshelfId = bookshelfId)))
     catalogueEditions.searched shouldBe emptyList()
-    catalogueEditions.narrowed shouldBe emptyList()
+  }
+
+  @Test
+  fun `a tag and a bookshelf ask the port for the editions of both`() {
+    // Given
+    val after = EditionId.new()
+    val bookshelfId = BookshelfId.new()
+    val filter = CatalogueFilter(TagName("manga"), bookshelfId)
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, null, TagName("manga"), bookshelfId, after)
+
+    // Then
+    catalogueEditions.asked shouldBe listOf(PageAsked(lea, after, 50, filter))
+    catalogueEditions.searched shouldBe emptyList()
+  }
+
+  @Test
+  fun `a search with a tag and a bookshelf asks the port to search the editions of both`() {
+    // Given
+    val after = EditionId.new()
+    val query = CatalogueQuery("one piece")
+    val bookshelfId = BookshelfId.new()
+    val filter = CatalogueFilter(TagName("manga"), bookshelfId)
+    val catalogueEditions = CatalogueEditionsAnswering(EditionIdPage(emptyList(), null))
+    val browseCatalogue = BrowseCatalogue(catalogueEditions, bookshelves, copies, editions, seriesRepository)
+
+    // When
+    browseCatalogue(lea, query, TagName("manga"), bookshelfId, after)
+
+    // Then
+    catalogueEditions.searched shouldBe listOf(SearchAsked(lea, query, after, 50, filter))
+    catalogueEditions.asked shouldBe emptyList()
   }
 
   private fun browsing(answer: EditionIdPage): BrowseCatalogue =

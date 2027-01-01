@@ -11,13 +11,21 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { bookshelvesApiKey } from "../../../application/BookshelvesApi";
 import { catalogueApiKey } from "../../../application/CatalogueApi";
+import { meApiKey } from "../../../application/MeApi";
 import { searchApiKey } from "../../../application/SearchApi";
 import { useBrowseCatalogue } from "../../../application/useBrowseCatalogue";
+import { useListBookshelfChoices } from "../../../application/useListBookshelfChoices";
 import { useSearchCatalogue } from "../../../application/useSearchCatalogue";
 import type { Edition } from "../../../domain/Edition";
+import {
+  bookshelfChosen,
+  bookshelvesToChoose,
+} from "../../../domain/ReaderBookshelf";
 import { searchQueryOf } from "../../../domain/SearchQuery";
 import { tagNameOf } from "../../../domain/Tag";
+import BookshelfChoice from "../../components/BookshelfChoice.vue";
 import CatalogueRow from "../../components/CatalogueRow.vue";
 import CatalogueRowSkeleton from "../../components/CatalogueRowSkeleton.vue";
 import CatalogueSwitch from "../../components/CatalogueSwitch.vue";
@@ -25,13 +33,19 @@ import FailureMessage from "../../components/FailureMessage.vue";
 import IconButton from "../../components/IconButton.vue";
 import SearchField from "../../components/SearchField.vue";
 
-const props = withDefaults(defineProps<{ query?: string; tag?: string }>(), {
-  query: "",
-  tag: "",
-});
+const props = withDefaults(
+  defineProps<{ query?: string; tag?: string; bookshelfId?: string }>(),
+  {
+    query: "",
+    tag: "",
+    bookshelfId: "",
+  },
+);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const catalogueApi = inject(catalogueApiKey)!;
+const { state: bookshelvesState, list: listBookshelves } =
+  useListBookshelfChoices(inject(meApiKey)!, inject(bookshelvesApiKey)!);
 const tagName = computed(() => tagNameOf(props.tag));
 const catalogue = shallowRef(browseOf(tagName.value));
 const state = computed(() => catalogue.value.state.value);
@@ -48,33 +62,87 @@ const arriving = ref(
 );
 watch(searchState, () => (arriving.value = false));
 
-watch(tagName, (tag) => {
-  catalogue.value = browseOf(tag);
-  void catalogue.value.browse();
+const namedBookshelfId = ref(props.bookshelfId);
+const chosenBookshelfId = computed(() => {
+  if (tagName.value !== null || bookshelvesState.value.status !== "listed")
+    return "";
+  const { readerBookshelves } = bookshelvesState.value;
+  return bookshelfChosen(namedBookshelfId.value, readerBookshelves)?.id ?? "";
 });
+const bookshelvesOffered = computed(() => {
+  if (bookshelvesState.value.status !== "listed") return [];
+  const { reader, readerBookshelves } = bookshelvesState.value;
+  return bookshelvesToChoose(
+    readerBookshelves,
+    reader.defaultBookshelf.id,
+    locale.value,
+  );
+});
+
+let askedBookshelfId = "";
+watch(bookshelvesState, narrowToTheChoice);
+
+function narrowToTheChoice() {
+  if (chosenBookshelfId.value === askedBookshelfId) return;
+  listTheChoice();
+  searchTheWords();
+}
+
+function listTheChoice() {
+  askedBookshelfId = chosenBookshelfId.value;
+  void catalogue.value.narrowTo(askedBookshelfId || undefined);
+}
+
+function searchTheWords() {
+  void search(lastAsked, chosenBookshelfId.value || undefined);
+}
+
+watch(
+  [() => props.query, () => props.bookshelfId, tagName],
+  ([query, bookshelfId, tag], [queryBefore, bookshelfIdBefore, tagBefore]) => {
+    const otherTag = tag !== tagBefore;
+    if (otherTag || bookshelfId !== bookshelfIdBefore)
+      namedBookshelfId.value = bookshelfId;
+    const otherWords = query !== queryBefore && query !== lastAsked;
+    if (otherWords) {
+      lastAsked = query;
+      searchText.value = query;
+    }
+    if (otherTag) {
+      catalogue.value = browseOf(tag);
+      askedBookshelfId = "";
+    }
+    const otherBookshelf = chosenBookshelfId.value !== askedBookshelfId;
+    if (otherTag || otherBookshelf) listTheChoice();
+    if (otherWords || otherBookshelf) searchTheWords();
+  },
+);
 
 function browseOf(tag: string | null) {
   return useBrowseCatalogue(catalogueApi, tag ?? undefined);
 }
 
-watch(
-  () => props.query,
-  (query) => {
-    if (query === lastAsked) return;
-    lastAsked = query;
-    searchText.value = query;
-    void search(query);
-  },
-);
+async function chooseBookshelf(bookshelfId: string) {
+  namedBookshelfId.value = bookshelfId;
+  await writeTheAddress();
+  narrowToTheChoice();
+}
+
+function writeTheAddress() {
+  const bookshelfId = namedBookshelfId.value;
+  return router.replace({
+    path: "/catalogue",
+    query: {
+      ...(lastAsked === "" ? {} : { q: lastAsked }),
+      ...(bookshelfId === "" ? {} : { bibliotheque: bookshelfId }),
+    },
+  });
+}
 
 function searchFor(text: string) {
-  const query = searchQueryOf(text);
-  lastAsked = query ?? "";
-  void router.replace({
-    path: "/catalogue",
-    query: query === null ? {} : { q: query },
-  });
-  void search(text);
+  lastAsked = searchQueryOf(text) ?? "";
+  void writeTheAddress();
+  searchTheWords();
 }
 
 function showAll() {
@@ -101,19 +169,19 @@ const answer = computed<Answer>(() => {
       };
     case "near":
       return {
-        ...saidNear(shown.query),
+        ...saidNear(shown.query, shown.bookshelfId),
         editions: shown.editions,
         loadingMore: shown.loadingMore,
       };
     case "nothing":
       return {
-        sentence: t("catalogue.search.nothing", { query: shown.query }),
+        sentence: saidNoMatch(shown.query, shown.bookshelfId),
         label: undefined,
         editions: [],
       };
     case "unavailable":
       return {
-        ...(shown.near ? saidNear(shown.query) : {}),
+        ...(shown.near ? saidNear(shown.query, shown.bookshelfId) : {}),
         editions: shown.editions,
         error: t("catalogue.search.error"),
       };
@@ -126,11 +194,22 @@ const answer = computed<Answer>(() => {
   }
 });
 
-function saidNear(query: string) {
+function saidNear(query: string, bookshelfId?: string) {
   return {
-    sentence: t("catalogue.search.nothing", { query }),
+    sentence: saidNoMatch(query, bookshelfId),
     label: t("catalogue.search.near"),
   };
+}
+
+function saidNoMatch(query: string, bookshelfId?: string) {
+  const name = bookshelfNamed(bookshelfId);
+  return name === undefined
+    ? t("catalogue.search.nothing", { query })
+    : t("catalogue.bookshelf.nothing", { query, name });
+}
+
+function bookshelfNamed(bookshelfId?: string) {
+  return bookshelvesOffered.value.find(({ id }) => id === bookshelfId)?.name;
 }
 
 function saidUncarried() {
@@ -150,6 +229,21 @@ function rowsShown(): Edition[] {
   if (answer.value.editions !== undefined) return answer.value.editions;
   return "editions" in state.value ? state.value.editions : [];
 }
+
+const emptyBookshelf = computed(() => {
+  const shown = state.value;
+  return shown.status === "empty"
+    ? bookshelfNamed(shown.bookshelfId)
+    : undefined;
+});
+const emptySentence = computed(() => {
+  if (state.value.status !== "empty" || tagName.value !== null)
+    return undefined;
+  if (emptyBookshelf.value === undefined) return t("catalogue.empty");
+  return answer.value.editions === undefined
+    ? t("catalogue.bookshelf.empty", { name: emptyBookshelf.value })
+    : undefined;
+});
 
 const rows = useTemplateRef("rows");
 const observer = new IntersectionObserver((entries) => {
@@ -176,6 +270,7 @@ watch(
 );
 onUnmounted(() => observer.disconnect());
 
+void listBookshelves();
 void catalogue.value.browse();
 if (tagName.value === null) void search(props.query);
 </script>
@@ -195,9 +290,16 @@ if (tagName.value === null) void search(props.query);
       </IconButton>
     </div>
     <template v-else>
-      <CatalogueSwitch class="mb-5" />
+      <BookshelfChoice
+        v-if="bookshelvesOffered.length > 0"
+        class="mb-5"
+        :bookshelves="bookshelvesOffered"
+        :chosen-id="chosenBookshelfId"
+        @choose="chooseBookshelf"
+      />
+      <CatalogueSwitch class="mb-5" :bookshelf-id="namedBookshelfId" />
       <SearchField
-        v-if="state.status !== 'empty'"
+        v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
         v-model="searchText"
         :label="t('catalogue.search.label')"
         :placeholder="t('catalogue.search.placeholder')"
@@ -216,11 +318,11 @@ if (tagName.value === null) void search(props.query);
       <CatalogueRowSkeleton v-for="row in 5" :key="row" />
     </div>
     <div
-      v-else-if="state.status === 'empty' && tagName === null"
+      v-else-if="emptySentence"
       class="flex flex-col items-center gap-3 p-7 text-center"
     >
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("catalogue.empty") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
     <template v-else>
       <p v-if="answer.sentence" class="text-lead text-muted">

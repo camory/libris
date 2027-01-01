@@ -1,5 +1,7 @@
 package fr.amory.libris.scenario.dsl
 
+import java.util.UUID
+
 enum class Role { OWNER, VIEWER }
 
 data class Bookshelf(val id: String, val name: String)
@@ -46,3 +48,6 @@ fun Reader.member(role: Role) =
 
 fun Bookshelf.withRole(role: Role) =
   ReaderBookshelf(id, name, role)
+
+fun Libris.unknownBookshelf() =
+  Bookshelf(UUID.randomUUID().toString(), "Inconnue")

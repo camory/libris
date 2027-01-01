@@ -218,11 +218,12 @@ releases its value and the list stays open; a tap on its line, or anywhere
 else, closes it.
 
 **List of one choice.** Values of which the reader chooses one, and one
-is always chosen: whose wishes a page shows. Its line is a box of its
-own, the box of a field with no label above it, a button,
-`aria-expanded`, named after what it chooses, *Lecteur*, that reads the
-value chosen in the `row title` step, the chevron in `muted` at its right,
-turned up while the list is open; the box takes the `accent` outline
+is always chosen: whose wishes a page shows, the bookshelf the catalogue
+shows. Its line is a box of its own, the box of a field with no label
+above it, a button, `aria-expanded`, named after what it chooses,
+*Lecteur*, *Bibliothèque*, that reads the value chosen in the `row title`
+step, the chevron in `muted` at its right, turned up while the list is
+open; the box takes the `accent` outline
 while it is, and the value chosen is its description, as for a list of
 several choices. The list opens 4 under the box, shaped as the suggestions,
 over the content and not pushing it: one row per value, its word in the
@@ -230,7 +231,9 @@ over the content and not pushing it: one row per value, its word in the
 `accent` at its right on the chosen one; it shows eight rows and half of
 the ninth, and scrolls inside itself. A tap on a row chooses its value
 and closes the list; a tap on the line, or anywhere else, closes it with
-nothing changed. The choice applies at once, with nothing sent.
+nothing changed. The choice applies at once, with nothing sent. The
+bookshelf's line is drawn once the reader's bookshelves have arrived, and
+never for a reader of one.
 
 **Row action.** An action that destroys, on one row of a card, asks
 first, inside the row: an icon button at the row's right, the trash
@@ -249,7 +252,8 @@ and the focus goes to the text button that adds a row.
 
 **Segmented choice.** Two views of one screen, each at its own address: a
 block 44 tall, full width, on `surface`, a 1.5 `border` outline, radius 12,
-the first block of the content, with no label. Its halves are equal, each
+the first block of the content or the one under the bookshelf selector,
+with no label. Its halves are equal, each
 a link to its view, its name in the `button` step; the current one on
 `accent` in white, inset 2, radius 10, marked `aria-current`, the other in
 `muted`. The halves sit in a `nav` named after what they switch (*Vue du
@@ -393,15 +397,19 @@ leaves with it.
 **Empty state.** A screen with nothing to show yet centres an outlined icon,
 48, `muted` at 60 %, over one sentence in the `lead` step, `muted`, 28 of
 padding around. The sentence says what will fill the space, not that it is
-empty. The lookup screen has none: before the first search, the space under
-the field is simply empty.
+empty. The one of a bookshelf names it, *Les ouvrages de Bureau apparaîtront
+ici.*, *Les séries de Bureau apparaîtront ici.* The lookup screen has none:
+before the first search, the space under the field is simply empty.
 
 **No match.** A search that finds nothing says so in one sentence where
 its answer would stand: the `lead` step, `muted`, left-aligned, with no
 icon, the words searched between guillemets, *Aucun ouvrage ne
 correspond à « gaston ».*, and in the series' box *Aucune série ne
-correspond à « gaston ».* It is not an empty state: it says that nothing
-matches, not what will fill the space.
+correspond à « gaston ».* Ouvrages searched in a bookshelf name it after
+the words, *Aucun ouvrage ne correspond à « prince » dans Salon.*, and so
+do the series, *Aucune série ne correspond à « gaston » dans Salon.* It is
+not an empty state: it says that nothing matches, not what will fill the
+space.
 
 No toast: an answer stays where it landed until the next one replaces it,
 and it never floats over the page. The camera sheet is a block of the

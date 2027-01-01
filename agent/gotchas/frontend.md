@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.2.0` since T316); it
+  `camory/libris-api` (`v1.3.0` since T339); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -135,24 +135,42 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   fixture with a role, `{ ...salon, role: "OWNER" }`, never a nested
   `{ bookshelf, role }` (T257).
 - `FakeCatalogueApi`'s browse answers its pages in order, the last one
-  repeating; its find takes one answer or a list, and answers each id, in
-  order, the givens that concern it, the last then repeating: a `found`
-  concerns its edition's id, a `problem` or an `Error` any id; an id no given
-  concerns is not found (since T227). A find is given as a
-  `FindGiven` (`fixture/FakeCatalogueApi.ts`), the fake adding the
-  readings; a double written by hand over `CatalogueApi` answers a whole
-  `FindEditionAnswer`.
+  repeating; given a bookshelf, it answers the editions with a copy there,
+  in one page with no next, or the promise given to `bookshelfAnswers`, and
+  records the id in `askedBookshelves`: a case on the next page of a
+  bookshelf writes its own `CatalogueApi` (T340). `romanceDawn` has copies
+  on both *Salon* and *Bibliothèque de Léa*, `asterixLeGaulois` on Léa's
+  alone: a page of the latter alone leaves *Salon* empty (T342). Its find
+  takes one answer or a list, and answers each id, in order, the givens
+  that concern it, the last then repeating: a `found` concerns its
+  edition's id, a `problem` or an `Error` any id; an id no given concerns
+  is not found (since T227). A find is given as a `FindGiven`
+  (`fixture/FakeCatalogueApi.ts`), the fake adding the readings; a double
+  written by hand over `CatalogueApi` answers a whole `FindEditionAnswer`.
 - The search: port `SearchApi` (`searchApiKey`, served by
   `FetchCatalogueApi`, one instance for both ports), `searchQueryOf` in
   `domain/SearchQuery.ts`, use case `useSearchCatalogue`, fake
   `FakeSearchApi` (answers by query, in order), `later<T>()` of
   `fixture/later.ts` to settle an answer by hand; drawn by `SearchField`
-  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=`.
+  in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=` and
+  `bookshelfId` from `?bibliotheque=` (since T341). `search` takes a
+  bookshelf's id last, and `FakeSearchApi`, given one, keeps the editions
+  with a copy there. A view opened on an address with words and a
+  bookshelf of the reader, their only one included, searches twice, the
+  whole catalogue then the bookshelf, and so does a navigation while the
+  bookshelves have not come: the fake is given two answers under the same
+  query. Once they are listed, a navigation searches once (T343). The
+  states `nothing`, `near` and `unavailable` say the bookshelf searched by
+  its id, `bookshelfId`, absent when a first page did not come (T344).
 - The series search: `seriesFoundBy` in `domain/Series.ts`, folding
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`
   and listens to no `search`, so the field's pause emits to nobody there;
-  it takes the `query` prop `router.ts` reads from `?q=` (since T290).
+  it takes the `query` prop `router.ts` reads from `?q=` (since T290) and
+  `bookshelfId` from `?bibliotheque=` (since T345). `FakeSeriesApi`
+  answers no series for a bookshelf `onBookshelf` was not given. The
+  states `listed` and `empty` of `useListCatalogueSeries` say the bookshelf
+  answered by its id, `bookshelfId` (T347).
   `SearchField` takes `label` and `placeholder` (since T288).
 - A `<button>` inside `SearchField`'s form submits it unless it says
   `type="button"`.
@@ -162,8 +180,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - `CatalogueView.spec.ts` and `SeriesView.spec.ts` mount the view alone,
   not under a `RouterView`,
   so the view's own `replace` never changes its `query` prop: a
-  navigation is `wrapper.setProps({ query })`, and the file's `afterEach`
-  puts jsdom's history back on `/`.
+  navigation is `wrapper.setProps({ query })`, one to a bookshelf
+  `setProps({ bookshelfId })`, props changed by one navigation in one
+  `setProps` (T343), and the file's `afterEach` puts jsdom's history back
+  on `/`.
 - A case types with `fireEvent.input` on the searchbox, then asks with
   `fireEvent.submit(box.form!)`: an input alone asks nothing before
   300 ms, and a pause left pending on a still-mounted view asks the port
@@ -359,8 +379,9 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `@testing-library/dom`, whose default matcher reads an element's own text
   nodes only. Between block parts that must read apart, `EditionRow` (the
   row of the catalogue and of the wishes, before its slot too), `WishRow`
-  (before each of its bookshelves, since T323) and `EditionPreviewCard`
-  (its overline `<p>` and its heading, since T114) write
+  (before each of its bookshelves, since T323), `SeriesRow` (its name and
+  its count, since T346) and `EditionPreviewCard` (its overline `<p>` and
+  its heading, since T114) write
   an interpolated `{{ " " }}` on its own line; it survives the compiler and,
   in a flex container, renders nothing. Dropping the card's reds four cases
   of `KindScenarios` and `FastEntryScenarios`, whose `/One piece\D{0,12}1\b/`
@@ -562,7 +583,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   and no `aria-current`. A switch between sibling views styles its current
   half with `exact-active-class`, never `active-class` nor a `custom` slot
   over `isActive`, which mark *Ouvrages* on the series too
-  (`CatalogueSwitch`).
+  (`CatalogueSwitch`). A query, in the link or in the address, changes
+  nothing to the half marked.
 - Two Tailwind utilities for the same property on the same element are settled
   by the order Tailwind emits them, not by the order in the attribute. Where a
   state must win — the active tab's colour and weight over the bar's — put the
@@ -884,7 +906,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   (the reader through `MeApi`, beside the wishes), held by `WishesView` at
   `/wishes`, whose `readerId` prop `router.ts` reads from `?reader=`
   (since T324) and which it writes with `router.replace` when a reader is
-  chosen in the list `ReaderLine` holds (since T326), and which draws a
+  chosen in the list `ChoiceLine` holds (since T326), and which draws a
   `WishRow` per edition, fake `FakeWishesApi`,
   whose `wishEdition` throws until `theWishStores(edition)` is given: a
   composable catches it, so a case that forgets it reads as a wish that

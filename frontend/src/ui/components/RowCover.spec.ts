@@ -41,6 +41,22 @@ describe("RowCover", () => {
     expect(screen.queryByRole("img")).toBeNull();
     expect(wrapper.findAllComponents(BookOpen)).toHaveLength(1);
   });
+
+  it("shows another picture after one that did not load", async () => {
+    // Given
+    const { wrapper, screen } = show(
+      romanceDawnCover,
+      "Couverture de Romance dawn",
+    );
+    screen.getByRole("img").dispatchEvent(new Event("error"));
+    await nextTick();
+
+    // When
+    await wrapper.setProps({ url: asterixCover });
+
+    // Then
+    expect(screen.getByRole("img").getAttribute("src")).toBe(asterixCover);
+  });
 });
 
 function show(url: string | null, alt: string) {
@@ -50,3 +66,6 @@ function show(url: string | null, alt: string) {
 
 const romanceDawnCover =
   "/api/v1/covers/51aa137dfc73ec01925c94b5951649898ac8e50e911a392afb7af90baae87535";
+
+const asterixCover =
+  "/api/v1/covers/63dacaf17234db7995b80673af35f7cebb45ba7c0b514c11ffd8b143fc05ec27";
