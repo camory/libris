@@ -354,6 +354,23 @@ describe("useBrowseCatalogue", () => {
     });
   });
 
+  it("is unavailable with no row when a bookshelf's answer does not come", async () => {
+    // Given
+    const ofTheSalon = later<CataloguePage>();
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([firstPage(), ofTheSalon.answer]),
+    );
+    await browse();
+    const salonAnswered = narrowTo(salon.id);
+
+    // When
+    ofTheSalon.fails(new TypeError("Failed to fetch"));
+    await salonAnswered;
+
+    // Then
+    expect(state.value).toEqual({ status: "unavailable", editions: [] });
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
