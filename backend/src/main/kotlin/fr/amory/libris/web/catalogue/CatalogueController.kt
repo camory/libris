@@ -14,6 +14,7 @@ import fr.amory.libris.library.application.catalogue.ReaderReading
 import fr.amory.libris.library.application.catalogue.SaveEdition
 import fr.amory.libris.library.application.catalogue.SaveEditionResult
 import fr.amory.libris.library.application.catalogue.SaveEditionResult.Saved
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.copy.CatalogueQuery
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.library.domain.reading.ReadingState
@@ -58,9 +59,16 @@ class CatalogueController(
     @AuthenticationPrincipal reader: Reader,
     @RequestParam("q") q: String?,
     @RequestParam("tag") tag: String?,
+    @RequestParam("bookshelf") bookshelfId: UUID?,
     @RequestParam("after") after: UUID?): ResponseEntity<Any> {
     val tagName = tag?.let { TagName.of(it) ?: return notATagName().asResponse() }
-    val page = browseCatalogue(reader.id, q?.let(CatalogueQuery::of), tagName, after?.let { EditionId(it) })
+    val page = browseCatalogue(
+      reader.id,
+      q?.let(CatalogueQuery::of),
+      tagName,
+      bookshelfId?.let { BookshelfId(it) },
+      after?.let { EditionId(it) },
+    )
     return ResponseEntity.ok(CataloguePageResponse.from(page))
   }
 

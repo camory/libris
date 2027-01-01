@@ -174,7 +174,7 @@ class ApiContractTest @Autowired constructor(
   private val wishNewEdition: WishNewEdition,
   private val listWishes: ListWishes,
   private val addCopyOfHeldEdition: AddCopyOfHeldEdition) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.2.0/openapi.yaml")
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.3.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -252,7 +252,7 @@ class ApiContractTest @Autowired constructor(
   }
 
   private fun catalogueAnswers() {
-    given(browseCatalogue(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value), any(), any(), any()))
+    given(browseCatalogue(ReaderId(eq(CONTRACTEER.id.value) ?: CONTRACTEER.id.value), any(), any(), any(), any()))
       .willReturn(CataloguePage(listOf(ASTERIX_1_HELD), null, near = false))
   }
 

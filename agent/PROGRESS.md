@@ -401,3 +401,23 @@ Format:
 - Left over: eight entries under *Promoted* of `agent/PROPOSED.md`, for a
   phase *Tidy*. The description of `Wishes.readers` in the contract still
   says "by display name", to reword at its next release, with Tophe.
+
+## 2027-01-01 — T335 the catalogue narrowed to a bookshelf — done
+- Did: the backend pins `v1.3.0`. `GET /api/v1/editions?bookshelf=` answers
+  the reader's editions with a copy on that bookshelf, in the catalogue's
+  order and pages, and an empty page for a bookshelf that is not theirs.
+- Decided: nothing beyond the brief.
+- Deviations from the brief: none.
+- Left over: `bookshelf` with `q` or `tag` is answered as without it until
+  T336. `GET /api/v1/series` checks that `bookshelf` is an id and ignores
+  it, in a parameter named `ignored` that T337 renames when it uses it.
+
+## 2027-01-01 — T335 the catalogue narrowed to a bookshelf — reworked
+- Did: `CatalogueController` holds the query parameter `bookshelf` as
+  `bookshelfId`; nothing changes on the wire. The gotcha on
+  `TooManyFunctions` names `JdbcCatalogueEditions`, at 10 functions.
+- Decided: nothing; the reviewer's verdict on #763 amends no part of the
+  brief, whose `bookshelf` is the parameter's name on the wire.
+- Deviations from the brief: none.
+- Left over: T337 meets the same point in `SeriesController`, where
+  `ignored` becomes `bookshelfId`.

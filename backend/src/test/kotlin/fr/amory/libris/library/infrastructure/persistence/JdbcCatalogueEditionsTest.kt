@@ -8,6 +8,7 @@ import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.bookshelf.BookshelfName
 import fr.amory.libris.library.domain.bookshelf.Membership
 import fr.amory.libris.library.domain.bookshelf.MembershipRole.OWNER
+import fr.amory.libris.library.domain.bookshelf.MembershipRole.VIEWER
 import fr.amory.libris.library.domain.copy.EditionIdPage
 import fr.amory.libris.library.domain.tag.TagName
 import fr.amory.libris.library.fixture.bookshelfOf
@@ -351,6 +352,63 @@ class JdbcCatalogueEditionsTest @Autowired constructor(
 
     // Then
     page shouldBe EditionIdPage(listOf(romans.getValue(2).id, romans.getValue(3).id), null)
+  }
+
+  @Test
+  fun `a bookshelf finds the reader's editions with a copy on it`() {
+    // Given
+    val salon = bookshelfOf(BookshelfId.new(), BookshelfName("Salon"), listOf(Membership(lea.id, OWNER)))
+    bookshelves.insert(salon)
+    heldOn(leasBookshelf, roman(1))
+    val inTheSalon = heldOn(salon, roman(2))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, salon.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(inTheSalon.id), null)
+  }
+
+  @Test
+  fun `a bookshelf the reader does not belong to finds no edition, not even one they hold elsewhere`() {
+    // Given
+    heldOn(leasBookshelf, heldOn(tomsBookshelf, roman(1)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, tomsBookshelf.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(emptyList(), null)
+  }
+
+  @Test
+  fun `a bookshelf the reader is a viewer of finds its editions`() {
+    // Given
+    val salon = bookshelfOf(
+      BookshelfId.new(),
+      BookshelfName("Salon"),
+      listOf(Membership(tom.id, OWNER), Membership(lea.id, VIEWER)),
+    )
+    bookshelves.insert(salon)
+    val edition = heldOn(salon, roman(1))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, salon.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(edition.id), null)
+  }
+
+  @Test
+  fun `an edition with two copies on the bookshelf comes once`() {
+    // Given
+    val edition = heldOn(leasBookshelf, heldOn(leasBookshelf, roman(1)))
+
+    // When
+    val page = catalogueEditions.findPage(lea.id, leasBookshelf.id, null, PAGE_SIZE)
+
+    // Then
+    page shouldBe EditionIdPage(listOf(edition.id), null)
   }
 
   @Test

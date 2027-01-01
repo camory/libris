@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
@@ -29,7 +30,9 @@ class SeriesController(
   private val findCatalogueSeries: FindCatalogueSeries,
   private val listSeriesNames: ListSeriesNames) {
   @GetMapping("/api/v1/series")
-  fun series(@AuthenticationPrincipal reader: Reader): List<SeriesResponse> =
+  fun series(
+    @AuthenticationPrincipal reader: Reader,
+    @RequestParam("bookshelf") ignored: UUID?): List<SeriesResponse> =
     listCatalogueSeries(reader.id).map { SeriesResponse.from(it) }
 
   @GetMapping("/api/v1/series/{id}")

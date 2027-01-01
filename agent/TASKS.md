@@ -32,7 +32,7 @@ T337, the words, the tag and the series are answered as without
 and it writes in U04 of `docs/DESIGN.md` what the wish list's list of one
 choice does not say yet. A test called a guard passes before its task.
 
-- [ ] T335 Backend: the catalogue narrowed to a bookshelf.
+- [x] T335 Backend: the catalogue narrowed to a bookshelf.
       Precondition (human): the wish list is in this branch.
       `ApiContractTest` pins `v1.3.0` (D04). The library answers the
       editions with a copy on `bookshelf`, in the catalogue's order and
