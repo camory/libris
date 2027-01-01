@@ -19,8 +19,11 @@ interface SeriesWithEditionsResponse extends SeriesResponse {
 export class FetchSeriesApi implements SeriesApi {
   constructor(private readonly baseUrl: string) {}
 
-  async owned(): Promise<Series[]> {
-    const response = await fetch(`${this.baseUrl}/api/v1/series`, {
+  async owned(bookshelfId?: string): Promise<Series[]> {
+    const parameters = new URLSearchParams();
+    if (bookshelfId !== undefined) parameters.set("bookshelf", bookshelfId);
+    const query = parameters.size === 0 ? "" : `?${parameters.toString()}`;
+    const response = await fetch(`${this.baseUrl}/api/v1/series${query}`, {
       headers: { Accept: "application/json, application/problem+json" },
     });
     if (response.status !== 200) {
