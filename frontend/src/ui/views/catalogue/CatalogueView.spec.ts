@@ -648,6 +648,27 @@ describe("CatalogueView", () => {
     expect(noMatchSentence(screen, "gaston")).toBeDefined();
   });
 
+  it("names no bookshelf in the sentence at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [lastSearchPage(), lastSearchPage()] }),
+      {
+        query: "goscinny",
+        bookshelfId: salon.id,
+        bookshelvesApi: new FakeBookshelvesApi({
+          readerBookshelves: [{ ...salon, role: "OWNER" }],
+        }),
+      },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
+  });
+
   it("says nothing of no match when the words find editions", async () => {
     // Given
     const { screen } = open(
