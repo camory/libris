@@ -4,6 +4,7 @@ import {
   asterixEtSesAmis,
   asterixLeGaulois,
   romanceDawn,
+  salon,
 } from "../fixture/Editions";
 import { FakeCatalogueApi } from "../fixture/FakeCatalogueApi";
 import { useBrowseCatalogue } from "./useBrowseCatalogue";
@@ -223,6 +224,28 @@ describe("useBrowseCatalogue", () => {
     ]);
   });
 
+  it("asks each page for the bookshelf chosen, from its first", async () => {
+    // Given
+    const catalogueApi = askedByBookshelf([
+      firstPage(),
+      pageOfSalon(),
+      lastPage(),
+    ]);
+    const { browse, narrowTo } = useBrowseCatalogue(catalogueApi);
+    await browse();
+
+    // When
+    await narrowTo(salon.id);
+    await browse();
+
+    // Then
+    expect(catalogueApi.asked).toEqual([
+      { after: null, bookshelfId: undefined },
+      { after: null, bookshelfId: salon.id },
+      { after: romanceDawn.id, bookshelfId: salon.id },
+    ]);
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
@@ -245,5 +268,31 @@ describe("useBrowseCatalogue", () => {
       find: () => Promise.reject(Error("no find in this case")),
       latest: () => Promise.reject(Error("no latest in this case")),
     } satisfies CatalogueApi & { asked: unknown };
+  }
+
+  function askedByBookshelf(
+    answers: (CataloguePage | Promise<CataloguePage>)[],
+  ) {
+    const asked: { after: string | null; bookshelfId?: string }[] = [];
+    return {
+      asked,
+      browse(
+        after: string | null,
+        _tag?: string,
+        bookshelfId?: string,
+      ): Promise<CataloguePage> {
+        asked.push({ after, bookshelfId });
+        return Promise.resolve(answers[asked.length - 1]!);
+      },
+      find: () => Promise.reject(Error("no find in this case")),
+      latest: () => Promise.reject(Error("no latest in this case")),
+    } satisfies CatalogueApi & { asked: unknown };
+  }
+
+  function pageOfSalon() {
+    return {
+      editions: [asterixEtSesAmis, romanceDawn],
+      next: romanceDawn.id,
+    };
   }
 });

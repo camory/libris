@@ -15,8 +15,10 @@ export function useBrowseCatalogue(
 ): {
   state: Ref<CatalogueState>;
   browse: () => Promise<void>;
+  narrowTo: (bookshelfId: string | undefined) => Promise<void>;
 } {
   const state = ref<CatalogueState>({ status: "loading" });
+  let narrowedTo: string | undefined;
   let next: string | null = null;
 
   async function browse() {
@@ -26,7 +28,7 @@ export function useBrowseCatalogue(
     const listed =
       state.value.status === "loadingMore" ? state.value.editions : [];
     try {
-      const page = await catalogueApi.browse(next, tag);
+      const page = await catalogueApi.browse(next, tag, narrowedTo);
       next = page.next;
       const editions = [...listed, ...page.editions];
       state.value =
@@ -38,5 +40,12 @@ export function useBrowseCatalogue(
     }
   }
 
-  return { state, browse };
+  async function narrowTo(bookshelfId: string | undefined) {
+    narrowedTo = bookshelfId;
+    next = null;
+    state.value = { status: "loading" };
+    await browse();
+  }
+
+  return { state, browse, narrowTo };
 }
