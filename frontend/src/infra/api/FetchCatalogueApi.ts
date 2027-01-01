@@ -38,9 +38,14 @@ export class FetchCatalogueApi implements CatalogueApi, SearchApi {
     return pageOf(body);
   }
 
-  async search(query: string, after: string | null): Promise<SearchPage> {
+  async search(
+    query: string,
+    after: string | null,
+    bookshelfId?: string,
+  ): Promise<SearchPage> {
     const parameters = new URLSearchParams({ q: query });
     if (after !== null) parameters.set("after", after);
+    if (bookshelfId !== undefined) parameters.set("bookshelf", bookshelfId);
     const body = await this.bodyAt<CataloguePageResponse>(
       `${this.baseUrl}/api/v1/editions?${parameters.toString()}`,
     );

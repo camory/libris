@@ -230,6 +230,21 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
+  it("answers the page of the words searched in the bookshelf given", async () => {
+    // Given
+    const api = new FetchCatalogueApi(inject("mockBaseUrl"));
+
+    // When
+    const page = await api.search(
+      "goscinny",
+      null,
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(page).toEqual({ editions: [], next: null, near: false });
+  });
+
   it("finds the edition with its copies, its readings, its tags and its wishes", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
