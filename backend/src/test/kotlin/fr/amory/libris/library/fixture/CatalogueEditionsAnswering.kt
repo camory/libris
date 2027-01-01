@@ -16,11 +16,15 @@ class CatalogueEditionsAnswering(
 
   private val searchesAsked = mutableListOf<SearchAsked>()
 
+  private val firstsOfEachSeriesAsked = mutableListOf<Pair<ReaderId, BookshelfId?>>()
+
   private val latestsAsked = mutableListOf<Pair<ReaderId, Int>>()
 
   val asked: List<PageAsked> get() = pagesAsked.toList()
 
   val searched: List<SearchAsked> get() = searchesAsked.toList()
+
+  val firstOfEachSeriesAsked: List<Pair<ReaderId, BookshelfId?>> get() = firstsOfEachSeriesAsked.toList()
 
   val latestAsked: List<Pair<ReaderId, Int>> get() = latestsAsked.toList()
 
@@ -39,7 +43,10 @@ class CatalogueEditionsAnswering(
     return answer
   }
 
-  override fun findFirstOfEachSeries(readerId: ReaderId, bookshelfId: BookshelfId?): Set<EditionId> = firstOfEachSeries
+  override fun findFirstOfEachSeries(readerId: ReaderId, bookshelfId: BookshelfId?): Set<EditionId> {
+    firstsOfEachSeriesAsked += readerId to bookshelfId
+    return firstOfEachSeries
+  }
 
   override fun findLatest(readerId: ReaderId, size: Int): List<EditionId> {
     latestsAsked += readerId to size

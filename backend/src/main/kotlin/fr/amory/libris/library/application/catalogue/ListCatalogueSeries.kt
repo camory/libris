@@ -21,7 +21,7 @@ class ListCatalogueSeries(
       .findByMember(readerId)
       .filter { bookshelfId == null || it.id == bookshelfId }
     val askedCopies = copies.findByBookshelfIds(askedBookshelves.map { it.id })
-    val firstOfEachSeries = catalogueEditions.findFirstOfEachSeries(readerId)
+    val firstOfEachSeries = catalogueEditions.findFirstOfEachSeries(readerId, bookshelfId)
     val editionsBySeriesId = editions
       .findByIds(askedCopies.map { it.editionId })
       .mapNotNull { edition -> edition.seriesVolume?.let { it.seriesId to edition } }
