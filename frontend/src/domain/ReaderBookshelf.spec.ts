@@ -44,6 +44,12 @@ describe("bookshelfChosen", () => {
       bookshelfChosen(salon.id, [ownerOf(etagereDuSalon), ownerOf(salon)]),
     ).toEqual(ownerOf(salon));
   });
+
+  it("answers none for an id that is not one of theirs", () => {
+    expect(
+      bookshelfChosen(mangas.id, [ownerOf(etagereDuSalon), ownerOf(salon)]),
+    ).toBeNull();
+  });
 });
 
 function ownerOf(bookshelf: Bookshelf): ReaderBookshelf {
