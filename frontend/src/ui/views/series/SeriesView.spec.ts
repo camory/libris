@@ -186,6 +186,27 @@ describe("SeriesView", () => {
     ).toBe(true);
   });
 
+  it("names the empty bookshelf until the next choice is answered", async () => {
+    // Given
+    const seriesApi = new FakeSeriesApi([onePiece]);
+    const { wrapper, screen } = open(seriesApi, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+    seriesApi.owned = () => later<Series[]>().answer;
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(
+      screen.getByText("Les séries de Salon apparaîtront ici."),
+    ).toBeDefined();
+    wrapper.unmount();
+  });
+
   it("says what will fill the series at the address of the reader's only bookshelf", async () => {
     // Given
     const { screen } = open(new FakeSeriesApi([]), {
