@@ -29,7 +29,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S1 The catalogue narrowed to a bookshelf`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -47,7 +46,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S1 The catalogue narrowed to a bookshelf, fifty-one editions in two pages`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -67,7 +65,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S1 The catalogue narrowed to a bookshelf, a bookshelf with no copy`() {
     // Given
     val bureau = lea.hasCreated("Bureau")
@@ -148,7 +145,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S4 A bookshelf that is not the reader's`() {
     // Given
     val sam = libris.reader("sam", "Sam")
@@ -164,7 +160,6 @@ class BookshelfFilterScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("bookshelf-filter")
   fun `S4 A bookshelf that is not the reader's, an id that names no bookshelf`() {
     // Given
     lea.hasAdded(EMILE, to = lea.defaultBookshelf)
