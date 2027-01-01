@@ -69,6 +69,19 @@
   and a screen reader hears no value; give it the values chosen as
   `aria-describedby`, as `ChoiceLine.vue` does, a unit test on the line,
   the name unchanged.
+- Frontend: in `CatalogueView.vue`, reach the end of the list while a
+  bookshelf's answer comes, the answer ending on the row already last:
+  the next page waits for a scroll away and back, `row === lastRow`
+  returning early; observe the last row anew after each answer (T340's
+  review, 2027-01-01).
+- Frontend: in `CatalogueView.vue`, the watcher of the address mixes three
+  levels, taking the address's values, rebuilding the browse for a tag
+  and deciding what to ask, through three flags and a reset of
+  `askedBookshelfId`; named steps, its cases unchanged (T343's review,
+  2027-01-01).
+- Frontend: `typeof route.query.x === "string" ? route.query.x : ""` is
+  written six times in `ui/router.ts`; one function reading a text from
+  the query, called by each route (T345's review, 2027-01-01).
 
 ## With Tophe
 
