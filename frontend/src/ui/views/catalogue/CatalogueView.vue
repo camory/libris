@@ -123,23 +123,24 @@ watch(
 
 async function chooseBookshelf(bookshelfId: string) {
   namedBookshelfId.value = bookshelfId;
-  await router.replace({
+  await writeTheAddress();
+  narrowToTheChoice();
+}
+
+function writeTheAddress() {
+  const bookshelfId = namedBookshelfId.value;
+  return router.replace({
     path: "/catalogue",
     query: {
       ...(lastAsked === "" ? {} : { q: lastAsked }),
       ...(bookshelfId === "" ? {} : { bibliotheque: bookshelfId }),
     },
   });
-  narrowToTheChoice();
 }
 
 function searchFor(text: string) {
-  const query = searchQueryOf(text);
-  lastAsked = query ?? "";
-  void router.replace({
-    path: "/catalogue",
-    query: query === null ? {} : { q: query },
-  });
+  lastAsked = searchQueryOf(text) ?? "";
+  void writeTheAddress();
   void search(text);
 }
 

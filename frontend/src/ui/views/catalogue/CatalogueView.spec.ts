@@ -1049,6 +1049,28 @@ describe("CatalogueView", () => {
     expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
   });
 
+  it("keeps the bookshelf in the address at a search, the bookshelves not come yet", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+      {
+        router: await routerAt(`/catalogue?bibliotheque=${salon.id}`),
+        bookshelfId: salon.id,
+        bookshelvesApi,
+      },
+    );
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "goscinny");
+
+    // Then
+    expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
+  });
+
   it("opens on the search the address names", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });
