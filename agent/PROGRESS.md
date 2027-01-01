@@ -411,3 +411,13 @@ Format:
 - Left over: `bookshelf` with `q` or `tag` is answered as without it until
   T336. `GET /api/v1/series` checks that `bookshelf` is an id and ignores
   it, in a parameter named `ignored` that T337 renames when it uses it.
+
+## 2027-01-01 — T335 the catalogue narrowed to a bookshelf — reworked
+- Did: `CatalogueController` holds the query parameter `bookshelf` as
+  `bookshelfId`; nothing changes on the wire. The gotcha on
+  `TooManyFunctions` names `JdbcCatalogueEditions`, at 10 functions.
+- Decided: nothing; the reviewer's verdict on #763 amends no part of the
+  brief, whose `bookshelf` is the parameter's name on the wire.
+- Deviations from the brief: none.
+- Left over: T337 meets the same point in `SeriesController`, where
+  `ignored` becomes `bookshelfId`.

@@ -83,9 +83,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
 - detekt's `TooManyFunctions` keeps its default `thresholdInClasses: 11`
   (`config/detekt/detekt.yml` does not override it) and reports a class
   that reaches 11 functions, private ones included: `JdbcEditionRepository`
-  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`), and
-  `JdbcReaderTagsRepository` since T216, so a function either gains costs
-  another its place.
+  sits at 10 since T066 (T157 traded `nameIdOf` for `authorIdsOf`),
+  `JdbcReaderTagsRepository` since T216 and `JdbcCatalogueEditions` since
+  T335, so a function one of them gains costs another its place.
 - detekt's `LargeClass` keeps its default `threshold: 600` lines of code,
   blank lines and comments not counted, test classes included:
   `JdbcCatalogueEditionsTest` passed it with T219's cases, so the search's
