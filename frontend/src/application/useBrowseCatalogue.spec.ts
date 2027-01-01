@@ -269,6 +269,26 @@ describe("useBrowseCatalogue", () => {
     });
   });
 
+  it("asks no next page while a bookshelf's answer is coming", async () => {
+    // Given
+    const catalogueApi = askedByBookshelf([
+      firstPage(),
+      later<CataloguePage>().answer,
+    ]);
+    const { browse, narrowTo } = useBrowseCatalogue(catalogueApi);
+    await browse();
+    void narrowTo(salon.id);
+
+    // When
+    void browse();
+
+    // Then
+    expect(catalogueApi.asked).toEqual([
+      { after: null, bookshelfId: undefined },
+      { after: null, bookshelfId: salon.id },
+    ]);
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
