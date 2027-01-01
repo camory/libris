@@ -842,7 +842,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   missing key to pick the wrong edition fixes the ids (`LESSER_TWIN` came
   out before `GREATER_TWIN`), or it passes or fails by the draw of fresh
   ones (measured 2026-10-15).
-- `JdbcCatalogueEditions` builds its six page statements from `const`
+- `JdbcCatalogueEditions` builds its seven page statements from `const`
   parts and one `pageOf`; the fake is `CatalogueEditionsAnswering`. A
   `const` string template cannot reference a `const` declared below it
   (`Variable 'RANKED' must be initialized`): the parts sit above their
@@ -850,7 +850,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   the words' derived table too; `tag_name` joined in the outer `FROM` makes
   its bare `name` and `id` ambiguous, so the tag narrows with an `EXISTS`
   (`CARRYING_TAG`, T217), which compares with the unique index's expression,
-  `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag`. The near
+  `BTRIM(tag_name.name) COLLATE ignoring_case_and_accents = :tag`. The
+  bookshelf narrows with an `EXISTS` too (`ON_BOOKSHELF`), which checks the
+  reader's membership of that bookshelf itself: `HELD_BY_READER` beside it
+  is met by a copy on any bookshelf of theirs (T335). The near
   branch compares with the trigram index's very expression,
   `WITHOUT_ACCENTS(ranked.search_text || ' ' || COALESCE(ranked.tag_text,
   ''))`, and its `NOT EXISTS (SELECT FROM ranked …)` hides the outer
