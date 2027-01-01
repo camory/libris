@@ -95,6 +95,11 @@ watch(
   },
 );
 
+function chooseBookshelf(bookshelfId: string) {
+  chosenBookshelfId.value = bookshelfId;
+  void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+}
+
 function searchFor(text: string) {
   const query = searchQueryOf(text);
   lastAsked = query ?? "";
@@ -230,7 +235,7 @@ if (tagName.value === null) void search(props.query);
         :name="t('catalogue.bookshelf.name')"
         :chosen="chosenBookshelf"
         :choices="bookshelfChoices"
-        @choose="chosenBookshelfId = $event"
+        @choose="chooseBookshelf"
       />
       <CatalogueSwitch class="mb-5" />
       <SearchField
