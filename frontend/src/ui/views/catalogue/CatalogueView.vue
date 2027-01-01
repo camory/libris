@@ -99,6 +99,14 @@ function narrowToTheChoice() {
   void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
 }
 
+watch(
+  () => props.bookshelfId,
+  (bookshelfId) => {
+    namedBookshelfId.value = bookshelfId;
+    narrowToTheChoice();
+  },
+);
+
 watch(tagName, (tag) => {
   namedBookshelfId.value = props.bookshelfId;
   askedBookshelfId = "";
