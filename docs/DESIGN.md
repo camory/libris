@@ -405,8 +405,10 @@ the field is simply empty.
 its answer would stand: the `lead` step, `muted`, left-aligned, with no
 icon, the words searched between guillemets, *Aucun ouvrage ne
 correspond à « gaston ».*, and in the series' box *Aucune série ne
-correspond à « gaston ».* It is not an empty state: it says that nothing
-matches, not what will fill the space.
+correspond à « gaston ».* Ouvrages searched in a bookshelf name it after
+the words, *Aucun ouvrage ne correspond à « prince » dans Salon.* It is
+not an empty state: it says that nothing matches, not what will fill the
+space.
 
 No toast: an answer stays where it landed until the next one replaces it,
 and it never floats over the page. The camera sheet is a block of the

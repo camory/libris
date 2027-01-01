@@ -6,11 +6,18 @@ import type { SearchApi, SearchPage } from "./SearchApi";
 export type SearchState =
   | { status: "ready" }
   | { status: "found"; editions: Edition[]; loadingMore: boolean }
-  | { status: "near"; query: string; editions: Edition[]; loadingMore: boolean }
-  | { status: "nothing"; query: string }
+  | {
+      status: "near";
+      query: string;
+      bookshelfId?: string;
+      editions: Edition[];
+      loadingMore: boolean;
+    }
+  | { status: "nothing"; query: string; bookshelfId?: string }
   | {
       status: "unavailable";
       query: string;
+      bookshelfId?: string;
       editions: Edition[];
       near: boolean;
     };
@@ -44,7 +51,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     searched = query;
     searchedBookshelfId = bookshelfId;
     next = page.next;
-    state.value = stateOf(query, page);
+    state.value = stateOf(query, page, bookshelfId);
   }
 
   async function searchMore() {
@@ -59,17 +66,22 @@ export function useSearchCatalogue(searchApi: SearchApi): {
       state.value = {
         status: "unavailable",
         query: searched,
+        bookshelfId: searchedBookshelfId,
         editions: shown.editions,
         near: shown.status === "near",
       };
       return;
     }
     next = page.next;
-    state.value = stateOf(searched, {
-      ...page,
-      editions: [...shown.editions, ...page.editions],
-      near: shown.status === "near",
-    });
+    state.value = stateOf(
+      searched,
+      {
+        ...page,
+        editions: [...shown.editions, ...page.editions],
+        near: shown.status === "near",
+      },
+      searchedBookshelfId,
+    );
   }
 
   function pageOf(query: string, after: string | null, bookshelfId?: string) {
@@ -79,12 +91,18 @@ export function useSearchCatalogue(searchApi: SearchApi): {
   return { state, search, searchMore };
 }
 
-function stateOf(query: string, page: SearchPage): SearchState {
-  if (page.editions.length === 0) return { status: "nothing", query };
+function stateOf(
+  query: string,
+  page: SearchPage,
+  bookshelfId?: string,
+): SearchState {
+  if (page.editions.length === 0)
+    return { status: "nothing", query, bookshelfId };
   if (page.near)
     return {
       status: "near",
       query,
+      bookshelfId,
       editions: page.editions,
       loadingMore: false,
     };

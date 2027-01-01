@@ -179,19 +179,19 @@ const answer = computed<Answer>(() => {
       };
     case "near":
       return {
-        ...saidNear(shown.query),
+        ...saidNear(shown.query, shown.bookshelfId),
         editions: shown.editions,
         loadingMore: shown.loadingMore,
       };
     case "nothing":
       return {
-        sentence: t("catalogue.search.nothing", { query: shown.query }),
+        sentence: saidNoMatch(shown.query, shown.bookshelfId),
         label: undefined,
         editions: [],
       };
     case "unavailable":
       return {
-        ...(shown.near ? saidNear(shown.query) : {}),
+        ...(shown.near ? saidNear(shown.query, shown.bookshelfId) : {}),
         editions: shown.editions,
         error: t("catalogue.search.error"),
       };
@@ -204,11 +204,22 @@ const answer = computed<Answer>(() => {
   }
 });
 
-function saidNear(query: string) {
+function saidNear(query: string, bookshelfId?: string) {
   return {
-    sentence: t("catalogue.search.nothing", { query }),
+    sentence: saidNoMatch(query, bookshelfId),
     label: t("catalogue.search.near"),
   };
+}
+
+function saidNoMatch(query: string, bookshelfId?: string) {
+  const name = bookshelfNamed(bookshelfId);
+  return name === undefined
+    ? t("catalogue.search.nothing", { query })
+    : t("catalogue.bookshelf.nothing", { query, name });
+}
+
+function bookshelfNamed(bookshelfId?: string) {
+  return bookshelfChoices.value.find(({ id }) => id === bookshelfId)?.words;
 }
 
 function saidUncarried() {
@@ -231,9 +242,9 @@ function rowsShown(): Edition[] {
 
 const emptyBookshelf = computed(() => {
   const shown = state.value;
-  if (shown.status !== "empty") return undefined;
-  return bookshelfChoices.value.find(({ id }) => id === shown.bookshelfId)
-    ?.words;
+  return shown.status === "empty"
+    ? bookshelfNamed(shown.bookshelfId)
+    : undefined;
 });
 const emptySentence = computed(() => {
   if (state.value.status !== "empty" || tagName.value !== null)

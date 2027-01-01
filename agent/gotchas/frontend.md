@@ -155,9 +155,13 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   in `CatalogueView`, whose `query` prop `router.ts` reads from `?q=` and
   `bookshelfId` from `?bibliotheque=` (since T341). `search` takes a
   bookshelf's id last, and `FakeSearchApi`, given one, keeps the editions
-  with a copy there: an address with words and a bookshelf of the reader
-  searches twice, the whole catalogue then the bookshelf, so the fake is
-  given two answers under the same query (T343).
+  with a copy there. A view opened on an address with words and a
+  bookshelf of the reader, their only one included, searches twice, the
+  whole catalogue then the bookshelf, and so does a navigation while the
+  bookshelves have not come: the fake is given two answers under the same
+  query. Once they are listed, a navigation searches once (T343). The
+  states `nothing`, `near` and `unavailable` say the bookshelf searched by
+  its id, `bookshelfId`, absent when a first page did not come (T344).
 - The series search: `seriesFoundBy` in `domain/Series.ts`, folding
   through `foldOf` (`domain/foldOf.ts`, shared with `suggestionsFor`), over
   `seriesInOrder`'s list; `SeriesView` binds `SearchField`'s `v-model`

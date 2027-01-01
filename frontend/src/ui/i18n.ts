@@ -190,6 +190,8 @@ const fr = {
       name: "Bibliothèque",
       every: "Toutes les bibliothèques",
       empty: "Les ouvrages de {name} apparaîtront ici.",
+      nothing:
+        "Aucun ouvrage ne correspond à «\u00A0{query}\u00A0» dans {name}.",
     },
     switch: {
       name: "Vue du catalogue",

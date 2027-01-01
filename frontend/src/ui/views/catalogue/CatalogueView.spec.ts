@@ -383,7 +383,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "goscinny");
 
     // Then
-    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
+    expect(noMatchSentenceIn(screen, "goscinny", "Salon")).toBeDefined();
     expect(
       screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
     ).toBeNull();
@@ -586,6 +586,87 @@ describe("CatalogueView", () => {
     expect(within(items[0]!).getByText("Romance dawn")).toBeDefined();
     expect(within(items[1]!).getByText("Astérix le Gaulois")).toBeDefined();
     expect(under(screen.getByText("Les plus proches :"), list)).toBe(true);
+  });
+
+  it("names the bookshelf searched over the nearest there", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ asterik: [{ ...firstSearchPage(), near: true }] }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+
+    // When
+    await searchFor(screen, "asterik");
+
+    // Then
+    const list = screen.getByRole("list", { name: "Les plus proches\u00A0:" });
+    expect(under(noMatchSentenceIn(screen, "asterik", "Salon"), list)).toBe(
+      true,
+    );
+  });
+
+  it("names the bookshelf searched until the next choice is answered", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        goscinny: [lastSearchPage(), later<SearchPage>().answer],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "goscinny");
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(noMatchSentenceIn(screen, "goscinny", "Salon")).toBeDefined();
+  });
+
+  it("names no bookshelf in the sentence when every bookshelf is chosen", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        gaston: [{ editions: [], next: null, near: false }],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+
+    // When
+    await searchFor(screen, "gaston");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+  });
+
+  it("names no bookshelf in the sentence at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [lastSearchPage(), lastSearchPage()] }),
+      {
+        query: "goscinny",
+        bookshelfId: salon.id,
+        bookshelvesApi: new FakeBookshelvesApi({
+          readerBookshelves: [{ ...salon, role: "OWNER" }],
+        }),
+      },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
   });
 
   it("says nothing of no match when the words find editions", async () => {
@@ -1013,6 +1094,35 @@ describe("CatalogueView", () => {
         "Erreur lors de la recherche, veuillez réessayer plus tard.",
       ),
     ).toBeDefined();
+  });
+
+  it("names the bookshelf of the nearest when their next page does not come", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({
+        asterik: [
+          { ...firstSearchPage(), near: true },
+          new TypeError("Failed to fetch"),
+        ],
+      }),
+      { bookshelvesApi: salonAndLeas() },
+    );
+    await flushPromises();
+    await choose(screen, "Salon");
+    await searchFor(screen, "asterik");
+
+    // When
+    theLastRowComes(true);
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText(
+        "Erreur lors de la recherche, veuillez réessayer plus tard.",
+      ),
+    ).toBeDefined();
+    expect(noMatchSentenceIn(screen, "asterik", "Salon")).toBeDefined();
   });
 
   it("shows the catalogue's error no more once a search is shown", async () => {
@@ -1805,6 +1915,17 @@ describe("CatalogueView", () => {
       (above.compareDocumentPosition(below) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0
+    );
+  }
+
+  function noMatchSentenceIn(
+    screen: BoundFunctions<typeof queries>,
+    words: string,
+    bookshelfName: string,
+  ) {
+    return screen.getByText(
+      `Aucun ouvrage ne correspond à «\u00A0${words}\u00A0» dans ${bookshelfName}.`,
+      { normalizer: (text) => text },
     );
   }
 

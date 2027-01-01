@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  asterixEtSesAmis,
   asterixLeGaulois,
   lePetitPrince,
   romanceDawn,
@@ -129,6 +130,31 @@ describe("useSearchCatalogue", () => {
     });
   });
 
+  it("holds the nearest of both pages with the bookshelf searched", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [
+          firstPage(true),
+          { editions: [asterixEtSesAmis], next: null, near: true },
+        ],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "near",
+      query: "asterik",
+      bookshelfId: salon.id,
+      editions: [romanceDawn, asterixEtSesAmis],
+      loadingMore: false,
+    });
+  });
+
   it("holds the nearest still said near when the next page holds no edition", async () => {
     // Given
     const { state, search, searchMore } = useSearchCatalogue(
@@ -192,6 +218,25 @@ describe("useSearchCatalogue", () => {
 
     // Then
     expect(state.value).toEqual({ status: "nothing", query: "gaston" });
+  });
+
+  it("holds no match, with the bookshelf searched, when no edition is there", async () => {
+    // Given
+    const { state, search } = useSearchCatalogue(
+      new FakeSearchApi({
+        prince: [{ editions: [lePetitPrince], next: null, near: false }],
+      }),
+    );
+
+    // When
+    await search("prince", salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "nothing",
+      query: "prince",
+      bookshelfId: salon.id,
+    });
   });
 
   it("holds the nearest, with the query asked, when the answer is said near", async () => {
@@ -354,6 +399,28 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({
       status: "unavailable",
       query: "goscinny",
+      editions: [romanceDawn],
+      near: true,
+    });
+  });
+
+  it("keeps the bookshelf of the nearest when their next page does not come", async () => {
+    // Given
+    const { state, search, searchMore } = useSearchCatalogue(
+      new FakeSearchApi({
+        asterik: [firstPage(true), new TypeError("Failed to fetch")],
+      }),
+    );
+    await search("asterik", salon.id);
+
+    // When
+    await searchMore();
+
+    // Then
+    expect(state.value).toEqual({
+      status: "unavailable",
+      query: "asterik",
+      bookshelfId: salon.id,
       editions: [romanceDawn],
       near: true,
     });
