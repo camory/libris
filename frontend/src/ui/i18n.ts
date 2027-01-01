@@ -229,6 +229,8 @@ const fr = {
     cover: "Couverture de {name}",
     bookshelf: {
       empty: "Les séries de {name} apparaîtront ici.",
+      nothing:
+        "Aucune série ne correspond à «\u00A0{query}\u00A0» dans {name}.",
     },
     search: {
       label: "Rechercher dans les séries",

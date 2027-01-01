@@ -132,7 +132,7 @@ choice does not say yet. A test called a guard passes before its task.
       bookshelf; a row leads to the series' page, every tome in it.
       Realises S3; un-skips its frontend test of the switch.
 
-- [ ] T347 Frontend: words that find no series of the bookshelf.
+- [x] T347 Frontend: words that find no series of the bookshelf.
       The series' box narrows the rows of the bookshelf; words that find
       none read *Aucune série ne correspond à « gaston » dans Salon.* (U05,
       which gains the sentence), and the box's own sentence with every

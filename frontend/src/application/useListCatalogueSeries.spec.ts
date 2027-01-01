@@ -32,6 +32,23 @@ describe("useListCatalogueSeries", () => {
     expect(state.value).toEqual({ status: "listed", series: [onePiece] });
   });
 
+  it("says the bookshelf whose series are listed", async () => {
+    // Given
+    const { state, list } = useListCatalogueSeries(
+      new FakeSeriesApi([onePiece, asterix]).onBookshelf(salon.id, [onePiece]),
+    );
+
+    // When
+    await list(salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      series: [onePiece],
+      bookshelfId: salon.id,
+    });
+  });
+
   it("is empty for the bookshelf with no series", async () => {
     // Given
     const { state, list } = useListCatalogueSeries(
@@ -76,7 +93,11 @@ describe("useListCatalogueSeries", () => {
     await everyAnswered;
 
     // Then
-    expect(state.value).toEqual({ status: "listed", series: [asterix] });
+    expect(state.value).toEqual({
+      status: "listed",
+      series: [asterix],
+      bookshelfId: salon.id,
+    });
   });
 
   it("drops the failure of every series that comes after a bookshelf's", async () => {
@@ -93,7 +114,11 @@ describe("useListCatalogueSeries", () => {
     await everyAnswered;
 
     // Then
-    expect(state.value).toEqual({ status: "listed", series: [asterix] });
+    expect(state.value).toEqual({
+      status: "listed",
+      series: [asterix],
+      bookshelfId: salon.id,
+    });
   });
 
   it("is unavailable when Libris does not answer", async () => {

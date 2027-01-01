@@ -207,6 +207,24 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("says what will fill the empty bookshelf whatever the words", async () => {
+    // Given
+    const { screen } = open(new FakeSeriesApi([onePiece]), {
+      query: "gaston",
+      bookshelfId: salon.id,
+      bookshelvesApi: salonAndLeas(),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les séries de Salon apparaîtront ici."),
+    ).toBeDefined();
+    expect(screen.queryByText(/Aucune série ne correspond/)).toBeNull();
+  });
+
   it("says what will fill the series at the address of the reader's only bookshelf", async () => {
     // Given
     const { screen } = open(new FakeSeriesApi([]), {
@@ -543,6 +561,61 @@ describe("SeriesView", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("names the bookshelf whose series the words do not find until the next choice is answered", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { wrapper, screen } = open(seriesApi, {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+    await choose(screen, "Salon");
+    await type(screen, "gaston");
+    seriesApi.owned = () => later<Series[]>().answer;
+
+    // When
+    await choose(screen, "Bibliothèque de Léa");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Bibliothèque de Léa");
+    expect(noMatchSentenceIn(screen, "gaston", "Salon")).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("names no bookshelf when the words find none of every bookshelf's series", async () => {
+    // Given
+    const { wrapper, screen } = open(onePieceOnSalon(), {
+      bookshelvesApi: salonAndLeas(),
+    });
+    await flushPromises();
+
+    // When
+    await type(screen, "gaston");
+
+    // Then
+    expect(selector(screen).textContent).toBe("Toutes les bibliothèques");
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it("names no bookshelf when the words find no series of the reader's only one", async () => {
+    // Given
+    const seriesApi = onePieceOnSalon();
+    const { screen } = open(seriesApi, {
+      query: "gaston",
+      bookshelfId: salon.id,
+      bookshelvesApi: new FakeBookshelvesApi({
+        readerBookshelves: [{ ...salon, role: "OWNER" }],
+      }),
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(seriesApi.ownedBookshelves).toEqual([salon.id]);
+    expect(noMatchSentence(screen, "gaston")).toBeDefined();
+  });
+
   it("leads to the ouvrages of the bookshelf without the words, the bookshelves not come yet", async () => {
     // Given
     const bookshelvesApi = salonAndLeas();
@@ -711,6 +784,17 @@ describe("SeriesView", () => {
 
   function address() {
     return window.location.pathname + window.location.search;
+  }
+
+  function noMatchSentenceIn(
+    screen: ReturnType<typeof within>,
+    words: string,
+    bookshelfName: string,
+  ) {
+    return screen.getByText(
+      `Aucune série ne correspond à «\u00A0${words}\u00A0» dans ${bookshelfName}.`,
+      { normalizer: (text: string) => text },
+    );
   }
 });
 

@@ -92,12 +92,23 @@ const seriesFound = computed(() =>
     : [],
 );
 
-const emptyBookshelf = computed(() => {
-  const shown = state.value;
-  return shown.status === "empty"
-    ? bookshelvesOffered.value.find(({ id }) => id === shown.bookshelfId)?.name
-    : undefined;
-});
+function saidNoMatch(bookshelfId?: string) {
+  const query = searchText.value.trim();
+  const name = bookshelfNamed(bookshelfId);
+  return name === undefined
+    ? t("series.search.nothing", { query })
+    : t("series.bookshelf.nothing", { query, name });
+}
+
+function bookshelfNamed(bookshelfId?: string) {
+  return bookshelvesOffered.value.find(({ id }) => id === bookshelfId)?.name;
+}
+
+const emptyBookshelf = computed(() =>
+  state.value.status === "empty"
+    ? bookshelfNamed(state.value.bookshelfId)
+    : undefined,
+);
 const emptySentence = computed(() =>
   emptyBookshelf.value === undefined
     ? t("series.empty")
@@ -146,7 +157,7 @@ void list();
         </li>
       </ul>
       <p v-else class="text-lead text-muted">
-        {{ t("series.search.nothing", { query: searchText.trim() }) }}
+        {{ saidNoMatch(state.bookshelfId) }}
       </p>
     </template>
     <FailureMessage

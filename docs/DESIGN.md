@@ -406,7 +406,8 @@ its answer would stand: the `lead` step, `muted`, left-aligned, with no
 icon, the words searched between guillemets, *Aucun ouvrage ne
 correspond à « gaston ».*, and in the series' box *Aucune série ne
 correspond à « gaston ».* Ouvrages searched in a bookshelf name it after
-the words, *Aucun ouvrage ne correspond à « prince » dans Salon.* It is
+the words, *Aucun ouvrage ne correspond à « prince » dans Salon.*, and so
+do the series, *Aucune série ne correspond à « gaston » dans Salon.* It is
 not an empty state: it says that nothing matches, not what will fill the
 space.
 

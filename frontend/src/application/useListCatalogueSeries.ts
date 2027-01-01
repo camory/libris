@@ -5,7 +5,7 @@ import type { SeriesApi } from "./SeriesApi";
 export type CatalogueSeriesState =
   | { status: "loading" }
   | { status: "empty"; bookshelfId?: string }
-  | { status: "listed"; series: Series[] }
+  | { status: "listed"; series: Series[]; bookshelfId?: string }
   | { status: "unavailable" };
 
 export function useListCatalogueSeries(seriesApi: SeriesApi): {
@@ -23,7 +23,7 @@ export function useListCatalogueSeries(seriesApi: SeriesApi): {
       state.value =
         series.length === 0
           ? { status: "empty", bookshelfId }
-          : { status: "listed", series };
+          : { status: "listed", series, bookshelfId };
     } catch {
       if (asked !== latest) return;
       state.value = { status: "unavailable" };

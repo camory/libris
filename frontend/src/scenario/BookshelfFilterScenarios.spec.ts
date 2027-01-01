@@ -259,7 +259,7 @@ describe("Bookshelf filter", () => {
     expect(rows(screen)).toEqual([]);
   });
 
-  it.skip("S3 The series of a bookshelf, words that find none", async () => {
+  it("S3 The series of a bookshelf, words that find none", async () => {
     // Given
     const libris = librisHolds();
     const screen = open(`/catalogue/series?bibliotheque=${salon.id}`, libris);
