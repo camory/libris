@@ -20,6 +20,7 @@ export function useBrowseCatalogue(
   const state = ref<CatalogueState>({ status: "loading" });
   let narrowedTo: string | undefined;
   let next: string | null = null;
+  let latest = 0;
 
   async function browse() {
     if (state.value.status === "listed" && next !== null)
@@ -39,8 +40,10 @@ export function useBrowseCatalogue(
   }
 
   async function ask(listed: Edition[]) {
+    const asked = ++latest;
     try {
       const page = await catalogueApi.browse(next, tag, narrowedTo);
+      if (asked !== latest) return;
       next = page.next;
       const editions = [...listed, ...page.editions];
       state.value =
@@ -48,6 +51,7 @@ export function useBrowseCatalogue(
           ? { status: "empty" }
           : { status: "listed", editions };
     } catch {
+      if (asked !== latest) return;
       state.value = { status: "unavailable", editions: listed };
     }
   }

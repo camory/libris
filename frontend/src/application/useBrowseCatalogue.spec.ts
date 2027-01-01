@@ -3,6 +3,8 @@ import type { CatalogueApi, CataloguePage } from "./CatalogueApi";
 import {
   asterixEtSesAmis,
   asterixLeGaulois,
+  bibliothequeDeLea,
+  lePetitPrince,
   romanceDawn,
   salon,
 } from "../fixture/Editions";
@@ -289,6 +291,27 @@ describe("useBrowseCatalogue", () => {
     ]);
   });
 
+  it("drops a bookshelf's page that comes after a later choice's", async () => {
+    // Given
+    const ofTheSalon = later<CataloguePage>();
+    const { state, browse, narrowTo } = useBrowseCatalogue(
+      askedByBookshelf([firstPage(), ofTheSalon.answer, pageOfLea()]),
+    );
+    await browse();
+    const salonAnswered = narrowTo(salon.id);
+    await narrowTo(bibliothequeDeLea.id);
+
+    // When
+    ofTheSalon.arrives(pageOfSalon());
+    await salonAnswered;
+
+    // Then
+    expect(state.value).toEqual({
+      status: "listed",
+      editions: [lePetitPrince],
+    });
+  });
+
   function firstPage() {
     return {
       editions: [asterixLeGaulois, asterixEtSesAmis],
@@ -337,5 +360,9 @@ describe("useBrowseCatalogue", () => {
       editions: [asterixEtSesAmis, romanceDawn],
       next: romanceDawn.id,
     };
+  }
+
+  function pageOfLea() {
+    return { editions: [lePetitPrince], next: null };
   }
 });
