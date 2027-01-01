@@ -152,7 +152,7 @@ describe("Bookshelf filter", () => {
     expect(chosen(screen)).toBe("Bureau");
   });
 
-  it.skip("S2 The search within a bookshelf", async () => {
+  it("S2 The search within a bookshelf", async () => {
     // Given
     const libris = librisHolds({
       search: {
