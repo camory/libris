@@ -194,6 +194,25 @@ describe("useSearchCatalogue", () => {
     expect(state.value).toEqual({ status: "nothing", query: "gaston" });
   });
 
+  it("holds no match, with the bookshelf searched, when no edition is there", async () => {
+    // Given
+    const { state, search } = useSearchCatalogue(
+      new FakeSearchApi({
+        prince: [{ editions: [lePetitPrince], next: null, near: false }],
+      }),
+    );
+
+    // When
+    await search("prince", salon.id);
+
+    // Then
+    expect(state.value).toEqual({
+      status: "nothing",
+      query: "prince",
+      bookshelfId: salon.id,
+    });
+  });
+
   it("holds the nearest, with the query asked, when the answer is said near", async () => {
     // Given
     const { state, search } = useSearchCatalogue(

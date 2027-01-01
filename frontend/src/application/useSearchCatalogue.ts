@@ -7,7 +7,7 @@ export type SearchState =
   | { status: "ready" }
   | { status: "found"; editions: Edition[]; loadingMore: boolean }
   | { status: "near"; query: string; editions: Edition[]; loadingMore: boolean }
-  | { status: "nothing"; query: string }
+  | { status: "nothing"; query: string; bookshelfId?: string }
   | {
       status: "unavailable";
       query: string;
@@ -44,7 +44,7 @@ export function useSearchCatalogue(searchApi: SearchApi): {
     searched = query;
     searchedBookshelfId = bookshelfId;
     next = page.next;
-    state.value = stateOf(query, page);
+    state.value = stateOf(query, page, bookshelfId);
   }
 
   async function searchMore() {
@@ -79,8 +79,13 @@ export function useSearchCatalogue(searchApi: SearchApi): {
   return { state, search, searchMore };
 }
 
-function stateOf(query: string, page: SearchPage): SearchState {
-  if (page.editions.length === 0) return { status: "nothing", query };
+function stateOf(
+  query: string,
+  page: SearchPage,
+  bookshelfId?: string,
+): SearchState {
+  if (page.editions.length === 0)
+    return { status: "nothing", query, bookshelfId };
   if (page.near)
     return {
       status: "near",
