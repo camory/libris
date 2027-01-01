@@ -4,22 +4,22 @@ import type { SeriesApi } from "./SeriesApi";
 
 export type CatalogueSeriesState =
   | { status: "loading" }
-  | { status: "empty" }
+  | { status: "empty"; bookshelfId?: string }
   | { status: "listed"; series: Series[] }
   | { status: "unavailable" };
 
 export function useListCatalogueSeries(seriesApi: SeriesApi): {
   state: Ref<CatalogueSeriesState>;
-  list: () => Promise<void>;
+  list: (bookshelfId?: string) => Promise<void>;
 } {
   const state = ref<CatalogueSeriesState>({ status: "loading" });
 
-  async function list() {
+  async function list(bookshelfId?: string) {
     try {
-      const series = await seriesApi.owned();
+      const series = await seriesApi.owned(bookshelfId);
       state.value =
         series.length === 0
-          ? { status: "empty" }
+          ? { status: "empty", bookshelfId }
           : { status: "listed", series };
     } catch {
       state.value = { status: "unavailable" };
