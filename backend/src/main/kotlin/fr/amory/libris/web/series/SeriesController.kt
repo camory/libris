@@ -8,6 +8,7 @@ import fr.amory.libris.library.application.catalogue.FindCatalogueSeries
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.Found
 import fr.amory.libris.library.application.catalogue.FindCatalogueSeriesResult.NoSuchSeries
 import fr.amory.libris.library.application.catalogue.ListCatalogueSeries
+import fr.amory.libris.library.domain.bookshelf.BookshelfId
 import fr.amory.libris.library.domain.reader.Reader
 import fr.amory.libris.web.catalogue.EditionResponse
 import fr.amory.libris.web.cover.coverPathOf
@@ -32,8 +33,8 @@ class SeriesController(
   @GetMapping("/api/v1/series")
   fun series(
     @AuthenticationPrincipal reader: Reader,
-    @RequestParam("bookshelf") ignored: UUID?): List<SeriesResponse> =
-    listCatalogueSeries(reader.id).map { SeriesResponse.from(it) }
+    @RequestParam("bookshelf") bookshelfId: UUID?): List<SeriesResponse> =
+    listCatalogueSeries(reader.id, bookshelfId?.let { BookshelfId(it) }).map { SeriesResponse.from(it) }
 
   @GetMapping("/api/v1/series/{id}")
   fun find(@AuthenticationPrincipal reader: Reader, @PathVariable("id") id: UUID): ResponseEntity<Any> =
