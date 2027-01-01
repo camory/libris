@@ -526,6 +526,23 @@ describe("SeriesView", () => {
     expect(seriesApi.ownedBookshelves).toEqual([]);
   });
 
+  it("lists every series with no selector while the bookshelves are coming", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(onePieceOnSalon(), {
+      bookshelfId: salon.id,
+      bookshelvesApi,
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(screen.queryByRole("button", { name: "Bibliothèque" })).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
   it("says to try again later when the series do not come", async () => {
     // Given
     const { wrapper, screen } = open(
