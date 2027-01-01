@@ -1288,6 +1288,25 @@ describe("CatalogueView", () => {
     expect(address()).toBe(`/catalogue?q=goscinny&bibliotheque=${salon.id}`);
   });
 
+  it("leads to the series of the bookshelf without the words, the bookshelves not come yet", async () => {
+    // Given
+    const bookshelvesApi = salonAndLeas();
+    bookshelvesApi.readerBookshelves = () => new Promise(() => {});
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [lastSearchPage()] }),
+      { query: "goscinny", bookshelfId: salon.id, bookshelvesApi },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByRole("link", { name: "Séries" }).getAttribute("href"),
+    ).toBe(`/catalogue/series?bibliotheque=${salon.id}`);
+  });
+
   it("opens on the search the address names", async () => {
     // Given
     const searchApi = new FakeSearchApi({ goscinny: [lastSearchPage()] });

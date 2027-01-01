@@ -297,7 +297,7 @@ if (tagName.value === null) void search(props.query);
         :chosen-id="chosenBookshelfId"
         @choose="chooseBookshelf"
       />
-      <CatalogueSwitch class="mb-5" />
+      <CatalogueSwitch class="mb-5" :bookshelf-id="namedBookshelfId" />
       <SearchField
         v-if="state.status !== 'empty' || emptyBookshelf !== undefined"
         v-model="searchText"
