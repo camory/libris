@@ -60,7 +60,7 @@ class CatalogueController(
     @RequestParam("tag") tag: String?,
     @RequestParam("after") after: UUID?): ResponseEntity<Any> {
     val tagName = tag?.let { TagName.of(it) ?: return notATagName().asResponse() }
-    val page = browseCatalogue(reader.id, q?.let(CatalogueQuery::of), tagName, after?.let { EditionId(it) })
+    val page = browseCatalogue(reader.id, q?.let(CatalogueQuery::of), tagName, null, after?.let { EditionId(it) })
     return ResponseEntity.ok(CataloguePageResponse.from(page))
   }
 
