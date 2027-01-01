@@ -148,7 +148,11 @@ function writeTheAddress() {
 function searchFor(text: string) {
   lastAsked = searchQueryOf(text) ?? "";
   void writeTheAddress();
-  void search(text);
+  searchTheWords();
+}
+
+function searchTheWords() {
+  void search(lastAsked, chosenBookshelfId.value || undefined);
 }
 
 function showAll() {

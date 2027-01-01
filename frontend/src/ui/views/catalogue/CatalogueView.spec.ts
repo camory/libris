@@ -369,7 +369,7 @@ describe("CatalogueView", () => {
     ).toBeDefined();
   });
 
-  it("lists the search's rows in place of an empty bookshelf's sentence", async () => {
+  it("says that no edition matches in place of an empty bookshelf's sentence", async () => {
     // Given
     const { screen } = open(
       noCopyOnSalon(),
@@ -383,9 +383,7 @@ describe("CatalogueView", () => {
     await searchFor(screen, "goscinny");
 
     // Then
-    expect(
-      screen.getAllByRole("listitem").map((row) => row.textContent),
-    ).toEqual([expect.stringContaining("Astérix le Gaulois")]);
+    expect(noMatchSentence(screen, "goscinny")).toBeDefined();
     expect(
       screen.queryByText("Les ouvrages de Salon apparaîtront ici."),
     ).toBeNull();
