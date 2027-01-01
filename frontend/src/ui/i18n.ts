@@ -227,6 +227,9 @@ const fr = {
     empty: "Les séries de vos bibliothèques apparaîtront ici.",
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",
     cover: "Couverture de {name}",
+    bookshelf: {
+      empty: "Les séries de {name} apparaîtront ici.",
+    },
     search: {
       label: "Rechercher dans les séries",
       placeholder: "Nom de la série",

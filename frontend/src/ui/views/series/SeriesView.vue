@@ -92,6 +92,18 @@ const seriesFound = computed(() =>
     : [],
 );
 
+const emptyBookshelf = computed(() => {
+  const shown = state.value;
+  return shown.status === "empty"
+    ? bookshelvesOffered.value.find(({ id }) => id === shown.bookshelfId)?.name
+    : undefined;
+});
+const emptySentence = computed(() =>
+  emptyBookshelf.value === undefined
+    ? t("series.empty")
+    : t("series.bookshelf.empty", { name: emptyBookshelf.value }),
+);
+
 void listBookshelves();
 void list();
 </script>
@@ -143,7 +155,7 @@ void list();
     />
     <div v-else class="flex flex-col items-center gap-3 p-7 text-center">
       <BookOpen :size="48" class="shrink-0 text-muted opacity-60" />
-      <p class="text-lead text-muted">{{ t("series.empty") }}</p>
+      <p class="text-lead text-muted">{{ emptySentence }}</p>
     </div>
   </main>
 </template>

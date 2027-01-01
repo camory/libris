@@ -40,6 +40,10 @@ export function createLibrisRouter() {
             component: SeriesView,
             props: (route) => ({
               query: typeof route.query.q === "string" ? route.query.q : "",
+              bookshelfId:
+                typeof route.query.bibliotheque === "string"
+                  ? route.query.bibliotheque
+                  : "",
             }),
           },
           { path: "series/:id", component: SeriesPageView, props: true },
