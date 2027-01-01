@@ -1178,6 +1178,32 @@ describe("CatalogueView", () => {
     expect(searchApi.asked).toEqual([{ query: "goscinny", after: null }]);
   });
 
+  it("opens on the words searched in the bookshelf the address names", async () => {
+    // Given
+    const found = {
+      editions: [asterixLeGaulois, asterixEtSesAmis],
+      next: null,
+      near: false,
+    };
+
+    // When
+    const { screen } = open(
+      new FakeCatalogueApi([firstPage()]),
+      new FakeSearchApi({ goscinny: [found, found] }),
+      {
+        query: "goscinny",
+        bookshelfId: salon.id,
+        bookshelvesApi: salonAndLeas(),
+      },
+    );
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getAllByRole("listitem").map((row) => row.textContent),
+    ).toEqual([expect.stringContaining("Astérix et ses amis")]);
+  });
+
   it("shows only the loading rows until the search the address names answers", async () => {
     // Given
     const searchApi = new FakeSearchApi({

@@ -97,6 +97,7 @@ function narrowToTheChoice() {
   if (bookshelfId === askedBookshelfId) return;
   askedBookshelfId = bookshelfId;
   void catalogue.value.narrowTo(bookshelfId === "" ? undefined : bookshelfId);
+  searchTheWords();
 }
 
 watch(
