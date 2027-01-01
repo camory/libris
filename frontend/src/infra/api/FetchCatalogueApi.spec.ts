@@ -69,6 +69,21 @@ describe("FetchCatalogueApi", () => {
     ]);
   });
 
+  it("answers the page of the bookshelf given", async () => {
+    // Given
+    const api = new FetchCatalogueApi(inject("mockBaseUrl"));
+
+    // When
+    const page = await api.browse(
+      null,
+      undefined,
+      "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b",
+    );
+
+    // Then
+    expect(page).toEqual({ editions: [], next: null });
+  });
+
   it("fails when the API refuses the page asked", async () => {
     // Given
     const api = new FetchCatalogueApi(inject("mockBaseUrl"));
