@@ -157,6 +157,21 @@ class ListCatalogueSeriesTest {
     series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA))
   }
 
+  @Test
+  fun `a series on a bookshelf has the count and the kind of its editions there`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val bureau = bookshelfOf("Bureau", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
+    copies.insert(copyOn(bureau, LASTMAN_2.id))
+
+    // When
+    val series = listCatalogueSeries(lea, bureau.id)
+
+    // Then
+    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 1, null, MANGA))
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
