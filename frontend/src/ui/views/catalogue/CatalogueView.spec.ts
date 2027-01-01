@@ -391,6 +391,29 @@ describe("CatalogueView", () => {
     ).toBeNull();
   });
 
+  it("says what will fill the catalogue at the address of the reader's only bookshelf", async () => {
+    // Given
+    const { screen } = open(
+      new FakeCatalogueApi([{ editions: [], next: null }]),
+      undefined,
+      {
+        bookshelfId: salon.id,
+        bookshelvesApi: new FakeBookshelvesApi({
+          readerBookshelves: [{ ...salon, role: "OWNER" }],
+        }),
+      },
+    );
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      screen.getByText("Les ouvrages de vos bibliothèques apparaîtront ici."),
+    ).toBeDefined();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
   it("lists one row per edition of the first page", async () => {
     // Given
     const { wrapper, screen } = open(
