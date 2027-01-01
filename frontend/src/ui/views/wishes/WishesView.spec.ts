@@ -131,7 +131,7 @@ describe("WishesView", () => {
 
     // Then
     const screen = within(wrapper.element);
-    screen.getByText("Les souhaits de Chloé apparaîtront ici.");
+    screen.getByText("Ses souhaits apparaîtront ici.");
     expect(screen.queryByRole("list")).toBeNull();
   });
 

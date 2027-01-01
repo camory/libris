@@ -113,7 +113,7 @@ States, on top of those of the lookup:
   bookshelf, and the button is gone. The card is the confirmation; there is
   no message.
 - **Not added** (S5): *Erreur lors de l'ajout, veuillez réessayer plus
-  tard.* in red under the button, which is back.
+  tard.* in red over the button, which is back.
 
 A new lookup replaces the card, its rows and the button as the lookup already
 replaces the card.

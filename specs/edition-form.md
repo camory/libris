@@ -347,7 +347,7 @@ card. No field is marked as required: the checks of the add say what is
 missing. A refused field keeps its `danger` outline while it has the
 focus. While the add runs, the button alone changes (U04): the fields
 look the same and accept nothing. The message of a failed add goes 8
-under the button, docked with it.
+over the button, docked with it.
 
 `docs/DESIGN.md` changes with this spec: in U04, the segmented choice also
 chooses a value in a form, in as many parts as values, without addresses;
@@ -383,7 +383,7 @@ States:
 - **Added** (S5): the card of the fields sent, with *Dans Bibliothèque de
   Léa*, the form and the button gone. The card is the confirmation.
 - **Not added** (S11): *Erreur lors de l'ajout, veuillez réessayer plus
-  tard.* under the button, which is back, the form as left.
+  tard.* over the button, which is back, the form as left.
 
 ## Contract
 

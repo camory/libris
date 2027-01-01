@@ -277,7 +277,7 @@ Top to bottom inside the block:
 
 While the save runs, the button reads *Enregistrement en cours…* with its
 spinner, and the form accepts nothing, its cross included (U04). The
-message of a failed save goes 8 under the button, docked with it. A saved
+message of a failed save goes 8 over the button, docked with it. A saved
 edition shows its card again, as Libris answered it, with its pencil and
 no button: the card is the confirmation.
 
@@ -318,7 +318,7 @@ States:
   *asterix* reading *Astérix*, the house's spelling, the pencil back, no
   button.
 - **Not saved** (S9): *Erreur lors de l'enregistrement, veuillez
-  réessayer plus tard.* under the button, the form as left.
+  réessayer plus tard.* over the button, the form as left.
 
 ## Contract
 
