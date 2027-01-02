@@ -11,5 +11,5 @@ data class Series(
   }
 
   fun sharesNameWith(other: Series): Boolean =
-    name == other.name
+    name == other.name && kind != other.kind
 }

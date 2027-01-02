@@ -21,4 +21,13 @@ class SeriesTest {
     // When / Then
     manga.sharesNameWith(livre) shouldBe true
   }
+
+  @Test
+  fun `a manga does not share its name with itself`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+
+    // When / Then
+    manga.sharesNameWith(manga) shouldBe false
+  }
 }
