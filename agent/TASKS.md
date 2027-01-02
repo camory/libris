@@ -52,7 +52,7 @@ test called a guard passes before its task.
       name the house holds keeps its spelling (D12). Realises S3; un-skips
       its two backend tests.
 
-- [ ] T352 Backend: a series says whether its name is shared.
+- [x] T352 Backend: a series says whether its name is shared.
       The library answers `sharesName` true when the reader's catalogue,
       every bookshelf they belong to, holds the name under another kind,
       on the list and on the page of a series. The `bookshelf` asked never

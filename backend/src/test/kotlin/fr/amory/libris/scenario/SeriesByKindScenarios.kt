@@ -22,7 +22,6 @@ import fr.amory.libris.scenario.dsl.seriesNames
 import fr.amory.libris.scenario.dsl.seriesOf
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments.argumentSet
@@ -161,7 +160,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S5 A series says whether its name is shared, shared`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_NOVEL_A_1, ASTERIX_1, to = lea.defaultBookshelf)
@@ -178,7 +176,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S5 A series says whether its name is shared, shared and filtered`() {
     // Given
     val salon = lea.hasCreated("Salon")
@@ -210,7 +207,6 @@ class SeriesByKindScenarios @Autowired constructor(
 
   @ParameterizedTest(name = "S8 The page of a series shows the editions of its kind, {argumentSetName}")
   @FieldSource("PAGES")
-  @Disabled("series-by-kind")
   fun `S8 The page of a series shows the editions of its kind`(kind: String, titles: List<String>) {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_3, ONE_PIECE_NOVEL_A_1, ONE_PIECE_NOVEL_A_2, to = lea.defaultBookshelf)

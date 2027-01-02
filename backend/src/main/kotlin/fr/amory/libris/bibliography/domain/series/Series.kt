@@ -9,4 +9,7 @@ data class Series(
   init {
     require(name.isNotBlank()) { "a series needs a name" }
   }
+
+  fun sharesNameWith(other: Series): Boolean =
+    name == other.name && kind != other.kind
 }

@@ -577,7 +577,7 @@ private val EDITION_NOT_IN_MY_CATALOGUE = EditionId(UUID.fromString("3e4f5a6b-7c
 
 private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
 
-private val ASTERIX_IN_MY_CATALOGUE = CatalogueSeries(ASTERIX.id, "Astérix", 1, ASTERIX_1_COVER, BD)
+private val ASTERIX_IN_MY_CATALOGUE = CatalogueSeries(ASTERIX.id, "Astérix", 1, ASTERIX_1_COVER, BD, false)
 
 private val ASTERIX_1_HELD = HeldEdition(
   edition = Edition(
