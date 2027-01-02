@@ -194,6 +194,21 @@ class ListCatalogueSeriesTest {
   }
 
   @Test
+  fun `a series does not share its name with one the reader cannot see`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, NOVEL_A.id))
+
+    // When
+    val series = listCatalogueSeries(lea, null)
+
+    // Then
+    series.single().sharesName shouldBe false
+  }
+
+  @Test
   fun `a bookshelf the reader does not belong to answers no series, even one they have`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
