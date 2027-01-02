@@ -313,22 +313,26 @@ States:
 
 ## Contract
 
-A minor release of `camory/libris-api` after `v1.3.0`, written and
-released with Tophe before planning; nothing in it breaks an answer a
-side reads today, so the backend moves first, then the frontend.
+Release `v1.4.0` of `camory/libris-api`, after `v1.3.0`; nothing in it
+breaks an answer a side reads today, so the backend moves first, then the
+frontend.
 
-- `Series.kind`: always a `Kind`, never null; the description of a kind
-  the editions share goes. `SeriesWithEditions` follows, being a `Series`.
-- `Series` gains a required boolean, true when the reader's catalogue
-  holds the series' name under another kind (S5), whatever `bookshelf` is
-  asked. Its name is chosen at the release.
+- `Series.kind`: always a `Kind`, never null; the kind the editions share
+  goes. `SeriesWithEditions` follows, being a `Series`.
+- `Series` gains `sharesName`, a required boolean, true when the reader's
+  catalogue holds a series of this name under another kind (S5), whatever
+  `bookshelf` is asked.
 - `GET /api/v1/series` and `GET /api/v1/series/{id}`: unchanged but for
   the schema; a name may be answered by two series.
-- A new read beside `GET /api/v1/series-names`: the names of the series
-  some held edition carries, each once, with the kinds it is carried
-  under → `200`, an array in no promised order. Its path and its schema
-  are named at the release. `GET /api/v1/series-names` stays as it is and
-  is removed later, by a task of its own, once nothing reads it.
+- `GET /api/v1/series-name-kinds`, beside `GET /api/v1/series-names`: the
+  names of the series some held edition carries, each once, with the
+  kinds it is carried under → `200`, an array of `SeriesNameKinds`,
+  `name` and `kinds`, one at least, in no promised order.
+  `GET /api/v1/series-names` stays as it is and is removed later, by a
+  task of its own, once nothing reads it.
+
+No operation gains an example: none takes an input for one to fix, and
+Contracteer verifies an answer's shape, never its values.
 
 ## Done
 
