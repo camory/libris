@@ -30,4 +30,14 @@ class SeriesTest {
     // When / Then
     manga.sharesNameWith(manga) shouldBe false
   }
+
+  @Test
+  fun `a manga and a livre of two names do not share a name`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+    val livre = Series(SeriesId.new(), "Fondation", BOOK)
+
+    // When / Then
+    manga.sharesNameWith(livre) shouldBe false
+  }
 }
