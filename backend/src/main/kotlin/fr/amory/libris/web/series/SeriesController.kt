@@ -53,7 +53,8 @@ data class SeriesResponse(
   val name: String,
   val editionCount: Int,
   val coverUrl: String?,
-  val kind: Kind?) {
+  val kind: Kind?,
+  val sharesName: Boolean) {
   companion object {
     fun from(series: CatalogueSeries): SeriesResponse =
       SeriesResponse(
@@ -62,6 +63,7 @@ data class SeriesResponse(
         editionCount = series.editionCount,
         coverUrl = series.coverName?.let { coverPathOf(it) },
         kind = series.kind,
+        sharesName = false,
       )
   }
 }
@@ -72,6 +74,7 @@ data class SeriesWithEditionsResponse(
   val editionCount: Int,
   val coverUrl: String?,
   val kind: Kind?,
+  val sharesName: Boolean,
   val editions: List<EditionResponse>) {
   companion object {
     fun from(found: Found): SeriesWithEditionsResponse =
@@ -81,6 +84,7 @@ data class SeriesWithEditionsResponse(
         editionCount = found.series.editionCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
+        sharesName = false,
         editions = found.editions.map { EditionResponse.from(it) },
       )
   }
