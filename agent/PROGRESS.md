@@ -417,3 +417,13 @@ Format:
   `agent/PROPOSED.md`, 13 in all, for a phase *Tidy* (#777).
   `specs/catalogue.md` still writes *Les ouvrages de toutes vos
   bibliothèques.* as the catalogue's line, Tophe's to reword.
+
+## 2027-01-02 — T349 the names of the series with their kinds — done
+- Did: the backend pins `v1.4.0`; `GET /api/v1/series-name-kinds` answers
+  each name of a carried series once with its kinds, through
+  `ListSeriesNameKinds`; every series answers `sharesName`, false.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: on this feature branch a series of mixed kinds still answers
+  `kind` null, which `v1.4.0` refuses, until T350; `sharesName` is a
+  constant of the two web answers until T352.

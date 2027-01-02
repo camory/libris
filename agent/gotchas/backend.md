@@ -531,7 +531,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `JdbcCatalogueEditionsSearchTest`. A use case reading an edition's series
   name takes `SeriesRepository` (`SeriesInMemory` in `bibliography.fixture`,
   names matched with `lowercase()` alone, unlike the index: no accents, no
-  trimming; its `respellOrFindOrInsert` respells only the own series).
+  trimming; its `respellOrFindOrInsert` respells only the own series). It
+  may be built holding series its `findOrInsert` would merge,
+  `SeriesInMemory(listOf(manga, livres))` of one name (T349).
 - `JdbcClient`'s `query(…)` has `single()`, `optional()`, `list()` and
   `set()` (`JdbcCarriedSeries`), no `singleOrNull()`: a finder of one row
   that may be missing answers `.optional().orElse(null)`; `single()` throws
