@@ -760,25 +760,34 @@ Contract
   sub-package of its concern, answering a read model the persistence
   adapter builds from one query. No aggregate is rebuilt from a join, and no
   aggregate carries another's data to spare a query.
-- A series is an aggregate of the bibliography, `Series(id, name)`, and
-  its `SeriesId` is what the API addresses a series by. No two series
-  share a name, the names matched as PRD §3 matches them. That rule spans
+- A series is an aggregate of the bibliography, `Series(id, name, kind)`,
+  and its `SeriesId` is what the API addresses a series by. No two series
+  share a name and a kind, the names matched as PRD §3 matches them: a
+  name held as a manga and as a livre is two series. That rule spans
   every series and is kept atomically by `SeriesRepository`:
-  `findOrInsert(series)` answers the series stored under that name: the
-  one already there, or the given one, now inserted. A use case that
-  writes an edition builds a `Series` from the name it was given and keeps
-  what the repository answers, never the series it built. The schema's
-  unique index on the name is the rule's only implementation, and it
-  resolves the conflict inside the statement, so the edition's transaction
-  never aborts on it. An edition refers to its series by id, with its
-  volume number beside it; the volume number and the kind stay facts of
-  the edition. A series holds no list of its editions. A read that answers
-  a series' name reads it through `SeriesRepository`. There is no
+  `findOrInsert(series)` answers the series stored under that name and
+  that kind: the one already there, or the given one, now inserted. A use
+  case that writes an edition builds a `Series` from the name it was given
+  and the edition's kind, and keeps what the repository answers, never the
+  series it built. The schema's unique index on the name and the kind is
+  the rule's only implementation, and it resolves the conflict inside the
+  statement, so the edition's transaction never aborts on it. An edition
+  refers to its series by id, with its volume number beside it; the volume
+  number stays a fact of the edition, and an edition has the kind of its
+  series, so an edition whose kind changes moves to the series of its name
+  under the new kind. A series holds no list of its editions. A read that
+  answers a series' name reads it through `SeriesRepository`. A name has
+  one spelling whatever the kind: a series created under a kind the house
+  lacks takes the spelling the house holds for that name. There is no
   renaming: a name is corrected edition by edition, which moves the
   edition to the series of the corrected name. The one exception is a
   respelling: an edition written with a name that matches its own series
-  respells that series, for every edition of it; since no two series
-  match so, a respelling never merges two.
+  respells every series of that name, whatever its kind, for every edition
+  of each; since two series that match so differ by their kind, a
+  respelling never merges two. The one spelling is the use cases', not the
+  schema's: two adds at the same moment of one new name, under two kinds
+  and in two spellings, may leave two spellings, which the next respelling
+  of the name puts right.
 - An author is a value of the edition, not an aggregate:
   `Contribution(name, role)` on the `Edition`, matched by name as PRD §3
   says. Each name has a row of its own in persistence, with a uuid key and
