@@ -1,4 +1,9 @@
-ALTER TABLE series ADD COLUMN kind text NOT NULL;
+ALTER TABLE series ADD COLUMN kind text;
+
+UPDATE series
+SET kind = 'BOOK';
+
+ALTER TABLE series ALTER COLUMN kind SET NOT NULL;
 
 DROP INDEX series_name_unique;
 
