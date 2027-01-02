@@ -105,6 +105,21 @@ class EditEditionTest {
   }
 
   @Test
+  fun `an edition whose kind changes leaves its series for the one of its name and its new kind`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    val livres = seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BD, series = SeriesEntry("Astérix", 1)))
+
+    // Then
+    val albums = seriesRepository.stored.single { it.kind == BD }
+    seriesRepository.stored shouldBe listOf(livres, Series(albums.id, "Astérix", BD))
+    editions.stored.single().seriesVolume shouldBe SeriesVolume(albums.id, 1)
+  }
+
+  @Test
   fun `the series and the edition are written in one transaction`() {
     // Given
     editions.insert(asterixLeGaulois())
