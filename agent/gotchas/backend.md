@@ -515,7 +515,7 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   and in the conflict target alike), and inserted or matched in one statement,
   `INSERT … ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO
   UPDATE SET name = … RETURNING id`: `RESPELL_OR_INSERT_AUTHOR` in
-  `JdbcEditionRepository`, `JdbcSeriesRepository.respellOrFindOrInsert`,
+  `JdbcEditionRepository`, `JdbcSeriesRepository.findOrInsert`,
   `FIND_OR_INSERT_TAG_NAME` in `JdbcReaderTagsRepository`. The conflict
   target is the index's expression, the collation after it: with the
   collation inside the inner parentheses, `(((BTRIM(name)) COLLATE …))`,
@@ -526,10 +526,12 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   stored spelling unless the statement respells it: the author's does only
   for an author the edition already references, so `update` resolves its
   author ids before it deletes the edition's contributions; the tag name's
-  never does. Two names of one edition and role, or of one tag list, that
-  the index matches but the domain does not (`Jo Nesbø` and `Jo Nesbo`,
-  `Øre` and `Ore`) meet one id: the link's insert carries `ON CONFLICT … DO
-  NOTHING` and keeps the first (T216).
+  never does, nor does the series', whose respelling is a statement of its
+  own, `JdbcSeriesRepository.respell(name)`, over every kind (T351). Two
+  names of one edition and role, or of one tag list, that the index matches
+  but the domain does not (`Jo Nesbø` and `Jo Nesbo`, `Øre` and `Ore`) meet
+  one id: the link's insert carries `ON CONFLICT … DO NOTHING` and keeps the
+  first (T216).
 - An edition writes only its `series_id`, which references `series`: a slice
   case inserting an edition with a `seriesVolume` stores its series first,
   hence `JdbcSeriesRepository` in the constructor of
@@ -537,9 +539,9 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `JdbcCatalogueEditionsSearchTest`. A use case reading an edition's series
   name takes `SeriesRepository` (`SeriesInMemory` in `bibliography.fixture`,
   matched on the kind and the name, the name with `lowercase()` alone,
-  unlike the index: no accents, no trimming; its `respellOrFindOrInsert`
-  respells only the own series). Two series of one name and two kinds are
-  two series to it, as to the index (T350).
+  unlike the index: no accents, no trimming; its `findByName` and
+  `respell` match the name so, whatever the kind). Two series of one name
+  and two kinds are two series to it, as to the index (T350).
 - `JdbcClient`'s `query(…)` has `single()`, `optional()`, `list()` and
   `set()` (`JdbcCarriedSeries`), no `singleOrNull()`: a finder of one row
   that may be missing answers `.optional().orElse(null)`; `single()` throws
