@@ -21,5 +21,8 @@ export function seriesNameStatus(
   names: SeriesNameKinds[] | null,
   locale: string,
 ): NameStatus | null {
-  return nameStatus(typed, names?.map(({ name }) => name) ?? null, locale);
+  const ofTheKind = names
+    ?.filter(({ kinds }) => kinds.includes(kind))
+    .map(({ name }) => name);
+  return nameStatus(typed, ofTheKind ?? null, locale);
 }

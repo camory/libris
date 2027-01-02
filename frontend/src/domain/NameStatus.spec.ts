@@ -41,4 +41,8 @@ describe("seriesNameStatus", () => {
       "existing",
     );
   });
+
+  it("says new for a name held under another kind only", () => {
+    expect(seriesNameStatus("Astérix", "MANGA", names, "fr")).toBe("new");
+  });
 });
