@@ -8,7 +8,7 @@ export interface Series {
   name: string;
   editionCount: number;
   coverUrl: string | null;
-  kind: Kind | null;
+  kind: Kind;
   sharesName?: boolean;
 }
 

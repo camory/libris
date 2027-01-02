@@ -70,19 +70,6 @@ describe("SeriesCard", () => {
     );
   });
 
-  it("says tomes when the editions differ in kind", () => {
-    // Given
-    const series = owning(null, [1, 3]);
-
-    // When
-    const wrapper = show(series);
-
-    // Then
-    expect(words(wrapper.element)).toBe(
-      "Tomes possédés 1, 3 Tomes manquants 2",
-    );
-  });
-
   it("names the authors of the series", () => {
     // Given
     const series = owning("BD", [1, 2], [goscinny, uderzo]);
@@ -168,7 +155,7 @@ function words(element: Element) {
 }
 
 function owning(
-  kind: Kind | null,
+  kind: Kind,
   tomes: (number | null)[],
   authors: Contribution[] = [],
   publishers: string[] = [],
@@ -180,7 +167,7 @@ function owning(
     coverUrl: null,
     kind,
     editions: tomes.map((tome, i) =>
-      edition(kind ?? "MANGA", tome, authors, publishers[i] ?? null),
+      edition(kind, tome, authors, publishers[i] ?? null),
     ),
   };
 }

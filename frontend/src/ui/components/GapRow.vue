@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import type { Kind } from "../../domain/EditionPreview";
 import type { Run } from "../../domain/Run";
 
-const props = defineProps<{ gap: Run; kind: Kind | null }>();
+const props = defineProps<{ gap: Run; kind: Kind }>();
 
 const { t } = useI18n();
 
