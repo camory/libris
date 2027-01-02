@@ -17,6 +17,12 @@ private const val INSERT_SERIES =
     RETURNING id, name, kind
     """
 
+private const val FIND_SERIES_BY_NAME =
+  """
+    SELECT series.id, series.name, series.kind FROM series
+    WHERE BTRIM(series.name) COLLATE ignoring_case_and_accents = BTRIM(:name)
+    """
+
 private const val FIND_SERIES_BY_ID =
   "SELECT series.id, series.name, series.kind FROM series WHERE series.id = :id"
 
@@ -37,6 +43,13 @@ class JdbcSeriesRepository(private val jdbcClient: JdbcClient) : SeriesRepositor
       .param("ownSeriesId", ownSeriesId?.value)
       .query { rs, _ -> seriesOf(rs) }
       .single()
+
+  override fun findByName(name: String): List<Series> =
+    jdbcClient
+      .sql(FIND_SERIES_BY_NAME)
+      .param("name", name)
+      .query { rs, _ -> seriesOf(rs) }
+      .list()
 
   override fun findById(seriesId: SeriesId): Series? =
     jdbcClient

@@ -5,6 +5,8 @@ interface SeriesRepository {
 
   fun respellOrFindOrInsert(series: Series, ownSeriesId: SeriesId?): Series
 
+  fun findByName(name: String): List<Series>
+
   fun findById(seriesId: SeriesId): Series?
 
   fun findByIds(seriesIds: List<SeriesId>): List<Series>

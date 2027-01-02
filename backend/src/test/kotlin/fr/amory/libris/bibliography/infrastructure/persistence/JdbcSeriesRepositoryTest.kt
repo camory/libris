@@ -116,6 +116,20 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
+  fun `a name in other capitals, accents and spaces at its ends finds its series of every kind`() {
+    // Given
+    val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BOOK))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
+
+    // When
+    val found = seriesRepository.findByName(" ASTERIX ")
+
+    // Then
+    found shouldContainExactlyInAnyOrder listOf(albums, livres)
+  }
+
+  @Test
   fun `an id no series has finds none`() {
     seriesRepository.findById(SeriesId.new()) shouldBe null
   }
