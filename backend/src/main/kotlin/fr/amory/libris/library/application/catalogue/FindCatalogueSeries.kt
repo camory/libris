@@ -25,13 +25,20 @@ class FindCatalogueSeries(
     val copiesByEditionId = copies
       .findByBookshelfIds(readersBookshelves.keys.toList())
       .groupBy { it.editionId }
-    val seriesEditions = editions
-      .findByIds(copiesByEditionId.keys.toList())
-      .filter { it.seriesVolume?.seriesId == seriesId }
+    val readersEditions = editions.findByIds(copiesByEditionId.keys.toList())
+    val seriesEditions = readersEditions.filter { it.seriesVolume?.seriesId == seriesId }
     if (seriesEditions.isEmpty()) return NoSuchSeries
-    val series = checkNotNull(seriesRepository.findById(seriesId))
+    val seriesById = seriesRepository
+      .findByIds(readersEditions.mapNotNull { it.seriesVolume?.seriesId }.distinct())
+      .associateBy { it.id }
+    val series = seriesById.getValue(seriesId)
     return Found(
-      catalogueSeriesOf(series, seriesEditions, catalogueEditions.findFirstOfEachSeries(readerId), listOf(series)),
+      catalogueSeriesOf(
+        series,
+        seriesEditions,
+        catalogueEditions.findFirstOfEachSeries(readerId),
+        seriesById.values,
+      ),
       seriesEditions.map { edition ->
         HeldEdition(
           edition,
