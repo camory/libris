@@ -164,24 +164,25 @@ Three cases: shared; shared and filtered; not shared, the other kind out
 of sight. Proof: backend scenario test over HTTP, one per case, the first
 asking the list and the page of one series.
 
-**S6 The kind is written beside a shared name** · frontend
+**S6 The kind is written under a shared name** · frontend
 
 ```gherkin
 Given a series that shares its name, and one that does not
 
 When the reader opens the series of their catalogue
 
-Then the row of the first shows its name followed by its kind
-	And the row of the second shows its name alone
+Then the row of the first shows its kind before its count, under its name
+	And the row of the second shows its count alone
 
 When the reader opens the page of each
 
-Then the title of the first shows its name followed by its kind
-	And the title of the second shows its name alone
+Then the hint of the first shows its kind before its count
+	And the hint of the second shows its count alone
 ```
 
-The kind in the words of the glossary, *livre*, *BD*, *manga*. Nowhere
-else: an ouvrage's row and its page already show its kind. Proof:
+The name stands alone on both, as today. The kind in the words of the
+glossary, with a capital, *Livre*, *BD*, *Manga*, then a middle dot and
+the count: *Manga · 3 tomes*. Nowhere else: an ouvrage's row and its page already show its kind. Proof:
 frontend scenario test over the fakes, the list and the page, one shared
 and one not; the look is checked by hand on the Pixel.
 
@@ -281,32 +282,34 @@ de l'apothicaire* (3 livres, 3 mangas, the livres keeping the address),
 
 ## Screen
 
-No mockup yet: the two states below are to draw with Tophe before
-planning, exported under `specs/series-by-kind/<n>-<state>.jpg`. Routes
+Mockups: <https://claude.ai/artifact/T2PR8yQS8akpj8Xu7tH1Aw>, one
+artboard per state below, exported as
+`specs/series-by-kind/<n>-<state>.jpg` in the same order. Routes
 unchanged: `/catalogue/series`, the series list, and
 `/catalogue/series/{id}`, the series page.
 
 The series list (`specs/series-list.md`) changes in one place: the row of
-a series that shares its name shows, after the name, its kind in
-lowercase, *Les Carnets de l'apothicaire · manga*, the kind in the
-secondary style of the row; the separator and the style are the mockup's
-to confirm. The count under it is unchanged. The rows of one name follow
+a series that shares its name shows, on the line under the name and
+before the count, its kind with a capital and a middle dot, *Manga · 3
+tomes*, *Livre · 3 tomes*, *BD · 6 albums*, the whole line in `muted` as
+the count is today. The name is unchanged. The rows of one name follow
 each other, livre, BD, manga (S7).
 
-The series page (`specs/series-page.md`) changes in one place: the title
-of a series that shares its name shows its kind the same way. The band's
-*Couverture de* names the series' name alone.
+The series page (`specs/series-page.md`) changes in one place: the hint
+of a series that shares its name opens with its kind the same way,
+*Manga · 3 tomes dans vos bibliothèques.* The title and the band's
+*Couverture de* name the series' name alone.
 
 The form (`specs/edition-form.md`) changes no word: *Existante* and
 *Nouvelle* as today, read with the kind of the form (S9).
 
-States to draw:
+States:
 
 - **Listed, a shared name** (S4, S6, S7): the series list with two rows
-  of one name, each with its kind, its cover and its count, among rows
-  that show their name alone.
+  of one name, each with its kind before its count and its own cover,
+  among rows that show their count alone.
 - **Page, a shared name** (S6, S8): the page of one of the two, its kind
-  in the title.
+  opening the hint, its own tomes and gaps.
 
 ## Contract
 
@@ -330,11 +333,11 @@ side reads today, so the backend moves first, then the frontend.
 ## Done
 
 On staging, from the phone: the series list shows *Les Carnets de
-l'apothicaire* twice, *· livre* and *· manga*, each row with its own
-count and cover, each opening its own page with its kind in the title and
-its own tomes. An album of *Les Aventures de Tintin* kept as a livre,
+l'apothicaire* twice, *Livre · 3 tomes* and *Manga · 3 tomes*, each row
+with its own cover, each opening its own page with its kind in the hint
+and its own tomes. An album of *Les Aventures de Tintin* kept as a livre,
 saved as a BD from its form, leaves the row of livres for the row of BD;
-once the last has moved, one row is left, its name alone. On the form of
+once the last has moved, one row is left, its count alone. On the form of
 a new livre, a name held as a manga alone is suggested and reads
 *Nouvelle*.
 
