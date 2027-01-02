@@ -242,6 +242,12 @@ const fr = {
       BD: "{count} album | {count} albums",
       MANGA: "{count} tome | {count} tomes",
     },
+    kind: {
+      BOOK: "Livre",
+      BD: "BD",
+      MANGA: "Manga",
+    },
+    kindAndCount: "{kind} · {count}",
   },
   seriesPage: {
     error: "Erreur lors du chargement, veuillez réessayer plus tard.",

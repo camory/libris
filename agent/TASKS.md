@@ -68,7 +68,7 @@ test called a guard passes before its task.
       S2, which the spec ends. Realises S4, S7; un-skips S4's frontend
       test.
 
-- [ ] T354 Frontend: the kind on the row of a shared name.
+- [x] T354 Frontend: the kind on the row of a shared name.
       `sharesName` is read from every series Libris answers, over the mock
       (D04, D05). The row of a series that shares its name reads *Manga · 3
       tomes*, *Livre · 3 tomes* or *BD · 6 albums* under its name, the

@@ -8,6 +8,15 @@ const props = defineProps<{ series: Series }>();
 
 const { t } = useI18n();
 
+const line = computed(() =>
+  props.series.sharesName
+    ? t("series.kindAndCount", {
+        kind: t(`series.kind.${props.series.kind}`),
+        count: count.value,
+      })
+    : count.value,
+);
+
 const count = computed(() =>
   t(
     `series.count.${props.series.kind}`,
@@ -29,7 +38,7 @@ const count = computed(() =>
     <div class="flex min-w-0 flex-col gap-1.5">
       <p class="text-row-title">{{ series.name }}</p>
       {{ " " }}
-      <p class="text-body text-muted">{{ count }}</p>
+      <p class="text-body text-muted">{{ line }}</p>
     </div>
   </RouterLink>
 </template>

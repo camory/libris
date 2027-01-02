@@ -10,6 +10,7 @@ interface SeriesResponse {
   editionCount: number;
   coverUrl: string | null;
   kind: Kind;
+  sharesName: boolean;
 }
 
 interface SeriesWithEditionsResponse extends SeriesResponse {
@@ -67,5 +68,6 @@ function seriesOf(series: SeriesResponse): Series {
     editionCount: series.editionCount,
     coverUrl: series.coverUrl,
     kind: series.kind,
+    sharesName: series.sharesName,
   };
 }

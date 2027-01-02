@@ -152,7 +152,7 @@ describe("Series by kind", () => {
     ).toEqual([coverOfTheLivres, coverOfTheManga]);
   });
 
-  it.skip("S6 The kind is written under a shared name, the list", async () => {
+  it("S6 The kind is written under a shared name, the list", async () => {
     // Given
     const libris = librisAnswers([
       lesCarnetsEnManga,
