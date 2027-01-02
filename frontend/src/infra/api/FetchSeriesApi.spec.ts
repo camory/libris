@@ -23,6 +23,7 @@ describe("FetchSeriesApi", () => {
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
         kind: aKind,
+        sharesName: expect.any(Boolean),
       });
     }
   });
@@ -70,6 +71,7 @@ describe("FetchSeriesApi", () => {
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
         kind: aKind,
+        sharesName: expect.any(Boolean),
         editions: expect.any(Array),
       },
     });
