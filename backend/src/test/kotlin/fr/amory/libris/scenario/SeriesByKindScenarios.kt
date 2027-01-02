@@ -36,7 +36,6 @@ class SeriesByKindScenarios @Autowired constructor(
   private val lea = libris.reader("lea", "Léa")
 
   @Test
-  @Disabled("series-by-kind")
   fun `S1 An ouvrage lands on the series of its name and its kind, a kind the house holds`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
@@ -55,7 +54,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S1 An ouvrage lands on the series of its name and its kind, a kind the house lacks`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
@@ -71,7 +69,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S2 An ouvrage whose kind changes changes series, a kind the house holds`() {
     // Given
     lea.hasAdded(ASTERIX_1, ASTERIX_2, ASTERIX_3_AS_A_LIVRE, to = lea.defaultBookshelf)
@@ -86,7 +83,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S2 An ouvrage whose kind changes changes series, a kind the house lacks`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, to = lea.defaultBookshelf)
@@ -138,7 +134,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S4 A name under several kinds is listed once per kind`() {
     // Given
     openLibrary.hasCover(ONE_PIECE_1.isbn13, TALL_JPEG)
