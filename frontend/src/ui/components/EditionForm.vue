@@ -22,6 +22,7 @@ import {
 import { languageWord, languageWords } from "../../domain/Language";
 import { nameStatus } from "../../domain/NameStatus";
 import type { ScannedEdition } from "../../domain/ScannedEdition";
+import type { SeriesNameKinds } from "../../domain/Series";
 import { suggestionsFor } from "../../domain/Suggestion";
 import AuthorBox from "./AuthorBox.vue";
 import BookshelvesHolding from "./BookshelvesHolding.vue";
@@ -43,7 +44,7 @@ const props = defineProps<{
   busy: boolean;
   failed: boolean;
   shownSource?: string | null;
-  seriesNames: string[] | null;
+  seriesNames: SeriesNameKinds[] | null;
   authorNames: string[] | null;
   wish?: { wished: boolean; sending: boolean; failed: boolean };
 }>();
@@ -103,7 +104,7 @@ const authors = ref(
   authorsInOrder(answered?.contributions ?? [], locale.value).map(keyed),
 );
 const offered = computed<Partial<Record<Field, string[]>>>(() => ({
-  series: props.seriesNames ?? [],
+  series: props.seriesNames?.map(({ name }) => name) ?? [],
   language: languageWords(locale.value),
 }));
 const suggesting = ref<Field | null>(null);
@@ -116,7 +117,11 @@ const suggestions = computed(() => {
 });
 
 const seriesStatus = computed(() =>
-  nameStatus(values.series, props.seriesNames, locale.value),
+  nameStatus(
+    values.series,
+    props.seriesNames?.map(({ name }) => name) ?? null,
+    locale.value,
+  ),
 );
 
 function keyed(author: EditionAuthor) {

@@ -6,6 +6,7 @@ import type { Copy } from "../../domain/Copy";
 import type { CoverCandidate } from "../../domain/Cover";
 import type { EditionPreview } from "../../domain/EditionPreview";
 import type { ScannedEdition } from "../../domain/ScannedEdition";
+import type { SeriesNameKinds } from "../../domain/Series";
 import { onePiece1 } from "../../fixture/EditionPreviews";
 import { bibliothequeDeLea } from "../../fixture/Editions";
 import { createLibrisI18n } from "../i18n";
@@ -31,7 +32,7 @@ const openLibrary: CoverCandidate = {
   url: "https://covers.openlibrary.org/b/id/1-L.jpg",
 };
 
-const knownSeries = [
+const knownSeries: SeriesNameKinds[] = [
   "Pierrot",
   "Spirou et Fantasio",
   "Piège",
@@ -40,7 +41,7 @@ const knownSeries = [
   "Astérix",
   "Épiés",
   "Pièces détachées",
-];
+].map((name) => ({ name, kinds: ["MANGA"] }));
 
 const onLea: Copy = {
   id: "6f1d2c3b-4a59-4e6f-8b70-1c2d3e4f5a61",
@@ -1673,7 +1674,7 @@ describe("EditionForm", () => {
       corner?: string;
       shownSource?: string;
       attachTo?: HTMLElement;
-      seriesNames?: string[] | null;
+      seriesNames?: SeriesNameKinds[] | null;
       authorNames?: string[] | null;
       held?: boolean;
       action?: "add" | "save";

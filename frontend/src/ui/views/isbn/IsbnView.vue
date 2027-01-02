@@ -85,7 +85,7 @@ const { names: tagNames, list: listTagNames } = useListNames(() =>
 );
 const seriesApi = inject(seriesApiKey)!;
 const { names: seriesNames, list: listSeriesNames } = useListNames(() =>
-  seriesApi.names(),
+  seriesApi.nameKinds(),
 );
 const authorsApi = inject(authorsApiKey)!;
 const { names: authorNames, list: listAuthorNames } = useListNames(() =>

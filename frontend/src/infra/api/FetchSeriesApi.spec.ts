@@ -121,36 +121,6 @@ describe("FetchSeriesApi", () => {
     });
   });
 
-  it("answers the names of the series Libris knows", async () => {
-    // Given
-    const api = new FetchSeriesApi(inject("mockBaseUrl"));
-
-    // When
-    const names = await api.names();
-
-    // Then
-    expect(names.length).toBeGreaterThan(0);
-    for (const name of names) {
-      expect(name).toEqual(expect.stringMatching(/./));
-    }
-  });
-
-  it("fails when Libris answers anything but the names", async () => {
-    // Given
-    const api = new FetchSeriesApi("http://libris.invalid");
-    vi.stubGlobal("fetch", () =>
-      Promise.resolve(
-        new Response(JSON.stringify({ status: 500 }), { status: 500 }),
-      ),
-    );
-
-    // When
-    const names = api.names();
-
-    // Then
-    await expect(names).rejects.toThrow("The series names answered 500");
-  });
-
   it("answers the names of the series Libris knows with their kinds", async () => {
     // Given
     const api = new FetchSeriesApi(inject("mockBaseUrl"));

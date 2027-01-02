@@ -13,8 +13,9 @@ export class FakeSeriesApi implements SeriesApi {
     private readonly found: FindSeriesAnswer | Error = new Error(
       "no find in this scenario",
     ),
-    private readonly seriesNames: string[] | Error = [],
-    private readonly seriesNameKinds: SeriesNameKinds[] | Error = [],
+    seriesNames: string[] | Error = [],
+    private readonly seriesNameKinds:
+      SeriesNameKinds[] | Error = heldUnderEveryKind(seriesNames),
   ) {}
 
   onBookshelf(bookshelfId: string, series: Series[]): this {
@@ -46,12 +47,6 @@ export class FakeSeriesApi implements SeriesApi {
     });
   }
 
-  names(): Promise<string[]> {
-    return this.seriesNames instanceof Error
-      ? Promise.reject(this.seriesNames)
-      : Promise.resolve([...this.seriesNames]);
-  }
-
   nameKinds(): Promise<SeriesNameKinds[]> {
     return this.seriesNameKinds instanceof Error
       ? Promise.reject(this.seriesNameKinds)
@@ -62,4 +57,12 @@ export class FakeSeriesApi implements SeriesApi {
           })),
         );
   }
+}
+
+function heldUnderEveryKind(
+  names: string[] | Error,
+): SeriesNameKinds[] | Error {
+  return names instanceof Error
+    ? names
+    : names.map((name) => ({ name, kinds: ["BOOK", "BD", "MANGA"] }));
 }
