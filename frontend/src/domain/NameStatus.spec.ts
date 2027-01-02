@@ -45,4 +45,8 @@ describe("seriesNameStatus", () => {
   it("says new for a name held under another kind only", () => {
     expect(seriesNameStatus("Astérix", "MANGA", names, "fr")).toBe("new");
   });
+
+  it("says new for a name Libris does not know", () => {
+    expect(seriesNameStatus("One pie", "MANGA", names, "fr")).toBe("new");
+  });
 });
