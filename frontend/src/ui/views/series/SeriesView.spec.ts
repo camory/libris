@@ -356,6 +356,33 @@ describe("SeriesView", () => {
     wrapper.unmount();
   });
 
+  it("lists each series of one name once when the words find them", async () => {
+    // Given
+    const { wrapper, screen } = open(
+      new FakeSeriesApi([
+        onePiece,
+        asterix,
+        dragonQuestInManga,
+        dragonQuestInLivres,
+      ]),
+    );
+    await flushPromises();
+
+    // When
+    await type(screen, "dragon");
+
+    // Then
+    expect(
+      within(screen.getByRole("list"))
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      `/catalogue/series/${dragonQuestInLivres.id}`,
+      `/catalogue/series/${dragonQuestInManga.id}`,
+    ]);
+    wrapper.unmount();
+  });
+
   it("writes the words typed in the address", async () => {
     // Given
     const { wrapper, screen } = await listedAtTheSeriesAddress();
@@ -819,6 +846,22 @@ const asterix: Series = {
   editionCount: 6,
   coverUrl: null,
   kind: "BD",
+};
+
+const dragonQuestInManga: Series = {
+  id: "3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f",
+  name: "Dragon quest",
+  editionCount: 2,
+  coverUrl: null,
+  kind: "MANGA",
+};
+
+const dragonQuestInLivres: Series = {
+  id: "5c6d7e8f-90a1-4cb3-8ec5-e6f708192a3b",
+  name: "Dragon quest",
+  editionCount: 1,
+  coverUrl: null,
+  kind: "BOOK",
 };
 
 const notLeas = "5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c";
