@@ -60,6 +60,18 @@ class JdbcCarriedSeriesTest @Autowired constructor(
     // Then
     found shouldBe mapOf(asterix.id to setOf(BD, BOOK))
   }
+
+  @Test
+  fun `an edition without a series gives no kind`() {
+    // Given
+    editions.insert(edition(BD, seriesVolume = null))
+
+    // When
+    val found = carriedSeries.findKinds()
+
+    // Then
+    found shouldBe emptyMap()
+  }
 }
 
 private fun edition(kind: Kind, seriesVolume: SeriesVolume?): Edition =
