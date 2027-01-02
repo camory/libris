@@ -63,7 +63,7 @@ class FindCatalogueSeriesTest {
 
     // Then
     result.shouldBeInstanceOf<Found>().series shouldBe
-      CatalogueSeries(ONE_PIECE.id, "One piece", 2, ROMANCE_DAWN_COVER, MANGA)
+      CatalogueSeries(ONE_PIECE.id, "One piece", 2, ROMANCE_DAWN_COVER, MANGA, false)
   }
 
   @Test

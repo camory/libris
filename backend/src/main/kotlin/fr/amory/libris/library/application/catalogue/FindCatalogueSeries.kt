@@ -31,7 +31,7 @@ class FindCatalogueSeries(
     if (seriesEditions.isEmpty()) return NoSuchSeries
     val series = checkNotNull(seriesRepository.findById(seriesId))
     return Found(
-      catalogueSeriesOf(series, seriesEditions, catalogueEditions.findFirstOfEachSeries(readerId)),
+      catalogueSeriesOf(series, seriesEditions, catalogueEditions.findFirstOfEachSeries(readerId), listOf(series)),
       seriesEditions.map { edition ->
         HeldEdition(
           edition,

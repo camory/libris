@@ -30,7 +30,7 @@ class ListCatalogueSeries(
       .findByIds(editionsBySeriesId.keys.toList())
       .associateBy { it.id }
     return editionsBySeriesId.map { (seriesId, seriesEditions) ->
-      catalogueSeriesOf(seriesById.getValue(seriesId), seriesEditions, firstOfEachSeries)
+      catalogueSeriesOf(seriesById.getValue(seriesId), seriesEditions, firstOfEachSeries, seriesById.values)
     }
   }
 }

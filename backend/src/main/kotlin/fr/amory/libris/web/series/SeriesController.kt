@@ -70,7 +70,7 @@ data class SeriesResponse(
         editionCount = series.editionCount,
         coverUrl = series.coverName?.let { coverPathOf(it) },
         kind = series.kind,
-        sharesName = false,
+        sharesName = series.sharesName,
       )
   }
 }
