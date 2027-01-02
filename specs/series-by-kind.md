@@ -346,3 +346,12 @@ a new livre, a name held as a manga alone is suggested and reads
 *Nouvelle*.
 
 ## Tasks
+
+- T349 — S9 the names with their kinds, S5 not shared — backend
+- T350 — S1, S2, S4, S10 — backend
+- T351 — S3 — backend
+- T352 — S5 shared, shared and filtered, S8 — backend
+- T353 — S4, S7 — frontend
+- T354 — S6 the list — frontend
+- T355 — S6 the page, S8 — frontend
+- T356 — S9 — frontend
