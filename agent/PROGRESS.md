@@ -454,3 +454,14 @@ Format:
   outcomes at the price of a second read by name.
 - Deviations from the brief: none.
 - Left over: `sharesName` stays false until T352.
+
+## 2027-01-02 — T352 a series says whether its name is shared — done
+- Did: the series list and the page of a series answer `sharesName` true
+  when the reader's catalogue, every bookshelf they belong to, holds the
+  name under another kind, whatever bookshelf is asked. The rule is
+  `Series.sharesNameWith`.
+- Decided: the page reads the series it is about and those it compares it
+  with in one `findByIds`, in place of its `findById`.
+- Deviations from the brief: none.
+- Left over: nothing on the backend; the screens read `sharesName` from
+  T353 on.
