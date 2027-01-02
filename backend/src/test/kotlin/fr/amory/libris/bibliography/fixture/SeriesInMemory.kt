@@ -4,8 +4,8 @@ import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesRepository
 
-class SeriesInMemory : SeriesRepository {
-  private val storedSeries = mutableListOf<Series>()
+class SeriesInMemory(series: List<Series> = emptyList()) : SeriesRepository {
+  private val storedSeries = series.toMutableList()
 
   val stored: List<Series> get() = storedSeries.toList()
 

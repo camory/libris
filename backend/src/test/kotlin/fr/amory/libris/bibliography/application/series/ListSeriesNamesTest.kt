@@ -1,5 +1,6 @@
 package fr.amory.libris.bibliography.application.series
 
+import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.fixture.CarriedSeriesAnswering
@@ -14,7 +15,7 @@ class ListSeriesNamesTest {
     val seriesRepository = SeriesInMemory()
     seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
     val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    val listSeriesNames = ListSeriesNames(CarriedSeriesAnswering(setOf(asterix.id)), seriesRepository)
+    val listSeriesNames = ListSeriesNames(CarriedSeriesAnswering(mapOf(asterix.id to setOf(BD))), seriesRepository)
 
     // When
     val names = listSeriesNames()

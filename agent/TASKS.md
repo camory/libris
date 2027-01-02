@@ -27,7 +27,7 @@ two sides do not wait for each other (D04). T349 is the backend's walking
 skeleton: it answers `sharesName` false for every series until T352. A
 test called a guard passes before its task.
 
-- [ ] T349 Backend: the names of the series with their kinds.
+- [x] T349 Backend: the names of the series with their kinds.
       `ApiContractTest` pins `v1.4.0` (D04). The bibliography answers each
       name of a series some held edition carries, once, with the kinds of
       the editions that carry it, whatever the series they are in; a name

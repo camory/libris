@@ -17,12 +17,15 @@ import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.NoPhot
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.PhotoScanUnavailable
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.Scanned
 import fr.amory.libris.bibliography.application.photoscan.PhotoScanResult.TooManyPhotos
+import fr.amory.libris.bibliography.application.series.ListSeriesNameKinds
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
+import fr.amory.libris.bibliography.application.series.SeriesNameKinds
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.ContributionRole.WRITER
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.Language
 import fr.amory.libris.bibliography.domain.SeriesEntry
@@ -161,6 +164,7 @@ class ApiContractTest @Autowired constructor(
   private val findCatalogueSeries: FindCatalogueSeries,
   private val findCatalogueEdition: FindCatalogueEdition,
   private val listSeriesNames: ListSeriesNames,
+  private val listSeriesNameKinds: ListSeriesNameKinds,
   private val listAuthorNames: ListAuthorNames,
   private val removeCopy: RemoveCopy,
   private val saveEdition: SaveEdition,
@@ -174,7 +178,7 @@ class ApiContractTest @Autowired constructor(
   private val wishNewEdition: WishNewEdition,
   private val listWishes: ListWishes,
   private val addCopyOfHeldEdition: AddCopyOfHeldEdition) {
-  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.3.0/openapi.yaml")
+  @ContracteerTest(openApiDoc = "https://raw.githubusercontent.com/camory/libris-api/v1.4.0/openapi.yaml")
   fun `the API matches the contract`() {
     contracteerIsWelcomed()
     isbnLookupsAnswer()
@@ -191,6 +195,7 @@ class ApiContractTest @Autowired constructor(
     findingASeriesAnswers()
     findingAnEditionAnswers()
     seriesNamesAnswer()
+    seriesNameKindsAnswer()
     authorNamesAnswer()
     removingACopyAnswers()
     savingAnEditionAnswers()
@@ -326,6 +331,10 @@ class ApiContractTest @Autowired constructor(
 
   private fun seriesNamesAnswer() {
     given(listSeriesNames()).willReturn(listOf("Astérix", "One piece"))
+  }
+
+  private fun seriesNameKindsAnswer() {
+    given(listSeriesNameKinds()).willReturn(listOf(SeriesNameKinds("One piece", setOf(MANGA, BOOK))))
   }
 
   private fun authorNamesAnswer() {
