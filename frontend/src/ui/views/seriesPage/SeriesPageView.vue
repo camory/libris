@@ -12,6 +12,7 @@ import GapRow from "../../components/GapRow.vue";
 import PageHintSkeleton from "../../components/PageHintSkeleton.vue";
 import PageTitleSkeleton from "../../components/PageTitleSkeleton.vue";
 import SeriesCard from "../../components/SeriesCard.vue";
+import { countLineOf } from "../../components/countLineOf";
 
 const props = defineProps<{ id: string }>();
 
@@ -27,22 +28,11 @@ const band = computed(() =>
     : null,
 );
 
-const hint = computed(() => {
-  if (state.value.status !== "found") {
-    return "";
-  }
-  const { kind, editionCount, sharesName } = state.value.series;
-  const count = t(
-    `series.count.${kind}`,
-    { count: editionCount },
-    editionCount,
-  );
-  return t("seriesPage.hint", {
-    count: sharesName
-      ? t("series.kindAndCount", { kind: t(`series.kind.${kind}`), count })
-      : count,
-  });
-});
+const hint = computed(() =>
+  state.value.status === "found"
+    ? t("seriesPage.hint", { count: countLineOf(state.value.series, t) })
+    : "",
+);
 
 const editionsAndGaps = computed(() =>
   state.value.status === "found"
