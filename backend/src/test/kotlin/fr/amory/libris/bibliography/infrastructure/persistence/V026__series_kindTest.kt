@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.infrastructure.persistence
 import fr.amory.libris.fixture.JdbcSliceTest
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -57,6 +58,26 @@ class V026__series_kindTest @Autowired constructor(private val jdbcClient: JdbcC
     seriesOf(album) shouldBe SeriesRow(asterix, "Astérix", "BD")
     allSeries().map { it.id } shouldContainExactlyInAnyOrder
       listOf(onePiece, seriesOfLivre.id, seriesOfBd.id, asterix)
+  }
+
+  @Test
+  fun `on a tie the first of livre, BD and manga keeps the id`() {
+    // Given
+    val onePiece = seriesStored("One piece")
+    val onePieceBd = editionStored(onePiece, "BD")
+    val onePieceLivre = editionStored(onePiece, "BOOK")
+    val lastman = seriesStored("Lastman")
+    val lastmanManga = editionStored(lastman, "MANGA")
+    val lastmanBd = editionStored(lastman, "BD")
+
+    // When
+    migration()
+
+    // Then
+    seriesOf(onePieceLivre) shouldBe SeriesRow(onePiece, "One piece", "BOOK")
+    seriesOf(onePieceBd).id shouldNotBe onePiece
+    seriesOf(lastmanBd) shouldBe SeriesRow(lastman, "Lastman", "BD")
+    seriesOf(lastmanManga).id shouldNotBe lastman
   }
 
   private fun seriesStored(name: String): UUID =

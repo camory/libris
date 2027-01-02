@@ -7,7 +7,7 @@ SET kind = COALESCE(
         FROM edition
         WHERE edition.series_id = series.id
         GROUP BY edition.kind
-        ORDER BY COUNT(*) DESC
+        ORDER BY COUNT(*) DESC, ARRAY_POSITION(ARRAY['BOOK', 'BD', 'MANGA'], edition.kind)
         LIMIT 1
       ),
       'BOOK'
