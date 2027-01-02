@@ -499,14 +499,20 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   through `jdbcClient.sql(…).update()` over rows its case inserted, in the
   slice's rolled-back transaction: the slice context applied it at start,
   so the statement must change nothing on rows it already fixed for the
-  case to observe it (T298, 2026-12-27).
+  case to observe it (T298, 2026-12-27). A migration that changes the schema
+  (`V026__series_kindTest`) is run after a `@BeforeEach` that takes the
+  schema back, inside that same transaction: it drops the new column, which
+  drops the index on it, and creates the old index again. Several statements
+  go through one `update()` (T350, 2027-01-02).
 - A source's mapping never throws on the text a source sends: what it
   cannot read stays as written or is left out. An exception that leaves a
   source fails the whole lookup, the other sources' answers included, and
   a migration reading through the same mapping would refuse the start.
 - A name row shared by many parents (author since `V015`, series since
   `V014`, tag name since `V022`) is unique on `((BTRIM(name)) COLLATE
-  ignoring_case_and_accents)` and inserted or matched in one statement,
+  ignoring_case_and_accents)`, a series on that and its `kind` since `V026`
+  (`((BTRIM(name)) COLLATE ignoring_case_and_accents, kind)`, in the index
+  and in the conflict target alike), and inserted or matched in one statement,
   `INSERT … ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO
   UPDATE SET name = … RETURNING id`: `RESPELL_OR_INSERT_AUTHOR` in
   `JdbcEditionRepository`, `JdbcSeriesRepository.respellOrFindOrInsert`,
@@ -530,10 +536,10 @@ Read whole by a run that changes `backend/`, after `every-run.md`.
   `JdbcEditionRepositoryTest`, `JdbcCatalogueEditionsTest` and
   `JdbcCatalogueEditionsSearchTest`. A use case reading an edition's series
   name takes `SeriesRepository` (`SeriesInMemory` in `bibliography.fixture`,
-  names matched with `lowercase()` alone, unlike the index: no accents, no
-  trimming; its `respellOrFindOrInsert` respells only the own series). It
-  may be built holding series its `findOrInsert` would merge,
-  `SeriesInMemory(listOf(manga, livres))` of one name (T349).
+  matched on the kind and the name, the name with `lowercase()` alone,
+  unlike the index: no accents, no trimming; its `respellOrFindOrInsert`
+  respells only the own series). Two series of one name and two kinds are
+  two series to it, as to the index (T350).
 - `JdbcClient`'s `query(…)` has `single()`, `optional()`, `list()` and
   `set()` (`JdbcCarriedSeries`), no `singleOrNull()`: a finder of one row
   that may be missing answers `.optional().orElse(null)`; `single()` throws

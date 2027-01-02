@@ -35,7 +35,7 @@ test called a guard passes before its task.
       `sharesName`, false until T352. Realises S9 the names; un-skips S9's
       backend test and S5's of a name not shared.
 
-- [ ] T350 Backend: one series per name and kind.
+- [x] T350 Backend: one series per name and kind.
       The bibliography matches a series by its name and its kind, on an
       add and on a save (D12). The migration splits each mixed series: the kind with the most
       editions keeps the id, on a tie the first of livre, BD, manga, so a
