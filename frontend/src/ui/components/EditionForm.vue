@@ -20,7 +20,7 @@ import {
   type Kind,
 } from "../../domain/EditionPreview";
 import { languageWord, languageWords } from "../../domain/Language";
-import { nameStatus } from "../../domain/NameStatus";
+import { seriesNameStatus } from "../../domain/NameStatus";
 import type { ScannedEdition } from "../../domain/ScannedEdition";
 import type { SeriesNameKinds } from "../../domain/Series";
 import { suggestionsFor } from "../../domain/Suggestion";
@@ -117,11 +117,7 @@ const suggestions = computed(() => {
 });
 
 const seriesStatus = computed(() =>
-  nameStatus(
-    values.series,
-    props.seriesNames?.map(({ name }) => name) ?? null,
-    locale.value,
-  ),
+  seriesNameStatus(values.series, kind.value, props.seriesNames, locale.value),
 );
 
 function keyed(author: EditionAuthor) {

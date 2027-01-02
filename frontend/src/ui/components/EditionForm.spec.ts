@@ -1438,6 +1438,21 @@ describe("EditionForm", () => {
     expect(wrapper.findAllComponents(Check)).toHaveLength(0);
   });
 
+  it("says Nouvelle once the kind is no longer the series'", async () => {
+    // Given
+    const fields = screen(onePiece1, [], [], { seriesNames: knownSeries });
+    expect(fields.getByText("Existante")).toBeTruthy();
+
+    // When
+    await fireEvent.change(fields.getByRole("radio", { name: "Livre" }), {
+      target: { checked: true },
+    });
+
+    // Then
+    expect(fields.getByText("Nouvelle")).toBeTruthy();
+    expect(fields.queryByText("Existante")).toBeNull();
+  });
+
   it("says no word while the names are unknown", () => {
     // When
     const fields = screen(onePiece1, [], [], { seriesNames: null });
