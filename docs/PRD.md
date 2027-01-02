@@ -143,7 +143,8 @@ Still to spec:
 What the family has of a series, and what is missing.
 
 Specs: `specs/series-list.md`, `specs/series-page.md`,
-`specs/series-search.md`, `specs/bookshelf-filter.md`.
+`specs/series-search.md`, `specs/bookshelf-filter.md`,
+`specs/series-by-kind.md`.
 
 Still to spec:
 - Show the number of volumes published, the ones missing after the highest
