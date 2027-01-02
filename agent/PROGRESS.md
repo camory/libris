@@ -475,3 +475,13 @@ Format:
 - Left over: `sharesName` is read by no adapter until T354.
   `specs/series-list.md` S2 still has the series of mixed kinds and the
   word *none*, Tophe's to reword.
+
+## 2027-01-02 — T354 the kind on the row of a shared name — done
+- Did: `sharesName` is read from every series Libris answers; the row of a
+  series that shares its name reads its kind before its count, *Manga · 3
+  tomes*, any other its count alone.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: the page of a series does not say its kind until T355, which
+  has `sharesName` from the adapter and `series.kind` and
+  `series.kindAndCount` in the catalogue.
