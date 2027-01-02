@@ -154,6 +154,21 @@ class FindCatalogueSeriesTest {
     found.series.sharesName shouldBe true
   }
 
+  @Test
+  fun `a series does not share its name with one the reader cannot see`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, NOVEL_A.id))
+
+    // When
+    val result = findCatalogueSeries(lea, ONE_PIECE.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().series.sharesName shouldBe false
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
