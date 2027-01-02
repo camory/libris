@@ -3,27 +3,13 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Series } from "../../domain/Series";
 import RowCover from "./RowCover.vue";
+import { countLineOf } from "./countLineOf";
 
 const props = defineProps<{ series: Series }>();
 
 const { t } = useI18n();
 
-const line = computed(() =>
-  props.series.sharesName
-    ? t("series.kindAndCount", {
-        kind: t(`series.kind.${props.series.kind}`),
-        count: count.value,
-      })
-    : count.value,
-);
-
-const count = computed(() =>
-  t(
-    `series.count.${props.series.kind}`,
-    { count: props.series.editionCount },
-    props.series.editionCount,
-  ),
-);
+const line = computed(() => countLineOf(props.series, t));
 </script>
 
 <template>
