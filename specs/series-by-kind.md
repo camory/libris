@@ -6,7 +6,7 @@ row, its page, its cover and its count, where today one row mixes the
 tomes of both and counts them together. Now, because the house already
 holds such names, and the gaps and the missing tomes of §4.5 are numbered
 by kind: they read wrong on a mixed series.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
