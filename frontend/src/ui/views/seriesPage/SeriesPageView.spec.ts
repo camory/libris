@@ -266,6 +266,20 @@ describe("SeriesPageView", () => {
     ).toBeDefined();
   });
 
+  it("names the band after the name alone of a series that shares it", async () => {
+    // Given
+    const wrapper = mountSeriesPageView({
+      outcome: "found",
+      series: { ...asterix, coverUrl: asterixCover, sharesName: true },
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(bandsOf(wrapper, "Astérix")).toHaveLength(1);
+  });
+
   it("lists the editions in the order a shelf reads", async () => {
     // Given
     const wrapper = mountSeriesPageView(asterixFound);
