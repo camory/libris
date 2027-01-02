@@ -150,6 +150,27 @@ describe("FetchSeriesApi", () => {
     // Then
     await expect(names).rejects.toThrow("The series names answered 500");
   });
+
+  it("answers the names of the series Libris knows with their kinds", async () => {
+    // Given
+    const api = new FetchSeriesApi(inject("mockBaseUrl"));
+
+    // When
+    const names = await api.nameKinds();
+
+    // Then
+    expect(names.length).toBeGreaterThan(0);
+    for (const each of names) {
+      expect(each).toEqual({
+        name: expect.stringMatching(/./),
+        kinds: expect.any(Array),
+      });
+      expect(each.kinds.length).toBeGreaterThan(0);
+      for (const kind of each.kinds) {
+        expect(kind).toEqual(aKind);
+      }
+    }
+  });
 });
 
 const aStringOrNull = expect.toSatisfy(
