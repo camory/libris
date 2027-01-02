@@ -3,6 +3,7 @@ package fr.amory.libris.fixture
 import fr.amory.libris.bibliography.application.cover.FindCover
 import fr.amory.libris.bibliography.application.edition.ListAuthorNames
 import fr.amory.libris.bibliography.application.photoscan.CheckPhotoScanEnabled
+import fr.amory.libris.bibliography.application.series.ListSeriesNameKinds
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
 import fr.amory.libris.library.application.AddCopyOfHeldEdition
 import fr.amory.libris.library.application.AddCopyToBookshelf
@@ -70,6 +71,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
     FindCatalogueSeries::class,
     FindCatalogueEdition::class,
     ListSeriesNames::class,
+    ListSeriesNameKinds::class,
     ListAuthorNames::class,
     RemoveCopy::class,
     SaveEdition::class,
