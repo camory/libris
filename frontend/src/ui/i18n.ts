@@ -244,6 +244,7 @@ const fr = {
     },
     kind: {
       BOOK: "Livre",
+      BD: "BD",
       MANGA: "Manga",
     },
     kindAndCount: "{kind} · {count}",

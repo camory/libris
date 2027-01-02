@@ -130,6 +130,19 @@ describe("SeriesRow", () => {
     expect(screen.getByText("Livre · 3 tomes")).toBeDefined();
   });
 
+  it("says the kind of a BD series that shares its name", async () => {
+    // When
+    const { screen } = await show({
+      ...asterix,
+      kind: "BD",
+      editionCount: 6,
+      sharesName: true,
+    });
+
+    // Then
+    expect(screen.getByText("BD · 6 albums")).toBeDefined();
+  });
+
   it("shows the name and the count alone", async () => {
     // When
     const { wrapper } = await show(asterix);
