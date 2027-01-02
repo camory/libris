@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { anEdition } from "../../fixture/EditionShapes";
+import { aKind, anEdition } from "../../fixture/EditionShapes";
 import { FetchSeriesApi } from "./FetchSeriesApi";
 
 describe("FetchSeriesApi", () => {
@@ -22,7 +22,7 @@ describe("FetchSeriesApi", () => {
         name: expect.any(String),
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
-        kind: aKindOrNull,
+        kind: aKind,
       });
     }
   });
@@ -69,7 +69,7 @@ describe("FetchSeriesApi", () => {
         name: expect.any(String),
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
-        kind: aKindOrNull,
+        kind: aKind,
         editions: expect.any(Array),
       },
     });
@@ -153,10 +153,4 @@ describe("FetchSeriesApi", () => {
 const aStringOrNull = expect.toSatisfy(
   (value: unknown) => value === null || typeof value === "string",
   "a string or null",
-);
-
-const aKindOrNull = expect.toSatisfy(
-  (value: unknown) =>
-    value === null || value === "BOOK" || value === "BD" || value === "MANGA",
-  "a kind or null",
 );
