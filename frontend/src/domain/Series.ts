@@ -9,6 +9,12 @@ export interface Series {
   editionCount: number;
   coverUrl: string | null;
   kind: Kind | null;
+  sharesName?: boolean;
+}
+
+export interface SeriesNameKinds {
+  name: string;
+  kinds: Kind[];
 }
 
 export interface SeriesWithEditions extends Series {

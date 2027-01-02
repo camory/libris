@@ -1,5 +1,5 @@
 import type { FindSeriesAnswer, SeriesApi } from "../application/SeriesApi";
-import type { Series } from "../domain/Series";
+import type { Series, SeriesNameKinds } from "../domain/Series";
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
@@ -14,6 +14,7 @@ export class FakeSeriesApi implements SeriesApi {
       "no find in this scenario",
     ),
     private readonly seriesNames: string[] | Error = [],
+    private readonly seriesNameKinds: SeriesNameKinds[] | Error = [],
   ) {}
 
   onBookshelf(bookshelfId: string, series: Series[]): this {
@@ -49,5 +50,16 @@ export class FakeSeriesApi implements SeriesApi {
     return this.seriesNames instanceof Error
       ? Promise.reject(this.seriesNames)
       : Promise.resolve([...this.seriesNames]);
+  }
+
+  nameKinds(): Promise<SeriesNameKinds[]> {
+    return this.seriesNameKinds instanceof Error
+      ? Promise.reject(this.seriesNameKinds)
+      : Promise.resolve(
+          this.seriesNameKinds.map((one) => ({
+            ...one,
+            kinds: [...one.kinds],
+          })),
+        );
   }
 }
