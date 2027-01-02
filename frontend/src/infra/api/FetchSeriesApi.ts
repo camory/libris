@@ -9,7 +9,7 @@ interface SeriesResponse {
   name: string;
   editionCount: number;
   coverUrl: string | null;
-  kind: Kind | null;
+  kind: Kind;
 }
 
 interface SeriesWithEditionsResponse extends SeriesResponse {

@@ -35,7 +35,7 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   an `afterEach`, or the contract case passes only by running first.
 - `vitest.global-setup.ts` starts `contracteer mock` on port 9099 over the
   contract the frontend pins, a `raw.githubusercontent.com` URL of
-  `camory/libris-api` (`v1.3.0` since T339); it
+  `camory/libris-api` (`v1.4.0` since T353); it
   starts in about four seconds and logs `Contracteer mock server started
   on port 9099` last, and the setup resolves on that line and kills the
   process in its teardown. The mock generates values, so an `infra/api`
@@ -496,13 +496,10 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   `role.BOOK.WRITER` or `isbn.card.series.BOOK`. Nothing throws and no type
   catches it — `t` takes a template string — so the only proof of a key that
   exists is a case asserting the French word it holds.
-- A catalogue key built from a field that may be `null`, as
-  `` t(`series.count.${series.kind}`, { count }, count) ``, reads the entry
-  named `null` (`series.count.null` in `i18n.ts`), and the third argument
-  picks its form. Neither `vue-tsc` nor ESLint's recommended set refuses
-  `null` in a template literal, so only a case asserting the word of the
-  `null` entry proves it is there (`SeriesRow`'s *counts in tomes when the
-  editions differ in kind*).
+- Two rows of a `v-for` with one `:key` draw right at first and leave a
+  ghost row when the list narrows; Vue only warns (`Duplicate keys found
+  during update`) and no gate reds. A list is keyed by an id, never by a
+  name, which two series may share (`SeriesView`, T353).
 - A catalogue entry of two forms, `"{bookshelf} | {bookshelf} · {count}
   exemplaires"` (`catalogue.copies`), is picked by `<i18n-t :plural="n">`
   or `t(key, { … }, n)`: vue-i18n's default rule answers the first form for

@@ -104,14 +104,6 @@ describe("SeriesRow", () => {
     expect(screen.getByText("3 tomes")).toBeDefined();
   });
 
-  it("counts in tomes when the editions differ in kind", async () => {
-    // When
-    const { screen } = await show({ ...asterix, kind: null, editionCount: 3 });
-
-    // Then
-    expect(screen.getByText("3 tomes")).toBeDefined();
-  });
-
   it("shows the name and the count alone", async () => {
     // When
     const { wrapper } = await show(asterix);

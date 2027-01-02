@@ -68,15 +68,6 @@ const emileEtMargot: Series = {
   kind: "BD",
 };
 
-const lastman: Series = {
-  id: "6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8091a2",
-  name: "Lastman",
-  editionCount: 3,
-  coverUrl:
-    "/api/v1/covers/9a3c1f0e7b5d4e2a8c6b0d9f1e3a5c7b9d0f2e4a6c8b0d1f3e5a7c9b1d2f4e6a",
-  kind: null,
-};
-
 const dragonQuest: Series = {
   id: "3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f",
   name: "Dragon quest",
@@ -126,11 +117,6 @@ describe("Series list", () => {
       case: "a manga series",
       series: lesCarnetsDeLApothicaire,
       then: "Les Carnets de l'apothicaire 1 tome",
-    },
-    {
-      case: "a series mixing a BD and a manga",
-      series: lastman,
-      then: "Lastman 3 tomes",
     },
   ])("S2 The count of a series, $case", async ({ series, then }) => {
     // Given

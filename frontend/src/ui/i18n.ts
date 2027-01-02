@@ -241,7 +241,6 @@ const fr = {
       BOOK: "{count} tome | {count} tomes",
       BD: "{count} album | {count} albums",
       MANGA: "{count} tome | {count} tomes",
-      null: "{count} tome | {count} tomes",
     },
   },
   seriesPage: {
@@ -252,20 +251,17 @@ const fr = {
       BOOK: "Tomes possédés",
       BD: "Albums possédés",
       MANGA: "Tomes possédés",
-      null: "Tomes possédés",
     },
     missing: {
       BOOK: "Tomes manquants",
       BD: "Albums manquants",
       MANGA: "Tomes manquants",
-      null: "Tomes manquants",
     },
     run: "{first} | {first}, {last} | {first} à {last}",
     gap: {
       BOOK: "Tome {run} | Tomes {run}",
       BD: "Album {run} | Albums {run}",
       MANGA: "Tome {run} | Tomes {run}",
-      null: "Tome {run} | Tomes {run}",
     },
     gapHint: "Manquant | Manquants",
     authors: "Auteur | Auteurs",

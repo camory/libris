@@ -60,7 +60,7 @@ test called a guard passes before its task.
       answers the editions of its series alone. Realises S5, S8; un-skips
       the backend tests of S5 shared, S5 shared and filtered, and S8.
 
-- [ ] T353 Frontend: the series of one name listed by kind.
+- [x] T353 Frontend: the series of one name listed by kind.
       `vitest.global-setup.ts` pins `v1.4.0` (D04). The series are listed
       by name as before, those of one name as livre, BD, then manga, by a
       unit test of the order. A series always has a kind: the words for

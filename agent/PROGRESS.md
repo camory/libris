@@ -465,3 +465,13 @@ Format:
 - Deviations from the brief: none.
 - Left over: nothing on the backend; the screens read `sharesName` from
   T353 on.
+
+## 2027-01-02 — T353 the series of one name listed by kind — done
+- Did: the frontend pins `v1.4.0`; a series always has a kind, and the
+  words and the cases for none are gone; the series of one name are listed
+  livre, BD, then manga, one row each, the rows keyed by the series' id.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: `sharesName` is read by no adapter until T354.
+  `specs/series-list.md` S2 still has the series of mixed kinds and the
+  word *none*, Tophe's to reword.
