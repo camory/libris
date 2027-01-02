@@ -87,35 +87,6 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name matching the own series, in other capitals and accents, respells it`() {
-    // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
-    val given = Series(SeriesId.new(), "asterix", BD)
-
-    // When
-    val stored = seriesRepository.respellOrFindOrInsert(given, ownSeriesId = asterix.id)
-
-    // Then
-    stored shouldBe Series(asterix.id, "asterix", BD)
-    seriesRepository.findById(asterix.id) shouldBe Series(asterix.id, "asterix", BD)
-    seriesRepository.findById(given.id) shouldBe null
-  }
-
-  @Test
-  fun `a name matching another series Libris knows leaves it as stored, an own series given`() {
-    // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
-    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
-
-    // When
-    val stored = seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), "tintin ", BD), ownSeriesId = asterix.id)
-
-    // Then
-    stored shouldBe tintin
-    seriesRepository.findById(asterix.id) shouldBe asterix
-  }
-
-  @Test
   fun `a name in other capitals, accents and spaces at its ends finds its series of every kind`() {
     // Given
     val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))

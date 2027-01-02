@@ -13,16 +13,6 @@ class SeriesInMemory(series: List<Series> = emptyList()) : SeriesRepository {
     storedSeries.find { it.name.lowercase() == series.name.lowercase() && it.kind == series.kind }
       ?: series.also { storedSeries += it }
 
-  override fun respellOrFindOrInsert(series: Series, ownSeriesId: SeriesId?): Series {
-    val found = findOrInsert(series)
-    if (found.id != ownSeriesId) {
-      return found
-    }
-    val respelled = found.copy(name = series.name)
-    storedSeries[storedSeries.indexOf(found)] = respelled
-    return respelled
-  }
-
   override fun findByName(name: String): List<Series> =
     storedSeries.filter { it.name.lowercase() == name.lowercase() }
 

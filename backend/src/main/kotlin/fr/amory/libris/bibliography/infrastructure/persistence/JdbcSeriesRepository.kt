@@ -13,7 +13,7 @@ private const val INSERT_SERIES =
   """
     INSERT INTO series (id, name, kind) VALUES (:id, :name, :kind)
     ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents, kind) DO UPDATE
-    SET name = CASE WHEN series.id = :ownSeriesId THEN EXCLUDED.name ELSE series.name END
+    SET name = series.name
     RETURNING id, name, kind
     """
 
@@ -38,15 +38,11 @@ private const val FIND_SERIES_BY_IDS =
 @Repository
 class JdbcSeriesRepository(private val jdbcClient: JdbcClient) : SeriesRepository {
   override fun findOrInsert(series: Series): Series =
-    respellOrFindOrInsert(series, ownSeriesId = null)
-
-  override fun respellOrFindOrInsert(series: Series, ownSeriesId: SeriesId?): Series =
     jdbcClient
       .sql(INSERT_SERIES)
       .param("id", series.id.value)
       .param("name", series.name)
       .param("kind", series.kind.name)
-      .param("ownSeriesId", ownSeriesId?.value)
       .query { rs, _ -> seriesOf(rs) }
       .single()
 
