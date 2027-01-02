@@ -132,7 +132,7 @@ describe("Series by kind", () => {
     vi.unstubAllGlobals();
   });
 
-  it.skip("S4 A name under several kinds is listed once per kind", async () => {
+  it("S4 A name under several kinds is listed once per kind", async () => {
     // Given
     const libris = librisAnswers([lesCarnetsEnManga, lesCarnetsEnLivres]);
 
