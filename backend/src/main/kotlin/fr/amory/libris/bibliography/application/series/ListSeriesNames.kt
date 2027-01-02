@@ -12,4 +12,5 @@ class ListSeriesNames(
     seriesRepository
       .findByIds(carriedSeries.findAll().toList())
       .map { it.name }
+      .distinct()
 }

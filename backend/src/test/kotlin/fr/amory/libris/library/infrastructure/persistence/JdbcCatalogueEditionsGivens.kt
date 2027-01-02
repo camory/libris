@@ -65,7 +65,7 @@ open class JdbcCatalogueEditionsGivens(
         id = id,
         isbn = isbn,
         seriesVolume = seriesName?.let {
-          SeriesVolume(seriesRepository.findOrInsert(Series(SeriesId.new(), it)).id, volumeNumber)
+          SeriesVolume(seriesRepository.findOrInsert(Series(SeriesId.new(), it, BD)).id, volumeNumber)
         },
       ),
     )

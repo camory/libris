@@ -427,3 +427,19 @@ Format:
 - Left over: on this feature branch a series of mixed kinds still answers
   `kind` null, which `v1.4.0` refuses, until T350; `sharesName` is a
   constant of the two web answers until T352.
+
+## 2027-01-02 — T350 one series per name and kind — done
+- Did: a `Series` has a kind, and an add or a save lands on the series of
+  its name and its kind; `V026` splits the series of mixed kinds; every
+  series answers its own `kind`, never null, and the names alone answer a
+  name once.
+- Decided: nothing the brief left open. `V026` mints the ids of the new
+  series with PostgreSQL's `uuidv7()`, its first use here.
+- Deviations from the brief: the red of S1 *a kind the house holds* under
+  the mutation of `HoldEdition` shows only after step 9, once a listed
+  series answers its own kind, so that mutation was run again there.
+- Left over: the one spelling of a name whatever the kind is T351's: until
+  then an add under a lacking kind keeps the spelling it was sent, and a
+  respelling touches the edition's own series alone. `sharesName` stays
+  false until T352. The three mixed series of staging are checked by Tophe
+  after the deploy.

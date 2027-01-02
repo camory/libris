@@ -12,7 +12,7 @@ data class CatalogueSeries(
   val name: String,
   val editionCount: Int,
   val coverName: CoverName?,
-  val kind: Kind?)
+  val kind: Kind)
 
 internal fun catalogueSeriesOf(series: Series, seriesEditions: List<Edition>, firstOfEachSeries: Set<EditionId>) =
   CatalogueSeries(
@@ -20,5 +20,5 @@ internal fun catalogueSeriesOf(series: Series, seriesEditions: List<Edition>, fi
     series.name,
     seriesEditions.size,
     coverName = seriesEditions.firstOrNull { it.id in firstOfEachSeries }?.coverName,
-    kind = seriesEditions.map { it.kind }.distinct().singleOrNull(),
+    kind = series.kind,
   )

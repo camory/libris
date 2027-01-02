@@ -1,5 +1,8 @@
 package fr.amory.libris.bibliography.infrastructure.persistence
 
+import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.fixture.JdbcSliceTest
@@ -11,9 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired
 @JdbcSliceTest
 class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesRepository: JdbcSeriesRepository) {
   @Test
-  fun `a series new to Libris is stored under its name`() {
+  fun `a series new to Libris is stored under its name and its kind`() {
     // Given
-    val series = Series(SeriesId.new(), "One piece")
+    val series = Series(SeriesId.new(), "One piece", MANGA)
 
     // When
     val stored = seriesRepository.findOrInsert(series)
@@ -26,9 +29,9 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   @Test
   fun `a name Libris knows, in another capitalisation, answers the series stored`() {
     // Given
-    val first = Series(SeriesId.new(), "One piece")
+    val first = Series(SeriesId.new(), "One piece", MANGA)
     seriesRepository.findOrInsert(first)
-    val again = Series(SeriesId.new(), "ONE PIECE")
+    val again = Series(SeriesId.new(), "ONE PIECE", MANGA)
 
     // When
     val stored = seriesRepository.findOrInsert(again)
@@ -41,9 +44,9 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   @Test
   fun `a name Libris knows, in other accents, answers the series stored`() {
     // Given
-    val first = Series(SeriesId.new(), "Astérix")
+    val first = Series(SeriesId.new(), "Astérix", BD)
     seriesRepository.findOrInsert(first)
-    val again = Series(SeriesId.new(), "Asterix")
+    val again = Series(SeriesId.new(), "Asterix", BD)
 
     // When
     val stored = seriesRepository.findOrInsert(again)
@@ -56,9 +59,9 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   @Test
   fun `a name Libris knows, with spaces at its ends, answers the series stored`() {
     // Given
-    val first = Series(SeriesId.new(), "Astérix")
+    val first = Series(SeriesId.new(), "Astérix", BD)
     seriesRepository.findOrInsert(first)
-    val again = Series(SeriesId.new(), " Astérix ")
+    val again = Series(SeriesId.new(), " Astérix ", BD)
 
     // When
     val stored = seriesRepository.findOrInsert(again)
@@ -69,28 +72,43 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
+  fun `a name Libris knows under another kind is stored as a second series`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+    seriesRepository.findOrInsert(manga)
+    val livre = Series(SeriesId.new(), "One piece", BOOK)
+
+    // When
+    val stored = seriesRepository.findOrInsert(livre)
+
+    // Then
+    stored shouldBe livre
+    seriesRepository.findById(manga.id) shouldBe manga
+  }
+
+  @Test
   fun `a name matching the own series, in other capitals and accents, respells it`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    val given = Series(SeriesId.new(), "asterix")
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val given = Series(SeriesId.new(), "asterix", BD)
 
     // When
     val stored = seriesRepository.respellOrFindOrInsert(given, ownSeriesId = asterix.id)
 
     // Then
-    stored shouldBe Series(asterix.id, "asterix")
-    seriesRepository.findById(asterix.id) shouldBe Series(asterix.id, "asterix")
+    stored shouldBe Series(asterix.id, "asterix", BD)
+    seriesRepository.findById(asterix.id) shouldBe Series(asterix.id, "asterix", BD)
     seriesRepository.findById(given.id) shouldBe null
   }
 
   @Test
   fun `a name matching another series Libris knows leaves it as stored, an own series given`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
 
     // When
-    val stored = seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), "tintin "), ownSeriesId = asterix.id)
+    val stored = seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), "tintin ", BD), ownSeriesId = asterix.id)
 
     // Then
     stored shouldBe tintin
@@ -105,9 +123,9 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   @Test
   fun `the series of the given ids are read back, none other`() {
     // Given
-    val onePiece = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
-    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "Naruto"))
+    val onePiece = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "Naruto", MANGA))
 
     // When
     val found = seriesRepository.findByIds(listOf(onePiece.id, tintin.id))
@@ -119,7 +137,7 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   @Test
   fun `no id finds no series`() {
     // Given
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
 
     // When
     val found = seriesRepository.findByIds(emptyList())

@@ -10,14 +10,15 @@ class SeriesInMemory(series: List<Series> = emptyList()) : SeriesRepository {
   val stored: List<Series> get() = storedSeries.toList()
 
   override fun findOrInsert(series: Series): Series =
-    storedSeries.find { it.name.lowercase() == series.name.lowercase() } ?: series.also { storedSeries += it }
+    storedSeries.find { it.name.lowercase() == series.name.lowercase() && it.kind == series.kind }
+      ?: series.also { storedSeries += it }
 
   override fun respellOrFindOrInsert(series: Series, ownSeriesId: SeriesId?): Series {
     val found = findOrInsert(series)
     if (found.id != ownSeriesId) {
       return found
     }
-    val respelled = Series(found.id, series.name)
+    val respelled = found.copy(name = series.name)
     storedSeries[storedSeries.indexOf(found)] = respelled
     return respelled
   }

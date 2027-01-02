@@ -2,6 +2,7 @@ package fr.amory.libris.bibliography.application.edition
 
 import fr.amory.libris.bibliography.application.edition.EditEditionResult.Edited
 import fr.amory.libris.bibliography.application.edition.EditEditionResult.NoSuchEdition
+import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.edition.Edition
 import fr.amory.libris.bibliography.domain.edition.EditionId
@@ -31,13 +32,13 @@ class EditEdition(
 
   private fun write(held: Edition, details: EditionDetails) =
     transactions.executeWithoutResult {
-      val seriesVolume = details.series?.let { seriesVolumeOf(it, held.seriesVolume?.seriesId) }
+      val seriesVolume = details.series?.let { seriesVolumeOf(it, details.kind, held.seriesVolume?.seriesId) }
       editions.update(editedOf(held, details, seriesVolume))
     }
 
-  private fun seriesVolumeOf(seriesEntry: SeriesEntry, ownSeriesId: SeriesId?): SeriesVolume =
+  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind, ownSeriesId: SeriesId?): SeriesVolume =
     SeriesVolume(
-      seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), seriesEntry.name), ownSeriesId).id,
+      seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), seriesEntry.name, kind), ownSeriesId).id,
       seriesEntry.volumeNumber,
     )
 

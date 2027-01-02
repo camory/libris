@@ -259,7 +259,7 @@ class BrowseCatalogueTest {
     copyOn(bookshelf, edition.id).also { copies.insert(it) }
 }
 
-private val TINTIN = Series(SeriesId.new(), "Tintin")
+private val TINTIN = Series(SeriesId.new(), "Tintin", BD)
 
 private val CIGARES = Edition(
   id = EditionId.new(),

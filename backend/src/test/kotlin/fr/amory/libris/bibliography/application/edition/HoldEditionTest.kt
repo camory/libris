@@ -71,14 +71,14 @@ class HoldEditionTest {
 
     // Then
     val series = seriesRepository.stored.single()
-    series shouldBe Series(series.id, "One piece")
+    series shouldBe Series(series.id, "One piece", MANGA)
     edition.seriesVolume shouldBe SeriesVolume(series.id, 1)
   }
 
   @Test
   fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
-    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
+    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
 
     // When
     val edition = holdEdition(onePieceTomeOne(series = SeriesEntry("ONE PIECE", 1)))

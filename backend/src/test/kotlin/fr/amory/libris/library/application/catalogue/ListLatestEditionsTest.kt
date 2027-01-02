@@ -90,7 +90,7 @@ class ListLatestEditionsTest {
     ListLatestEditions(CatalogueEditionsAnswering(latest = latest), bookshelves, copies, editions, seriesRepository)
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
 private val ROMANCE_DAWN = Edition(
   id = EditionId.new(),

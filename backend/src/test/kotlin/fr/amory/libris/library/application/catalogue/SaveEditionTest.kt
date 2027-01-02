@@ -77,7 +77,7 @@ class SaveEditionTest {
   @Test
   fun `a series sent in another capitalisation is answered under the stored spelling`() {
     // Given
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
 
     // When
     val result = saveEdition(lea, ONE_PIECE_2, asEdited().copy(series = SeriesEntry("ONE PIECE", 2)))
