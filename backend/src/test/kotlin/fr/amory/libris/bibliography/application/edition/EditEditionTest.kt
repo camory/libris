@@ -120,6 +120,23 @@ class EditEditionTest {
   }
 
   @Test
+  fun `a series name Libris knows under another kind alone gives its spelling to the new series`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    val asterix = seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BOOK, series = SeriesEntry("TINTIN", 1)))
+
+    // Then
+    val reached = seriesRepository.stored.last()
+    reached shouldBe Series(reached.id, "Tintin", BOOK)
+    seriesRepository.stored shouldBe listOf(asterix, tintin, reached)
+    editions.stored.single().seriesVolume shouldBe SeriesVolume(reached.id, 1)
+  }
+
+  @Test
   fun `an edition whose kind changes leaves its series for the one of its name and its new kind`() {
     // Given
     editions.insert(asterixLeGaulois())

@@ -40,8 +40,9 @@ class EditEdition(
     if (seriesRepository.findByName(seriesEntry.name).any { it.id == ownSeriesId }) {
       seriesRepository.respell(seriesEntry.name)
     }
+    val name = seriesRepository.findByName(seriesEntry.name).firstOrNull()?.name ?: seriesEntry.name
     return SeriesVolume(
-      seriesRepository.findOrInsert(Series(SeriesId.new(), seriesEntry.name, kind)).id,
+      seriesRepository.findOrInsert(Series(SeriesId.new(), name, kind)).id,
       seriesEntry.volumeNumber,
     )
   }
