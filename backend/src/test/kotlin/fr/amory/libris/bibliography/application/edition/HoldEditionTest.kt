@@ -89,6 +89,21 @@ class HoldEditionTest {
   }
 
   @Test
+  fun `a series name Libris knows under another kind alone gives its spelling to the new series`() {
+    // Given
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", BOOK))
+
+    // When
+    val edition = holdEdition(onePieceTomeOne(series = SeriesEntry("ONE PIECE", 1)))
+
+    // Then
+    val mangas = seriesRepository.stored.single { it.kind == MANGA }
+    mangas shouldBe Series(mangas.id, "One piece", MANGA)
+    seriesRepository.stored shouldBe listOf(livres, mangas)
+    edition.seriesVolume shouldBe SeriesVolume(mangas.id, 1)
+  }
+
+  @Test
   fun `an ISBN Libris holds reaches the existing edition`() {
     // Given
     val held = holdEdition(onePieceTomeOne())

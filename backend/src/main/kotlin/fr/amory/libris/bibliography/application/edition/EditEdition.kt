@@ -36,11 +36,16 @@ class EditEdition(
       editions.update(editedOf(held, details, seriesVolume))
     }
 
-  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind, ownSeriesId: SeriesId?): SeriesVolume =
-    SeriesVolume(
-      seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), seriesEntry.name, kind), ownSeriesId).id,
+  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind, ownSeriesId: SeriesId?): SeriesVolume {
+    if (seriesRepository.findByName(seriesEntry.name).any { it.id == ownSeriesId }) {
+      seriesRepository.respell(seriesEntry.name)
+    }
+    val name = seriesRepository.findByName(seriesEntry.name).firstOrNull()?.name ?: seriesEntry.name
+    return SeriesVolume(
+      seriesRepository.findOrInsert(Series(SeriesId.new(), name, kind)).id,
       seriesEntry.volumeNumber,
     )
+  }
 
   private fun editedOf(held: Edition, details: EditionDetails, seriesVolume: SeriesVolume?): Edition =
     held.copy(

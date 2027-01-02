@@ -443,3 +443,14 @@ Format:
   respelling touches the edition's own series alone. `sharesName` stays
   false until T352. The three mixed series of staging are checked by Tophe
   after the deploy.
+
+## 2027-01-02 — T351 a name spelled one way whatever the kind — done
+- Did: an add or a save that names a series under a kind the house lacks
+  creates it under the spelling the house holds; a save that names the
+  edition's own series otherwise spelled respells every series of that
+  name. `SeriesRepository` has `findByName` and `respell`.
+- Decided: `EditEdition` reads the spelling held after the respelling, so
+  the name sent is then the one held, and one line serves the three
+  outcomes at the price of a second read by name.
+- Deviations from the brief: none.
+- Left over: `sharesName` stays false until T352.

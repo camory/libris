@@ -98,7 +98,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S3 A name is spelled one way whatever the kind, a respelling`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_2, ONE_PIECE_NOVEL_A_1, to = lea.defaultBookshelf)
@@ -118,7 +117,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S3 A name is spelled one way whatever the kind, an add under another kind`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, to = lea.defaultBookshelf)

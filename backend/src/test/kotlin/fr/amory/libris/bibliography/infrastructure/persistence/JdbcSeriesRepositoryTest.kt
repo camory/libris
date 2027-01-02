@@ -87,32 +87,35 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
-  fun `a name matching the own series, in other capitals and accents, respells it`() {
+  fun `a name in other capitals, accents and spaces at its ends finds its series of every kind`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
-    val given = Series(SeriesId.new(), "asterix", BD)
+    val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BOOK))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
 
     // When
-    val stored = seriesRepository.respellOrFindOrInsert(given, ownSeriesId = asterix.id)
+    val found = seriesRepository.findByName(" ASTERIX ")
 
     // Then
-    stored shouldBe Series(asterix.id, "asterix", BD)
-    seriesRepository.findById(asterix.id) shouldBe Series(asterix.id, "asterix", BD)
-    seriesRepository.findById(given.id) shouldBe null
+    found shouldContainExactlyInAnyOrder listOf(albums, livres)
   }
 
   @Test
-  fun `a name matching another series Libris knows leaves it as stored, an own series given`() {
+  fun `a respelling reaches the series of that name whatever their kind, none other`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BOOK))
     val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
 
     // When
-    val stored = seriesRepository.respellOrFindOrInsert(Series(SeriesId.new(), "tintin ", BD), ownSeriesId = asterix.id)
+    seriesRepository.respell(" ASTERIX ")
 
     // Then
-    stored shouldBe tintin
-    seriesRepository.findById(asterix.id) shouldBe asterix
+    seriesRepository.findByIds(listOf(albums.id, livres.id, tintin.id)) shouldContainExactlyInAnyOrder listOf(
+      Series(albums.id, " ASTERIX ", BD),
+      Series(livres.id, " ASTERIX ", BOOK),
+      tintin,
+    )
   }
 
   @Test

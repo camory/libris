@@ -13,8 +13,20 @@ private const val INSERT_SERIES =
   """
     INSERT INTO series (id, name, kind) VALUES (:id, :name, :kind)
     ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents, kind) DO UPDATE
-    SET name = CASE WHEN series.id = :ownSeriesId THEN EXCLUDED.name ELSE series.name END
+    SET name = series.name
     RETURNING id, name, kind
+    """
+
+private const val FIND_SERIES_BY_NAME =
+  """
+    SELECT series.id, series.name, series.kind FROM series
+    WHERE BTRIM(series.name) COLLATE ignoring_case_and_accents = BTRIM(:name)
+    """
+
+private const val RESPELL_SERIES =
+  """
+    UPDATE series SET name = :name
+    WHERE BTRIM(series.name) COLLATE ignoring_case_and_accents = BTRIM(:name)
     """
 
 private const val FIND_SERIES_BY_ID =
@@ -26,17 +38,27 @@ private const val FIND_SERIES_BY_IDS =
 @Repository
 class JdbcSeriesRepository(private val jdbcClient: JdbcClient) : SeriesRepository {
   override fun findOrInsert(series: Series): Series =
-    respellOrFindOrInsert(series, ownSeriesId = null)
-
-  override fun respellOrFindOrInsert(series: Series, ownSeriesId: SeriesId?): Series =
     jdbcClient
       .sql(INSERT_SERIES)
       .param("id", series.id.value)
       .param("name", series.name)
       .param("kind", series.kind.name)
-      .param("ownSeriesId", ownSeriesId?.value)
       .query { rs, _ -> seriesOf(rs) }
       .single()
+
+  override fun findByName(name: String): List<Series> =
+    jdbcClient
+      .sql(FIND_SERIES_BY_NAME)
+      .param("name", name)
+      .query { rs, _ -> seriesOf(rs) }
+      .list()
+
+  override fun respell(name: String) {
+    jdbcClient
+      .sql(RESPELL_SERIES)
+      .param("name", name)
+      .update()
+  }
 
   override fun findById(seriesId: SeriesId): Series? =
     jdbcClient

@@ -44,7 +44,7 @@ test called a guard passes before its task.
       alone still answer a name once. Realises S1, S2, S4, S10; un-skips
       the backend tests of S1, S2 and S4.
 
-- [ ] T351 Backend: a name spelled one way whatever the kind.
+- [x] T351 Backend: a name spelled one way whatever the kind.
       An add under a kind the house lacks creates the series under the
       spelling the house holds. A save that names the edition's own series
       in other capitals, other accents or with spaces at the ends respells
