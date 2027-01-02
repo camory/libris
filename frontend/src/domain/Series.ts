@@ -23,8 +23,14 @@ export interface SeriesWithEditions extends Series {
 
 export function seriesInOrder(series: Series[], locale: string): Series[] {
   const byName = nameOrder(locale);
-  return [...series].sort((a, b) => byName(a.name, b.name));
+  return [...series].sort(
+    (a, b) =>
+      byName(a.name, b.name) ||
+      kindsInOrder.indexOf(a.kind) - kindsInOrder.indexOf(b.kind),
+  );
 }
+
+const kindsInOrder: Kind[] = ["BOOK", "BD", "MANGA"];
 
 export function seriesFoundBy(
   text: string,
