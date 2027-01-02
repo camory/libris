@@ -23,6 +23,12 @@ private const val FIND_SERIES_BY_NAME =
     WHERE BTRIM(series.name) COLLATE ignoring_case_and_accents = BTRIM(:name)
     """
 
+private const val RESPELL_SERIES =
+  """
+    UPDATE series SET name = :name
+    WHERE BTRIM(series.name) COLLATE ignoring_case_and_accents = BTRIM(:name)
+    """
+
 private const val FIND_SERIES_BY_ID =
   "SELECT series.id, series.name, series.kind FROM series WHERE series.id = :id"
 
@@ -50,6 +56,13 @@ class JdbcSeriesRepository(private val jdbcClient: JdbcClient) : SeriesRepositor
       .param("name", name)
       .query { rs, _ -> seriesOf(rs) }
       .list()
+
+  override fun respell(name: String) {
+    jdbcClient
+      .sql(RESPELL_SERIES)
+      .param("name", name)
+      .update()
+  }
 
   override fun findById(seriesId: SeriesId): Series? =
     jdbcClient

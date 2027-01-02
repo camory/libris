@@ -130,6 +130,24 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
   }
 
   @Test
+  fun `a respelling reaches the series of that name whatever their kind, none other`() {
+    // Given
+    val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BOOK))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
+
+    // When
+    seriesRepository.respell(" ASTERIX ")
+
+    // Then
+    seriesRepository.findByIds(listOf(albums.id, livres.id, tintin.id)) shouldContainExactlyInAnyOrder listOf(
+      Series(albums.id, " ASTERIX ", BD),
+      Series(livres.id, " ASTERIX ", BOOK),
+      tintin,
+    )
+  }
+
+  @Test
   fun `an id no series has finds none`() {
     seriesRepository.findById(SeriesId.new()) shouldBe null
   }

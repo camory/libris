@@ -26,6 +26,9 @@ class SeriesInMemory(series: List<Series> = emptyList()) : SeriesRepository {
   override fun findByName(name: String): List<Series> =
     storedSeries.filter { it.name.lowercase() == name.lowercase() }
 
+  override fun respell(name: String) =
+    storedSeries.replaceAll { if (it.name.lowercase() == name.lowercase()) it.copy(name = name) else it }
+
   override fun findById(seriesId: SeriesId): Series? =
     storedSeries.find { it.id == seriesId }
 

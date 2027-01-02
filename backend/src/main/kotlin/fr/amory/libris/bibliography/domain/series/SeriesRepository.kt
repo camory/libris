@@ -7,6 +7,8 @@ interface SeriesRepository {
 
   fun findByName(name: String): List<Series>
 
+  fun respell(name: String)
+
   fun findById(seriesId: SeriesId): Series?
 
   fun findByIds(seriesIds: List<SeriesId>): List<Series>
