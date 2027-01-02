@@ -80,7 +80,7 @@ class EditEditionTest {
   fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
     editions.insert(asterixLeGaulois())
-    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
+    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
 
     // When
     editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(series = SeriesEntry("ASTÉRIX", 2)))
@@ -94,14 +94,76 @@ class EditEditionTest {
   fun `a series name matching the edition's own series respells it`() {
     // Given
     editions.insert(asterixLeGaulois())
-    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix"))
+    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
 
     // When
-    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(series = SeriesEntry("ASTÉRIX", 2)))
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BOOK, series = SeriesEntry("ASTÉRIX", 2)))
 
     // Then
-    seriesRepository.stored shouldBe listOf(Series(ASTERIX, "ASTÉRIX"))
+    seriesRepository.stored shouldBe listOf(Series(ASTERIX, "ASTÉRIX", BOOK))
     editions.stored.single().seriesVolume shouldBe SeriesVolume(ASTERIX, 2)
+  }
+
+  @Test
+  fun `a series name matching the edition's own series respells every series of that name`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+    val albums = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BOOK, series = SeriesEntry("ASTÉRIX", 1)))
+
+    // Then
+    seriesRepository.findById(ASTERIX) shouldBe Series(ASTERIX, "ASTÉRIX", BOOK)
+    seriesRepository.findById(albums.id) shouldBe Series(albums.id, "ASTÉRIX", BD)
+  }
+
+  @Test
+  fun `a series name Libris knows under another kind alone gives its spelling to the new series`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    val asterix = seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BOOK, series = SeriesEntry("TINTIN", 1)))
+
+    // Then
+    val reached = seriesRepository.stored.last()
+    reached shouldBe Series(reached.id, "Tintin", BOOK)
+    seriesRepository.stored shouldBe listOf(asterix, tintin, reached)
+    editions.stored.single().seriesVolume shouldBe SeriesVolume(reached.id, 1)
+  }
+
+  @Test
+  fun `an edition whose kind changes leaves its series for the one of its name and its new kind`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    val livres = seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BD, series = SeriesEntry("Astérix", 1)))
+
+    // Then
+    val albums = seriesRepository.stored.single { it.kind == BD }
+    seriesRepository.stored shouldBe listOf(livres, Series(albums.id, "Astérix", BD))
+    editions.stored.single().seriesVolume shouldBe SeriesVolume(albums.id, 1)
+  }
+
+  @Test
+  fun `an edition whose kind changes respells the series it leaves and the one it reaches`() {
+    // Given
+    editions.insert(asterixLeGaulois())
+    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
+
+    // When
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BD, series = SeriesEntry("ASTÉRIX", 1)))
+
+    // Then
+    val albums = seriesRepository.stored.single { it.kind == BD }
+    seriesRepository.stored shouldBe listOf(Series(ASTERIX, "ASTÉRIX", BOOK), Series(albums.id, "ASTÉRIX", BD))
+    editions.stored.single().seriesVolume shouldBe SeriesVolume(albums.id, 1)
   }
 
   @Test

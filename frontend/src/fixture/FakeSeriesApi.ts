@@ -1,5 +1,5 @@
 import type { FindSeriesAnswer, SeriesApi } from "../application/SeriesApi";
-import type { Series } from "../domain/Series";
+import type { Series, SeriesNameKinds } from "../domain/Series";
 
 const notFound = { outcome: "problem", type: "/problems/not-found" } as const;
 
@@ -13,7 +13,9 @@ export class FakeSeriesApi implements SeriesApi {
     private readonly found: FindSeriesAnswer | Error = new Error(
       "no find in this scenario",
     ),
-    private readonly seriesNames: string[] | Error = [],
+    seriesNames: string[] | Error = [],
+    private readonly seriesNameKinds:
+      SeriesNameKinds[] | Error = heldUnderEveryKind(seriesNames),
   ) {}
 
   onBookshelf(bookshelfId: string, series: Series[]): this {
@@ -45,9 +47,22 @@ export class FakeSeriesApi implements SeriesApi {
     });
   }
 
-  names(): Promise<string[]> {
-    return this.seriesNames instanceof Error
-      ? Promise.reject(this.seriesNames)
-      : Promise.resolve([...this.seriesNames]);
+  nameKinds(): Promise<SeriesNameKinds[]> {
+    return this.seriesNameKinds instanceof Error
+      ? Promise.reject(this.seriesNameKinds)
+      : Promise.resolve(
+          this.seriesNameKinds.map((one) => ({
+            ...one,
+            kinds: [...one.kinds],
+          })),
+        );
   }
+}
+
+function heldUnderEveryKind(
+  names: string[] | Error,
+): SeriesNameKinds[] | Error {
+  return names instanceof Error
+    ? names
+    : names.map((name) => ({ name, kinds: ["BOOK", "BD", "MANGA"] }));
 }

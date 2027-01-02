@@ -68,6 +68,7 @@ import { lea } from "../../../fixture/Readers";
 import type { CurrentReader } from "../../../domain/CurrentReader";
 import type { Edition } from "../../../domain/Edition";
 import type { Reader } from "../../../domain/Reader";
+import type { SeriesNameKinds } from "../../../domain/Series";
 import type { EditionWishes } from "../../../domain/Wish";
 import BusySpinner from "../../components/BusySpinner.vue";
 import EditionPreviewCardSkeleton from "../../components/EditionPreviewCardSkeleton.vue";
@@ -5134,8 +5135,9 @@ class SeriesNamesInTurn extends FakeSeriesApi {
     super([]);
   }
 
-  override names(): Promise<string[]> {
-    return Promise.resolve(this.turns.shift() ?? []);
+  override nameKinds(): Promise<SeriesNameKinds[]> {
+    const names = this.turns.shift() ?? [];
+    return Promise.resolve(names.map((name) => ({ name, kinds: ["MANGA"] })));
   }
 }
 

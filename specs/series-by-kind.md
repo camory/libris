@@ -6,7 +6,7 @@ row, its page, its cover and its count, where today one row mixes the
 tomes of both and counts them together. Now, because the house already
 holds such names, and the gaps and the missing tomes of §4.5 are numbered
 by kind: they read wrong on a mixed series.
-**Status:** draft
+**Status:** planned
 
 ## Scenarios
 
@@ -97,7 +97,10 @@ matching the edition's own series' name before the save, the name sent
 respells every series of the house that bears it. An add under a kind the
 house lacks creates a series under the spelling the house holds, as an
 add lands on a held name without respelling it. No two series of the
-house differ by their spelling alone. Proof: backend scenario test over
+house differ by their spelling alone. Two adds at the same moment of one
+new name, under two kinds and in two spellings, are not guarded against:
+they may leave two spellings, which the next respelling of the name puts
+right. Proof: backend scenario test over
 HTTP, one per case: the house holding *One Piece* as a manga and as a
 livre, a tome of the manga saved with *ONE PIECE*: the series of the
 reader's catalogue answering *ONE PIECE* twice, and the series' names
@@ -346,3 +349,12 @@ a new livre, a name held as a manga alone is suggested and reads
 *Nouvelle*.
 
 ## Tasks
+
+- T349 — S9 the names with their kinds, S5 not shared — backend
+- T350 — S1, S2, S4, S10 — backend
+- T351 — S3 — backend
+- T352 — S5 shared, shared and filtered, S8 — backend
+- T353 — S4, S7 — frontend
+- T354 — S6 the list — frontend
+- T355 — S6 the page, S8 — frontend
+- T356 — S9 — frontend

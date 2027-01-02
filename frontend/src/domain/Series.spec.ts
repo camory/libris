@@ -7,6 +7,12 @@ describe("seriesInOrder", () => {
       seriesInOrder([onePiece, emileEtMargot, dragonQuest, asterix], "fr"),
     ).toEqual([asterix, dragonQuest, emileEtMargot, onePiece]);
   });
+
+  it("sorts the series of one name as livre, BD, then manga", () => {
+    expect(
+      seriesInOrder([onePiece, onePieceInBd, onePieceInLivres], "fr"),
+    ).toEqual([onePieceInLivres, onePieceInBd, onePiece]);
+  });
 });
 
 describe("seriesFoundBy", () => {
@@ -133,6 +139,22 @@ const asterix: Series = {
   editionCount: 6,
   coverUrl: null,
   kind: "BD",
+};
+
+const onePieceInBd: Series = {
+  id: "3a4b5c6d-7e8f-4a91-8ca3-c4d5e6f70819",
+  name: "One Piece",
+  editionCount: 1,
+  coverUrl: null,
+  kind: "BD",
+};
+
+const onePieceInLivres: Series = {
+  id: "4b5c6d7e-8f90-4ba2-9db4-d5e6f708192a",
+  name: "One piece",
+  editionCount: 2,
+  coverUrl: null,
+  kind: "BOOK",
 };
 
 const lArabeDuFutur: Series = {

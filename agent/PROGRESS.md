@@ -417,3 +417,94 @@ Format:
   `agent/PROPOSED.md`, 13 in all, for a phase *Tidy* (#777).
   `specs/catalogue.md` still writes *Les ouvrages de toutes vos
   bibliothèques.* as the catalogue's line, Tophe's to reword.
+
+## 2027-01-02 — T349 the names of the series with their kinds — done
+- Did: the backend pins `v1.4.0`; `GET /api/v1/series-name-kinds` answers
+  each name of a carried series once with its kinds, through
+  `ListSeriesNameKinds`; every series answers `sharesName`, false.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: on this feature branch a series of mixed kinds still answers
+  `kind` null, which `v1.4.0` refuses, until T350; `sharesName` is a
+  constant of the two web answers until T352.
+
+## 2027-01-02 — T350 one series per name and kind — done
+- Did: a `Series` has a kind, and an add or a save lands on the series of
+  its name and its kind; `V026` splits the series of mixed kinds; every
+  series answers its own `kind`, never null, and the names alone answer a
+  name once.
+- Decided: nothing the brief left open. `V026` mints the ids of the new
+  series with PostgreSQL's `uuidv7()`, its first use here.
+- Deviations from the brief: the red of S1 *a kind the house holds* under
+  the mutation of `HoldEdition` shows only after step 9, once a listed
+  series answers its own kind, so that mutation was run again there.
+- Left over: the one spelling of a name whatever the kind is T351's: until
+  then an add under a lacking kind keeps the spelling it was sent, and a
+  respelling touches the edition's own series alone. `sharesName` stays
+  false until T352. The three mixed series of staging are checked by Tophe
+  after the deploy.
+
+## 2027-01-02 — T351 a name spelled one way whatever the kind — done
+- Did: an add or a save that names a series under a kind the house lacks
+  creates it under the spelling the house holds; a save that names the
+  edition's own series otherwise spelled respells every series of that
+  name. `SeriesRepository` has `findByName` and `respell`.
+- Decided: `EditEdition` reads the spelling held after the respelling, so
+  the name sent is then the one held, and one line serves the three
+  outcomes at the price of a second read by name.
+- Deviations from the brief: none.
+- Left over: `sharesName` stays false until T352.
+
+## 2027-01-02 — T352 a series says whether its name is shared — done
+- Did: the series list and the page of a series answer `sharesName` true
+  when the reader's catalogue, every bookshelf they belong to, holds the
+  name under another kind, whatever bookshelf is asked. The rule is
+  `Series.sharesNameWith`.
+- Decided: the page reads the series it is about and those it compares it
+  with in one `findByIds`, in place of its `findById`.
+- Deviations from the brief: none.
+- Left over: nothing on the backend; the screens read `sharesName` from
+  T353 on.
+
+## 2027-01-02 — T353 the series of one name listed by kind — done
+- Did: the frontend pins `v1.4.0`; a series always has a kind, and the
+  words and the cases for none are gone; the series of one name are listed
+  livre, BD, then manga, one row each, the rows keyed by the series' id.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: `sharesName` is read by no adapter until T354.
+  `specs/series-list.md` S2 still has the series of mixed kinds and the
+  word *none*, Tophe's to reword.
+
+## 2027-01-02 — T354 the kind on the row of a shared name — done
+- Did: `sharesName` is read from every series Libris answers; the row of a
+  series that shares its name reads its kind before its count, *Manga · 3
+  tomes*, any other its count alone.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: the page of a series does not say its kind until T355, which
+  has `sharesName` from the adapter and `series.kind` and
+  `series.kindAndCount` in the catalogue.
+
+## 2027-01-02 — T355 the kind in the hint of a series' page — done
+- Did: the hint of a series that shares its name opens with its kind,
+  *Manga · 3 tomes dans vos bibliothèques.*, any other says its count
+  alone; the row of the list and the hint take their words from one
+  function, `countLineOf` of `ui/components`.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: the look of the page on the Pixel is Tophe's to check. The
+  series field of the form reads the kinds with T356.
+
+## 2027-01-02 — T356 the series field read with the kind of the form — done
+- Did: the form, on the lookup and on an ouvrage's page, asks the names of
+  the series with their kinds; *Existante* when the house holds the name
+  under the form's kind, *Nouvelle* otherwise, read again when the kind
+  changes; each name is suggested once, whatever its kinds.
+- Decided: nothing the brief left open.
+- Deviations from the brief: its `grep "series-names"` still finds the
+  `:series-names` bindings of the two views, the prop whose name the brief
+  keeps; `/series-names`, the address, is found nowhere in the frontend.
+- Left over: no frontend code reads `GET /api/v1/series-names` any more; its
+  removal from the contract and the backend is a task of its own, as the
+  spec says. The walk of the spec's *Done* is Tophe's.

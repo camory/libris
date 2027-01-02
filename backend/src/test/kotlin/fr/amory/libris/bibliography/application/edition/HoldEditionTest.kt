@@ -71,14 +71,14 @@ class HoldEditionTest {
 
     // Then
     val series = seriesRepository.stored.single()
-    series shouldBe Series(series.id, "One piece")
+    series shouldBe Series(series.id, "One piece", MANGA)
     edition.seriesVolume shouldBe SeriesVolume(series.id, 1)
   }
 
   @Test
   fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
-    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
+    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
 
     // When
     val edition = holdEdition(onePieceTomeOne(series = SeriesEntry("ONE PIECE", 1)))
@@ -86,6 +86,21 @@ class HoldEditionTest {
     // Then
     edition.seriesVolume shouldBe SeriesVolume(stored.id, 1)
     seriesRepository.stored shouldBe listOf(stored)
+  }
+
+  @Test
+  fun `a series name Libris knows under another kind alone gives its spelling to the new series`() {
+    // Given
+    val livres = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", BOOK))
+
+    // When
+    val edition = holdEdition(onePieceTomeOne(series = SeriesEntry("ONE PIECE", 1)))
+
+    // Then
+    val mangas = seriesRepository.stored.single { it.kind == MANGA }
+    mangas shouldBe Series(mangas.id, "One piece", MANGA)
+    seriesRepository.stored shouldBe listOf(livres, mangas)
+    edition.seriesVolume shouldBe SeriesVolume(mangas.id, 1)
   }
 
   @Test

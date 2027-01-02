@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, inject, it, vi } from "vitest";
-import { anEdition } from "../../fixture/EditionShapes";
+import { aKind, anEdition } from "../../fixture/EditionShapes";
 import { FetchSeriesApi } from "./FetchSeriesApi";
 
 describe("FetchSeriesApi", () => {
@@ -22,7 +22,8 @@ describe("FetchSeriesApi", () => {
         name: expect.any(String),
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
-        kind: aKindOrNull,
+        kind: aKind,
+        sharesName: expect.any(Boolean),
       });
     }
   });
@@ -69,7 +70,8 @@ describe("FetchSeriesApi", () => {
         name: expect.any(String),
         editionCount: expect.any(Number),
         coverUrl: aStringOrNull,
-        kind: aKindOrNull,
+        kind: aKind,
+        sharesName: expect.any(Boolean),
         editions: expect.any(Array),
       },
     });
@@ -119,21 +121,28 @@ describe("FetchSeriesApi", () => {
     });
   });
 
-  it("answers the names of the series Libris knows", async () => {
+  it("answers the names of the series Libris knows with their kinds", async () => {
     // Given
     const api = new FetchSeriesApi(inject("mockBaseUrl"));
 
     // When
-    const names = await api.names();
+    const names = await api.nameKinds();
 
     // Then
     expect(names.length).toBeGreaterThan(0);
-    for (const name of names) {
-      expect(name).toEqual(expect.stringMatching(/./));
+    for (const each of names) {
+      expect(each).toEqual({
+        name: expect.stringMatching(/./),
+        kinds: expect.any(Array),
+      });
+      expect(each.kinds.length).toBeGreaterThan(0);
+      for (const kind of each.kinds) {
+        expect(kind).toEqual(aKind);
+      }
     }
   });
 
-  it("fails when Libris answers anything but the names", async () => {
+  it("fails when Libris answers anything but the names with their kinds", async () => {
     // Given
     const api = new FetchSeriesApi("http://libris.invalid");
     vi.stubGlobal("fetch", () =>
@@ -143,7 +152,7 @@ describe("FetchSeriesApi", () => {
     );
 
     // When
-    const names = api.names();
+    const names = api.nameKinds();
 
     // Then
     await expect(names).rejects.toThrow("The series names answered 500");
@@ -153,10 +162,4 @@ describe("FetchSeriesApi", () => {
 const aStringOrNull = expect.toSatisfy(
   (value: unknown) => value === null || typeof value === "string",
   "a string or null",
-);
-
-const aKindOrNull = expect.toSatisfy(
-  (value: unknown) =>
-    value === null || value === "BOOK" || value === "BD" || value === "MANGA",
-  "a kind or null",
 );

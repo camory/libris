@@ -112,7 +112,7 @@ class ListReadingsTest {
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
 private val ROMANCE_DAWN = Edition(
   id = EditionId.new(),

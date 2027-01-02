@@ -3,6 +3,7 @@ package fr.amory.libris.library.infrastructure.persistence
 import fr.amory.libris.bibliography.domain.Contribution
 import fr.amory.libris.bibliography.domain.ContributionRole.ARTIST
 import fr.amory.libris.bibliography.domain.Contributions
+import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.domain.series.SeriesVolume
@@ -382,7 +383,7 @@ class JdbcCatalogueEditionsSearchTest @Autowired constructor(
     // Given
     val lesCigares = heldOn(leasBookshelf, edition("Les cigares du pharaon"))
     heldOn(leasBookshelf, edition("Pierre et le loup"))
-    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))
+    val tintin = seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
     editions.update(lesCigares.copy(seriesVolume = SeriesVolume(tintin.id, 4)))
 
     // When

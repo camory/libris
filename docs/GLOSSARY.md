@@ -38,8 +38,10 @@ form offers. Prefilled by the lookup like the other fields.
 _Avoid_: type, category, genre, format.
 
 **Series**:
-A named, ordered set of editions (*One Piece*, *Astérix*). Singular and plural.
-*On screen*: série.
+A named, ordered set of editions of one kind (*One Piece*, *Astérix*); a
+name held under two kinds is two series. Singular and plural.
+*On screen*: série; a series that shares its name says its kind before
+its count, with a capital, *Manga · 3 tomes*.
 *In the API*: a `Series` is a series of the reader's catalogue; a
 `SeriesWithEditions` is one with its editions on the reader's bookshelves; a
 `SeriesEntry` is an edition's place in a series, the series' name and the

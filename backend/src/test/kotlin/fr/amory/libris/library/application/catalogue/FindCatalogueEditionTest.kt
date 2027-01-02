@@ -211,9 +211,9 @@ class FindCatalogueEditionTest {
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ASTERIX = Series(SeriesId.new(), "Astérix")
+private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
 private val ASTERIX_LE_GAULOIS = Edition(
   id = EditionId.new(),

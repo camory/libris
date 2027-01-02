@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.catalogue
 
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.CoverName
@@ -42,9 +43,10 @@ class FindCatalogueSeriesTest {
     it.insert(ROMANCE_DAWN)
     it.insert(BAGGY)
     it.insert(ASTERIX_LE_GAULOIS)
+    it.insert(NOVEL_A)
   }
   private val seriesRepository = SeriesInMemory().also { repository ->
-    listOf(ONE_PIECE, ASTERIX).forEach { repository.findOrInsert(it) }
+    listOf(ONE_PIECE, ASTERIX, ONE_PIECE_AS_A_LIVRE).forEach { repository.findOrInsert(it) }
   }
   private val catalogueEditions = CatalogueEditionsAnswering(firstOfEachSeries = setOf(ROMANCE_DAWN.id))
   private val findCatalogueSeries =
@@ -63,7 +65,7 @@ class FindCatalogueSeriesTest {
 
     // Then
     result.shouldBeInstanceOf<Found>().series shouldBe
-      CatalogueSeries(ONE_PIECE.id, "One piece", 2, ROMANCE_DAWN_COVER, MANGA)
+      CatalogueSeries(ONE_PIECE.id, "One piece", 2, ROMANCE_DAWN_COVER, MANGA, false)
   }
 
   @Test
@@ -136,13 +138,46 @@ class FindCatalogueSeriesTest {
     result shouldBe NoSuchSeries
   }
 
+  @Test
+  fun `a manga whose name a livre of the catalogue bears shares it, and answers its editions alone`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(leasBookshelf, NOVEL_A.id))
+
+    // When
+    val result = findCatalogueSeries(lea, ONE_PIECE.id)
+
+    // Then
+    val found = result.shouldBeInstanceOf<Found>()
+    found.editions.map { it.edition } shouldBe listOf(ROMANCE_DAWN)
+    found.series.sharesName shouldBe true
+  }
+
+  @Test
+  fun `a series does not share its name with one the reader cannot see`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, NOVEL_A.id))
+
+    // When
+    val result = findCatalogueSeries(lea, ONE_PIECE.id)
+
+    // Then
+    result.shouldBeInstanceOf<Found>().series.sharesName shouldBe false
+  }
+
   private fun bookshelfOf(name: String, vararg memberships: Membership): Bookshelf =
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
-private val ASTERIX = Series(SeriesId.new(), "Astérix")
+private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
+
+private val ONE_PIECE_AS_A_LIVRE = Series(SeriesId.new(), "One piece", BOOK)
 
 private val ROMANCE_DAWN_COVER = CoverName("3c5e7a9d0f2b4d6e8a1c3f5b7d9e0a2c4f6b8d1e3a5c7f9b0d2e4a6c8f1b3d5e")
 
@@ -174,4 +209,11 @@ private val ASTERIX_LE_GAULOIS = ROMANCE_DAWN.copy(
   kind = BD,
   title = "Astérix le Gaulois",
   seriesVolume = SeriesVolume(ASTERIX.id, 1),
+)
+
+private val NOVEL_A = ROMANCE_DAWN.copy(
+  id = EditionId.new(),
+  kind = BOOK,
+  title = "Novel A",
+  seriesVolume = SeriesVolume(ONE_PIECE_AS_A_LIVRE.id, 1),
 )

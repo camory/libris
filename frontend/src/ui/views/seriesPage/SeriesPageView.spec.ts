@@ -8,7 +8,11 @@ import {
   type FindSeriesAnswer,
   type SeriesApi,
 } from "../../../application/SeriesApi";
-import type { Series, SeriesWithEditions } from "../../../domain/Series";
+import type {
+  Series,
+  SeriesNameKinds,
+  SeriesWithEditions,
+} from "../../../domain/Series";
 import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Editions";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
@@ -47,7 +51,7 @@ class LibrisRecordingAsks implements SeriesApi {
     return Promise.resolve(noSuchSeries);
   }
 
-  names(): Promise<string[]> {
+  nameKinds(): Promise<SeriesNameKinds[]> {
     return Promise.resolve([]);
   }
 }
@@ -248,6 +252,38 @@ describe("SeriesPageView", () => {
     ).toBeDefined();
   });
 
+  it("says the kind before the count of a series that shares its name", async () => {
+    // Given
+    const wrapper = mountSeriesPageView({
+      outcome: "found",
+      series: { ...asterix, sharesName: true },
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      within(wrapper.element as HTMLElement).getByText(
+        "BD · 2 albums dans vos bibliothèques.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("names the band after the name alone of a series that shares it", async () => {
+    // Given
+    const wrapper = mountSeriesPageView({
+      outcome: "found",
+      series: { ...asterix, coverUrl: asterixCover, sharesName: true },
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(bandsOf(wrapper, "Astérix")).toHaveLength(1);
+  });
+
   it("lists the editions in the order a shelf reads", async () => {
     // Given
     const wrapper = mountSeriesPageView(asterixFound);
@@ -336,7 +372,7 @@ class LibrisAnsweringById implements SeriesApi {
     );
   }
 
-  names(): Promise<string[]> {
+  nameKinds(): Promise<SeriesNameKinds[]> {
     return Promise.resolve([]);
   }
 }

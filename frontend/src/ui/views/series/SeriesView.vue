@@ -152,7 +152,7 @@ void list();
         v-if="seriesFound.length > 0"
         class="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface"
       >
-        <li v-for="series in seriesFound" :key="series.name">
+        <li v-for="series in seriesFound" :key="series.id">
           <SeriesRow :series="series" />
         </li>
       </ul>

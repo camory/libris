@@ -2,6 +2,7 @@ package fr.amory.libris.library.application.catalogue
 
 import fr.amory.libris.bibliography.domain.Contributions
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.cover.CoverName
 import fr.amory.libris.bibliography.domain.edition.Edition
@@ -38,18 +39,17 @@ class ListCatalogueSeriesTest {
     it.insert(BAGGY)
     it.insert(ASTERIX_LE_GAULOIS)
     it.insert(LA_SERPE_D_OR)
-    it.insert(LASTMAN_1)
-    it.insert(LASTMAN_2)
     it.insert(BLACKSAD_1)
     it.insert(BLACKSAD_2)
     it.insert(NARUTO_1)
     it.insert(NARUTO_2)
+    it.insert(NOVEL_A)
   }
   private val seriesRepository = SeriesInMemory().also { repository ->
-    listOf(ONE_PIECE, ASTERIX, LASTMAN, BLACKSAD, NARUTO).forEach { repository.findOrInsert(it) }
+    listOf(ONE_PIECE, ASTERIX, BLACKSAD, NARUTO, ONE_PIECE_AS_A_LIVRE).forEach { repository.findOrInsert(it) }
   }
   private val catalogueEditions = CatalogueEditionsAnswering(
-    firstOfEachSeries = setOf(ROMANCE_DAWN.id, ASTERIX_LE_GAULOIS.id, LASTMAN_1.id, BLACKSAD_1.id, NARUTO_1.id),
+    firstOfEachSeries = setOf(ROMANCE_DAWN.id, ASTERIX_LE_GAULOIS.id, BLACKSAD_1.id, NARUTO_1.id),
   )
   private val listCatalogueSeries =
     ListCatalogueSeries(catalogueEditions, bookshelves, copies, editions, seriesRepository)
@@ -67,7 +67,7 @@ class ListCatalogueSeriesTest {
     val series = listCatalogueSeries(lea, null)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 2, null, MANGA))
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 2, null, MANGA, false))
   }
 
   @Test
@@ -81,21 +81,7 @@ class ListCatalogueSeriesTest {
     val series = listCatalogueSeries(lea, null)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(ASTERIX.id, "Astérix", 2, null, BD))
-  }
-
-  @Test
-  fun `a series mixing a BD and a manga has no kind`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_2.id))
-
-    // When
-    val series = listCatalogueSeries(lea, null)
-
-    // Then
-    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 2, null, null))
+    series shouldBe listOf(CatalogueSeries(ASTERIX.id, "Astérix", 2, null, BD, false))
   }
 
   @Test
@@ -109,7 +95,7 @@ class ListCatalogueSeriesTest {
     val series = listCatalogueSeries(lea, null)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(BLACKSAD.id, "Blacksad", 2, BLACKSAD_1_COVER, BD))
+    series shouldBe listOf(CatalogueSeries(BLACKSAD.id, "Blacksad", 2, BLACKSAD_1_COVER, BD, false))
   }
 
   @Test
@@ -123,7 +109,7 @@ class ListCatalogueSeriesTest {
     val series = listCatalogueSeries(lea, null)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(NARUTO.id, "Naruto", 2, null, MANGA))
+    series shouldBe listOf(CatalogueSeries(NARUTO.id, "Naruto", 2, null, MANGA, false))
   }
 
   @Test
@@ -144,6 +130,25 @@ class ListCatalogueSeriesTest {
   }
 
   @Test
+  fun `a manga and a livre of one name share it, a series alone of its name does not`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(leasBookshelf, NOVEL_A.id))
+    copies.insert(copyOn(leasBookshelf, ASTERIX_LE_GAULOIS.id))
+
+    // When
+    val series = listCatalogueSeries(lea, null)
+
+    // Then
+    series.map { it.id to it.sharesName } shouldContainExactlyInAnyOrder listOf(
+      ONE_PIECE.id to true,
+      ONE_PIECE_AS_A_LIVRE.id to true,
+      ASTERIX.id to false,
+    )
+  }
+
+  @Test
   fun `a bookshelf answers the series with an edition on it, and no other`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
@@ -155,22 +160,52 @@ class ListCatalogueSeriesTest {
     val series = listCatalogueSeries(lea, salon.id)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA))
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA, false))
   }
 
   @Test
-  fun `a series on a bookshelf has the count and the kind of its editions there`() {
+  fun `a series on a bookshelf has the count of its editions there`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     val bureau = bookshelfOf("Bureau", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
-    copies.insert(copyOn(bureau, LASTMAN_2.id))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(bureau, BAGGY.id))
 
     // When
     val series = listCatalogueSeries(lea, bureau.id)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 1, null, MANGA))
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA, false))
+  }
+
+  @Test
+  fun `a series on a bookshelf shares its name with a series on another of the reader's`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val salon = bookshelfOf("Salon", Membership(sam, OWNER), Membership(lea, VIEWER))
+    copies.insert(copyOn(leasBookshelf, NOVEL_A.id))
+    copies.insert(copyOn(salon, ROMANCE_DAWN.id))
+
+    // When
+    val series = listCatalogueSeries(lea, salon.id)
+
+    // Then
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA, true))
+  }
+
+  @Test
+  fun `a series does not share its name with one the reader cannot see`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val samsBookshelf = bookshelfOf("Bibliothèque de Sam", Membership(sam, OWNER))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(samsBookshelf, NOVEL_A.id))
+
+    // When
+    val series = listCatalogueSeries(lea, null)
+
+    // Then
+    series.single().sharesName shouldBe false
   }
 
   @Test
@@ -204,15 +239,15 @@ class ListCatalogueSeriesTest {
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
-private val ASTERIX = Series(SeriesId.new(), "Astérix")
+private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
 
-private val LASTMAN = Series(SeriesId.new(), "Lastman")
+private val BLACKSAD = Series(SeriesId.new(), "Blacksad", BD)
 
-private val BLACKSAD = Series(SeriesId.new(), "Blacksad")
+private val NARUTO = Series(SeriesId.new(), "Naruto", MANGA)
 
-private val NARUTO = Series(SeriesId.new(), "Naruto")
+private val ONE_PIECE_AS_A_LIVRE = Series(SeriesId.new(), "One piece", BOOK)
 
 private val ROMANCE_DAWN = Edition(
   id = EditionId.new(),
@@ -250,20 +285,6 @@ private val LA_SERPE_D_OR = ASTERIX_LE_GAULOIS.copy(
   seriesVolume = SeriesVolume(ASTERIX.id, 2),
 )
 
-private val LASTMAN_1 = ROMANCE_DAWN.copy(
-  id = EditionId.new(),
-  kind = BD,
-  title = "Lastman 1",
-  seriesVolume = SeriesVolume(LASTMAN.id, 1),
-)
-
-private val LASTMAN_2 = LASTMAN_1.copy(
-  id = EditionId.new(),
-  kind = MANGA,
-  title = "Lastman 2",
-  seriesVolume = SeriesVolume(LASTMAN.id, 2),
-)
-
 private val BLACKSAD_1_COVER = CoverName("6f2b0c4e8a1d3f5b7c9e0a2d4f6b8c1e3a5d7f9b0c2e4a6d8f1b3c5e7a9d0f2b")
 
 private val BLACKSAD_1 = ASTERIX_LE_GAULOIS.copy(
@@ -293,4 +314,11 @@ private val NARUTO_2 = NARUTO_1.copy(
   title = "Un client embarrassant",
   seriesVolume = SeriesVolume(NARUTO.id, 2),
   coverName = NARUTO_2_COVER,
+)
+
+private val NOVEL_A = ROMANCE_DAWN.copy(
+  id = EditionId.new(),
+  kind = BOOK,
+  title = "Novel A",
+  seriesVolume = SeriesVolume(ONE_PIECE_AS_A_LIVRE.id, 1),
 )

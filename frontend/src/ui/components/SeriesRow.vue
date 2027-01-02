@@ -3,18 +3,13 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Series } from "../../domain/Series";
 import RowCover from "./RowCover.vue";
+import { countLineOf } from "./countLineOf";
 
 const props = defineProps<{ series: Series }>();
 
 const { t } = useI18n();
 
-const count = computed(() =>
-  t(
-    `series.count.${props.series.kind}`,
-    { count: props.series.editionCount },
-    props.series.editionCount,
-  ),
-);
+const line = computed(() => countLineOf(props.series, t));
 </script>
 
 <template>
@@ -29,7 +24,7 @@ const count = computed(() =>
     <div class="flex min-w-0 flex-col gap-1.5">
       <p class="text-row-title">{{ series.name }}</p>
       {{ " " }}
-      <p class="text-body text-muted">{{ count }}</p>
+      <p class="text-body text-muted">{{ line }}</p>
     </div>
   </RouterLink>
 </template>

@@ -1,6 +1,8 @@
 package fr.amory.libris.web.series
 
+import fr.amory.libris.bibliography.application.series.ListSeriesNameKinds
 import fr.amory.libris.bibliography.application.series.ListSeriesNames
+import fr.amory.libris.bibliography.application.series.SeriesNameKinds
 import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.library.application.catalogue.CatalogueSeries
@@ -29,7 +31,8 @@ import java.util.UUID
 class SeriesController(
   private val listCatalogueSeries: ListCatalogueSeries,
   private val findCatalogueSeries: FindCatalogueSeries,
-  private val listSeriesNames: ListSeriesNames) {
+  private val listSeriesNames: ListSeriesNames,
+  private val listSeriesNameKinds: ListSeriesNameKinds) {
   @GetMapping("/api/v1/series")
   fun series(
     @AuthenticationPrincipal reader: Reader,
@@ -46,6 +49,10 @@ class SeriesController(
   @GetMapping("/api/v1/series-names")
   fun names(): List<String> =
     listSeriesNames()
+
+  @GetMapping("/api/v1/series-name-kinds")
+  fun nameKinds(): List<SeriesNameKindsResponse> =
+    listSeriesNameKinds().map { SeriesNameKindsResponse.from(it) }
 }
 
 data class SeriesResponse(
@@ -53,7 +60,8 @@ data class SeriesResponse(
   val name: String,
   val editionCount: Int,
   val coverUrl: String?,
-  val kind: Kind?) {
+  val kind: Kind,
+  val sharesName: Boolean) {
   companion object {
     fun from(series: CatalogueSeries): SeriesResponse =
       SeriesResponse(
@@ -62,6 +70,7 @@ data class SeriesResponse(
         editionCount = series.editionCount,
         coverUrl = series.coverName?.let { coverPathOf(it) },
         kind = series.kind,
+        sharesName = series.sharesName,
       )
   }
 }
@@ -71,7 +80,8 @@ data class SeriesWithEditionsResponse(
   val name: String,
   val editionCount: Int,
   val coverUrl: String?,
-  val kind: Kind?,
+  val kind: Kind,
+  val sharesName: Boolean,
   val editions: List<EditionResponse>) {
   companion object {
     fun from(found: Found): SeriesWithEditionsResponse =
@@ -81,7 +91,17 @@ data class SeriesWithEditionsResponse(
         editionCount = found.series.editionCount,
         coverUrl = found.series.coverName?.let { coverPathOf(it) },
         kind = found.series.kind,
+        sharesName = found.series.sharesName,
         editions = found.editions.map { EditionResponse.from(it) },
       )
+  }
+}
+
+data class SeriesNameKindsResponse(
+  val name: String,
+  val kinds: Set<Kind>) {
+  companion object {
+    fun from(seriesNameKinds: SeriesNameKinds): SeriesNameKindsResponse =
+      SeriesNameKindsResponse(name = seriesNameKinds.name, kinds = seriesNameKinds.kinds)
   }
 }

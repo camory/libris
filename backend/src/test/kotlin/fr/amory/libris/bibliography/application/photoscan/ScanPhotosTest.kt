@@ -205,7 +205,7 @@ class ScanPhotosTest {
   @Test
   fun `a held edition of a series is answered with the name of its series`() {
     // Given
-    val murena = seriesRepository.findOrInsert(Series(SeriesId.new(), "Murena"))
+    val murena = seriesRepository.findOrInsert(Series(SeriesId.new(), "Murena", BD))
     editions.insert(MURENA_14.copy(seriesVolume = SeriesVolume(murena.id, 14)))
     val scanPhotos =
       ScanPhotos(PhotoScanServiceAnswering(MURENA_14_SCANNED), editions, seriesRepository, CoverLookupAnswering(null))

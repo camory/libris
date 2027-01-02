@@ -1,5 +1,8 @@
 package fr.amory.libris.bibliography.application.series
 
+import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.fixture.CarriedSeriesAnswering
@@ -12,14 +15,29 @@ class ListSeriesNamesTest {
   fun `the name of every series an edition carries is answered, none other`() {
     // Given
     val seriesRepository = SeriesInMemory()
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    val listSeriesNames = ListSeriesNames(CarriedSeriesAnswering(setOf(asterix.id)), seriesRepository)
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    val listSeriesNames = ListSeriesNames(CarriedSeriesAnswering(mapOf(asterix.id to setOf(BD))), seriesRepository)
 
     // When
     val names = listSeriesNames()
 
     // Then
     names shouldBe listOf("Astérix")
+  }
+
+  @Test
+  fun `a name two series bear is answered once`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+    val livres = Series(SeriesId.new(), "One piece", BOOK)
+    val carriedSeries = CarriedSeriesAnswering(mapOf(manga.id to setOf(MANGA), livres.id to setOf(BOOK)))
+    val listSeriesNames = ListSeriesNames(carriedSeries, SeriesInMemory(listOf(manga, livres)))
+
+    // When
+    val names = listSeriesNames()
+
+    // Then
+    names shouldBe listOf("One piece")
   }
 }
