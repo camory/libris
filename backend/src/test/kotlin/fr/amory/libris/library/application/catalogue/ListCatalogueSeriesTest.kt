@@ -179,6 +179,21 @@ class ListCatalogueSeriesTest {
   }
 
   @Test
+  fun `a series on a bookshelf shares its name with a series on another of the reader's`() {
+    // Given
+    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
+    val salon = bookshelfOf("Salon", Membership(sam, OWNER), Membership(lea, VIEWER))
+    copies.insert(copyOn(leasBookshelf, NOVEL_A.id))
+    copies.insert(copyOn(salon, ROMANCE_DAWN.id))
+
+    // When
+    val series = listCatalogueSeries(lea, salon.id)
+
+    // Then
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA, true))
+  }
+
+  @Test
   fun `a bookshelf the reader does not belong to answers no series, even one they have`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
