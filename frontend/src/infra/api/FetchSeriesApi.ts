@@ -69,6 +69,9 @@ export class FetchSeriesApi implements SeriesApi {
     const response = await fetch(`${this.baseUrl}/api/v1/series-name-kinds`, {
       headers: { Accept: "application/json, application/problem+json" },
     });
+    if (response.status !== 200) {
+      throw Error(`The series names answered ${response.status}`);
+    }
     const body = (await response.json()) as SeriesNameKindsResponse[];
     return body.map(({ name, kinds }) => ({ name, kinds }));
   }
