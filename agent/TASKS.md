@@ -36,9 +36,8 @@ test called a guard passes before its task.
       backend test and S5's of a name not shared.
 
 - [ ] T350 Backend: one series per name and kind.
-      Precondition (human): D12 says a name and a kind keep two series
-      apart. The bibliography matches a series by both, on an add and on a
-      save. The migration splits each mixed series: the kind with the most
+      The bibliography matches a series by its name and its kind, on an
+      add and on a save (D12). The migration splits each mixed series: the kind with the most
       editions keeps the id, on a tie the first of livre, BD, manga, so a
       series no edition carries is a livre, its spelling kept. Each series
       answers its `kind`, never null, its count and its cover; the names
@@ -376,12 +375,3 @@ spec says,* Les Carnets *keeping its address for the livres.*
   an edition's cover, a link from the edition page to its series,
   changing a member's role, renaming a series, the camera opening again
   after an add.
-- **D12 before T350** (`specs/series-by-kind.md`): `docs/ARCHITECTURE.md`
-  D12 still says that no two series share a name, and that a respelling
-  reaches the edition's own series alone. Will you write the amendment the
-  spec announces, with PRD §3 and *Series* in `docs/GLOSSARY.md`? T350
-  waits for D12.
-- **Two adds at the same moment** (S3): two readers add the same new name
-  at once, under two kinds and in two spellings. Must Libris still keep one
-  spelling? An index on the name and the kind does not see it. T351 does
-  not guard against it; the next respelling of the name would put it right.

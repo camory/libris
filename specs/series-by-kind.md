@@ -97,7 +97,10 @@ matching the edition's own series' name before the save, the name sent
 respells every series of the house that bears it. An add under a kind the
 house lacks creates a series under the spelling the house holds, as an
 add lands on a held name without respelling it. No two series of the
-house differ by their spelling alone. Proof: backend scenario test over
+house differ by their spelling alone. Two adds at the same moment of one
+new name, under two kinds and in two spellings, are not guarded against:
+they may leave two spellings, which the next respelling of the name puts
+right. Proof: backend scenario test over
 HTTP, one per case: the house holding *One Piece* as a manga and as a
 livre, a tome of the manga saved with *ONE PIECE*: the series of the
 reader's catalogue answering *ONE PIECE* twice, and the series' names
