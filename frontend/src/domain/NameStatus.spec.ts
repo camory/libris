@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nameStatus } from "./NameStatus";
+import { nameStatus, seriesNameStatus } from "./NameStatus";
+import type { SeriesNameKinds } from "./Series";
 
 describe("nameStatus", () => {
   const names = ["One piece", "Astérix"];
@@ -26,5 +27,18 @@ describe("nameStatus", () => {
 
   it("says nothing while the names are unknown", () => {
     expect(nameStatus("One piece", null, "fr")).toBeNull();
+  });
+});
+
+describe("seriesNameStatus", () => {
+  const names: SeriesNameKinds[] = [
+    { name: "One piece", kinds: ["BOOK", "MANGA"] },
+    { name: "Astérix", kinds: ["BD"] },
+  ];
+
+  it("says existing for a name held under the kind, ignoring case", () => {
+    expect(seriesNameStatus("ONE PIECE", "MANGA", names, "fr")).toBe(
+      "existing",
+    );
   });
 });
