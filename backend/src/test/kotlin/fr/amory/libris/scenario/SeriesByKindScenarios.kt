@@ -201,7 +201,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S5 A series says whether its name is shared, not shared`() {
     // Given
     val sam = libris.reader("sam", "Sam")
@@ -235,7 +234,6 @@ class SeriesByKindScenarios @Autowired constructor(
   }
 
   @Test
-  @Disabled("series-by-kind")
   fun `S9 The series field follows the kind of the form`() {
     // Given
     lea.hasAdded(ONE_PIECE_1, ONE_PIECE_NOVEL_A_1, ASTERIX_1, TINTIN_1, to = lea.defaultBookshelf)
