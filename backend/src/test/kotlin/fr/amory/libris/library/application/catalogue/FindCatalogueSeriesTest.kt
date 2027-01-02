@@ -140,9 +140,9 @@ class FindCatalogueSeriesTest {
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
-private val ASTERIX = Series(SeriesId.new(), "Astérix")
+private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
 
 private val ROMANCE_DAWN_COVER = CoverName("3c5e7a9d0f2b4d6e8a1c3f5b7d9e0a2c4f6b8d1e3a5c7f9b0d2e4a6c8f1b3d5e")
 

@@ -15,8 +15,8 @@ class ListSeriesNameKindsTest {
   fun `the name of every series an edition carries is answered with its kinds, none other`() {
     // Given
     val seriesRepository = SeriesInMemory()
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
     val carriedSeries = CarriedSeriesAnswering(mapOf(asterix.id to setOf(BD, BOOK)))
     val listSeriesNameKinds = ListSeriesNameKinds(carriedSeries, seriesRepository)
 
@@ -30,8 +30,8 @@ class ListSeriesNameKindsTest {
   @Test
   fun `a name two series bear is answered once, with the kinds of both`() {
     // Given
-    val manga = Series(SeriesId.new(), "One piece")
-    val livres = Series(SeriesId.new(), "One piece")
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+    val livres = Series(SeriesId.new(), "One piece", BOOK)
     val carriedSeries = CarriedSeriesAnswering(mapOf(manga.id to setOf(MANGA), livres.id to setOf(BOOK)))
     val listSeriesNameKinds = ListSeriesNameKinds(carriedSeries, SeriesInMemory(listOf(manga, livres)))
 

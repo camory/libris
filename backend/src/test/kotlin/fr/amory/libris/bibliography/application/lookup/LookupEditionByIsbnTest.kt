@@ -85,7 +85,7 @@ class LookupEditionByIsbnTest {
   fun `an ISBN Libris holds is answered with the name of its series`() {
     // Given
     val seriesRepository = SeriesInMemory()
-    val onePiece = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece"))
+    val onePiece = seriesRepository.findOrInsert(Series(SeriesId.new(), "One piece", MANGA))
     val lookupEditionByIsbn = LookupEditionByIsbn(
       EditionsInMemory().also { it.insert(ROMANCE_DAWN.copy(seriesVolume = SeriesVolume(onePiece.id, 1))) },
       seriesRepository,

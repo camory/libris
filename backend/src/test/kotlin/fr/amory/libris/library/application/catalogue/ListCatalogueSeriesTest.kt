@@ -204,15 +204,15 @@ class ListCatalogueSeriesTest {
     bookshelfOf(BookshelfId.new(), BookshelfName(name), memberships.toList()).also { bookshelves.insert(it) }
 }
 
-private val ONE_PIECE = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
-private val ASTERIX = Series(SeriesId.new(), "Astérix")
+private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
 
-private val LASTMAN = Series(SeriesId.new(), "Lastman")
+private val LASTMAN = Series(SeriesId.new(), "Lastman", BD)
 
-private val BLACKSAD = Series(SeriesId.new(), "Blacksad")
+private val BLACKSAD = Series(SeriesId.new(), "Blacksad", BD)
 
-private val NARUTO = Series(SeriesId.new(), "Naruto")
+private val NARUTO = Series(SeriesId.new(), "Naruto", MANGA)
 
 private val ROMANCE_DAWN = Edition(
   id = EditionId.new(),

@@ -3,6 +3,7 @@ package fr.amory.libris.bibliography.application.edition
 import fr.amory.libris.bibliography.application.cover.CoverWorker
 import fr.amory.libris.bibliography.application.edition.EditEditionResult.Edited
 import fr.amory.libris.bibliography.domain.Isbn
+import fr.amory.libris.bibliography.domain.Kind
 import fr.amory.libris.bibliography.domain.SeriesEntry
 import fr.amory.libris.bibliography.domain.cover.AwaitedCover
 import fr.amory.libris.bibliography.domain.cover.AwaitedCoverRepository
@@ -34,7 +35,7 @@ class HoldEdition(
     checkNotNull(
       transactions.execute {
         val details = newEdition.details
-        val edition = editionOf(newEdition.isbn, details, details.series?.let { seriesVolumeOf(it) })
+        val edition = editionOf(newEdition.isbn, details, details.series?.let { seriesVolumeOf(it, details.kind) })
         editions.insert(edition)
         edition.isbn?.let { await(AwaitedCover(it, newEdition.coverSource)) }
         edition
@@ -46,9 +47,9 @@ class HoldEdition(
     coverWorker.wake()
   }
 
-  private fun seriesVolumeOf(seriesEntry: SeriesEntry): SeriesVolume =
+  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind): SeriesVolume =
     SeriesVolume(
-      seriesRepository.findOrInsert(Series(SeriesId.new(), seriesEntry.name)).id,
+      seriesRepository.findOrInsert(Series(SeriesId.new(), seriesEntry.name, kind)).id,
       seriesEntry.volumeNumber,
     )
 

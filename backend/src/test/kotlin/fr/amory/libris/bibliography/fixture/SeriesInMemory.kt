@@ -17,7 +17,7 @@ class SeriesInMemory(series: List<Series> = emptyList()) : SeriesRepository {
     if (found.id != ownSeriesId) {
       return found
     }
-    val respelled = Series(found.id, series.name)
+    val respelled = found.copy(name = series.name)
     storedSeries[storedSeries.indexOf(found)] = respelled
     return respelled
   }

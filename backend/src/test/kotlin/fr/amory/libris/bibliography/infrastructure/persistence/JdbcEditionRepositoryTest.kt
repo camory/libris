@@ -419,6 +419,6 @@ class JdbcEditionRepositoryTest @Autowired constructor(
       .orElse(null)
 }
 
-private val ONE_PIECE_SERIES = Series(SeriesId.new(), "One piece")
+private val ONE_PIECE_SERIES = Series(SeriesId.new(), "One piece", MANGA)
 
-private val ONE_PIECE_COLOR_SERIES = Series(SeriesId.new(), "One piece Color")
+private val ONE_PIECE_COLOR_SERIES = Series(SeriesId.new(), "One piece Color", BD)

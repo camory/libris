@@ -22,8 +22,8 @@ class JdbcCarriedSeriesTest @Autowired constructor(
   @Test
   fun `the series an edition is in is found, not another series`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
     editions.insert(edition(BD, SeriesVolume(asterix.id, 1)))
 
     // When
@@ -48,8 +48,8 @@ class JdbcCarriedSeriesTest @Autowired constructor(
   @Test
   fun `the kinds of the editions of a series are found, each once, not another series`() {
     // Given
-    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
-    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin"))
+    val asterix = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
+    seriesRepository.findOrInsert(Series(SeriesId.new(), "Tintin", BD))
     editions.insert(edition(BD, SeriesVolume(asterix.id, 1)))
     editions.insert(edition(BD, SeriesVolume(asterix.id, 2)))
     editions.insert(edition(BOOK, SeriesVolume(asterix.id, 3)))

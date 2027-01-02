@@ -80,7 +80,7 @@ class EditEditionTest {
   fun `a series name Libris knows, in another capitalisation, reaches the stored series`() {
     // Given
     editions.insert(asterixLeGaulois())
-    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix"))
+    val stored = seriesRepository.findOrInsert(Series(SeriesId.new(), "Astérix", BD))
 
     // When
     editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(series = SeriesEntry("ASTÉRIX", 2)))
@@ -94,13 +94,13 @@ class EditEditionTest {
   fun `a series name matching the edition's own series respells it`() {
     // Given
     editions.insert(asterixLeGaulois())
-    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix"))
+    seriesRepository.findOrInsert(Series(ASTERIX, "Astérix", BOOK))
 
     // When
-    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(series = SeriesEntry("ASTÉRIX", 2)))
+    editEdition(ASTERIX_LE_GAULOIS, asEdited().copy(kind = BOOK, series = SeriesEntry("ASTÉRIX", 2)))
 
     // Then
-    seriesRepository.stored shouldBe listOf(Series(ASTERIX, "ASTÉRIX"))
+    seriesRepository.stored shouldBe listOf(Series(ASTERIX, "ASTÉRIX", BOOK))
     editions.stored.single().seriesVolume shouldBe SeriesVolume(ASTERIX, 2)
   }
 
