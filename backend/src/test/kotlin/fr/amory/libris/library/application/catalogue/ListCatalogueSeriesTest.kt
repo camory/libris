@@ -38,18 +38,16 @@ class ListCatalogueSeriesTest {
     it.insert(BAGGY)
     it.insert(ASTERIX_LE_GAULOIS)
     it.insert(LA_SERPE_D_OR)
-    it.insert(LASTMAN_1)
-    it.insert(LASTMAN_2)
     it.insert(BLACKSAD_1)
     it.insert(BLACKSAD_2)
     it.insert(NARUTO_1)
     it.insert(NARUTO_2)
   }
   private val seriesRepository = SeriesInMemory().also { repository ->
-    listOf(ONE_PIECE, ASTERIX, LASTMAN, BLACKSAD, NARUTO).forEach { repository.findOrInsert(it) }
+    listOf(ONE_PIECE, ASTERIX, BLACKSAD, NARUTO).forEach { repository.findOrInsert(it) }
   }
   private val catalogueEditions = CatalogueEditionsAnswering(
-    firstOfEachSeries = setOf(ROMANCE_DAWN.id, ASTERIX_LE_GAULOIS.id, LASTMAN_1.id, BLACKSAD_1.id, NARUTO_1.id),
+    firstOfEachSeries = setOf(ROMANCE_DAWN.id, ASTERIX_LE_GAULOIS.id, BLACKSAD_1.id, NARUTO_1.id),
   )
   private val listCatalogueSeries =
     ListCatalogueSeries(catalogueEditions, bookshelves, copies, editions, seriesRepository)
@@ -82,20 +80,6 @@ class ListCatalogueSeriesTest {
 
     // Then
     series shouldBe listOf(CatalogueSeries(ASTERIX.id, "Astérix", 2, null, BD))
-  }
-
-  @Test
-  fun `a series mixing a BD and a manga has no kind`() {
-    // Given
-    val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_2.id))
-
-    // When
-    val series = listCatalogueSeries(lea, null)
-
-    // Then
-    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 2, null, null))
   }
 
   @Test
@@ -159,18 +143,18 @@ class ListCatalogueSeriesTest {
   }
 
   @Test
-  fun `a series on a bookshelf has the count and the kind of its editions there`() {
+  fun `a series on a bookshelf has the count of its editions there`() {
     // Given
     val leasBookshelf = bookshelfOf("Bibliothèque de Léa", Membership(lea, OWNER))
     val bureau = bookshelfOf("Bureau", Membership(lea, OWNER))
-    copies.insert(copyOn(leasBookshelf, LASTMAN_1.id))
-    copies.insert(copyOn(bureau, LASTMAN_2.id))
+    copies.insert(copyOn(leasBookshelf, ROMANCE_DAWN.id))
+    copies.insert(copyOn(bureau, BAGGY.id))
 
     // When
     val series = listCatalogueSeries(lea, bureau.id)
 
     // Then
-    series shouldBe listOf(CatalogueSeries(LASTMAN.id, "Lastman", 1, null, MANGA))
+    series shouldBe listOf(CatalogueSeries(ONE_PIECE.id, "One piece", 1, null, MANGA))
   }
 
   @Test
@@ -207,8 +191,6 @@ class ListCatalogueSeriesTest {
 private val ONE_PIECE = Series(SeriesId.new(), "One piece", MANGA)
 
 private val ASTERIX = Series(SeriesId.new(), "Astérix", BD)
-
-private val LASTMAN = Series(SeriesId.new(), "Lastman", BD)
 
 private val BLACKSAD = Series(SeriesId.new(), "Blacksad", BD)
 
@@ -248,20 +230,6 @@ private val LA_SERPE_D_OR = ASTERIX_LE_GAULOIS.copy(
   id = EditionId.new(),
   title = "La serpe d'or",
   seriesVolume = SeriesVolume(ASTERIX.id, 2),
-)
-
-private val LASTMAN_1 = ROMANCE_DAWN.copy(
-  id = EditionId.new(),
-  kind = BD,
-  title = "Lastman 1",
-  seriesVolume = SeriesVolume(LASTMAN.id, 1),
-)
-
-private val LASTMAN_2 = LASTMAN_1.copy(
-  id = EditionId.new(),
-  kind = MANGA,
-  title = "Lastman 2",
-  seriesVolume = SeriesVolume(LASTMAN.id, 2),
 )
 
 private val BLACKSAD_1_COVER = CoverName("6f2b0c4e8a1d3f5b7c9e0a2d4f6b8c1e3a5d7f9b0c2e4a6d8f1b3c5e7a9d0f2b")

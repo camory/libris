@@ -60,7 +60,7 @@ data class SeriesResponse(
   val name: String,
   val editionCount: Int,
   val coverUrl: String?,
-  val kind: Kind?,
+  val kind: Kind,
   val sharesName: Boolean) {
   companion object {
     fun from(series: CatalogueSeries): SeriesResponse =
@@ -80,7 +80,7 @@ data class SeriesWithEditionsResponse(
   val name: String,
   val editionCount: Int,
   val coverUrl: String?,
-  val kind: Kind?,
+  val kind: Kind,
   val sharesName: Boolean,
   val editions: List<EditionResponse>) {
   companion object {
