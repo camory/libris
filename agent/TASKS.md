@@ -75,7 +75,7 @@ test called a guard passes before its task.
       whole line in `muted`; any other row reads its count alone, as today.
       Realises S6 the list; un-skips that frontend test.
 
-- [ ] T355 Frontend: the kind in the hint of a series' page.
+- [x] T355 Frontend: the kind in the hint of a series' page.
       The hint of a series that shares its name reads *Manga · 3 tomes dans
       vos bibliothèques.*, any other its count alone; the title and the
       band's *Couverture de* keep the name alone. The gaps and the missing

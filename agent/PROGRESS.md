@@ -485,3 +485,13 @@ Format:
 - Left over: the page of a series does not say its kind until T355, which
   has `sharesName` from the adapter and `series.kind` and
   `series.kindAndCount` in the catalogue.
+
+## 2027-01-02 — T355 the kind in the hint of a series' page — done
+- Did: the hint of a series that shares its name opens with its kind,
+  *Manga · 3 tomes dans vos bibliothèques.*, any other says its count
+  alone; the row of the list and the hint take their words from one
+  function, `countLineOf` of `ui/components`.
+- Decided: nothing the brief left open.
+- Deviations from the brief: none.
+- Left over: the look of the page on the Pixel is Tophe's to check. The
+  series field of the form reads the kinds with T356.
