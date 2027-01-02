@@ -2,6 +2,7 @@ package fr.amory.libris.bibliography.application.series
 
 import fr.amory.libris.bibliography.domain.Kind.BD
 import fr.amory.libris.bibliography.domain.Kind.BOOK
+import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
 import fr.amory.libris.bibliography.fixture.CarriedSeriesAnswering
@@ -24,5 +25,20 @@ class ListSeriesNameKindsTest {
 
     // Then
     names shouldBe listOf(SeriesNameKinds("Astérix", setOf(BD, BOOK)))
+  }
+
+  @Test
+  fun `a name two series bear is answered once, with the kinds of both`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece")
+    val livres = Series(SeriesId.new(), "One piece")
+    val carriedSeries = CarriedSeriesAnswering(mapOf(manga.id to setOf(MANGA), livres.id to setOf(BOOK)))
+    val listSeriesNameKinds = ListSeriesNameKinds(carriedSeries, SeriesInMemory(listOf(manga, livres)))
+
+    // When
+    val names = listSeriesNameKinds()
+
+    // Then
+    names shouldBe listOf(SeriesNameKinds("One piece", setOf(MANGA, BOOK)))
   }
 }

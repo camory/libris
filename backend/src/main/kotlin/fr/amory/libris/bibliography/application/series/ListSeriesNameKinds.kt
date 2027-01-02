@@ -9,9 +9,10 @@ class ListSeriesNameKinds(
   private val carriedSeries: CarriedSeries,
   private val seriesRepository: SeriesRepository) {
   operator fun invoke(): List<SeriesNameKinds> {
-    val kinds = carriedSeries.findKinds()
+    val kindsBySeriesId = carriedSeries.findKinds()
     return seriesRepository
-      .findByIds(kinds.keys.toList())
-      .map { SeriesNameKinds(it.name, kinds.getValue(it.id)) }
+      .findByIds(kindsBySeriesId.keys.toList())
+      .groupBy({ it.name }, { kindsBySeriesId.getValue(it.id) })
+      .map { (name, kinds) -> SeriesNameKinds(name, kinds.flatten().toSet()) }
   }
 }
