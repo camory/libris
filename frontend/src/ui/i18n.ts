@@ -243,6 +243,7 @@ const fr = {
       MANGA: "{count} tome | {count} tomes",
     },
     kind: {
+      BOOK: "Livre",
       MANGA: "Manga",
     },
     kindAndCount: "{kind} · {count}",
