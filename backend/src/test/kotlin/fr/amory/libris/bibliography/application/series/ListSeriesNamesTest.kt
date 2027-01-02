@@ -25,6 +25,7 @@ class ListSeriesNamesTest {
     // Then
     names shouldBe listOf("Astérix")
   }
+
   @Test
   fun `a name two series bear is answered once`() {
     // Given
