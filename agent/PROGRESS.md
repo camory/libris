@@ -495,3 +495,16 @@ Format:
 - Deviations from the brief: none.
 - Left over: the look of the page on the Pixel is Tophe's to check. The
   series field of the form reads the kinds with T356.
+
+## 2027-01-02 — T356 the series field read with the kind of the form — done
+- Did: the form, on the lookup and on an ouvrage's page, asks the names of
+  the series with their kinds; *Existante* when the house holds the name
+  under the form's kind, *Nouvelle* otherwise, read again when the kind
+  changes; each name is suggested once, whatever its kinds.
+- Decided: nothing the brief left open.
+- Deviations from the brief: its `grep "series-names"` still finds the
+  `:series-names` bindings of the two views, the prop whose name the brief
+  keeps; `/series-names`, the address, is found nowhere in the frontend.
+- Left over: no frontend code reads `GET /api/v1/series-names` any more; its
+  removal from the contract and the backend is a task of its own, as the
+  spec says. The walk of the spec's *Done* is Tophe's.

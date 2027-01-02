@@ -250,7 +250,7 @@ describe("Series by kind", () => {
     },
   );
 
-  it.skip("S9 The series field follows the kind of the form, the kind of the form", async () => {
+  it("S9 The series field follows the kind of the form, the kind of the form", async () => {
     // Given
     const screen = await formOfOnePiece1(
       librisKnows({ name: "One piece", kinds: ["MANGA"] }),
@@ -264,7 +264,7 @@ describe("Series by kind", () => {
     expect(suggestions(screen)).toEqual(["One piece"]);
   });
 
-  it.skip("S9 The series field follows the kind of the form, the kind changed", async () => {
+  it("S9 The series field follows the kind of the form, the kind changed", async () => {
     // Given
     const screen = await formOfOnePiece1(
       librisKnows({ name: "One piece", kinds: ["MANGA"] }),
@@ -280,7 +280,7 @@ describe("Series by kind", () => {
     expect(screen.queryByText("Existante")).toBeNull();
   });
 
-  it.skip("S9 The series field follows the kind of the form, a name held under another kind", async () => {
+  it("S9 The series field follows the kind of the form, a name held under another kind", async () => {
     // Given
     const screen = await formOfOnePiece1(
       librisKnows({ name: "One piece", kinds: ["MANGA"] }),
@@ -295,7 +295,7 @@ describe("Series by kind", () => {
     expect(suggestions(screen)).toEqual(["One piece"]);
   });
 
-  it.skip("S9 The series field follows the kind of the form, a name under two kinds", async () => {
+  it("S9 The series field follows the kind of the form, a name under two kinds", async () => {
     // Given
     const screen = await formOfOnePiece1(
       librisKnows({ name: "One piece", kinds: ["MANGA", "BOOK"] }),

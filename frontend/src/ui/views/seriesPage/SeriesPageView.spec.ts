@@ -8,7 +8,11 @@ import {
   type FindSeriesAnswer,
   type SeriesApi,
 } from "../../../application/SeriesApi";
-import type { Series, SeriesWithEditions } from "../../../domain/Series";
+import type {
+  Series,
+  SeriesNameKinds,
+  SeriesWithEditions,
+} from "../../../domain/Series";
 import { asterixEtSesAmis, asterixLeGaulois } from "../../../fixture/Editions";
 import { FakeSeriesApi } from "../../../fixture/FakeSeriesApi";
 import { normalised } from "../../../fixture/normalised";
@@ -47,7 +51,7 @@ class LibrisRecordingAsks implements SeriesApi {
     return Promise.resolve(noSuchSeries);
   }
 
-  names(): Promise<string[]> {
+  nameKinds(): Promise<SeriesNameKinds[]> {
     return Promise.resolve([]);
   }
 }
@@ -368,7 +372,7 @@ class LibrisAnsweringById implements SeriesApi {
     );
   }
 
-  names(): Promise<string[]> {
+  nameKinds(): Promise<SeriesNameKinds[]> {
     return Promise.resolve([]);
   }
 }

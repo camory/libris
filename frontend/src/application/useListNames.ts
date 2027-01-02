@@ -1,10 +1,10 @@
-import { ref, type Ref } from "vue";
+import { shallowRef, type Ref } from "vue";
 
-export function useListNames(ask: () => Promise<string[]>): {
-  names: Ref<string[] | null>;
+export function useListNames<T>(ask: () => Promise<T[]>): {
+  names: Ref<T[] | null>;
   list: () => Promise<void>;
 } {
-  const names = ref<string[] | null>(null);
+  const names = shallowRef<T[] | null>(null);
   let latest = 0;
 
   async function list() {

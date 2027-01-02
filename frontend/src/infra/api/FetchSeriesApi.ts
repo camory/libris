@@ -1,6 +1,6 @@
 import type { FindSeriesAnswer, SeriesApi } from "../../application/SeriesApi";
 import type { Kind } from "../../domain/EditionPreview";
-import type { Series } from "../../domain/Series";
+import type { Series, SeriesNameKinds } from "../../domain/Series";
 import { editionOf, type EditionResponse } from "./editionOf";
 import { problemOf, validationOrNotFound } from "./problemOf";
 
@@ -15,6 +15,11 @@ interface SeriesResponse {
 
 interface SeriesWithEditionsResponse extends SeriesResponse {
   editions: EditionResponse[];
+}
+
+interface SeriesNameKindsResponse {
+  name: string;
+  kinds: Kind[];
 }
 
 export class FetchSeriesApi implements SeriesApi {
@@ -50,14 +55,15 @@ export class FetchSeriesApi implements SeriesApi {
     };
   }
 
-  async names(): Promise<string[]> {
-    const response = await fetch(`${this.baseUrl}/api/v1/series-names`, {
+  async nameKinds(): Promise<SeriesNameKinds[]> {
+    const response = await fetch(`${this.baseUrl}/api/v1/series-name-kinds`, {
       headers: { Accept: "application/json, application/problem+json" },
     });
     if (response.status !== 200) {
       throw Error(`The series names answered ${response.status}`);
     }
-    return (await response.json()) as string[];
+    const body = (await response.json()) as SeriesNameKindsResponse[];
+    return body.map(({ name, kinds }) => ({ name, kinds }));
   }
 }
 

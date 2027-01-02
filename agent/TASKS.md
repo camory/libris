@@ -83,7 +83,7 @@ test called a guard passes before its task.
       S8; un-skips S6's two frontend tests of the page, the one of a name
       alone a guard, and S8's two cases, guards.
 
-- [ ] T356 Frontend: the series field read with the kind of the form.
+- [x] T356 Frontend: the series field read with the kind of the form.
       The form, on the lookup and on an ouvrage's page, asks Libris for the
       names with their kinds, over the mock (D04), in place of the names
       alone. Every name is suggested once, whatever its kinds. *Existante*

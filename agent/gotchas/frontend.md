@@ -197,9 +197,11 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
   which changes only when the parent re-renders (Vue 3.5).
 - S6 fakes `setTimeout` and `clearTimeout` alone and goes back to real
   timers before it waits, which drops a timer still pending.
-- The names offered in the form: `SeriesApi.names()` and
-  `AuthorsApi.names()` (`authorsApiKey`), fakes `FakeSeriesApi` (names
-  third) and `FakeAuthorsApi`, both held by `IsbnView` through
+- The names offered in the form: `SeriesApi.nameKinds()`, each name with
+  its kinds, and `AuthorsApi.names()` (`authorsApiKey`), fakes
+  `FakeSeriesApi` (third the names alone, held under every kind, or an
+  `Error`; fourth the names with their kinds, which then win) and
+  `FakeAuthorsApi`, both held by `IsbnView` and `EditionPageView` through
   `useListNames`, whose `names` is `null` until answered and when Libris
   does not answer, never `[]` then: the form tells "Libris knows none"
   from "unknown".
@@ -217,7 +219,8 @@ Read whole by a run that changes `frontend/`, after `every-run.md`.
 - The edition form: `EditionForm` with `AuthorBox`, `SuggestionList` and
   `NameStatusWord` (`ui/components`); `editionOf`, `refusalsOf` and
   `authorRefusalsOf` in `domain/EditionDraft.ts`, `suggestionsFor` in
-  `domain/Suggestion.ts`, `nameStatus` in `domain/NameStatus.ts`.
+  `domain/Suggestion.ts`, `nameStatus` (an author) and `seriesNameStatus`
+  (a series, read with the form's kind) in `domain/NameStatus.ts`.
 - `EditionForm` fills its fields once, at setup: a new `edition` prop
   changes nothing, a new lookup remounts it through the skeleton.
 - An author box is keyed by a counter and reached through a `Map` by that

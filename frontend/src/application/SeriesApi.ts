@@ -12,8 +12,7 @@ export type FindSeriesAnswer =
 export interface SeriesApi {
   owned(bookshelfId?: string): Promise<Series[]>;
   find(id: string): Promise<FindSeriesAnswer>;
-  names(): Promise<string[]>;
-  nameKinds?(): Promise<SeriesNameKinds[]>;
+  nameKinds(): Promise<SeriesNameKinds[]>;
 }
 
 export const seriesApiKey: InjectionKey<SeriesApi> = Symbol("SeriesApi");
