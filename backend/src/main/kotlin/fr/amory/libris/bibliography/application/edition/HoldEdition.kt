@@ -47,11 +47,13 @@ class HoldEdition(
     coverWorker.wake()
   }
 
-  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind): SeriesVolume =
-    SeriesVolume(
-      seriesRepository.findOrInsert(Series(SeriesId.new(), seriesEntry.name, kind)).id,
+  private fun seriesVolumeOf(seriesEntry: SeriesEntry, kind: Kind): SeriesVolume {
+    val name = seriesRepository.findByName(seriesEntry.name).firstOrNull()?.name ?: seriesEntry.name
+    return SeriesVolume(
+      seriesRepository.findOrInsert(Series(SeriesId.new(), name, kind)).id,
       seriesEntry.volumeNumber,
     )
+  }
 
   private fun editionOf(isbn: Isbn?, details: EditionDetails, seriesVolume: SeriesVolume?): Edition =
     Edition(
