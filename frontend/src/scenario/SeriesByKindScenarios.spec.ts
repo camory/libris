@@ -172,7 +172,7 @@ describe("Series by kind", () => {
     ]);
   });
 
-  it.skip("S6 The kind is written under a shared name, the page", async () => {
+  it("S6 The kind is written under a shared name, the page", async () => {
     // Given
     const libris = librisAnswers([lesCarnetsEnManga], lesCarnetsEnManga);
 
@@ -190,7 +190,7 @@ describe("Series by kind", () => {
     ).toBeDefined();
   });
 
-  it.skip("S6 The kind is written under a shared name, the page of a name alone", async () => {
+  it("S6 The kind is written under a shared name, the page of a name alone", async () => {
     // Given
     const libris = librisAnswers([asterix], asterix);
 
@@ -202,7 +202,7 @@ describe("Series by kind", () => {
     expect(screen.getByText("1 album dans vos bibliothèques.")).toBeDefined();
   });
 
-  it.skip.each([
+  it.each([
     {
       case: "the manga",
       series: lesCarnetsEnManga,
