@@ -31,9 +31,16 @@ const hint = computed(() => {
   if (state.value.status !== "found") {
     return "";
   }
-  const { kind, editionCount } = state.value.series;
+  const { kind, editionCount, sharesName } = state.value.series;
+  const count = t(
+    `series.count.${kind}`,
+    { count: editionCount },
+    editionCount,
+  );
   return t("seriesPage.hint", {
-    count: t(`series.count.${kind}`, { count: editionCount }, editionCount),
+    count: sharesName
+      ? t("series.kindAndCount", { kind: t(`series.kind.${kind}`), count })
+      : count,
   });
 });
 

@@ -248,6 +248,24 @@ describe("SeriesPageView", () => {
     ).toBeDefined();
   });
 
+  it("says the kind before the count of a series that shares its name", async () => {
+    // Given
+    const wrapper = mountSeriesPageView({
+      outcome: "found",
+      series: { ...asterix, sharesName: true },
+    });
+
+    // When
+    await flushPromises();
+
+    // Then
+    expect(
+      within(wrapper.element as HTMLElement).getByText(
+        "BD · 2 albums dans vos bibliothèques.",
+      ),
+    ).toBeDefined();
+  });
+
   it("lists the editions in the order a shelf reads", async () => {
     // Given
     const wrapper = mountSeriesPageView(asterixFound);
