@@ -12,7 +12,7 @@ import java.util.UUID
 private const val INSERT_SERIES =
   """
     INSERT INTO series (id, name, kind) VALUES (:id, :name, :kind)
-    ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents) DO UPDATE
+    ON CONFLICT ((BTRIM(name)) COLLATE ignoring_case_and_accents, kind) DO UPDATE
     SET name = CASE WHEN series.id = :ownSeriesId THEN EXCLUDED.name ELSE series.name END
     RETURNING id, name, kind
     """

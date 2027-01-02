@@ -1,6 +1,7 @@
 package fr.amory.libris.bibliography.infrastructure.persistence
 
 import fr.amory.libris.bibliography.domain.Kind.BD
+import fr.amory.libris.bibliography.domain.Kind.BOOK
 import fr.amory.libris.bibliography.domain.Kind.MANGA
 import fr.amory.libris.bibliography.domain.series.Series
 import fr.amory.libris.bibliography.domain.series.SeriesId
@@ -68,6 +69,21 @@ class JdbcSeriesRepositoryTest @Autowired constructor(private val seriesReposito
     // Then
     stored shouldBe first
     seriesRepository.findById(again.id) shouldBe null
+  }
+
+  @Test
+  fun `a name Libris knows under another kind is stored as a second series`() {
+    // Given
+    val manga = Series(SeriesId.new(), "One piece", MANGA)
+    seriesRepository.findOrInsert(manga)
+    val livre = Series(SeriesId.new(), "One piece", BOOK)
+
+    // When
+    val stored = seriesRepository.findOrInsert(livre)
+
+    // Then
+    stored shouldBe livre
+    seriesRepository.findById(manga.id) shouldBe manga
   }
 
   @Test
